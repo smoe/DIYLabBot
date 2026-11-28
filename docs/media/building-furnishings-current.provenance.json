@@ -46,7 +46,7 @@
     "report": {
       "bytes": 21689,
       "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
-      "sha256": "7d90fa68d67f2f76ae762a00cbe8601031f8dfc8d96f9a185b6d05d0b78f1f36"
+      "sha256": "8524f56ea91a08ab83f53d5f75391c3f72d1f29bf95cd6395f5832a556dd62ad"
     }
   },
   "cross_cad_checked": false,
@@ -117,7 +117,7 @@
         960
       ],
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-      "sampled_colors": 163,
+      "sampled_colors": 186,
       "sha256": "04a5fb2c91ad4253bfa48293440f758e51151642cf28c8b10dc9242ff464da0d",
       "source_body_ids": [
         "Kitchen1008_Coffee_Head",
@@ -831,7 +831,7 @@
     "scripts/building_seminar.py": "45f58e306e04066845535ce5b3a0fbe3f919d29e71f0e61bfb8ac22e6fc49112",
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "95a9fb51f335097d902225fe561902eba709bd84b8c68aaff2e15aed1e0aacb6",
-    "scripts/building_walkthrough.py": "ee69dac9a30b99f6cc3800f0a54a0d098f0249fc8bf0d09372ed0e05aa87965e",
+    "scripts/building_walkthrough.py": "db4649dc36f937723042f7661ca75432acb4141dcf9cbf375f879e83fee9cf04",
     "scripts/building_walkthrough_viewer.html": "b8ac5c0d97011e1498c1e25b3b00a376d9bca5075b68bc9c329a156d5b5cc2f5",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/capture_building_furnishings_gallery.cjs": "fca0908b9e979a76f744e396f4c729e060935313d36f96f948cf17d57605f8de",
@@ -888,23 +888,23 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25560,
-      "path": "exports/furnishings-walkthrough/build-report.json",
-      "sha256": "c8aeba6367975d044b080510c939290d5680378b3e633850073eecc76ec6a7a9"
+      "bytes": 25529,
+      "path": "exports/stairs-walkthrough/build-report.json",
+      "sha256": "9b104c838eb6fd9475e1f0a95281e2a8629800b811db7c6a5fda2cae548091e5"
     },
     "html": {
-      "bytes": 53705937,
-      "path": "exports/furnishings-walkthrough/index.html",
-      "sha256": "857bf328eb20962779ae54486c1a57391c2292b79aa1dadfab1bdaf3b258ddc7"
+      "bytes": 53707200,
+      "path": "exports/stairs-walkthrough/index.html",
+      "sha256": "747f89352af5dbf19905c435be7a8a6a86ca83fa23045da98c494282d33ad766"
     },
     "manifest": {
-      "bytes": 2979317,
-      "path": "exports/furnishings-walkthrough/manifest.json",
-      "sha256": "3b67b996d0fd7e40c713a789177258137301f82078be1c770a04be7a450caa68"
+      "bytes": 2981385,
+      "path": "exports/stairs-walkthrough/manifest.json",
+      "sha256": "353df427041ed11fedd98df6816e87fc23544c91816da6f93708d8733f53df34"
     },
     "native_mesh": {
       "bytes": 51840747,
-      "path": "exports/furnishings-walkthrough/native-mesh.json",
+      "path": "exports/stairs-walkthrough/native-mesh.json",
       "sha256": "b63316efe60d18ec1fd77a1fe16b142c48721724fc695981c4301ab2c873eadd"
     }
   }
