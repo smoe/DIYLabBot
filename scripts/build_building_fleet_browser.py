@@ -290,6 +290,7 @@ def collect_python_core(browser_source, directory):
 def collect_compact(inputs):
     """Package verified static derivations, without shipping build-only CAD files."""
     import building_fleet_runtime_cache as runtime_cache
+    import tr01_camera_model as camera
     source = model.load()
     profile = local.load_profile(ROOT / inputs['profile'])
     browser_source = load_browser_source(ROOT / inputs['browser_source'])
@@ -303,6 +304,9 @@ def collect_compact(inputs):
     files.pins(report['runtime_source_files_sha256'])
     files.pins(model.source_pins(source))
     files.pins(model.protected_pins())
+    # Dynamic route compilation lowers the original TR01 envelope in the worker.
+    files.add(camera.SCHEMA)
+    files.add(camera.SCHEMA.parent / 'camera.schema.json')
     for name in ('profile', 'browser_source'):
         files.add(inputs[name])
     core_ref = browser_source['sources']['python_core']

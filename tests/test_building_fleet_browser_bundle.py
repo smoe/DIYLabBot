@@ -109,6 +109,33 @@ class BrowserBundleTests(unittest.TestCase):
         self.assertEqual(manifest['browser_config']['sha256'],
                          files.files[inputs['browser_source']]['sha256'])
 
+    def test_compact_zip_keeps_dynamic_tr01_envelope_validation_inputs(self):
+        import building_fleet_runtime_cache as runtime_cache
+
+        relative_report = 'exports/building-fleet/fixture-compact-report.json'
+        inputs = {'browser_source': 'model/building-fleet-browser.shared.json',
+                  'profile': 'model/building-fleet-patrol.shared.json',
+                  'static_runtime_cache': relative_report}
+        read_json = bundle.model.read_json
+
+        def fixture_report(path):
+            if Path(path) == ROOT / relative_report:
+                geometry = 'scripts/building_fleet_geometry.py'
+                return {'runtime_source_files_sha256': {geometry: bundle.model.digest(ROOT / geometry)}}
+            return read_json(path)
+
+        with patch.object(runtime_cache, 'bundle_files', return_value={}), \
+                patch.object(bundle.model, 'read_json', side_effect=fixture_report):
+            files, source, _ = bundle.collect_compact(inputs)
+        output = self.root / 'compact'
+        with patch.object(runtime_cache, 'verification_receipt', return_value={}):
+            manifest = bundle.pack(files, source, inputs, output)
+        with zipfile.ZipFile(output / 'runtime.zip') as packed:
+            for name in ('model/tr01-awareness-camera.schema.json', 'model/camera.schema.json'):
+                original = (ROOT / name).read_bytes()
+                self.assertEqual(packed.read(name), original)
+                self.assertEqual(manifest['files'][name]['sha256'], hashlib.sha256(original).hexdigest())
+
     def test_source_rejects_stale_profile_and_recording_fallback(self):
         for field in ('profile', 'session', 'runtime', 'qualification'):
             changed = copy.deepcopy(self.source)
