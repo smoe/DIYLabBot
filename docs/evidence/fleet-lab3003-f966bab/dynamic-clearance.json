@@ -1,0 +1,154 @@
+{
+  "format": "solidcraftbot.building-fleet-lab3003-clearance/1",
+  "passed": true,
+  "status": "separated",
+  "building_source": {
+    "source": "model/building-stack.shared.json",
+    "source_sha256": "c031b24585f308ba33368d0708aaae598d198678736c0d9fba11f79dbe3649c6",
+    "build_report": "exports/generated/building-stack-c031b24585f3/build-report.json"
+  },
+  "inputs": {
+    "build_report_sha256": "2633448a03aa31b2323f2e6cd903f5a42b81014ebfe55fb63ff57d75d24e4fa0",
+    "html_sha256": "d4cf6903cce647160e475d8f6da60485b6b71d116be8e3231a357b4efa173354",
+    "runtime_manifest_sha256": "cbc2e8dc9fabbe4a73940528e9eca372c242feea66079939af97327f0e1eef03",
+    "test_sha256": "36c27dfc23d5573c99be64a82d205e5c38d601664ed61108812323fee5e150ad",
+    "browser_report_sha256": "546693e1db0cb0183a4786f40257baa2a65ccfbdf82acab6f502b66f753d04c8",
+    "motion_trace_sha256": "ec830b99e1bf7fbab83241510c5827700a9852f5568a41e41aa14a6bb08935c3",
+    "checker_sha256": "e54b2de999de04407dcc5bfd34a0246c2e52f88fba04f0af1b0f70bdb54b0176"
+  },
+  "coverage": {
+    "session_id": "47937a855f9640ca8dfe45fc1e6aa1c6",
+    "fleet_model_time_s": [
+      0.0,
+      114.8
+    ],
+    "worker_observations": 289,
+    "worker_null_windows": 1,
+    "occupied_levels": {
+      "BF01": [
+        "EG"
+      ],
+      "BF02": [
+        "EG"
+      ],
+      "BF03": [
+        "EG"
+      ],
+      "BF04": [
+        "EG"
+      ],
+      "BF05": [
+        "EG"
+      ],
+      "BF06": [
+        "EG"
+      ]
+    },
+    "checks": {
+      "worker state": 1734,
+      "executed PVA": 2357,
+      "sampled rendered state": 3360
+    },
+    "station_model_time_s": [
+      0.0,
+      455.481518086156
+    ],
+    "lab_tr01_model_time_s": [
+      0.0,
+      733.3480000000001
+    ]
+  },
+  "minimum_separation": {
+    "ArmC and carried tubes": {
+      "lower_bound_mm": 12192.007364107485,
+      "identity": "BF02",
+      "level_id": "EG",
+      "fleet_interval_s": [
+        0,
+        0
+      ],
+      "source": "worker state",
+      "fleet_envelope_mm": [
+        8871.309068901772,
+        3171.3090689017727,
+        -0.1,
+        9528.690931098228,
+        3828.6909310982273,
+        866.1
+      ]
+    },
+    "CF01 and supported tubes": {
+      "lower_bound_mm": 13152.216822120468,
+      "identity": "BF02",
+      "level_id": "EG",
+      "fleet_interval_s": [
+        0,
+        0
+      ],
+      "source": "worker state",
+      "fleet_envelope_mm": [
+        8871.309068901772,
+        3171.3090689017727,
+        -0.1,
+        9528.690931098228,
+        3828.6909310982273,
+        866.1
+      ]
+    },
+    "covered TR01 and cassette": {
+      "lower_bound_mm": 11883.8,
+      "identity": "BF01",
+      "level_id": "EG",
+      "fleet_interval_s": [
+        0,
+        0
+      ],
+      "source": "worker state",
+      "fleet_envelope_mm": [
+        8371.309068901772,
+        3171.3090689017727,
+        -0.1,
+        9028.690931098228,
+        3828.6909310982273,
+        866.1
+      ]
+    }
+  },
+  "lab_swept_envelopes_mm": {
+    "ArmC and carried tubes": [
+      11856.276488009482,
+      1029.2494609824555,
+      12827.898109631104,
+      13620.480268747275,
+      2793.4532417202477,
+      14592.101890368896
+    ],
+    "CF01 and supported tubes": [
+      12627.278378378378,
+      2045.7513513513518,
+      13627.814933115753,
+      13246.563445262625,
+      2451.4513513513516,
+      14204.185066884247
+    ],
+    "covered TR01 and cassette": [
+      8479.687443160037,
+      1382.6604138955408,
+      12749.9,
+      12687.069309564953,
+      6940.042286554475,
+      13716.1
+    ]
+  },
+  "numerical_allowance_per_envelope_mm": 0.1,
+  "qualification": {
+    "empty_vehicles": true,
+    "full_mission_coverage_verified": false,
+    "hardware_or_real_safety_qualified": false,
+    "independent_export_verified": false,
+    "native_full_program_verified": false,
+    "network_video_implemented": false,
+    "simulation_only": true
+  },
+  "scope": "Rendered model geometry for one complete, source-bound live browser session. Independent clocks: all audited fleet intervals against every modeled pose of each lab mechanism. Local lab-only contact/collision evidence remains separate. No claims about physical tolerances, hardware, personnel protection, loads, other sessions, or complete fleet mission coverage."
+}

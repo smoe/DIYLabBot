@@ -101,14 +101,57 @@ oder abgelehnte Bestätigung und erlaubt keinen Neustart des Laborzyklus
 innerhalb derselben Sitzung.
 
 Python- und JavaScript-Tests prüfen die Quellbindung, Zielreservierung und
-Freigabebestätigung. Der separate WebGL-Test
-`tests/check_building_fleet_lab3003_browser.cjs` ist für ein vollständiges
-aktuelles lokales Paket vorgesehen. Die vorhandenen Browsernachweise des
-einzelnen Laborzyklus gehören zu älteren Gebäuderevisionen. Für die gemeinsame
-Ansicht stehen ein aktueller kompletter WebGL-Lauf und ein dynamischer
-Kollisionsnachweis zwischen Flotte und Laborbewegung aus. Der Laborzyklus ist
-synthetische Wiedergabe. Gemeinsame Geräteausführung, Materialbuchung,
-Hardware und Schutzfunktionen bleiben außerhalb dieses Nachweises.
+Freigabebestätigung. `tests/check_building_fleet_lab3003_browser.cjs` prüft das
+vollständige lokale Paket in Chromium mit realer Browserzeit. Es protokolliert
+gleichzeitige dargestellte Bewegung von ArmC beziehungsweise TR01 und der
+Flotte, die Rückgabe beider Gefäße, die Wende und das erneute Andocken von TR01
+sowie die quittierte Freigabe durch den Worker. Der Test legt einen mit der
+WebGL-Prüfung prüfsummengebundenen Bewegungstrace ab.
+
+`scripts/building_fleet_lab3003_clearance.py` verwendet den Trace für einen
+eigenständigen geometrischen Nachweis. Die beiden Modelluhren laufen unabhängig.
+Der Prüfer vergleicht daher jedes ausgeführte Flottenintervall mit der gesamten
+Bewegungshülle von ArmC einschließlich Greifer und getragenen Gefäßen, CF01
+einschließlich unterstützter und rotierender Gefäße, sowie dem TR01 mit Haube
+und Kassette. Die Bewegungshüllen verwenden die Geometrie des Browserpakets
+und begrenzen die PVA-Kurven über ihre Bézier-Kontrollpunkte. Für ein Fahrzeug
+in der Kabine fließt die tatsächliche Aufzugbewegung ein. Zeitlücken im
+ausgeführten Verlauf sperren den Nachweis. Überlappende Hüllen lassen das
+Ergebnis offen. Die Abstandsuntergrenzen gelten für die Modellgeometrie der
+beobachteten Sitzung und die darin erreichten Geschosse.
+
+Der lokale Lauf am Gebäudemodell `building-stack-c031b24585f3` bestand in
+Chromium 158 mit WebGL 2 und ANGLE Metal. Sechs leere Flottenfahrzeuge wurden
+dargestellt. Beide Gleichzeitigkeitstests, die geordnete Rückgabe (`B2_Tube07`,
+`B2_Tube01`), die 180°-Wende und die Freigabequittung bestanden. Seit Laden
+der Seite bis zur bestätigten Freigabe vergingen 211,93 s Browserzeit. Die
+Modelluhren erreichten 455,482 s für CF01, 733,348 s für TR01 und 114,800 s
+für die Flotte. Dabei galten die Darstellungsfaktoren 4× für den Laborzyklus
+und 8× für die Laborrunde.
+
+Die geometrische Prüfung wertete 2.357 durchgehende Fahrzeugintervalle über
+die gesamte aufgezeichnete Modellzeit aus. Die kleinsten konservativen
+Abstände zur jeweiligen Laborbewegung betrugen 12,192 m für ArmC samt
+getragenen Gefäßen, 13,152 m für CF01 samt unterstützten Gefäßen und 11,8838 m
+für TR01 samt Haube und Kassette. In dieser Sitzung fuhren alle sechs
+Flottenfahrzeuge im Erdgeschoss, während sich ArmC, CF01 und TR01 im
+3. OG bewegten. Begegnungen auf derselben Etage waren kein Bestandteil des
+Laufs. Die archivierten Dateien binden den Prüflauf an genau das verwendete
+Paket und an den vollständigen Bewegungstrace. Die SHA-256-Angabe in den
+Prüfberichten gilt für die entpackten JSONL-Bytes. `gzip -dc` stellt sie für
+`--trace` des Prüfers wieder her. Das vollständige Browserpaket und die
+zusätzlichen nativen Prüfberichte liegen lokal unter
+`exports/qa/fleet-lab3003-f966bab/`.
+[WebGL-Bericht](evidence/fleet-lab3003-f966bab/live-webgl-report.json) ·
+[Kollisionsnachweis](evidence/fleet-lab3003-f966bab/dynamic-clearance.json) ·
+[Bewegungstrace](evidence/fleet-lab3003-f966bab/live-motion-trace.jsonl.gz) ·
+[Build-Bericht](evidence/fleet-lab3003-f966bab/browser-build-report.json) ·
+[Laufzeitmanifest](evidence/fleet-lab3003-f966bab/runtime-manifest.json)
+
+Der Laborzyklus ist synthetische Wiedergabe. Abnahme und Aufsetzen der Haube
+bleiben abstrahiert. Abweichungen realer Geometrie, gemeinsame Geräteausführung,
+Materialbuchung, Hardware, Schutzfunktionen und vollständige Abdeckung der
+Flottenziele bleiben außerhalb dieses Nachweises.
 
 ### Rechenlast mit sechs Fahrzeugen
 

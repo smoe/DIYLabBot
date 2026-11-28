@@ -11,6 +11,7 @@ cad/vendor/**/vendor-document-* -text
 model/history/** -text
 tests/fixtures/** -text
 docs/media/** -text
+docs/evidence/fleet-lab3003-f966bab/** -text
 
 # Native CAD, meshes and media are byte-preserved binary artifacts.
 *.sc -text -diff
