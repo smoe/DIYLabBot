@@ -23,7 +23,7 @@ class WalkthroughTests(unittest.TestCase):
         cls.plan = stack.templates(cls.building)[0]
 
     def test_all_requested_places_have_finite_interior_viewpoints(self):
-        stops = {stop['id']: stop for stop in self.program['stops']}
+        stops = {stop['id']: stop for stop in self.program['stops'] if stop['anchor']['kind'] != 'stair_passage'}
         self.assertEqual(set(stops), {'phd', 'lab', 'microscopy', 'kitchen3008', 'kitchen', 'atrium', 'seating', 'seminar'})
         for stop in stops.values():
             self.assertTrue(all(math.isfinite(v) for v in stop['eye_mm']+stop['target_mm']))
@@ -46,6 +46,25 @@ class WalkthroughTests(unittest.TestCase):
         self.assertLess(stops['seating']['target_mm'][1], stops['seating']['eye_mm'][1])
         target = [value/self.parameters['display_scale'] for value in stops['seating']['target_mm'][:2]]
         self.assertEqual(floor.point_membership(target, floor.outline(self.plan, 'NorthCore')), 1)
+
+    def test_stair_stops_face_the_open_passages_from_outside(self):
+        stops = {stop['level_id']: stop for stop in self.program['stops'] if stop['anchor']['kind'] == 'stair_passage'}
+        passages = {row['level_id']: row for row in self.program['open_passages']}
+        self.assertEqual(set(stops), {'KG', 'EG', 'OG1', 'OG2', 'OG3'})
+        scale = self.parameters['display_scale']
+        for level, stop in stops.items():
+            with self.subTest(level=level):
+                passage = passages[level]
+                plan = stack.level_plan(self.building, level)
+                polygon = floor.outline(plan, 'R3_028')
+                x, y, z = stop['target_mm']
+                self.assertEqual(stop['anchor']['opening'], passage['opening_id'])
+                self.assertEqual([x, y], passage['center_mm'][:2])
+                self.assertAlmostEqual(z, passage['center_mm'][2] + self.source['settings']['eye_height_mm'])
+                ex, ey, ez = stop['eye_mm']
+                self.assertEqual(ez, z)
+                self.assertEqual(floor.point_membership([ex / scale, ey / scale], polygon), -1)
+                self.assertEqual(floor.point_membership([(2 * x - ex) / scale, (2 * y - ey) / scale], polygon), 1)
 
     def test_window_hinges_follow_native_seminar_sashes(self):
         room = self.program['seminar_room']

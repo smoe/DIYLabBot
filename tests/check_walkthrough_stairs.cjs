@@ -170,9 +170,16 @@ function stairPassage({level, opening}, landingPoint) {
   near(z, floorHeights[level], 'Passage starts at the floor');
   const insideOffset = (landingPoint[0] - x) * nx + (landingPoint[1] - y) * ny;
   assert(Math.abs(insideOffset) > cameraClearance, 'The approach lies clear of the wall plane.');
-  const outsideOffset = -Math.sign(insideOffset) * .55;
   const inside = [x + nx * insideOffset, y + ny * insideOffset, z];
-  const outside = [x + nx * outsideOffset, y + ny * outsideOffset, z];
+  const stop = program.stops.find(row => row.id === 'stairs_' + level.toLowerCase());
+  assert.equal(stop?.anchor?.opening, opening, 'The viewpoint references this native passage.');
+  const outside = stop.eye_mm.map(value => value / 1000);
+  outside[2] -= eyeHeight;
+  near(outside[2], z, 'The viewpoint stands at this storey height');
+  const outsideOffset = (outside[0] - x) * nx + (outside[1] - y) * ny;
+  assert(outsideOffset * Math.sign(insideOffset) < -cameraClearance,
+    'The viewpoint starts outside the stairwell and clear of the wall plane.');
+  near((outside[0] - x) * ny - (outside[1] - y) * nx, 0, 'The viewpoint is centered on the opening');
   for (const point of [inside, [x, y, z], outside]) {
     assertFloorSupport(point, `${level}/${opening} at ${point}`);
   }

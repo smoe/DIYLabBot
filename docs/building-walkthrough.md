@@ -90,7 +90,9 @@ in einem Browser mit WebGL 2 öffnen. Es gibt keine CDN- oder Netzwerkbibliothek
 - **Ziehen** mit Maus oder Finger ändert weiterhin die Blickrichtung.
 - Die innere Treppe zwischen Keller und 3. OG und die äußere Fluchttreppe
   zwischen EG und Dach lassen sich mit den Gehtasten in beide Richtungen
-  benutzen. Die Kamera folgt den modellierten Stufen und Podesten. An den
+  benutzen. Die Blickpunkte **Treppenhaus · …** stehen vor den fünf
+  inneren Durchgängen. Mit **W** oder **↑** gelangt man hinein.
+  Die Kamera folgt den modellierten Stufen und Podesten. An den
   Zwischenpodesten in den nächsten Lauf wenden. Die Zugänge zum inneren
   Treppenhaus sind vom Keller bis zum 3. OG offene Durchgänge.
   Die Fluchttreppe ist vom Flur im 1. OG zugänglich. Ihr unterstes Podest
