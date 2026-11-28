@@ -45,8 +45,8 @@
     "passed": true,
     "report": {
       "bytes": 21689,
-      "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
-      "sha256": "8524f56ea91a08ab83f53d5f75391c3f72d1f29bf95cd6395f5832a556dd62ad"
+      "path": "exports/furnishings-gallery-visitor-lift-capture/browser-gallery-report.json",
+      "sha256": "459f08c85fceb13ab1d261a0f893a0552043026b38050086a8e8685f7738bb91"
     }
   },
   "cross_cad_checked": false,
@@ -832,7 +832,7 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "95a9fb51f335097d902225fe561902eba709bd84b8c68aaff2e15aed1e0aacb6",
     "scripts/building_walkthrough.py": "db4649dc36f937723042f7661ca75432acb4141dcf9cbf375f879e83fee9cf04",
-    "scripts/building_walkthrough_viewer.html": "b8ac5c0d97011e1498c1e25b3b00a376d9bca5075b68bc9c329a156d5b5cc2f5",
+    "scripts/building_walkthrough_viewer.html": "2f0ff172066ccea4a09a88998b4c3b08f2f22d578993278d4492f9f57cc6d9dc",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/capture_building_furnishings_gallery.cjs": "fca0908b9e979a76f744e396f4c729e060935313d36f96f948cf17d57605f8de",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
@@ -876,7 +876,7 @@
     "scripts/tube_carrier_model.py": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69",
     "scripts/tube_frame_model.py": "8484c39fdeb5a84963fe0ddaefe49ef357fa8c700adbf1208dadec66d96f12b7",
     "scripts/walkthrough_elevator.py": "d92b22b1e9c1ee97116bf936d3057eb7ebf644e29e7adaee0cff246fc6bab21f",
-    "scripts/walkthrough_interaction.js": "bfe1e0bd8b946ce377a002004315a92146568f2a2d847a7036f9be69b9a1611d",
+    "scripts/walkthrough_interaction.js": "3296cbeec87e23b368765f1a14ae1b449a2f4b54473add31a32aa17cff89661d",
     "scripts/walkthrough_mechanisms.py": "05f2ca117b7e4651b72a4387cc9c2c8a4e7fd5991dc2c7c4f2bee52f801da703",
     "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
     "scripts/walkthrough_robots.py": "87afb5be2db91cc038d60356101859adbfad637fa3dd666c5fa509c7af0341e4",
@@ -888,23 +888,23 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25529,
-      "path": "exports/stairs-walkthrough/build-report.json",
-      "sha256": "9b104c838eb6fd9475e1f0a95281e2a8629800b811db7c6a5fda2cae548091e5"
+      "bytes": 25559,
+      "path": "exports/furnishings-walkthrough/build-report.json",
+      "sha256": "6f9d2e7aa5515dca8d03da6418c51071fb159f7550b63b609f4523321ddb3c7c"
     },
     "html": {
-      "bytes": 53707200,
-      "path": "exports/stairs-walkthrough/index.html",
-      "sha256": "747f89352af5dbf19905c435be7a8a6a86ca83fa23045da98c494282d33ad766"
+      "bytes": 53708269,
+      "path": "exports/furnishings-walkthrough/index.html",
+      "sha256": "e96f306fc0011160067864d81f9d0f9bfb21ee5e89302a0cf1f3f9246f1cbf60"
     },
     "manifest": {
       "bytes": 2981385,
-      "path": "exports/stairs-walkthrough/manifest.json",
-      "sha256": "353df427041ed11fedd98df6816e87fc23544c91816da6f93708d8733f53df34"
+      "path": "exports/furnishings-walkthrough/manifest.json",
+      "sha256": "68096a6532934b50ef3f9fcc2a352cba18a7a46fb51370b56c43f904195bf251"
     },
     "native_mesh": {
       "bytes": 51840747,
-      "path": "exports/stairs-walkthrough/native-mesh.json",
+      "path": "exports/furnishings-walkthrough/native-mesh.json",
       "sha256": "b63316efe60d18ec1fd77a1fe16b142c48721724fc695981c4301ab2c873eadd"
     }
   }
