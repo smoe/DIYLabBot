@@ -63,12 +63,12 @@
   "related_pages": {
     "bf01": {
       "html": {
-        "bytes": 10257414,
-        "sha256": "f2edc4942ba964712a9a7edc1894544fabc5dfaf67acdebff0f9669c6d69f560"
+        "bytes": 10265393,
+        "sha256": "c95fb24788f3dac8d8da01f79e4de74aea0a32669496619c5907982d54f2265b"
       },
-      "manifest_sha256": "f97ad927a51796dbc4eac5665d22c5b3aed65f5a15abf5fcdfa14c3334f13aa0",
-      "source_commit": "d1e07c3a5ad8b3192e697a62c60678f383e5febf",
-      "source_tree": "8e5eacc02e069188e85eaf46efae3f16c82d8278",
+      "manifest_sha256": "89380cca74da5dabf45cc83102c6d646c133d0abe1aaa59c54634542c1e64a51",
+      "source_commit": "6dbb96fdbdf1f1cab77ff166ad19dc90f90e9dd9",
+      "source_tree": "5db50a904352164675ae26e7f82056db7421d185",
       "status": "experimental_live_browser_patrol",
       "url": "https://smoe.github.io/DIYLabBot/bf01/",
       "vehicle_count": 6
