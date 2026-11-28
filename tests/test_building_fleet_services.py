@@ -10,7 +10,7 @@ import building_fleet_services as services
 import walkthrough_elevator
 
 
-def fixture():
+def fixture(*, visitor=False):
     """Use the real source timing contract through the existing compiler."""
     root = Path(__file__).resolve().parents[1]
     source = json.loads((root/'model/building-walkthrough.shared.json').read_text())['elevator']
@@ -20,7 +20,8 @@ def fixture():
           'ports':[{'id':level+side,'level_id':level,'side':side,'active':active,
                     'wall':'Outer' if side=='outward' else 'Inner', 'frame_body_id':level+side+'Frame','z_mm':z}
                    for level,z in [('KG',-4250),('EG',0),('OG1',4250),('OG2',8500)]
-                   for side,active in [('inward',level in ('KG','EG')),('outward',level not in ('KG','EG'))]]}}}
+                   for side,active in [('inward',level in ('KG','EG')),
+                                       ('outward',level not in ('KG','EG') or visitor and level == 'EG')]]}}}
     plan = {'vertices':{'a':[0,0],'b':[0,20],'c':[20,0],'d':[20,20]},
       'walls':[{'id':'Outer','start':'a','end':'b'},{'id':'Inner','start':'c','end':'d'}],
       'openings':[{'id':'Entry','wall':'Outer','interval':[.25,.75]}]}
@@ -28,7 +29,15 @@ def fixture():
     _, compiled = walkthrough_elevator.compile(source, {'circulation':{'elevator':{'reference_opening':'Entry'}}},
         {'display_scale':100,'display_thickness':180}, interface, expanded, plan, 1600)
     lanes = services.cabin_lanes({'min':[0,0,0],'max':[2000,1500,2200]}, [512,412], 75)
-    return services.LiftService(compiled, source['door_duration']['value'], lanes), source
+    navigation = None
+    if visitor:
+        for port in compiled['ports']:
+            port.update(height_mm=2150, wall_thickness_mm=180,
+                        plane_x_mm=0 if port['side'] == 'outward' else 2000)
+        compiled['walking'] = {'cabin_interior_bounds_mm': {'min': [100, 100, 0], 'max': [1900, 1400, 2150]},
+                               'opening_y_mm': [500, 1500]}
+        navigation = {'camera_radius_mm': 150, 'contact_margin_mm': 1}
+    return services.LiftService(compiled, source['door_duration']['value'], lanes, navigation=navigation), source
 
 
 class ResourceTests(unittest.TestCase):
@@ -192,6 +201,87 @@ class LiftTests(unittest.TestCase):
         lift.board('BF01',True);lift.park('BF01');self.advance_to(lift,'alighting')
         for row in lift.schedule:
             if row['kind']=='doors':self.assertAlmostEqual(row['end_s']-row['start_s'],source['door_duration']['value'],places=8)
+
+    def visitor(self, lift, operation, **fields):
+        return lift.visitor_command({'action': 'visitor_lift', 'operation': operation, **fields})['status']
+
+    def test_visitor_has_one_cabin_and_acknowledges_both_thresholds(self):
+        lift, _ = fixture(visitor=True)
+        self.assertEqual(self.visitor(lift, 'call', port_id='KGoutward'), 'rejected_inactive_port')
+        self.assertEqual(self.visitor(lift, 'call', port_id='EGoutward'), 'accepted')
+        self.assertTrue(lift.visitor_pending)
+        self.assertEqual(lift.visitor_snapshot()['state'], 'queued')
+        self.assertEqual(self.visitor(lift, 'board', port_id='EGoutward', eye_mm=[1000, 1000, 1600]),
+                         'rejected_not_ready')
+        lift.tick(0, True)
+        self.assertEqual(lift.visitor_snapshot()['state'], 'ready')
+        self.assertEqual(lift.snapshot()['active_ports'], ['EGinward', 'EGoutward'])
+        self.assertEqual(self.visitor(lift, 'board', port_id='EGinward', eye_mm=[1000, 1000, 1600]),
+                         'rejected_not_ready')
+        self.assertEqual(self.visitor(lift, 'board', port_id='EGoutward', eye_mm=[-250, 1000, 1600]),
+                         'rejected_invalid_position')
+        self.assertEqual(self.visitor(lift, 'cancel', eye_mm=[-30, 1000, 1600]), 'rejected_doorway_occupied')
+        self.assertEqual(self.visitor(lift, 'board', port_id='EGoutward', eye_mm=[1000, 1000, 1600]), 'accepted')
+        self.assertEqual(self.visitor(lift, 'select', level_id='OG1', eye_mm=[1880, 1000, 1600]),
+                         'rejected_doorway_occupied')
+        self.assertEqual(self.visitor(lift, 'select', level_id='OG1', eye_mm=[1000, 1000, 1600]), 'accepted')
+        self.assertEqual(lift.visitor_snapshot()['state'], 'riding')
+        self.assertEqual(lift.visitor_snapshot()['destination_level_id'], 'OG1')
+        lift.tick(3, False)
+        self.assertEqual(lift.phase, 'closing_passengers')
+        self.assertEqual(self.visitor(lift, 'exit', port_id='EGinward', eye_mm=[2400, 1000, 1600]),
+                         'rejected_not_ready')
+        self.advance_to(lift, 'alighting')
+        self.assertEqual(lift.visitor_snapshot()['level_id'], 'OG1')
+        self.assertEqual(lift.visitor_snapshot()['state'], 'aboard')
+        self.assertEqual(self.visitor(lift, 'exit', port_id='OG1outward', eye_mm=[-150, 1000, 5850]),
+                         'rejected_doorway_occupied')
+        self.assertEqual(self.visitor(lift, 'exit', port_id='OG1outward', eye_mm=[-300, 1000, 5850]), 'accepted')
+        self.assertFalse(lift.visitor_pending)
+        self.assertEqual(lift.visitor_snapshot()['state'], 'idle')
+
+    def test_visitor_is_fifo_between_uninterrupted_vehicle_batches(self):
+        lift, _ = fixture(visitor=True)
+        lift.request('BF01', 'EG', 'OG1', 0, start_side='inward')
+        lift.request('BF02', 'EG', 'OG1', 0, start_side='inward')
+        self.assertEqual(self.visitor(lift, 'call', port_id='OG1outward'), 'accepted')
+        lift.request('BF03', 'EG', 'OG1', 0, start_side='inward')
+        lift.tick(0, True)
+        self.assertEqual(lift.batch, ['BF01', 'BF02'])
+        self.assertFalse(lift.own_grant('BF03')['boarding_ready'])
+        self.assertEqual(lift.visitor_snapshot()['state'], 'queued')
+        for identity in ('BF01', 'BF02'):
+            lift.board(identity, True)
+            lift.park(identity)
+        self.advance_to(lift, 'alighting')
+        for identity in ('BF01', 'BF02'):
+            self.assertEqual(lift.exit(identity, True)['status'], 'accepted')
+        self.advance_to(lift, 'boarding')
+        self.assertEqual(lift.batch, [])
+        self.assertEqual(lift.visitor_snapshot()['state'], 'ready')
+        self.assertEqual(lift.own_grant('BF03')['status'], 'waiting')
+        self.assertEqual(self.visitor(lift, 'board', port_id='OG1outward', eye_mm=[1000, 1000, 5850]), 'accepted')
+        self.assertEqual(self.visitor(lift, 'select', level_id='EG', eye_mm=[1000, 1000, 5850]), 'accepted')
+        self.advance_to(lift, 'alighting')
+        self.assertEqual(self.visitor(lift, 'exit', port_id='EGinward', eye_mm=[2350, 1000, 1600]), 'accepted')
+        self.advance_to(lift, 'boarding')
+        self.assertEqual(lift.batch, ['BF03'])
+        self.assertTrue(lift.own_grant('BF03')['boarding_ready'])
+        self.assertEqual(lift.statistics()['occupied_trips'], 1)
+
+    def test_cancelled_pickup_releases_only_after_its_motion_has_settled(self):
+        lift, _ = fixture(visitor=True)
+        self.assertEqual(self.visitor(lift, 'call', port_id='KGinward'), 'accepted')
+        self.advance_to(lift, 'travelling')
+        self.assertEqual(self.visitor(lift, 'cancel', eye_mm=[2350, 1000, -2650]), 'accepted')
+        self.assertEqual(lift.visitor_snapshot()['state'], 'calling')
+        self.advance_to(lift, 'idle')
+        self.assertEqual(lift.level, 'KG')
+        self.assertTrue(lift.doors_open)
+        self.assertFalse(lift.visitor_pending)
+        self.assertEqual(self.visitor(lift, 'call', port_id='KGinward'), 'accepted')
+        self.assertEqual(self.visitor(lift, 'cancel', eye_mm=[2350, 1000, -2650]), 'accepted')
+        self.assertFalse(lift.visitor_pending)
 
     def test_door_observation_and_clock_are_explicit(self):
         lift, _ = fixture()

@@ -100,6 +100,21 @@ Reservierungskennung der laufenden Sitzung. Die Ansicht meldet eine fehlende
 oder abgelehnte Bestätigung und erlaubt keinen Neustart des Laborzyklus
 innerhalb derselben Sitzung.
 
+Im kombinierten Rundgang können Besucher den Aufzug an einem aktiven
+Zugang rufen. Der gemeinsame Aufzugdienst reiht den Besucherruf zwischen
+den Flottenaufträgen ein. Eine begonnene Flottenfahrt läuft bis zur
+Freigabe der Kabine weiter. Sobald die Kabine für den Besucher bereitsteht
+und die Türen vollständig geöffnet sind, kann man hineingehen, ein Geschoss wählen und
+nach der Ankunft aussteigen. Im EG stehen dann beide aktiven Seiten offen.
+Ein ausstehender Ruf lässt sich bei freier Schwelle zurücknehmen.
+
+Während die Kabine für einen Besucher reserviert ist, warten Fahrzeuge
+mit Aufzugbedarf auf ihre eigene Freigabe. Fahrten auf verfügbaren Wegen
+und die Labordemo laufen weiter. Die Kamera bleibt während der Fahrt an
+die berechnete Kabinenposition gebunden. Die Besuchsreservierung endet
+erst mit beobachteter freier Türschwelle. Eine Pause im Flottenbedienfeld
+pausiert auch den gemeinsamen Aufzug.
+
 Python- und JavaScript-Tests prüfen die Quellbindung, Zielreservierung und
 Freigabebestätigung. `tests/check_building_fleet_lab3003_browser.cjs` prüft das
 vollständige lokale Paket in Chromium mit realer Browserzeit. Es protokolliert

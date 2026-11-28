@@ -637,7 +637,7 @@ class PatrolWorldRunner(WorldRunner):
         self.camera_captures = {ref: capture for ref, capture in self.camera_captures.items() if ref in retained}
 
     def _can_use_long_step(self):
-        return (self.lift.phase=='idle' and not self.lift.requests
+        return (self.lift.phase=='idle' and not self.lift.requests and not getattr(self.lift,'visitor_pending',False)
                 and all(not row['aboard'] and row['level']==self.source['depot']['level']
                         and not (row['action'] or {}).get('lift_phase')
                         for row in self.vehicles.values()))
@@ -719,6 +719,10 @@ class PatrolWorldRunner(WorldRunner):
         self.step_index += 1
         return self.now
 
+    @property
+    def visitor_lift(self):
+        return self.lift.visitor_snapshot()
+
     def snapshot(self):
         """Bounded presentation state; no prediction or full-run qualification."""
         return {'format': SNAPSHOT_FORMAT, 'session_id': self.session_id,
@@ -729,7 +733,7 @@ class PatrolWorldRunner(WorldRunner):
                     if self._startup_policy()=='own_received_camera_frame'else 'awaiting_first_received_camera_frames'),
                 'background_preparation': (self._background_preparation.snapshot()
                     if getattr(self,'_background_preparation',None)is not None else None),
-                'states': self._states(), 'lift': self._lift_state(),
+                'states': self._states(), 'lift': self._lift_state(), 'visitor_lift': self.visitor_lift,
                 'executed_window': self.executed_window(),
                 'room_route_object_ids': sorted(self.route_door_ids),
                 'targets': [{'level': key[0], 'area': key[1], 'basis': row['basis']}

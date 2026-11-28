@@ -20,6 +20,9 @@ assert(session.doorwayOccupied([1010,2000,1600],150),'An occupied outward thresh
 assert(guarded([3200,2000,5850]),'Absent upper-floor cabin does not open the shaft');
 assert(guarded([2000,2000,3000]),'Shaft above cabin stays guarded');
 assert(guarded([3200,1500,1600]),'Sideways entry outside the aperture stays guarded');
+assert.equal(session.walkPort([3100,2000,1600],[2990,2000,1600])?.id,'EGinward',
+  'The viewer can identify the proposed portal before acknowledging entry');
+assert(!session.boarded,'Preflight portal lookup does not attach the camera');
 session.walkStep([3100,2000,1600],[2990,2000,1600]);
 assert(session.boarded);assert.deepEqual(session.attachedEye(),[2990,2000,1600]);
 assert(session.doorwayOccupied(session.attachedEye(),150),'Partial entry blocks door closure');
@@ -37,6 +40,11 @@ assert.equal(session.displayLevel(),'OG3');assert(session.walkingAllowed);
 assert(guarded([3200,2000,14350]),'Upper inward port stays guarded');
 assert(!guarded([600,2000,14350]),'Correct upper exit opens');
 session.walkStep([2100,2400,14350],[900,2000,14350]);assert(session.boarded,'Stay attached through the threshold');
+assert.equal(session.walkPort([900,2000,14350],[-110,2000,14350],150),null,
+  'A live visitor crossing cannot release the cabin while the camera sphere remains in the opening');
+assert.equal(session.walkPort([900,2000,14350],[-255,2000,14350],150)?.id,'OG3outward',
+  'A fully cleared sphere supplies the exit observation');
+assert(session.boarded,'Preflight portal lookup does not detach the camera');
 const result=session.walkStep([900,2000,14350],[-110,2000,14350]);
 assert.equal(result.status,'walked_out');assert(!session.boarded);assert.equal(session.attachedEye(),null);
 session.walkStep([3100,2000,14350],[2990,2000,14350]);assert(!session.boarded,'No boarding through inactive side');

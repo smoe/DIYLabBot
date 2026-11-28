@@ -25,12 +25,124 @@ BRIDGE=r"""
     const fleetVisualGeometry=window.__walkthroughProgressiveGeometry??null;
     const fleetPayload=JSON.parse(document.getElementById('building-fleet-data').textContent);
     const fleetBusy=()=>({status:'rejected_busy',reason:'Aufzug im Flottenbetrieb; Fahrzeug folgen zum Mitfahren'});
-    // The opt-in page owns the compiled cabin. Neither overlay buttons,
-    // physical source buttons nor implicit walking may create a passenger.
-    if(elevator){for(const key of ['call','board','select','exit'])elevator[key]=()=>fleetBusy();
+    const visitorTransport=fleetVisualGeometry&&fleetPayload.live?.worker?globalThis.__bf01EarlyTransport?.transport:null;
+    const visitorState=()=>visitorTransport?.visitorLiftState??null;
+    const visitorEye=()=>eye.map(value=>value*1000);
+    const visitorClearance=data.navigation.camera_radius_mm+data.navigation.contact_margin_mm;
+    let visitorPending=null,observedLift=null;
+    const standAt=point=>{eye=point.map(value=>value/1000);root.dataset.freeCamera='true';};
+    const visitorThreshold=()=>Boolean(['ready','aboard'].includes(visitorState()?.state)
+      &&elevator.doorwayOccupied(visitorEye(),visitorClearance));
+    const visitorCameraLocked=()=>Boolean(elevator?.boarded||visitorThreshold()||(visitorPending&&visitorPending!=='call'));
+    const visitorLabels={
+      idle:'Aufzugruf verfügbar',queued:'Aufzugruf wartet auf freie Kabine',calling:'Kabine kommt zum Einstieg',
+      ready:'Kabine steht zum Einsteigen bereit',aboard:'Kabine belegt · Geschoss wählen',riding:'Besucherfahrt läuft',
+      pending:'Aufzugsteuerung prüft den Befehl',
+    };
+    const visitorRejections={
+      rejected_busy:'Aufzugruf bereits vorgemerkt',rejected_not_ready:'Kabine steht noch nicht bereit',
+      rejected_not_aboard:'Zum Mitfahren zuerst einsteigen',rejected_out_of_reach:'Zum Rufen näher an den Zugang gehen',
+      rejected_invalid_position:'Position im Türbereich oder in der Kabine ändern',
+      rejected_doorway_occupied:'Türschwelle freimachen',rejected_inactive_port:'Dieser Aufzugzugang ist gesperrt',
+      rejected_inactive_level:'Dieses Geschoss ist gesperrt',rejected_unavailable:'Aufzugsteuerung nicht verfügbar',
+    };
+    const visitorResult=status=>({status,id:elevatorConfig.object_id,
+      ...(visitorRejections[status]?{reason:visitorRejections[status]}:{})});
+    function sendVisitor(operation,fields,onAccepted){
+      if(!visitorState()||typeof visitorTransport?.visitorLift!=='function')return fleetBusy();
+      if(visitorPending)return visitorResult('pending');
+      visitorPending=operation;
+      if(operation==='select'||operation==='cancel')clearInputKeys();
+      visitorTransport.visitorLift(operation,fields).then(result=>{
+        visitorPending=null;
+        if(result.status==='accepted')onAccepted?.();
+        recordLift(visitorResult(result.status));
+      },()=>{
+        visitorPending=null;
+        recordLift(visitorResult('rejected_unavailable'));
+      });
+      return visitorResult('pending');
+    }
+    function visitorCanUse(port){
+      const visit=visitorState();
+      if(visitorPending||!port.active||!observedLift||!visit||visit.level_id!==port.level_id||
+        (visit.state==='ready'?visit.port_id!==port.id:visit.state!=='aboard')||
+        !fleetVisualGeometry.levelReady(port.level_id)||elevatorObject.state!==port.level_id||
+        Math.abs(observedLift.z_mm-port.z_mm)>1e-7)return false;
+      return port.door_object_ids.length>0&&port.door_object_ids.every(id=>{
+        const door=objectStates.get(id);
+        return door&&door.value===door.config.states.open&&observedLift.door_values[id]===door.config.states.open;
+      });
+    }
+    if(elevator&&typeof visitorTransport?.visitorLift==='function'){
+      liftDoors={
+        canUsePort:visitorCanUse,
+        initialize:()=>{},
+        get busy(){return !elevatorConfig.ports.some(visitorCanUse);},
+        get phase(){const state=visitorState()?.state;
+          if(['calling','riding'].includes(state))return elevatorObject.state==='moving'?'travelling':'doors';
+          return state||'idle';},
+        get destination(){return visitorState()?.destination_level_id||visitorState()?.level_id;},
+        get visitorStatus(){return visitorLabels[visitorPending?'pending':visitorState()?.state]||'Aufzugsteuerung nicht verfügbar';},
+        get cameraLocked(){return visitorCameraLocked();},
+        get cameraMotionLocked(){return Boolean(visitorPending&&visitorPending!=='call');},
+        get canCancel(){return !visitorPending&&['queued','calling','ready'].includes(visitorState()?.state);},
+        cancel:()=>visitorThreshold()?visitorResult('rejected_doorway_occupied'):sendVisitor('cancel',{eye_mm:visitorEye()}),
+      };
+      elevator=WalkthroughInteraction.createLiftSession(elevatorConfig,elevatorObject,level=>{
+        if(visitorThreshold())return visitorResult('rejected_doorway_occupied');
+        return sendVisitor('select',{level_id:level,eye_mm:visitorEye()},()=>{
+          if(!fleetVisualGeometry.levelReady(level))fleetVisualGeometry.requestView(level,requestRender);
+        });
+      },liftDoors);
+      const walk=elevator.walkStep;
+      function boardAt(port,point){
+        return sendVisitor('board',{port_id:port.id,eye_mm:point},()=>{
+          isolated=false;isolationButton.setAttribute('aria-pressed','false');
+          elevator.attachAt(port,point);standAt(point);
+        });
+      }
+      function exitAt(port,point){
+        return sendVisitor('exit',{port_id:port.id,eye_mm:point},()=>{
+          elevator.detach();standAt(point);selectedLevel=port.level_id;levelSelect.value=selectedLevel;
+          locationLabel.textContent='Free camera · '+selectedLevel;contextLabel.textContent='Building';
+        });
+      }
+      elevator.call=id=>{
+        const port=portById.get(id);
+        if(fleetHooks?.following)return visitorResult('rejected_not_ready');
+        if(elevator.boarded)return visitorResult('rejected_not_ready');
+        if(!port?.active)return visitorResult('rejected_inactive_port');
+        if(Math.hypot(...visitorEye().map((value,i)=>value-port.exit_eye_mm[i]))>reach*1000)return visitorResult('rejected_out_of_reach');
+        return sendVisitor('call',{port_id:id});
+      };
+      elevator.board=(id,position,range)=>{
+        const port=portById.get(id);
+        if(!port||!visitorCanUse(port)||elevator.boarded)return visitorResult('rejected_not_ready');
+        if(Math.hypot(...position.map((value,i)=>value-port.exit_eye_mm[i]))>range)return visitorResult('rejected_out_of_reach');
+        clearInputKeys();
+        return boardAt(port,port.cabin_entry_mm);
+      };
+      elevator.exit=side=>{
+        const port=elevatorConfig.ports.find(item=>item.side===side&&item.level_id===elevatorObject.state&&item.active);
+        if(!elevator.boarded||!port||!visitorCanUse(port))return visitorResult('rejected_not_ready');
+        clearInputKeys();
+        return exitAt(port,port.exit_eye_mm);
+      };
+      elevator.walkStep=(from,to)=>{
+        const port=elevator.walkPort(from,to,visitorClearance);
+        if(!port)return walk(from,to,visitorClearance);
+        standAt(from);
+        return recordLift(elevator.boarded?exitAt(port,to):boardAt(port,to));
+      };
+    }else if(elevator){
+      // Recorded programs and older live controllers keep exclusive ownership.
+      for(const key of ['call','board','select','exit'])elevator[key]=()=>fleetBusy();
       elevator.walkStep=()=>fleetBusy();
       elevator.walkingBarriers=()=>elevatorConfig.shaft_bounds_mm?[{id:'FleetLiftShaft',min:[...elevatorConfig.shaft_bounds_mm.min],max:[...elevatorConfig.shaft_bounds_mm.max]}]:[];
-      Object.defineProperty(elevator,'walkingAllowed',{get:()=>false});}
+      Object.defineProperty(elevator,'walkingAllowed',{get:()=>false});
+      liftPanel.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();recordLift(fleetBusy());},true);
+    }
     let fleetCaptureFrame=null;
     function fleetCaptureMatrix(aspect){
       if(!fleetCaptureFrame)return cameraMatrix(aspect);
@@ -49,17 +161,19 @@ BRIDGE=r"""
       syncMonitorFeeds:()=>monitorWall?.synchronizeReceivedSource(),
       projectPoint:point=>{const p=projectPoint(point);return{...p,x:p.x/canvas.width,y:p.y/canvas.height};},
       cameraMatrix:fleetCaptureMatrix,clearMovement:clearInputKeys,
-      beginFollow:()=>{if(!fleetSavedCamera)fleetSavedCamera={eye:[...eye],yaw,pitch,sceneId,selectedLevel,isolated,location:locationLabel.textContent,context:contextLabel.textContent};clearInputKeys();},
+      beginFollow:()=>{if(visitorCameraLocked())return false;
+        if(!fleetSavedCamera)fleetSavedCamera={eye:[...eye],yaw,pitch,sceneId,selectedLevel,isolated,location:locationLabel.textContent,context:contextLabel.textContent};clearInputKeys();},
       endFollow:()=>{if(fleetSavedCamera){eye=fleetSavedCamera.eye;yaw=fleetSavedCamera.yaw;pitch=fleetSavedCamera.pitch;sceneId=fleetSavedCamera.sceneId;selectedLevel=fleetSavedCamera.selectedLevel;isolated=fleetSavedCamera.isolated;levelSelect.value=selectedLevel;isolationButton.setAttribute('aria-pressed',String(isolated));locationLabel.textContent=fleetSavedCamera.location;contextLabel.textContent=fleetSavedCamera.context;fleetSavedCamera=null;}root.dataset.freeCamera='true';clearInputKeys();requestRender();},
       doorOpen:id=>{const o=objectStates.get(id);return Boolean(o&&o.state==='open'&&!o.transition);},
       activate:hooks=>{fleetHooks=hooks;clearInputKeys();},
+      observeLift:state=>{observedLift=state;},
       follow:state=>{if(fleetVisualGeometry&&!fleetVisualGeometry.levelReady(state.level_id)){fleetVisualGeometry.requestView(state.level_id,()=>fleetBridge.follow(state));return;}clearInputKeys();sceneId='building';isolated=false;selectedLevel=state.level_id;levelSelect.value=selectedLevel;
         eye=state.pose_xyz_mm.map((v,i)=>v/1000+(i===2?eyeHeight:0));eye[0]-=Math.cos(state.yaw_rad)*eyeHeight;eye[1]-=Math.sin(state.yaw_rad)*eyeHeight;
         yaw=state.yaw_rad;pitch=-Math.atan2(eyeHeight/2,eyeHeight);root.dataset.freeCamera='false';locationLabel.textContent=state.id+' folgen';contextLabel.textContent='Synthetische BF01-Fahrt · '+selectedLevel;},
-      applyLift:state=>{const cabin=objectStates.get(elevatorConfig.object_id);cabin.value=state.z_mm;cabin.transition=null;
+      applyLift:(state,syncPassenger=false)=>{const cabin=objectStates.get(elevatorConfig.object_id);cabin.value=state.z_mm;cabin.transition=null;
         const floorState=Object.entries(cabin.config.states).find(([,value])=>Math.abs(value-state.z_mm)<1e-7);cabin.state=floorState?floorState[0]:'moving';if(floorState)cabin.targetState=floorState[0];
         for(const [id,value]of Object.entries(state.door_values)){const object=objectStates.get(id);if(!object||object.config.mechanism!=='lift_door')throw Error('Unknown compiled lift door');const previous=object.value;object.value=value;object.transition=null;object.state=value===object.config.states.open?'open':value===object.config.states.closed?'closed':value>=previous?'opening':'closing';object.targetState=object.state==='opening'?'open':object.state==='closing'?'closed':object.state;}
-        liftUIKey=null;},
+        if(syncPassenger)syncLiftCamera();},
       capture:(capture,width,height,drawFleet,frame,fovDeg)=>{
         const saved={eye,yaw,pitch,sceneId,selectedLevel,isolated},poses=[];
         const angle=capture.yaw_rad,c=Math.cos(angle),s=Math.sin(angle),rotate=p=>[c*p[0]-s*p[1],s*p[0]+c*p[1],p[2]];
@@ -81,7 +195,6 @@ BRIDGE=r"""
         }
       }
     };
-    liftPanel.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();recordLift(fleetBusy());},true);
     Promise.resolve().then(()=>BuildingFleetView.mount(fleetBridge,fleetPayload)).catch(fail);
 """
 STYLE='''<style>#building-fleet-panel{padding:1rem;margin:1rem 0;background:#f5f7f4;border:1px solid #aebdb6;border-radius:12px}#building-fleet-panel h2{font-size:1.2rem}.bf-controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.bf-controls input[type=range]{flex:1;min-width:180px}.bf-table{max-height:24rem;overflow:auto}#building-fleet-panel table{border-collapse:collapse;width:100%;font-size:.82rem}#building-fleet-panel td,#building-fleet-panel th{padding:.4rem;text-align:left;border-bottom:1px solid #c8d1cc}#building-fleet-panel ol{max-height:12rem;overflow:auto;font:12px monospace}.bf-camera{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.bf-camera>div:first-child{max-width:100%;width:320px}.bf-camera>div:first-child>canvas{display:block;max-width:100%;width:320px;background:#192a2d}#building-fleet-panel p,#building-fleet-panel td{overflow-wrap:anywhere}.bf-mosaic{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px;flex:1;min-width:230px}.bf-mosaic figure{margin:0}.bf-mosaic canvas{width:100%;background:#233}.bf-mosaic figcaption{font-size:10px}.bf-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.bf-labels span{position:absolute;transform:translate(-50%,-100%);font:bold 11px sans-serif;background:#fff9;border-radius:3px;padding:2px 4px;color:#173d37}</style>'''
@@ -220,7 +333,7 @@ def opt_in_html(normal,payload=None):
       '    function command(id,name){':'    function command(id,name){\n      if(fleetActive&&(id===elevatorConfig?.object_id||objectStates.get(id)?.config.mechanism===\'lift_door\'))return fleetBusy();',
       '    function robotCommand(id,name){':'    function robotCommand(id,name){\n      if(fleetActive)return fleetBusy();',
       '    function move(seconds){':'    function move(seconds){\n      if(fleetHooks?.following)return;',
-      '    function viewObject(id){':'    function viewObject(id){\n      if(fleetHooks?.following)return {status:\'rejected_following\',id};',
+      '    function viewObject(id){':'    function viewObject(id){\n      if(fleetHooks?.following)return {status:\'rejected_following\',id};\n      if(visitorCameraLocked())return {status:\'rejected_aboard\',id};',
       '    function setStop(id){':'    function setStop(id){\n      if(fleetHooks?.following)return {status:\'rejected_following\',id};',
       'const animating=advanceObjects(now),liftActive=liftDoors?.advance();':'const animating=advanceObjects(now),liftActive=fleetActive?false:liftDoors?.advance();',
       'gl.viewport(0,0,width,height);drawScene(prepareScene(sceneId),cameraMatrix(width/height),eye);':'gl.viewport(0,0,width,height);const scene=prepareScene(sceneId);drawScene(scene,cameraMatrix(width/height),eye);if(fleetHooks){fleetHooks.draw(cameraMatrix(width/height));gl.useProgram(program);gl.bindVertexArray(scene.vao);}',

@@ -153,6 +153,9 @@
       if(passenger)return status('rejected_aboard');
       return request(port.level_id);
     }
+    function attachAt(port,point){
+      passenger={port_id:port.id,reference_eye_mm:point.map((v,i)=>v-object.config.joint.axis[i]*(object.value-reference))};
+    }
     function board(portId,eye,reach){
       const port=activePort(portId);if(!port)return status('unknown_target');
       if(busy())return status('rejected_busy');
@@ -160,7 +163,7 @@
       if(object.state!==port.level_id)return status('rejected_not_here');
       if(doorCycle&&!doorCycle.canUsePort(port))return status('rejected_doors_closed');
       if(!finite3(eye)||!Number.isFinite(reach)||reach<=0||Math.hypot(...eye.map((v,i)=>v-port.exit_eye_mm[i]))>reach)return status('rejected_out_of_reach');
-      passenger={port_id:port.id,reference_eye_mm:port.cabin_entry_mm.map((v,i)=>v-object.config.joint.axis[i]*(object.value-reference))};
+      attachAt(port,port.cabin_entry_mm);
       return status('accepted',{eye_mm:attachedEye()});
     }
     function select(levelId){
@@ -184,18 +187,25 @@
       return bounds?{min:bounds.min.map((v,i)=>v+(i===2?object.value-reference:0)),
                     max:bounds.max.map((v,i)=>v+(i===2?object.value-reference:0))}:null;
     }
-    function walkStep(from,to){
+    function walkPort(from,to,clearance=0){
       const bounds=walkingBounds(),open=usablePorts();
-      if(!bounds||!finite3(from)||!finite3(to)||!open.length)return status('no_walk_transition');
+      if(!bounds||!finite3(from)||!finite3(to)||!open.length)return null;
       const [lo,hi]=config.walking.opening_y_mm;
       const inHeight=to[2]>bounds.min[2]&&to[2]<bounds.max[2];
-      const interior=inHeight&&to.slice(0,2).every((v,i)=>v>=bounds.min[i]&&v<=bounds.max[i]);
-      if(!passenger&&interior){
-        const port=open.find(p=>to[1]>lo&&to[1]<hi&&(p.side==='outward'?from[0]<=bounds.min[0]:from[0]>=bounds.max[0]));
-        if(port)passenger={port_id:port.id,reference_eye_mm:to.map((v,i)=>v-(i===2?object.value-reference:0))};
-      }else if(passenger){
-        const port=open.find(p=>inHeight&&to[1]>lo&&to[1]<hi&&(p.side==='outward'?to[0]<p.plane_x_mm-p.wall_thickness_mm/2:to[0]>p.plane_x_mm+p.wall_thickness_mm/2));
-        if(port){passenger=null;return status('walked_out',{level_id:port.level_id,port_id:port.id});}
+      if(!inHeight||to[1]<=lo||to[1]>=hi)return null;
+      const interior=to.slice(0,2).every((v,i)=>v>=bounds.min[i]&&v<=bounds.max[i]);
+      if(!passenger&&interior)return open.find(p=>p.side==='outward'?from[0]<=bounds.min[0]:from[0]>=bounds.max[0])||null;
+      if(passenger)return open.find(p=>p.side==='outward'
+        ?to[0]<p.plane_x_mm-p.wall_thickness_mm/2-clearance
+        :to[0]>p.plane_x_mm+p.wall_thickness_mm/2+clearance)||null;
+      return null;
+    }
+    function walkStep(from,to,clearance=0){
+      if(!walkingBounds()||!finite3(from)||!finite3(to)||!usablePorts().length)return status('no_walk_transition');
+      const port=walkPort(from,to,clearance);
+      if(port){
+        if(passenger){passenger=null;return status('walked_out',{level_id:port.level_id,port_id:port.id});}
+        attachAt(port,to);
       }
       if(passenger){passenger.reference_eye_mm=to.map((v,i)=>v-(i===2?object.value-reference:0));return status('walking_aboard');}
       return status('no_walk_transition');
@@ -233,7 +243,8 @@
     function displayLevel(){
       const ids=Object.keys(object.config.states);return ids.reduce((best,id)=>Math.abs(object.config.states[id]-object.value)<Math.abs(object.config.states[best]-object.value)?id:best,ids[0]);
     }
-    return {nearby,call,board,select,exit,attachedEye,walkStep,walkingBarriers,doorwayOccupied,displayLevel,
+    return {nearby,call,board,select,exit,attachedEye,walkPort,walkStep,walkingBarriers,doorwayOccupied,displayLevel,
+      attachAt,detach:()=>{passenger=null;},
       get walkingAllowed(){return Boolean(config.walking&&usablePorts().length);},
       get boarded(){return Boolean(passenger);},get portId(){return passenger?.port_id||null;}};
   }

@@ -253,6 +253,8 @@ class BrowserRuntime:
         if self.lab3003_reservation_id is not None:
             self.state['lab3003_reservation_id'] = self.lab3003_reservation_id
             self.state['lab3003_reserved'] = self.engine.dispatcher.lab3003_reserved
+        else:
+            self.state.pop('visitor_lift', None)
         return _json(self.state)
 
     def boot(self, config_json, progress_callback=None):
@@ -323,8 +325,14 @@ class BrowserRuntime:
                 raise ValueError('A matching live laboratory reservation is required')
             # This is a synthetic browser observation, not a physical handover.
             self.engine.dispatcher.lab3003_reserved = False
+        elif action == 'visitor_lift':
+            if self.lab3003_reservation_id is None:
+                raise ValueError('Visitor lift commands require the live combined walkthrough')
+            result = self.engine.visitor_command(value)
+            self._capture()
+            return _json({**self.state, 'visitor_lift_result': result})
         else:
-            raise ValueError('Expected pause, resume or an identified pickup/delivery request')
+            raise ValueError('Unknown browser simulation command')
         return self._capture()
 
     def snapshot(self):

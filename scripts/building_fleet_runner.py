@@ -461,7 +461,8 @@ class WorldRunner:
             if not(interior['min'][0]+length/2+navigation.reserve<=x<=interior['max'][0]-length/2-navigation.reserve and
                    interior['min'][1]+width/2+navigation.reserve<=y<=interior['max'][1]-width/2-navigation.reserve):raise ValueError('Cabin slot lies outside native interior reserve')
         if len(lanes)==2 and abs(lanes[0]['pose_mm'][1]-lanes[1]['pose_mm'][1])-width<gap-1e-7:raise ValueError('Cabin lanes cannot meet own scan passing envelope')
-        self.lift=service_model.LiftService(lift_config,walk['door_duration']['value'],lanes)
+        self.lift=service_model.LiftService(lift_config,walk['door_duration']['value'],lanes,
+            navigation=navigation.mesh.manifest.get('navigation'))
         self.cabin_capacity_report={'geometric_maximum':len(service_model.cabin_lanes(interior,[length,width],navigation.reserve,source['lift']['maximum_capacity'])),
             'operating_capacity':len(lanes),'required_passing_gap_mm':gap,'basis':'source native interior, full physical envelope, perception and static reserves'}
         if hasattr(planner,'set_cabin_lanes'):planner.set_cabin_lanes(copy.deepcopy(lanes))
@@ -588,6 +589,11 @@ class WorldRunner:
     def lift_snapshot(self):
         value=self.lift.snapshot();value['open_sides']=sorted({p['side']for p in self.lift.ports.values()if p['level_id']==self.lift.level})if value['doors_open']else[]
         return value
+
+    def visitor_command(self, value):
+        if isinstance(value, dict) and value.get('operation') == 'board' and not self.door_line_clear():
+            return {'status': 'rejected_doorway_occupied'}
+        return self.lift.visitor_command(value)
 
     def lift_values(self):
         """Actual numeric source door/cabin FK, not a readiness Boolean."""
@@ -802,7 +808,7 @@ class WorldRunner:
         if departures and departures.keeps_corridor(identity,resource):
             return False  # The existing reserved handover has priority.
         lift=self.lift_snapshot()
-        if (lift['phase']!='idle' or self.lift.requests or not lift['doors_open']
+        if (lift['phase']!='idle' or self.lift.requests or getattr(self.lift,'visitor_pending',False) or not lift['doors_open']
                 or lift['level']!=row['level'] or lift['door_open_fraction']!=1.):
             return False
         grant=self.resources.own_waiting_grants(identity)['start']

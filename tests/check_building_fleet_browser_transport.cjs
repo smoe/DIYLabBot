@@ -70,6 +70,19 @@ const labAck=(id=1,session='own-live-world',reservation=reservationId)=>({type:'
  await assert.rejects(lab.client.reportLab3003Docked('foreign'),/matching live/);assert.equal(lab.sent.length,3);
  lab.client.dispose();await assert.rejects(lab.client.reportLab3003Docked(reservationId),/closed/);
  const standard=labClient(state());await assert.rejects(standard.client.reportLab3003Docked(reservationId),/matching live/);standard.client.dispose();
+ const visitorState={...labState(),visitor_lift:{state:'idle'}};
+ const visitor=labClient(visitorState);
+ const invalid=visitor.client.visitorLift('select',{level_id:'EG'});
+ await assert.rejects(invalid,/command fields/);
+ const pendingVisit=visitor.client.visitorLift('call',{port_id:'LiftPort_EG_outward'});
+ assert.deepEqual(visitor.sent.at(-1),{type:'command',id:1,command:{action:'visitor_lift',operation:'call',port_id:'LiftPort_EG_outward'}});
+ visitor.emit({type:'state',state:{...visitorState,visitor_lift:{state:'queued'}}});
+ visitor.emit({type:'command_ack',id:1,action:'visitor_lift',operation:'call',session_id:'own-live-world',result:{status:'accepted'}});
+ assert.deepEqual(await pendingVisit,{status:'accepted'});
+ assert.equal(visitor.client.state.visitor_lift.state,'queued');
+ const badVisit=assert.rejects(visitor.client.visitorLift('cancel',{eye_mm:[1,2,3]}),/acknowledgement/);
+ visitor.emit({type:'command_ack',id:2,action:'visitor_lift',operation:'exit',session_id:'own-live-world',result:{status:'accepted'}});
+ await badVisit;visitor.client.dispose();
  const stale=labClient(),old=stale.client.reportLab3003Docked(reservationId),oldRejected=assert.rejects(old,/different browser session/);
  stale.emit({type:'state',state:labState(true,'new-session','c'.repeat(32))});await oldRejected;stale.emit(labAck());assert.equal(stale.client.state.status,'ready');
  await assert.rejects(stale.client.reportLab3003Docked(reservationId),/matching live/);stale.client.dispose();
@@ -159,5 +172,17 @@ const labAck=(id=1,session='own-live-world',reservation=reservationId)=>({type:'
  const unconfirmed=await labController(labState(),false);await unconfirmed.send(1,{action:'lab3003_docked',reservation_id:reservationId});
  assert.equal(unconfirmed.messages.at(-1).type,'command_error');assert.match(unconfirmed.messages.at(-1).error,/did not confirm/);
  assert.equal(unconfirmed.messages.filter(message=>message.type==='command_ack').length,0);unconfirmed.controller.handle({type:'dispose'});
+ const visits=[],visitTimers=[];
+ const visitWorker=worker.createController({post:v=>visits.push(v),loadRuntime:async()=>({
+  initial:visitorState,command(){return {...visitorState,visitor_lift:{state:'queued'},visitor_lift_result:{status:'accepted'}};},
+  tick(){assert.fail('The paused visitor fixture must not tick');}
+ }),setTimer:fn=>{visitTimers.push(fn);return fn;},clearTimer:()=>{}});
+ visitWorker.handle({type:'boot',config});await flush();
+ visitWorker.handle({type:'command',id:1,command:{action:'visitor_lift',operation:'call',port_id:'LiftPort_EG_outward'}});
+ visitTimers.shift()();await flush();
+ assert.equal(visits.at(-2).state.visitor_lift.state,'queued');
+ assert(!('visitor_lift_result' in visits.at(-2).state));
+ assert.deepEqual(visits.at(-1),{type:'command_ack',id:1,action:'visitor_lift',operation:'call',session_id:'own-live-world',result:{status:'accepted'}});
+ visitWorker.handle({type:'dispose'});
  console.log('Passed independent live Worker boot, source pins, cached progress, serialized commands, idempotency, pause, no catch-up and visible failure checks.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

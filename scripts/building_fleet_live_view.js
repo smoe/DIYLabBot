@@ -254,7 +254,7 @@ async function mount(bridge,payload){
  const vehicleIdFromCamera=id=>id.slice('BF01.'.length,-'.Overview'.length);
  function followVehicle(id){
   require(vehicleIds.includes(id),'Unknown vehicle');
-  if(!follow)bridge.beginFollow();
+  if(!follow&&bridge.beginFollow()===false)return;
   follow=true;
   selected=id;
   q('vehicle').value=id;
@@ -305,7 +305,7 @@ async function mount(bridge,payload){
  }
  function paint(){
   if(!snapshot)return;
-  const observed=display();bridge.applyLift(observed.lift);const blocks=blockers();
+  const observed=display();bridge.observeLift?.(snapshot.lift);bridge.applyLift(observed.lift,true);const blocks=blockers();
   clockLabel();statusLabel(blocks);
   q('play').disabled=controlPending||!connected||Boolean(blocks.length);q('play').textContent=snapshot.paused?'Fortsetzen':'Pause';q('submit').disabled=!connected||!snapshot.targets.length;
   q('coverage').textContent='Gemeldete Zielbesuche: '+snapshot.coverage.filter(t=>t.visits>0).length+' / '+snapshot.targets.length;
@@ -370,7 +370,7 @@ async function mount(bridge,payload){
    const running=connected&&!snapshot.paused&&!blocks.length&&!document.hidden;
    playback.advance(now/1000,running);
    if(running&&playback.motion){
-    const observed=display();bridge.applyLift(observed.lift);positionLabels(observed);bridge.requestRender();
+    const observed=display();bridge.applyLift(observed.lift,true);positionLabels(observed);bridge.requestRender();
    }
    clockLabel();if(playback.underrun!==wasUnderrun||resyncCount!==playback.resyncCount)statusLabel(blocks);
   }

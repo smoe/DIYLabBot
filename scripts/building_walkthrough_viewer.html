@@ -324,8 +324,8 @@ __WALKTHROUGH_SEMINAR__</script>
       const result=robot.command(name,performance.now());dirty=true;updateRobotUI();requestRender();return result;
     }
     const elevatorConfig=data.elevator||null,elevatorObject=elevatorConfig?objectStates.get(elevatorConfig.object_id):null;
-    const liftDoors=elevatorConfig?WalkthroughInteraction.createLiftDoorCycle(elevatorConfig,objectStates,driveObject):null;
-    const elevator=elevatorConfig?WalkthroughInteraction.createLiftSession(elevatorConfig,elevatorObject,name=>command(elevatorConfig.object_id,name),liftDoors):null;
+    let liftDoors=elevatorConfig?WalkthroughInteraction.createLiftDoorCycle(elevatorConfig,objectStates,driveObject):null;
+    let elevator=elevatorConfig?WalkthroughInteraction.createLiftSession(elevatorConfig,elevatorObject,name=>command(elevatorConfig.object_id,name),liftDoors):null;
     const liftPanel=document.getElementById('walkthrough-lift'),liftLabel=document.getElementById('walkthrough-lift-label'),liftStatus=document.getElementById('walkthrough-lift-status');
     const liftFloors=document.getElementById('walkthrough-lift-floors'),liftActions=document.getElementById('walkthrough-lift-actions');
     const portById=new Map((elevatorConfig?.ports||[]).map(port=>[port.id,port])),triggerPorts=new Map();
@@ -348,30 +348,37 @@ __WALKTHROUGH_SEMINAR__</script>
     function syncLiftCamera(){
       const attached=elevator?.attachedEye();if(!attached)return;
       eye=attached.map(v=>v/1000);sceneId='building';
-      if(!elevatorObject.transition){selectedLevel=elevatorObject.state;levelSelect.value=selectedLevel;}
-      contextLabel.textContent='Building lift · '+(elevatorObject.transition?'travelling':elevatorObject.config.state_labels[elevatorObject.state]);
+      const travelling=Boolean(elevatorObject.transition||elevatorObject.state==='moving');
+      if(!travelling){selectedLevel=elevatorObject.state;levelSelect.value=selectedLevel;}
+      contextLabel.textContent='Building lift · '+(travelling?'travelling':elevatorObject.config.state_labels[elevatorObject.state]);
       locationLabel.textContent=elevatorObject.config.label;dirty=true;
     }
     function recordLift(result){
-      lastLiftCommand={...result,frame:frames};announcement.textContent=result.status==='accepted'?'Building lift: command accepted.':'Building lift: '+result.status;
+      lastLiftCommand={...result,frame:frames};announcement.textContent=result.reason||(result.status==='accepted'?'Building lift: command accepted.':'Building lift: '+result.status);
       liftUIKey=null;syncLiftCamera();updateLiftUI();requestRender();return result;
     }
     function updateLiftUI(){
       const boarded=Boolean(elevator?.boarded),nearby=elevator&&!isolated&&sceneId==='building'?elevator.nearby(eye.map(v=>v*1000),reach*1000):null;
-      const busy=Boolean(elevatorObject?.transition||liftDoors?.busy),key=JSON.stringify([boarded,nearby?.id,busy,liftDoors?.phase,elevatorObject?.state,elevatorObject?.targetState,lastLiftCommand?.status,elevator?.displayLevel()]);
-      for(const node of [...stopsNode.querySelectorAll('button'),document.getElementById('walkthrough-previous'),document.getElementById('walkthrough-next'),document.getElementById('walkthrough-return'),isolationButton])node.disabled=boarded;
-      levelSelect.disabled=boarded||sceneId!=='building';
+      const busy=Boolean(elevatorObject?.transition||liftDoors?.busy),locked=Boolean(boarded||liftDoors?.cameraLocked);
+      const canEnter=Boolean(nearby&&elevatorObject.state===nearby.level_id&&!busy&&(!liftDoors||liftDoors.canUsePort(nearby)));
+      const shownExits=elevatorConfig?.ports.filter(port=>port.active&&port.level_id===elevatorObject.state)||[];
+      const visitorStatus=liftDoors?.visitorStatus;
+      const canCancel=Boolean(liftDoors?.canCancel);
+      const key=JSON.stringify([boarded,nearby?.id,busy,canEnter,canCancel,visitorStatus,liftDoors?.phase,elevatorObject?.state,elevatorObject?.targetState,lastLiftCommand?.status,lastLiftCommand?.reason,elevator?.displayLevel()]);
+      for(const node of [...stopsNode.querySelectorAll('button'),document.getElementById('walkthrough-previous'),document.getElementById('walkthrough-next'),document.getElementById('walkthrough-return'),isolationButton])node.disabled=locked;
+      levelSelect.disabled=locked||sceneId!=='building';
       for(const node of document.querySelectorAll('[data-move]'))node.disabled=boarded&&(!elevator.walkingAllowed||['up','down'].includes(node.dataset.move));
-      liftPanel.hidden=!elevator||(!boarded&&!nearby);if(key===liftUIKey)return;liftUIKey=key;
+      liftPanel.hidden=!elevator||(!boarded&&!nearby&&!canCancel);if(key===liftUIKey)return;liftUIKey=key;
       liftFloors.replaceChildren();liftActions.replaceChildren();if(!elevator)return;
       liftLabel.textContent=elevatorObject.config.label;liftReadout.textContent=liftControls?.floor_labels[elevator.displayLevel()]||elevator.displayLevel();
       const label=elevatorObject.config.state_labels[elevatorObject.state]||elevatorObject.state;
       const phaseLabel={closing:'Türen schließen',opening:'Türen öffnen',travelling:'Fahrt'}[liftDoors?.phase];
-      liftStatus.textContent=(busy?(phaseLabel||'Fahrt')+' · '+(elevatorObject.config.state_labels[liftDoors?.destination||elevatorObject.targetState]||elevatorObject.targetState):label)+(lastLiftCommand?' · '+lastLiftCommand.status:'');
+      const baseStatus=busy?(phaseLabel||'Fahrt')+' · '+(elevatorObject.config.state_labels[liftDoors?.destination||elevatorObject.targetState]||elevatorObject.targetState):label;
+      liftStatus.textContent=(visitorStatus||baseStatus)+(lastLiftCommand?(lastLiftCommand.reason?' · '+lastLiftCommand.reason:' · '+lastLiftCommand.status):'');
       function button(parent,text,action,attrs={}){const node=document.createElement('button');node.type='button';node.className='quiet-button';node.textContent=text;for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);node.addEventListener('click',action);parent.append(node);return node;}
       if(boarded){
         for(const level of levels.filter(level=>elevatorConfig.ports.some(p=>p.active&&p.level_id===level.id)))button(liftFloors,liftControls?.floor_labels[level.id]||level.label||level.id,()=>recordLift(elevator.select(level.id)),{'data-lift-floor':level.id,'aria-label':'Travel to '+(level.label||level.id),'aria-pressed':String(elevatorObject.targetState===level.id)});
-        for(const port of elevatorConfig.ports.filter(port=>port.active&&port.level_id===elevatorObject.state))button(liftActions,'Exit · '+port.side,()=>{
+        for(const port of shownExits)button(liftActions,'Exit · '+port.side,()=>{
           const result=elevator.exit(port.side);if(result.status==='accepted'){eye=result.eye_mm.map(v=>v/1000);selectedLevel=result.level_id;levelSelect.value=selectedLevel;root.dataset.freeCamera='true';clearInputKeys();}
           recordLift(result);
         },{'data-lift-exit':port.side});
@@ -380,8 +387,9 @@ __WALKTHROUGH_SEMINAR__</script>
         const enter=button(liftActions,'Enter lift',()=>{
           const result=elevator.board(nearby.id,eye.map(v=>v*1000),reach*1000);if(result.status==='accepted'){clearInputKeys();isolated=false;isolationButton.setAttribute('aria-pressed','false');}
           recordLift(result);
-        },{'data-lift-enter':nearby.id});enter.disabled=busy||elevatorObject.state!==nearby.level_id;
+        },{'data-lift-enter':nearby.id});enter.disabled=!canEnter;
       }
+      if(canCancel)button(liftActions,'Aufzugruf zurücknehmen',()=>recordLift(liftDoors.cancel()),{'data-lift-cancel':'true'});
     }
     function advanceObjects(now){
       let active=false;
@@ -911,7 +919,7 @@ __WALKTHROUGH_SEMINAR__</script>
     function move(seconds){
       const strafe=held('strafe'),turn=(held('turnLeft')?1:0)-(held('turnRight')?1:0);
       if(turn&&!strafe&&seconds>0){yaw+=turn*Math.PI/2*seconds;root.dataset.freeCamera='true';dirty=true;}
-      if(elevator?.boarded&&!elevator.walkingAllowed)return;
+      if(liftDoors?.cameraMotionLocked||(elevator?.boarded&&!elevator.walkingAllowed))return;
       let f=(held('forward')?1:0)-(held('back')?1:0),
         r=(held('right')||strafe&&held('turnRight')?1:0)-(held('left')||strafe&&held('turnLeft')?1:0),
         z=elevator?.boarded?0:(held('up')?1:0)-(held('down')?1:0);
@@ -971,7 +979,7 @@ __WALKTHROUGH_SEMINAR__</script>
     }
     function setStop(id){
       selectedRobot=null;updateRobotUI();
-      if(elevator?.boarded)return {status:'rejected_aboard'};
+      if(elevator?.boarded||liftDoors?.cameraLocked)return {status:'rejected_aboard'};
       if(lap)lapFollow.checked=false;
       if(id!=='lab'){
         isolated=false;
@@ -994,10 +1002,10 @@ __WALKTHROUGH_SEMINAR__</script>
     prepareScene(initialView.scene);
     await loadingStep(3, 'Drawing the first view…');
     stops.forEach((stop,index)=>{const button=document.createElement('button');button.type='button';button.className='place';button.dataset.stop=stop.id;button.setAttribute('aria-pressed','false');const number=document.createElement('span');number.className='ordinal';number.textContent=String(index+1).padStart(2,'0');button.append(number,document.createTextNode(stop.label));button.addEventListener('click',()=>setStop(stop.id));stopsNode.append(button);});
-    isolationButton.addEventListener('click',()=>{if(elevator?.boarded)return recordLift({status:'rejected_aboard'});const next=!isolated;if(next)setStop('lab');isolated=next;isolationButton.setAttribute('aria-pressed',String(isolated));requestRender();});
+    isolationButton.addEventListener('click',()=>{if(elevator?.boarded||liftDoors?.cameraLocked)return recordLift({status:'rejected_aboard'});const next=!isolated;if(next)setStop('lab');isolated=next;isolationButton.setAttribute('aria-pressed',String(isolated));requestRender();});
     for(const level of levels){const option=document.createElement('option');option.value=level.id;option.textContent=level.label||level.id;levelSelect.append(option);}
     levelSelect.hidden=!levels.length;
-    levelSelect.addEventListener('change',()=>{if(elevator?.boarded){levelSelect.value=selectedLevel;recordLift({status:'rejected_aboard'});return;}const level=levels.find(l=>l.id===levelSelect.value);if(sceneId!=='building'||!level||!Number.isFinite(level.z_mm))return;selectedLevel=level.id;eye[2]=level.z_mm/1000+eyeHeight;locationLabel.textContent='Free camera · '+(level.label||level.id);contextLabel.textContent='Building · concept geometry';announcement.textContent=locationLabel.textContent;root.dataset.freeCamera='true';requestRender();});
+    levelSelect.addEventListener('change',()=>{if(elevator?.boarded||liftDoors?.cameraLocked){levelSelect.value=selectedLevel;recordLift({status:'rejected_aboard'});return;}const level=levels.find(l=>l.id===levelSelect.value);if(sceneId!=='building'||!level||!Number.isFinite(level.z_mm))return;selectedLevel=level.id;eye[2]=level.z_mm/1000+eyeHeight;locationLabel.textContent='Free camera · '+(level.label||level.id);contextLabel.textContent='Building · concept geometry';announcement.textContent=locationLabel.textContent;root.dataset.freeCamera='true';requestRender();});
     document.getElementById('walkthrough-previous').addEventListener('click',()=>{const current=stops.findIndex(s=>s.id===stopId);setStop(stops[(current+stops.length-1)%stops.length].id);});
     document.getElementById('walkthrough-next').addEventListener('click',()=>{const current=stops.findIndex(s=>s.id===stopId);setStop(stops[(current+1)%stops.length].id);});
     document.getElementById('walkthrough-return').addEventListener('click',()=>setStop(stopId));

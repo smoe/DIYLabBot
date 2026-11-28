@@ -412,11 +412,17 @@ export function createController({post,loadRuntime=loadPythonRuntime,makePlanner
   try{
    while(prepared.length)runtime.completeJob(prepared.shift());
    while(commands.length){const row=commands.shift();try{
-    const laboratory=row.command.action==='lab3003_docked',before=state;
+    const laboratory=row.command.action==='lab3003_docked',visitor=row.command.action==='visitor_lift',before=state;
     if(laboratory)require(Object.keys(row.command).sort().join(',')==='action,reservation_id'&&typeof row.command.reservation_id==='string'&&row.command.reservation_id.length>0&&row.command.reservation_id===before.lab3003_reservation_id&&typeof before.lab3003_reserved==='boolean','A matching live laboratory reservation is required');
+    if(visitor)require(before.visitor_lift&&['call','board','select','exit','cancel'].includes(row.command.operation),'Visitor lift commands require the live combined walkthrough');
     const next=await runtime.command(row.command);
     if(laboratory){const confirmed=parseState(next);require(confirmed.session_id===before.session_id&&confirmed.lab3003_reservation_id===row.command.reservation_id&&confirmed.lab3003_reserved===false,'The engine did not confirm the laboratory release');}
-    emitState(next);
+    if(visitor){
+     const {visitor_lift_result:result,...snapshot}=parseState(next);
+     require(snapshot.session_id===before.session_id&&snapshot.visitor_lift&&typeof result?.status==='string','The engine did not acknowledge the visitor command');
+     emitState(snapshot);
+     post({type:'command_ack',id:row.id,action:'visitor_lift',operation:row.command.operation,session_id:state.session_id,result});
+    }else emitState(next);
     if(laboratory)post({type:'command_ack',id:row.id,action:'lab3003_docked',reservation_id:state.lab3003_reservation_id,session_id:state.session_id,lab3003_reserved:false});
     if(state.paused){lastCycleEnd=null;nextTickDeadline=null;}
    }catch(error){post({type:'command_error',id:row.id,request_id:row.command.request_id,error:String(error?.message??error)});}}
@@ -451,7 +457,7 @@ export function createController({post,loadRuntime=loadPythonRuntime,makePlanner
    }).catch(fail);
   }else if(message?.type==='command'){
    const action=message.command?.action;
-   if(!['pause','resume','request_job','lab3003_docked'].includes(action)){post({type:'command_error',id:message.id,error:'Unknown simulation command'});return;}
+   if(!['pause','resume','request_job','lab3003_docked','visitor_lift'].includes(action)){post({type:'command_error',id:message.id,error:'Unknown simulation command'});return;}
    if(commands.length>=100){post({type:'command_error',id:message.id,request_id:message.command?.request_id,error:'Browser command queue is full'});return;}
    commands.push({id:message.id,command:message.command});schedule(0);
   }else if(message?.type==='dispose'){disposed=true;if(timer!==null)clearTimer(timer);planner?.dispose();runtime?.dispose?.();}

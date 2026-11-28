@@ -32,7 +32,8 @@ class FakeEngine:
     def snapshot(self):
         return {'format': 'solidcraftbot.building-fleet-live-snapshot/1',
                 'session_id': 'fresh-fixture', 'model_time_s': self.now,
-                'paused': self.paused, 'states': [], 'camera_frames': []}
+                'paused': self.paused, 'states': [], 'camera_frames': [],
+                'visitor_lift': {'state': 'idle'}}
 
     def set_paused(self, value):
         self.calls.append(('pause', value))
@@ -40,6 +41,10 @@ class FakeEngine:
 
     def request_job(self, pickup, delivery, request_id):
         self.calls.append(('job', copy.deepcopy(pickup), copy.deepcopy(delivery), request_id))
+
+    def visitor_command(self, value):
+        self.calls.append(('visitor_lift', value))
+        return {'status': 'rejected_not_ready'}
 
 
 class BrowserLifecycleTests(unittest.TestCase):
@@ -129,6 +134,21 @@ class BrowserLifecycleTests(unittest.TestCase):
             self.assertFalse(observed['lab3003_reserved'])
             self.assertEqual(observed['lab3003_reservation_id'], identity)
         self.assertEqual(engine.calls, [])
+
+    def test_visitor_command_requires_combined_session_and_keeps_result_out_of_future_snapshots(self):
+        command = {'action': 'visitor_lift', 'operation': 'call', 'port_id': 'LiftPort_EG_inward'}
+        ordinary, engine = self.ready()
+        self.assertNotIn('visitor_lift', json.loads(ordinary.snapshot()))
+        with self.assertRaisesRegex(ValueError, 'live combined'):
+            ordinary.command(json.dumps(command))
+        self.assertEqual(engine.calls, [])
+
+        combined, engine = self.ready(laboratory=True)
+        answer = json.loads(combined.command(json.dumps(command)))
+        self.assertEqual(answer['visitor_lift'], {'state': 'idle'})
+        self.assertEqual(answer['visitor_lift_result'], {'status': 'rejected_not_ready'})
+        self.assertEqual(engine.calls, [('visitor_lift', command)])
+        self.assertNotIn('visitor_lift_result', json.loads(combined.snapshot()))
 
     def test_failed_runtime_does_not_accept_docking_observation(self):
         runtime, engine = self.ready(laboratory=True)

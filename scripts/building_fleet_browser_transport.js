@@ -4,6 +4,7 @@
 const SNAPSHOT='solidcraftbot.building-fleet-live-snapshot/1';
 const clone=value=>JSON.parse(JSON.stringify(value));
 const REQUEST_ID=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/;
+const VISITOR_FIELDS=Object.freeze({call:'port_id',board:'eye_mm,port_id',select:'eye_mm,level_id',exit:'eye_mm,port_id',cancel:'eye_mm'});
 function require(ok,message){if(!ok)throw Error(message);}
 const progressFields=['phase','vehicle_id','done','total','routes','received_bytes','total_bytes','verified_files','total_files'];
 const startupLabels={
@@ -55,6 +56,9 @@ function create(config,options={}){
  }
  const fatal=error=>{state={...state,status:'error',error:String(error||'Browser simulation stopped')};rejectConfirmations(Error(state.error));settleReady();notifyStartup();};
  const send=command=>{require(!disposed,'This browser simulation has been closed');require(state.status!=='error','The browser simulation stopped; reload to start a new session');worker.postMessage({type:'command',id:++commandCount,command});return commandCount;};
+ function confirm(command,details){
+  return new Promise((resolve,reject)=>{const id=commandCount+1;confirmations.set(id,{resolve,reject,session_id:state.session_id,...details});try{send(command);}catch(error){confirmations.delete(id);reject(error);}});
+ }
  worker.onmessage=event=>{
   const message=event.data;
   if(disposed||state.status==='error'||!message||typeof message!=='object')return;
@@ -62,7 +66,7 @@ function create(config,options={}){
    const next=message.state;
    if(next?.format!==SNAPSHOT||typeof next.session_id!=='string'||!Number.isFinite(next.model_time_s)){fatal('Invalid executed simulation state');return;}
    if(state.format===SNAPSHOT&&state.session_id===next.session_id&&next.model_time_s<state.model_time_s){fatal('Simulation clock moved backwards');return;}
-   for(const [id,pending]of confirmations)if(next.session_id!==pending.session_id||next.lab3003_reservation_id!==pending.reservation_id){confirmations.delete(id);pending.reject(Error('The laboratory reservation belongs to a different browser session'));}
+   for(const [id,pending]of confirmations)if(next.session_id!==pending.session_id||pending.reservation_id!==undefined&&next.lab3003_reservation_id!==pending.reservation_id){confirmations.delete(id);pending.reject(Error('The command belongs to a different browser session'));}
    state={...clone(next),status:'ready',command_errors:state.command_errors??[]};
    settleReady();if(startupListeners.size)notifyStartup();
   }else if(message.type==='progress'){
@@ -75,6 +79,11 @@ function create(config,options={}){
    }else state={...state,...progress};
   }else if(message.type==='command_ack'){
    const pending=confirmations.get(message.id);if(!pending)return;
+   if(pending.operation){
+    if(Object.keys(message).sort().join(',')!=='action,id,operation,result,session_id,type'||message.action!=='visitor_lift'||message.operation!==pending.operation||message.session_id!==pending.session_id||state.session_id!==pending.session_id||!state.visitor_lift||typeof message.result?.status!=='string'){fatal('Invalid visitor lift acknowledgement');return;}
+    confirmations.delete(message.id);
+    pending.resolve(clone(message.result));return;
+   }
    if(Object.keys(message).sort().join(',')!=='action,id,lab3003_reserved,reservation_id,session_id,type'||message.action!=='lab3003_docked'||message.reservation_id!==pending.reservation_id||message.session_id!==pending.session_id||message.lab3003_reserved!==false||state.session_id!==pending.session_id||state.lab3003_reservation_id!==pending.reservation_id||state.lab3003_reserved!==false){fatal('Invalid laboratory reservation acknowledgement');return;}
    confirmations.delete(message.id);
    pending.resolve({status:'confirmed',action:message.action,reservation_id:message.reservation_id,session_id:message.session_id,lab3003_reserved:false});
@@ -116,9 +125,20 @@ function create(config,options={}){
   reportLab3003Docked(reservationId){
    try{require(!disposed,'This browser simulation has been closed');require(state.status==='ready'&&typeof reservationId==='string'&&REQUEST_ID.test(reservationId)&&state.lab3003_reservation_id===reservationId&&typeof state.lab3003_reserved==='boolean','A matching live laboratory reservation is required');require(confirmations.size<100,'The laboratory confirmation queue is full');}
    catch(error){return Promise.reject(error);}
-   return new Promise((resolve,reject)=>{const id=commandCount+1;confirmations.set(id,{resolve,reject,reservation_id:reservationId,session_id:state.session_id});try{send({action:'lab3003_docked',reservation_id:reservationId});}catch(error){confirmations.delete(id);reject(error);}});
+   return confirm({action:'lab3003_docked',reservation_id:reservationId},{reservation_id:reservationId});
+  },
+  async visitorLift(operation,fields={}){
+   require(!disposed,'This browser simulation has been closed');
+   require(state.status==='ready'&&state.visitor_lift,'Visitor lift commands require the live combined walkthrough');
+   require(Object.hasOwn(VISITOR_FIELDS,operation)&&fields&&Object.keys(fields).sort().join(',')===VISITOR_FIELDS[operation],'Invalid visitor lift command fields');
+   if(Object.hasOwn(fields,'port_id'))require(typeof fields.port_id==='string'&&REQUEST_ID.test(fields.port_id),'A source lift port is required');
+   if(Object.hasOwn(fields,'level_id'))require(typeof fields.level_id==='string'&&REQUEST_ID.test(fields.level_id),'A source lift floor is required');
+   if(Object.hasOwn(fields,'eye_mm'))require(Array.isArray(fields.eye_mm)&&fields.eye_mm.length===3&&[...fields.eye_mm].every(Number.isFinite),'A finite visitor camera position is required');
+   require(confirmations.size<100,'The command confirmation queue is full');
+   return confirm({action:'visitor_lift',operation,...clone(fields)},{operation});
   },
   dispose(){if(disposed)return;disposed=true;rejectConfirmations(Error('This browser simulation has been closed'));startupListeners.clear();worker.terminate();},
+  get visitorLiftState(){return state.status==='ready'&&state.visitor_lift?clone(state.visitor_lift):null;},
   get state(){return clone(state);}
  });
 }

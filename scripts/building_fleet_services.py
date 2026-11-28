@@ -288,7 +288,7 @@ class LiftService:
     ``tick`` consumes an explicitly supplied synthetic light-curtain observation.
     A batch can stop only at destinations allocated to its parked passengers.
     """
-    def __init__(self, elevator, door_duration_s, lanes, initial_level=None):
+    def __init__(self, elevator, door_duration_s, lanes, initial_level=None, *, navigation=None):
         self.speed = finite(elevator['speed_mm_s']); self.door_duration = finite(door_duration_s)
         if self.speed <= 0 or self.door_duration <= 0 or not lanes or len(lanes) > 2:
             raise ValueError('Positive source lift timing and proven cabin lanes required')
@@ -310,6 +310,142 @@ class LiftService:
         self.doors_open = True; self.queue = []; self.requests = {}; self.batch = []
         self.events = []; self.schedule = []; self.trips = 0; self.occupied_trips = 0
         self.wait_times = []; self.maximum_occupancy = 0; self.total_trip_capacity = 0; self.total_trip_occupancy = 0
+        self._visitor = None
+        self._visitor_walking = copy.deepcopy(elevator.get('walking'))
+        self._visitor_radius = None
+        if self._visitor_walking and navigation is not None:
+            self._visitor_radius = finite(navigation['camera_radius_mm']) + finite(navigation['contact_margin_mm'])
+
+    @property
+    def visitor_pending(self):
+        return self._visitor is not None
+
+    @property
+    def _visitor_owns_cabin(self):
+        return self._visitor is not None and self._visitor['state'] != 'queued'
+
+    def visitor_snapshot(self):
+        request = self._visitor
+        if request is None:
+            return {'state': 'idle', 'port_id': None, 'level_id': None}
+        port = self.ports[request['port_id']]
+        state = request['state']
+        return {'state': state, 'port_id': port['id'],
+                'level_id': self.level if state in ('aboard', 'riding') else port['level_id'],
+                'destination_level_id': request.get('destination_level_id')}
+
+    def _visitor_inside(self, eye):
+        bounds = self._visitor_walking['cabin_interior_bounds_mm']
+        shift = self.z - self.reference_z
+        x, y, z = eye
+        radius = self._visitor_radius
+        return (bounds['min'][0] <= x <= bounds['max'][0] and bounds['min'][1] <= y <= bounds['max'][1]
+                and bounds['min'][2] + shift + radius <= z <= bounds['max'][2] + shift - radius)
+
+    def _visitor_at_opening(self, eye, port):
+        radius = self._visitor_radius
+        lo, hi = self._visitor_walking['opening_y_mm']
+        _, y, z = eye
+        return (lo - radius <= y <= hi + radius and
+                port['z_mm'] - radius <= z <= port['z_mm'] + port['height_mm'] + radius)
+
+    def _visitor_clear_of_port(self, eye, port):
+        direction = -1 if port['side'] == 'outward' else 1
+        return (direction * (eye[0] - port['plane_x_mm']) >=
+                port['wall_thickness_mm'] / 2 + self._visitor_radius)
+
+    def _visitor_in_threshold(self, eye):
+        bounds = self._visitor_walking['cabin_interior_bounds_mm']
+        radius = self._visitor_radius
+        for port in self.ports.values():
+            if port['level_id'] != self.level or not self._visitor_at_opening(eye, port):
+                continue
+            cabin_edge = (eye[0] <= bounds['min'][0] + radius if port['side'] == 'outward'
+                          else eye[0] >= bounds['max'][0] - radius)
+            if cabin_edge and not self._visitor_clear_of_port(eye, port):
+                return True
+        return False
+
+    def visitor_command(self, value):
+        """Take a visitor request or a source-framed synthetic camera observation."""
+        def result(status):
+            return {'status': status}
+
+        fields = {'call': {'port_id'}, 'board': {'port_id', 'eye_mm'}, 'select': {'level_id', 'eye_mm'},
+                  'exit': {'port_id', 'eye_mm'}, 'cancel': {'eye_mm'}}
+        operation = value.get('operation') if isinstance(value, dict) else None
+        if (not isinstance(operation, str) or operation not in fields
+                or value.get('action') != 'visitor_lift' or set(value) != fields[operation] | {'action', 'operation'}):
+            return result('rejected_invalid_command')
+        if self._visitor_radius is None:
+            return result('rejected_unavailable')
+        eye = value.get('eye_mm')
+        if 'eye_mm' in fields[operation] and (not isinstance(eye, list) or len(eye) != 3 or
+                any(type(coordinate) not in (float, int) or not math.isfinite(coordinate) for coordinate in eye)):
+            return result('rejected_invalid_position')
+        port_id = value.get('port_id')
+        port = self.ports.get(port_id) if isinstance(port_id, str) else None
+        if 'port_id' in fields[operation] and port is None:
+            return result('rejected_inactive_port')
+
+        request = self._visitor
+        state = request['state'] if request else 'idle'
+        if operation == 'call':
+            if request:
+                return result('accepted' if state in ('queued', 'calling', 'ready')
+                              and port_id == request['port_id'] and not request.get('cancel_pending')
+                              else 'rejected_busy')
+            self._visitor = {'state': 'queued', 'port_id': port_id, 'older_requests': len(self.queue)}
+            return result('accepted')
+
+        if operation == 'cancel':
+            if state not in ('queued', 'calling', 'ready'):
+                return result('rejected_not_ready')
+            if self._visitor_inside(eye) or self._visitor_in_threshold(eye):
+                return result('rejected_doorway_occupied')
+            if state == 'calling':
+                # Once a pickup movement has started, settle it at the actual
+                # floor before handing ownership back to the fleet.
+                request['cancel_pending'] = True
+            else:
+                self._clear_visitor()
+            return result('accepted')
+
+        if self.phase not in ('boarding', 'alighting') or not self.doors_open or self.batch:
+            return result('rejected_not_ready')
+        if operation == 'board':
+            if state != 'ready' or port_id != request['port_id'] or port['level_id'] != self.level:
+                return result('rejected_not_ready')
+            if not self._visitor_inside(eye) or not self._visitor_at_opening(eye, port):
+                return result('rejected_invalid_position')
+            request['state'] = 'aboard'
+            return result('accepted')
+        if state != 'aboard':
+            return result('rejected_not_aboard')
+        if operation == 'select':
+            level = value['level_id']
+            if not isinstance(level, str) or level not in self.level_z:
+                return result('rejected_inactive_level')
+            if not self._visitor_inside(eye):
+                return result('rejected_invalid_position')
+            if self._visitor_in_threshold(eye):
+                return result('rejected_doorway_occupied')
+            if level != self.level:
+                request.update(state='riding', destination_level_id=level)
+                self._phase('closing_passengers')
+            return result('accepted')
+
+        if port['level_id'] != self.level or not self._visitor_at_opening(eye, port):
+            return result('rejected_invalid_position')
+        if self._visitor_inside(eye) or not self._visitor_clear_of_port(eye, port):
+            return result('rejected_doorway_occupied')
+        self._clear_visitor()
+        return result('accepted')
+
+    def _clear_visitor(self):
+        if self._visitor_owns_cabin:
+            self._phase('idle')
+        self._visitor = None
 
     def _port(self, level, side=None):
         candidates = [p for p in self.ports.values() if p['level_id'] == level and (side is None or p['side'] == side)]
@@ -369,25 +505,45 @@ class LiftService:
         self.transition = {'start_s':self.now, 'end_s':self.now+duration,
             'from_z_mm':z0, 'to_z_mm':z1, 'to_level':target, 'purpose':purpose}
         self.schedule.append({'kind':'travel', **self.transition})
-        self.trips += 1; boarded = sum(self.requests[v]['parked'] and not self.requests[v]['exited'] for v in self.batch)
-        self.occupied_trips += bool(boarded); self.total_trip_capacity += len(self.lanes); self.total_trip_occupancy += boarded
+        if not self._visitor_owns_cabin:
+            self.trips += 1
+            boarded = sum(self.requests[v]['parked'] and not self.requests[v]['exited'] for v in self.batch)
+            self.occupied_trips += bool(boarded)
+            self.total_trip_capacity += len(self.lanes)
+            self.total_trip_occupancy += boarded
         for vehicle in self.batch:
             if self.requests[vehicle]['parked'] and not self.requests[vehicle]['exited']:
                 self._event(vehicle, 'lift_departed', destination_level=target)
         self._phase('travelling')
 
     def _begin_batch(self):
-        if not self.queue:
+        queue = self.queue
+        if self._visitor is not None:
+            queue = queue[:self._visitor['older_requests']]
+            if not queue:
+                port = self.ports[self._visitor['port_id']]
+                self._visitor['state'] = 'calling'
+                if self.level != port['level_id']:
+                    self._phase('closing_pickup')
+                elif not self.doors_open:
+                    self._phase('opening_pickup')
+                else:
+                    self._visitor['state'] = 'ready'
+                    self._phase('boarding')
+                return
+        if not queue:
             return
-        first = self.requests[self.queue[0]]; start = self.ports[first['start_port']]
+        first = self.requests[queue[0]]; start = self.ports[first['start_port']]
         direction = math.copysign(1, self.level_z[self.ports[first['end_port']]['level_id']]-start['z_mm'])
         chosen = []
-        for vehicle in self.queue:
+        for vehicle in queue:
             r = self.requests[vehicle]; target = self.ports[r['end_port']]
             if r['start_port'] == first['start_port'] and direction*(target['z_mm']-start['z_mm']) > 0:
                 chosen.append(vehicle)
                 if len(chosen) == len(self.lanes): break
         self.batch = chosen
+        if self._visitor is not None:
+            self._visitor['older_requests'] -= len(chosen)
         for index, vehicle in enumerate(chosen):
             self.queue.remove(vehicle); self.requests[vehicle]['slot'] = index
             self._event(vehicle, 'lift_slot_assigned', slot=index, start_port=first['start_port'])
@@ -412,7 +568,11 @@ class LiftService:
                 self.doors_open = False
                 self.schedule.append({'kind':'doors', 'start_s':self.phase_started, 'end_s':round(self.phase_started+self.door_duration,9), 'level':self.level, 'target':'closed'})
                 if self.phase == 'closing_pickup':
-                    target = self.ports[self.requests[self.batch[0]]['start_port']]['level_id']; purpose = 'pickup'
+                    port_id = (self._visitor['port_id'] if self._visitor_owns_cabin
+                               else self.requests[self.batch[0]]['start_port'])
+                    target = self.ports[port_id]['level_id']; purpose = 'pickup'
+                elif self._visitor_owns_cabin:
+                    target = self._visitor['destination_level_id']; purpose = 'passengers'
                 else:
                     destinations = {self.ports[self.requests[v]['end_port']]['level_id'] for v in self.batch if not self.requests[v]['exited']}
                     target = min(destinations, key=lambda level:abs(self.level_z[level]-self.z)); purpose = 'passengers'
@@ -425,7 +585,13 @@ class LiftService:
         elif self.phase.startswith('opening') and now-self.phase_started >= self.door_duration-1e-9:
             self.doors_open = True
             self.schedule.append({'kind':'doors', 'start_s':self.phase_started, 'end_s':round(self.phase_started+self.door_duration,9), 'level':self.level, 'target':'open'})
-            self._phase('boarding' if self.phase == 'opening_pickup' else 'alighting')
+            pickup = self.phase == 'opening_pickup'
+            self._phase('boarding' if pickup else 'alighting')
+            if self._visitor_owns_cabin:
+                if self._visitor.get('cancel_pending'):
+                    self._clear_visitor()
+                else:
+                    self._visitor['state'] = 'ready' if pickup else 'aboard'
 
     def board(self, vehicle, own_scan_clear):
         r = self.requests.get(vehicle)
