@@ -43,6 +43,9 @@ def load_profile(path=PROFILE):
     if 'ground_depot_passing_opening' in value:
         from building_fleet_sight_roads import depot_passing_opening
         expected['ground_depot_passing_opening'] = depot_passing_opening(value)
+    if 'booked_landing_observers' in value:
+        from building_fleet_patrol import booked_landing_observers
+        expected['booked_landing_observers'] = booked_landing_observers(value)
     if 'ground_room_circulation' in value:
         from building_fleet_sight_roads import room_circulation
         expected['ground_room_circulation'] = room_circulation(value)

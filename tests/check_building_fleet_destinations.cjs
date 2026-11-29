@@ -6,9 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-function watchFleet() {
+function watchFleet(observationPolicy) {
     const visits = window.__fleetVisitEvidence = {
-        session: null, start: null, time: 0, states: [], events: [], failure: null,
+        session: null, start: null, time: 0, states: [], events: [], landingUses: {}, failure: null,
     };
     const seen = new Set();
     const Original = window.Worker;
@@ -29,6 +29,23 @@ function watchFleet() {
                     s.traffic_policy !== 'local_sight') visits.failure = 'Unexpected session or execution source';
                 visits.time = s.model_time_s;
                 visits.clearance = s.interval_clearance;
+                for (const v of s.states) {
+                    const o = v.own_landing_observation;
+                    if (!o) continue;
+                    const age = o.confirmed_s - o.captured_s;
+                    if (!observationPolicy.owners.includes(v.id) || o.state !== 'closed' ||
+                        ![o.captured_s, o.confirmed_s, o.valid_until_s].every(Number.isFinite) ||
+                        !Number.isInteger(o.matched_returns) || o.matched_returns < 1 ||
+                        age < observationPolicy.latency - 1e-8 || age > observationPolicy.maxAge + 1e-8 ||
+                        Math.abs(o.valid_until_s - o.captured_s - observationPolicy.maxAge) > 1e-8 ||
+                        o.confirmed_s > s.model_time_s + 1e-8) {
+                        visits.failure = 'Unscoped or stale closed-landing observation';
+                    }
+                    const key = JSON.stringify([v.id, o.mission_id, o.booking_id, o.port_id, o.slot]);
+                    const use = visits.landingUses[key] ??= {vehicle:v.id, first:o, snapshots:0};
+                    if (use.last?.confirmed_s !== o.confirmed_s) use.snapshots++;
+                    use.last = o;
+                }
                 const preparation = s.background_preparation;
                 visits.preparation = preparation && {pending:preparation.pending,
                     requests:preparation.requests, failures:preparation.failures};
@@ -75,6 +92,8 @@ async function run() {
     const limit = Number(seconds);
     assert(Number.isFinite(limit) && limit > 0 && !fs.existsSync(out), 'Supply a deadline and a fresh report path');
     const source = fs.readFileSync(path.join(__dirname, '../model/building-fleet-demo.shared.json'));
+    const profileBytes = fs.readFileSync(path.join(__dirname, '../model/building-fleet-patrol.shared.json'));
+    const profile = JSON.parse(profileBytes);
     const modelHash = createHash('sha256').update(source).digest('hex');
     const ids = Array.from({length:6}, (_,i) => 'BF0' + (i+1));
     const report = {url, passed:false, depot:JSON.parse(source).depot, vehicles:ids,
@@ -92,8 +111,10 @@ async function run() {
         const manifest = JSON.parse(manifestBytes);
         const expectedPins = Object.fromEntries(Object.entries(manifest.files).map(([name, entry]) => [name, entry.sha256]));
         assert.equal(expectedPins['model/building-fleet-demo.shared.json'], modelHash);
+        assert.equal(expectedPins['model/building-fleet-patrol.shared.json'], createHash('sha256').update(profileBytes).digest('hex'));
         report.runtime_manifest_sha256 = createHash('sha256').update(manifestBytes).digest('hex');
-        await page.addInitScript(watchFleet);
+        await page.addInitScript(watchFleet, {owners:profile.booked_landing_observers,
+            latency:profile.timing.scan_latency_ms/1000, maxAge:profile.timing.maximum_scan_age_ms/1000});
         await page.route(url, async route => {
             const original = await route.fetch();
             const bytes = await original.body();
@@ -117,6 +138,7 @@ async function run() {
                 report.lift = evidence.lift;
                 report.latest = evidence.states;
                 report.events = evidence.events;
+                report.landing_observations = Object.values(evidence.landingUses);
                 report.targets = destinations(evidence.events, report.depot, ids);
                 if (Date.now() > nextLog) {
                     console.log(JSON.stringify({model_s:report.model_s, states:report.latest, targets:report.targets,
@@ -141,6 +163,10 @@ async function run() {
         assert(presentation.pins_match, 'Worker must run the exact pinned package');
         assert.deepEqual(errors, []);
         assert(ids.every(id => report.targets?.[id]?.reached_s != null), 'Missing confirmed destination visits');
+        assert(report.landing_observations.some(use => use.vehicle === 'BF02' &&
+            use.first.mission_id === report.targets.BF02.mission_id && use.first.port_id === 'LiftPort_EG_inward' &&
+            use.first.slot === 1 && use.first.booking_id && use.snapshots > 0),
+        'BF02 must use a fresh observation of its booked landing on its original trip');
         const clearance = report.interval_clearance;
         assert.equal(clearance?.required_mm, 85, 'Existing body clearance must apply throughout the session');
         assert(clearance.intervals >= Math.ceil(report.model_s / .4 - 1e-8));

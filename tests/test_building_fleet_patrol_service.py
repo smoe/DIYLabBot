@@ -31,9 +31,11 @@ class PatrolServiceTests(unittest.TestCase):
         self.assertEqual(value['patrol']['termination'], 'explicit_stop')
         self.assertEqual(value['patrol']['corner_timing'], 'variable_progress')
         self.assertEqual(value['ground_depot_passing_opening'], 'D0_013')
+        self.assertEqual(value['booked_landing_observers'], ['BF02'])
         self.assertEqual(value['patrol']['traffic_policy'], 'local_sight')
         legacy = copy.deepcopy(value)
         del legacy['ground_depot_passing_opening']
+        del legacy['booked_landing_observers']
         del legacy['ground_room_circulation']
         del legacy['patrol']['traffic_policy']
         del legacy['patrol']['corner_timing']
@@ -53,6 +55,14 @@ class PatrolServiceTests(unittest.TestCase):
             else:
                 changed['patrol'][mutation] = 'unknown'
             with patch.object(live.model, 'read_json', return_value=changed):
+                with self.assertRaises(ValueError):
+                    live.load_profile()
+
+    def test_booked_landing_observation_requires_explicit_active_vehicle_ids(self):
+        profile = live.load_profile()
+        for invalid in ('all', ['BF07'], ['BF00'], ['BF02', 'BF02'], [None]):
+            with self.subTest(invalid=invalid), patch.object(live.model, 'read_json',
+                    return_value={**profile, 'booked_landing_observers': invalid}):
                 with self.assertRaises(ValueError):
                     live.load_profile()
 

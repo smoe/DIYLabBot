@@ -71,6 +71,7 @@ class ActiveFleetTests(unittest.TestCase):
         profile.pop('timing')
         profile.pop('ground_room_circulation', None)
         profile.pop('ground_depot_passing_opening', None)
+        profile.pop('booked_landing_observers', None)
         profile['patrol'].pop('traffic_policy', None)
         for route in ('ground_boarding', 'ground_boarding_alternate', 'foyer_wait_approach', 'basement_alighting',
                       'basement_departure', 'basement_return'):

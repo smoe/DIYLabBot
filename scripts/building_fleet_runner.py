@@ -451,6 +451,8 @@ class WorldRunner:
         self.lift_requests=[];self.lift_events=[];self.lift_cursor=0;self._motion_cache={};self._geometry_cache={}
         self.route_door_ids=set();self.home_events=[]
         self.mission_receipts=[];self.mission_acknowledgements=[];self.bay_parking_events=[]
+        self.closed_landing_surfaces = {}
+        self.landing_observations = {}
         self.vehicles={};self.latest_scans={};self.capture_history={};self.decision={};self.leg_counter=0
         self.heartbeat_step=round(1/self.dt);self.perception_step=round(.5/self.dt);self.scan_step=round(self.sensor['period_s']/self.dt)
         if self.scan_step*self.dt!=self.sensor['period_s']:raise ValueError('Sensor period must be representable on the source integration step')
@@ -612,15 +614,15 @@ class WorldRunner:
             return {'status': 'rejected_doorway_occupied'}
         return self.lift.visitor_command(value)
 
-    def lift_values(self, snapshot=None):
+    def lift_values(self, snapshot=None, *, door_ids=None):
         """Actual numeric source door/cabin FK, not a readiness Boolean."""
         if snapshot is None:
             snapshot=self.lift.snapshot()
         config=self.nav.mesh.manifest['elevator']
-        result={config['object_id']:snapshot['z_mm']}
+        result={config['object_id']:snapshot['z_mm']} if door_ids is None else {}
         active={ident for p in self.lift.ports.values()if p['level_id']==snapshot['level']for ident in p.get('door_object_ids',[])}
         for obj in self.nav.mesh.manifest['objects']:
-            if obj.get('mechanism')!='lift_door':continue
+            if obj.get('mechanism')!='lift_door' or door_ids is not None and obj['id'] not in door_ids:continue
             fraction=snapshot['door_open_fraction']if obj['id']in active else 0.
             result[obj['id']]=obj['states']['closed']+(obj['states']['open']-obj['states']['closed'])*fraction
         return result
@@ -682,6 +684,124 @@ class WorldRunner:
         for identity,polygon in self.nav.polygons[row['level']].items():
             if navigation_model.point_in_polygon(row['pose_mm_rad'][:2],polygon):return identity
         return 'lift'if row['aboard']else'unassigned'
+
+    def _approach_landing(self, identity, at):
+        """Resolve only the vehicle's currently fenced start bay and landing."""
+        if identity not in getattr(self, 'booked_landing_observers', ()) or not self.sight_driving:
+            return None
+        row = self.vehicles[identity]
+        action = row['action'] or {}
+        terminal = action.get('terminal') or {}
+        if (row['aboard'] or action.get('lift_phase') or action.get('level') != row['level'] or
+                terminal.get('kind') != 'lift_wait' or terminal.get('level') != row['level']):
+            return None
+        try:
+            booking = self.resources.require_mission_booking(identity, terminal['mission_id'],
+                                                             row['level'], terminal['to_level'])
+        except (KeyError, ValueError):
+            return None
+        if (booking['booking_id'] != terminal.get('booking_id') or booking['start']['slot'] != terminal.get('slot')
+                or booking['activated_s'] is None or booking['activated_s'] > at):
+            return None
+        port = self.planner.ports[row['level']]
+        return (booking['mission_id'], booking['booking_id'], terminal['slot'], port['id'])
+
+    def _closed_landing_surface(self, port_id):
+        """Build just the finite, closed landing leaves of one source port."""
+        from building_fleet_lift_checks import posed_mesh
+        port = self.lift.ports[port_id]
+        mesh = self.nav.mesh
+        objects = {item['id']: item for item in mesh.manifest['objects']}
+        leaves = [objects[key] for key in port['door_object_ids']
+                  if objects[key].get('level_id') == port['level_id']
+                  and objects[key].get('side') == port['side']
+                  and objects[key].get('parent_object_id') != mesh.manifest['elevator']['object_id']
+                  and objects[key].get('mechanism') == 'lift_door']
+        if len(leaves) != 2 or not all(leaf['moving_body_ids'] for leaf in leaves):
+            return None
+        closed = {leaf['id']: leaf['states']['closed'] for leaf in leaves}
+        posed = posed_mesh(mesh, closed)
+        bodies = {body for leaf in leaves for body in leaf['moving_body_ids']}
+        z = self.nav.level_z[port['level_id']]
+        segments = set()
+        for group in posed.scene['groups']:
+            if group['id'] not in bodies:
+                continue
+            for tri in posed.triangles(group):
+                polygon = navigation_model.clip_height(tri, z + self.source['geometry']['floor_band_start_mm'],
+                                                       z + self.nav.height)
+                for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+                    if math.dist(a, b) > 1e-8:
+                        segments.add(tuple(sorted((tuple(a), tuple(b)))))
+        if not segments:
+            return None
+        return closed, world_model.SegmentIndex(segments)
+
+    def _observed_closed_landing(self, port_id, snapshot, at):
+        if (not isinstance(snapshot, dict) or snapshot.get('time_s') != at or not math.isfinite(at)
+                or snapshot.get('level') not in self.nav.level_z or not isinstance(snapshot.get('phase'), str)
+                or type(snapshot.get('door_open_fraction')) not in (int, float)
+                or not 0 <= snapshot['door_open_fraction'] <= 1 or
+                snapshot.get('level') == self.lift.ports[port_id]['level_id'] and
+                snapshot['phase'].startswith(('opening', 'closing'))):
+            return None
+        if port_id not in self.closed_landing_surfaces:
+            self.closed_landing_surfaces[port_id] = self._closed_landing_surface(port_id)
+        surface = self.closed_landing_surfaces[port_id]
+        if surface is None:
+            return None
+        closed, index = surface
+        actual = self.lift_values(snapshot, door_ids=closed)
+        return index if all(actual.get(key) == value for key, value in closed.items()) else None
+
+    def capture_landing_observation(self, identity, at, snapshot):
+        """Observe the booked landing separately from the anonymous lidar."""
+        scope = self._approach_landing(identity, at)
+        if scope is None:
+            self.landing_observations.pop(identity, None)
+            return
+        recent = self.landing_observations.setdefault(identity, {})
+        for stamp in tuple(recent):
+            if stamp < at - self.sensor['stale_after_s']:
+                del recent[stamp]
+        if self._observed_closed_landing(scope[-1], snapshot, at) is not None:
+            recent[at] = scope
+        else:
+            recent.pop(at, None)
+
+    def own_closed_landing_return(self, identity, captured_s, now):
+        """Match only an exact first hit covered by fresh own service observations."""
+        scope = self.landing_observations.get(identity, {}).get(captured_s)
+        if (scope is None or now < captured_s + self.sensor['latency_s'] - 1e-9
+                or now-captured_s > self.sensor['stale_after_s'] or self.lift.phase_started > captured_s
+                or scope != self._approach_landing(identity, now)):
+            return None
+        surface = self._observed_closed_landing(scope[-1], self.lift.snapshot(), now)
+        if surface is None:
+            return None
+        maximum = self.sensor['range_mm']
+        def match(pose, local, scan_time, decision_time):
+            if scan_time != captured_s or decision_time != now:
+                return False
+            side, forward = local
+            distance = math.hypot(side, forward)
+            if not 0 < distance < maximum:
+                return False
+            c, s = math.cos(pose[2]), math.sin(pose[2])
+            direction = ((c*forward-s*side)/distance, (s*forward+c*side)/distance)
+            expected = surface.ray(pose[:2], direction, maximum)
+            # A physical range-error band could swallow a nearer peer or a
+            # ray through the door seam. Allow only coordinate roundoff here.
+            rounding = 64 * math.ulp(max(1., abs(pose[0]), abs(pose[1]), distance))
+            if expected >= maximum or abs(expected-distance) > rounding:
+                return False
+            match.observation['matched_returns'] += 1
+            return True
+        match.observation = {'mission_id': scope[0], 'booking_id': scope[1], 'slot': scope[2],
+                             'port_id': scope[3], 'state': 'closed', 'captured_s': captured_s,
+                             'confirmed_s': now, 'valid_until_s': captured_s + self.sensor['stale_after_s'],
+                             'matched_returns': 0}
+        return match
 
     def static_return(self,level,lift_phase=None,identity=None):
         index=self.world.static[level]
@@ -1024,6 +1144,8 @@ class WorldRunner:
     def capture_scans(self, truth, at, lift):
         for identity, row in truth.items():
             scan=self.world.scan(identity,truth,at,lift);self.scan_serial+=1
+            if self.sight_driving:
+                self.capture_landing_observation(identity, at, lift)
             if self.evidence is not None:self.evidence.write('scan',vehicle_id=identity,
                 captured_s=at,pose_mm_rad=row['pose_mm'][:],level=row['level'],z_mm=row['z_mm'],
                 returns_local_mm=scan['returns_local_mm'])
@@ -1162,8 +1284,12 @@ class WorldRunner:
             if not self.sight_driving:
                 self.depot_maps[identity].set_own_grant(own_resource)
             own_state={'progress_mm':driver.y,'velocity_mm_s':driver.v,'acceleration_mm_s2':driver.a}
-            self.decision[identity]=driver.decide(start,self.latest_scans.get(identity),
-                grant_permits=bool(permit),step_end_s=end)
+            scan = self.latest_scans.get(identity)
+            closed = self.own_closed_landing_return(identity, scan['captured_s'], start) if self.sight_driving and scan else None
+            self.decision[identity]=driver.decide(start,scan,grant_permits=bool(permit),step_end_s=end,
+                **({'closed_landing_return': closed} if closed is not None else {}))
+            if closed is not None and closed.observation['matched_returns']:
+                self.decision[identity]['own_landing_observation'] = closed.observation
             margin=driver.perception_audit['minimum_range_margin_mm']
             if margin is None or not math.isfinite(margin)or margin<0:
                 raise RuntimeError('Actual own stopping proof exceeds its source observation budget: '+str((identity,start,margin)))

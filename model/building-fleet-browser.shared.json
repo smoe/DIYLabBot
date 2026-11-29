@@ -4,7 +4,7 @@
   "sources": {
     "patrol": {
       "path": "model/building-fleet-patrol.shared.json",
-      "sha256": "1a00b4b14a72adb1bb69dcd74e84067a71d8c88006bee7167a22dfb9db7a6fb6"
+      "sha256": "424e5bbe393bf76065d086e16957f7785d87db156402678732598a91216b220a"
     },
     "python_core": {
       "path": "model/building-fleet-browser-python.shared.json",

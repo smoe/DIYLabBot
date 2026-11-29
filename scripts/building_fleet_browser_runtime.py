@@ -132,6 +132,8 @@ def _configuration(config):
     profile = model.read_json(paths['profile'])
     source = model.load(model.resolve_pin(profile['sources']['fleet']))
     policy = model.patrol_policy(profile)
+    from building_fleet_patrol import booked_landing_observers
+    booked_landing_observers(profile)
     from building_fleet_sight_roads import room_circulation, depot_passing_opening
     room_circulation(profile)
     depot_passing_opening(profile)

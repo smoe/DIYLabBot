@@ -103,6 +103,23 @@ entscheidet die lokale Sichtfahrt anhand des verfügbaren Bremswegs. Die
 tatsächlichen Begegnungen werden für jedes gefahrene Zeitintervall gegen den
 unveränderten Mindestabstand von 85 mm geprüft.
 
+Das aktive Patrouillenprofil gibt die Beobachtung der Schachttür über
+`booked_landing_observers` für BF02 frei. Auf der Anfahrt zur gebuchten
+Startbucht kann dieses Fahrzeug die Stellung der
+beiden Schachttürblätter seines eigenen Aufzugzugangs berücksichtigen. Der
+Aufzug bestätigt die geschlossene Stellung zum Aufnahmezeitpunkt des Scans.
+Bei der Auswertung prüft der Regler erneut die Missions- und Buchungszuordnung,
+den Zugang, das Alter des Scans und die Türstellung. Fehlt eine dieser
+Bedingungen, behandelt er den Treffer wie jeden anderen anonymen Rücklauf.
+
+Der Regler vergleicht die gemessene Entfernung mit dem ersten Schnitt des
+Strahls mit den endlichen Türblättern im Modell. Ein passender Treffer bleibt
+für den Abstand zur eigenen Bahn und für die Bremsprüfung wirksam. Er löst
+lediglich die zusätzliche Warnung vor seitlich querendem Verkehr nicht aus.
+Ein näherer Transporter und ein durch den Türspalt gemessener Gegenstand
+bleiben Hindernisse. Dieser Vergleich verwendet die Entfernungen des
+synthetischen Scanners. Die Erkennung an einem realen Sensor ist ungeprüft.
+
 Für den Geschosswechsel werden weiterhin konkrete Start- und Zielbuchten,
 Kabinenplätze, die vollständige Türöffnung und die freie Schwelle geprüft.
 Eine geschlossene Fahrwegtür, ein tatsächlich belegter Weg oder eine fehlende

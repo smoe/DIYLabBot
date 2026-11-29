@@ -1247,7 +1247,7 @@ class Controller(local.LocalController):
                 gap = min(gap, distance - self._hit_uncertainty(measured_range))
         return gap
 
-    def _observed_gap(self,scan,now):
+    def _observed_gap(self,scan,now,closed_landing_return=None):
         if scan is None:return 0.,'scan_missing_or_stale'
         if type(scan)is not dict or set(scan)!={'captured_s','returns_local_mm'}:raise ValueError('Only anonymous timestamped local scans are accepted')
         if type(scan['captured_s'])not in(int,float)or not math.isfinite(scan['captured_s'])or scan['captured_s']<0:raise ValueError('Finite scan capture time required')
@@ -1271,7 +1271,10 @@ class Controller(local.LocalController):
             point=[pose[0]+c*forward-s*side,pose[1]+s*forward+c*side]
             if crossing_points is not None:
                 measured_range = math.hypot(side, forward)
-                crossing_points.append((math.atan2(side, forward), measured_range, point))
+                # A confirmed closed landing leaf cannot cross our path. It
+                # still participates in both forward and immediate body checks.
+                if closed_landing_return is None or not closed_landing_return(pose, (side, forward), scan['captured_s'], now):
+                    crossing_points.append((math.atan2(side, forward), measured_range, point))
                 inflation = self._hit_uncertainty(measured_range)
             lateral,along=self.project_ahead(point,self.settings['range_mm']+self.radius,
                 self.radius+self.settings['clearance_mm']+inflation)
@@ -1610,7 +1613,7 @@ class Controller(local.LocalController):
             raw=floor.motion.Curve([local.point(p['time_s']*factor,p[F[0]][0],p[F[1]][0]/factor,p[F[2]][0]/factor**2)for p in raw.points])
         raise RuntimeError('No bounded forward recovery from the confirmed stopped pose')
 
-    def decide(self, now, scan, grant_permits=True, *, step_end_s=None):
+    def decide(self, now, scan, grant_permits=True, *, step_end_s=None, closed_landing_return=None):
         if type(grant_permits) is not bool:
             raise ValueError('Own resource grant must be explicit')
         end=round(now+.05,3)if step_end_s is None else step_end_s
@@ -1620,7 +1623,7 @@ class Controller(local.LocalController):
         end=round(end,3);self.step_end_s=end;self.continuation_stop_clock=None;self._step_certificate=None
         initial_mode=self.mode
         candidate=copy.deepcopy(scan)if scan is not None else self.last_scan
-        gap,reason=self._observed_gap(candidate,now)
+        gap,reason=self._observed_gap(candidate,now,closed_landing_return)
         if scan is not None:self.last_scan=candidate
         stop = self._checked_brake()
         duration = stop.times[-1] if stop else 0

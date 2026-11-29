@@ -30,6 +30,22 @@ class PatrolStorageLimit(RuntimeError):
     """Visible session boundary; retained controller evidence is never cropped."""
 
 
+def booked_landing_observers(profile):
+    """Return vehicles authorized to observe their own booked start landing."""
+    if 'booked_landing_observers' not in profile:
+        return []
+    observers = profile['booked_landing_observers']
+    count = profile.get('vehicle_count', 20)
+    if (profile['patrol'].get('traffic_policy') != 'local_sight'
+            or type(count) is not int or count not in (6, 20)
+            or not isinstance(observers, list)
+            or any(not isinstance(v, str) or not re.fullmatch(r'BF[0-9]{2}', v)
+                   or not 1 <= int(v[2:]) <= count for v in observers)
+            or len(set(observers)) != len(observers)):
+        raise ValueError('Expected a list of distinct active sight-driving vehicles for landing observations')
+    return observers
+
+
 def target_key(value):
     """Accept a declared target identity, never arbitrary scene coordinates."""
     if isinstance(value, dict) and set(value) == {'level', 'area'}:
@@ -255,6 +271,8 @@ class PatrolWorldRunner(WorldRunner):
                 profile.get('recruitment', {}).get('pickup_delivery') != 'empty_inspection_visits'):
             raise ValueError('Explicit continuous empty-patrol profile required')
         self.profile = copy.deepcopy(profile)
+        observers = booked_landing_observers(profile)
+        self.booked_landing_observers = frozenset(observers) if kwargs.get('output_dir') is None else frozenset()
         self.sight_driving = profile['patrol'].get('traffic_policy') == 'local_sight'
         self.variable_corner_speed = profile['patrol'].get('corner_timing') == 'variable_progress'
         from building_fleet_runtime_cache import bind_active_fleet
@@ -518,6 +536,12 @@ class PatrolWorldRunner(WorldRunner):
                     decision = self.decision.get(identity, {})
                     state['observed_gap_mm'] = decision.get('observed_gap_mm')
                     state['required_gap_mm'] = decision.get('required_gap_mm')
+                    observed = decision.get('own_landing_observation')
+                    if (observed and observed['confirmed_s'] == self._last_control_start_s
+                            and driver.now == self.now and self.now <= observed['valid_until_s']
+                            and self._approach_landing(identity, self.now) == (observed['mission_id'],
+                                observed['booking_id'], observed['slot'], observed['port_id'])):
+                        state['own_landing_observation'] = dict(observed)
                 if (self.sight_driving or self.departures is not None) and driver is not None:
                     # Retained only when the last executed step consumed this exact stop witness.
                     fallback=getattr(driver,'_fallback',None)
@@ -688,7 +712,7 @@ class PatrolWorldRunner(WorldRunner):
                 state.update(pose_xyz_mm=[*row['pose_mm'][:2],row['z_mm']],
                              yaw_rad=row['pose_mm'][2],level_id=row['level'],attached_cabin=row['aboard'])
             self._scene_history[at]={'states':states,'lift':self._lift_state(scan_lift)}
-            self.capture_scans(truth,at,scan_lift)
+            self.capture_scans(truth,at,{**scan_lift, "time_s": at})
 
     def step(self):
         """Advance one presentation tick through fully checked control intervals."""

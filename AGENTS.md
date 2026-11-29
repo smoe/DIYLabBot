@@ -278,8 +278,12 @@ Prüfungen aller jeweils bewegten Gruppen, auch bei durchgehend offenem Deckel.
 
 Im aktiven Profil `local_sight` dürfen Transporter auf demselben Fahrweg
 gleichzeitig fahren. Flure, Räume und Depotausfahrten erhalten keine exklusive
-Fahrfreigabe. Für Fahrt und Bremsung nur die eigene Bahn, eigene Zustände und
-anonyme Scanbeobachtungen verwenden. Geparkte Transporter bleiben bewegliche
+Fahrfreigabe. Für Fahrt und Bremsung die eigene Bahn, eigene Zustände und
+anonyme Scanbeobachtungen verwenden. Auf der Anfahrt zur eigenen gebuchten
+Startbucht darf der Aufzug die Stellung der zugehörigen Schachttür beisteuern.
+Buchung, Türseite und Frische bei Scanaufnahme und Auswertung prüfen.
+Die Beobachtung dient ausschließlich der Unterscheidung von Querverkehr.
+Für Hindernisabstand, Bremsung und Boarding gelten die bisherigen Prüfungen. Geparkte Transporter bleiben bewegliche
 Hindernisse. Den Hüllabstand unabhängig über den ausgeführten Schritt prüfen.
 
 Geschossübergreifende Missionen erst nach atomarer Zusage von Start- und
@@ -306,7 +310,7 @@ Vor BF01-Änderungen [docs/building-fleet-demo.md](docs/building-fleet-demo.md) 
 
 `support_rule` führt die Eigentümerannahmen vom 20.11.2026: R1 erlaubt weltweit in BF01 ausschließlich konservative Kreisschließung bis 15 mm Bodenlücke (Radius aus der halben Spaltgrenze), niemals Überhang an offenen Kanten. Jede Flächenzugabe mit Koordinaten, Breite, Körpern und Kurven berichten. R2 erlaubt nur den aus der Quelle abgeleiteten Höhenversatz von Kabinenfinish, Kabinen- und Landeschwellen am Aufzug. R3 verlangt an Portquerungen tatsächliche Kabinen-FK am Geschoss und vollständig offene aktive Türen über das gesamte Prüfintervall. Ein fest geparktes, an die Kabine gebundenes Fahrzeug benötigt einen eigenen Nachweis der starren Unterstützung durch den echten Kabinenboden; dieser erlaubt keine Portquerung. Andere Höhenversätze und eine pauschale Aufzugausnahme bleiben verboten. Die 15-mm-Grenze und der derzeitige +3-mm-Versatz sind synthetische Eigentümerannahmen ohne Rad-/Fahrwerksqualifikation; TR01s `floor_threshold_height_mm` bleibt `null`.
 
-Aufzugparameter und aktive Seiten aus dem Rundgang übernehmen. Boarding, Parken, freie Türlinie, vollständige Türöffnung und Ausfahrt benötigen eigene synthetische Beobachtungen; Zeitablauf ersetzt sie nicht. Fahrzeugregler erhalten nur eigene Zustände, anonyme verzögerte Scans und eigene Ressourcenzusagen. Der Leitstand verarbeitet ausschließlich empfangene Meldungen. Eine spätere Browserflotte spielt nur das einmal kompilierte und geprüfte Programm ab, sperrt manuelle Aufzugbefehle und friert beim Schließen einer Routentür gemeinsam ein. Kein Merge, Push oder Pages-Stand ohne ausdrückliche Freigabe.
+Aufzugparameter und aktive Seiten aus dem Rundgang übernehmen. Boarding, Parken, freie Türlinie, vollständige Türöffnung und Ausfahrt benötigen eigene synthetische Beobachtungen; Zeitablauf ersetzt sie nicht. Fahrzeugregler erhalten eigene Zustände, anonyme verzögerte Scans und eigene Ressourcenzusagen einschließlich der oben beschriebenen, zeitlich begrenzten Türbeobachtung. Der Leitstand verarbeitet ausschließlich empfangene Meldungen. Eine spätere Browserflotte spielt nur das einmal kompilierte und geprüfte Programm ab, sperrt manuelle Aufzugbefehle und friert beim Schließen einer Routentür gemeinsam ein. Kein Merge, Push oder Pages-Stand ohne ausdrückliche Freigabe.
 
 ## Manuelle Aufgaben und Laufzeitdaten
 
