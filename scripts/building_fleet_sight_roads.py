@@ -149,8 +149,7 @@ def _lift_lobby_lanes(nav, level, points, public_interior, boundaries, events):
     bays = getattr(nav, 'waiting_bay_polygons', {}).get(level, ())
     if not bays:
         return points, identity
-    # Find the actual lobby containing every waiting bay. Only a complete
-    # crossing between its two open ends can enter this traffic arrangement.
+    # Locate the actual lobby containing every bay and its two open ends.
     layouts = [area for area, polygon in nav.polygons[level].items()
                if all(point_in_polygon(point, polygon) for bay in bays for point in bay)]
     if len(layouts) != 1:
@@ -196,7 +195,9 @@ def _lift_lobby_lanes(nav, level, points, public_interior, boundaries, events):
         while last + 1 in inside:
             last += 1
         a, b = stations[first - 1], stations[last + 1]
-        if not (a <= 1e-6 and b >= length - 1e-6 or b <= 1e-6 and a >= length - 1e-6):
+        through = a <= 1e-6 and b >= length - 1e-6 or b <= 1e-6 and a >= length - 1e-6
+        same_gate = gates[0] if max(a, b) <= 1e-6 else gates[1] if min(a, b) >= length - 1e-6 else None
+        if not through and same_gate is None:
             continue
         while first - 1 in public_interior and -halo < stations[first - 1] < length + halo:
             first -= 1
@@ -204,6 +205,22 @@ def _lift_lobby_lanes(nav, level, points, public_interior, boundaries, events):
             last += 1
         indices = range(first, last + 1)
         if events.intersection(indices) or any(start <= first <= replacement[0] for start, replacement in replacements.items()):
+            continue
+        if not through:
+            # A public road can briefly leave and re-enter the same corridor
+            # across the same open end. Keep private spurs and all zone cuts.
+            # The shortcut must fit wholly in that corridor with a native sweep.
+            from building_fleet_routes import segment_in_polygon
+            adjacent = next((a for a in same_gate['areas'] if a != area), None)
+            corridor = nav.polygons[level].get(adjacent)
+            p, q = points[first - 1], points[last + 1]
+            if (corridor and not boundaries.intersection(indices) and math.dist(p, q) > 1e-6
+                    and all(point_in_polygon(points[i], polygon) or point_in_polygon(points[i], corridor)
+                            for i in indices)
+                    and segment_in_polygon(p, q, corridor) and not nav._straight_hits(level, p, q)):
+                # Removed vertices have no events or zone boundaries attached.
+                # Keep source-index translation valid on the retained entry.
+                replacements[first] = last, [], [-1] * len(indices)
             continue
         # Reproject a zone boundary at its exact transverse station. Preserve
         # its original source area(s), order and speed restriction. Functional
@@ -287,7 +304,8 @@ def selected_roads(navigation, level, points, zones, marks, caps, routes, cache)
     tolerance = navigation.config['geometry']['localization_tolerance_mm']
     refined, lobby_indices = _lift_lobby_lanes(
         navigation, level, refined, public_interior, boundaries, event_indices)
-    public_interior = {lobby_indices[i] for i in public_interior}
+    protected = {j for i, j in enumerate(lobby_indices) if i not in public_interior}
+    public_interior = {lobby_indices[i] for i in public_interior} - protected
     anchors = {lobby_indices[i] for i in anchors}
     boundaries = {lobby_indices[i] for i in boundaries}
     indices = [lobby_indices[i] for i in indices]

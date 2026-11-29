@@ -138,7 +138,22 @@ class SightRoadTest(unittest.TestCase):
         self.assertEqual(refine(halt)[0],halt)  # Own waiting place inside the lobby.
         same_end = [inbound[0], *inbound[1:4], [2000., -1300.]]
         self.assertEqual(refine(same_end)[0],same_end)
+        # A documented, connected through corridor is necessary for removing
+        # a side trip. Retain the exact endpoint, bay, event and zone anchors.
+        nav.polygons['EG']['front'] = [[0.,-2000.],[3200.,-2000.],[3200.,0.],[0.,0.]]
+        for order in (same_end, list(reversed(same_end))):
+            direct, mapping = refine(order)
+            self.assertEqual(direct,[order[0],order[-1]])
+            self.assertEqual([direct[mapping[k]] for k in (0,-1)],direct)
+            self.assertEqual(refine(order,[2])[0],order)
+            self.assertEqual(refine(order,markers=[2])[0],order)
+        self.assertEqual(refine(halt)[0],halt)
+        nav.polygons['EG']['front'] = [[0.,-2000.],[3200.,-2000.],[3200.,0.],
+            [1720.,0.],[1720.,-1800.],[1540.,-1800.],[1540.,0.],[0.,0.]]
+        self.assertEqual(refine(same_end)[0],same_end)
         nav._straight_hits = lambda *args: ['reserved_bay']
+        nav.polygons['EG']['front'] = [[0.,-2000.],[3200.,-2000.],[3200.,0.],[0.,0.]]
+        self.assertEqual(refine(same_end)[0],same_end)
         self.assertEqual(refine(inbound,[1])[0], inbound)
 
     def test_connected_single_file_doors_form_a_one_way_room_circuit(self):

@@ -69,8 +69,13 @@ Im EG führt der Durchgangsverkehr im Aufzugsvorraum `C0_016` auf zwei
 Richtungsstreifen an den reservierten Wartebuchten vorbei. Ihre Lage ergibt
 sich aus den beiden offenen Raumgrenzen, den Buchten und der Fahrzeughülle.
 Die Kurven zum Ein- und Ausfädeln liegen in den angrenzenden offenen Flächen.
-Eine Fahrt zur eigenen Aufzugbucht oder zu einem Abzweig folgt ihrer
-zugewiesenen Zufahrt. Im geraden Teil zwischen den beiden offenen Enden
+Führt ein öffentlicher Weg durch dasselbe offene Ende zurück in denselben
+Flur, kann er direkt im Flur weiterführen. Dafür muss die vollständige
+Gerade innerhalb der Flurfläche liegen und die Fahrzeughülle dort Platz
+haben. Zonengrenzen, Ereignisse und funktionale Ziele im Abstecher erhalten
+ihre ursprüngliche Zufahrt. BF02 fährt so weiterhin zur zugewiesenen Aufzugbucht.
+BF06 bleibt auf dem Weg nach R0_014A im Südflur.
+Im geraden Teil zwischen den beiden offenen Enden
 liegen die Spurachsen der drei vollständigen EG-Durchfahrten 657,18 mm
 auseinander. Bei längs ausgerichteten, 412 mm breiten Fahrzeugen ergibt das
 245,18 mm seitlichen Abstand. An den Ein- und Ausfädelkurven sowie an Türen
