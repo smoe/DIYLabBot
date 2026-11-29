@@ -577,7 +577,7 @@ class Controller(local.LocalController):
             +(self._zone_cap_at(self.y)+closing)*reaction+closing*clock.times[-1])
         return self.settings['range_mm']-self.radius-inflation-required
 
-    def _checked_brake(self,strict=False,*,candidate_ok=None):
+    def _checked_brake(self,strict=False,*,candidate_ok=None,fits_scan=None):
         if self.v<1e-8 and abs(self.a)<1e-8:return None
         accept=(lambda clock:True)if candidate_ok is None else candidate_ok
         key=(self.y,self.v,self.a)
@@ -611,6 +611,7 @@ class Controller(local.LocalController):
                 rows=_scalar_stop_catalogue(round(self.v,5),round(self.a,5),self.limits['acceleration'],self.limits['jerk'],closing)
                 for row in rows:
                     if self.y+row['distance_mm']>self.goal+1e-5:continue
+                    if fits_scan is not None and not fits_scan(row['duration_s'], row['distance_mm']):continue
                     points=copy.deepcopy(row['clock']);points[0][F[1]]=[self.v];points[0][F[2]]=[self.a]
                     candidate=floor.motion.Curve(points)
                     if self._stop_observation_margin(candidate)<0:continue
@@ -653,6 +654,9 @@ class Controller(local.LocalController):
                         if self.a<0 and duration>3*self.v/(-self.a)+1e-8:break
                         distance=self.v*duration/2+self.a*duration*duration/12
                         if distance<=0 or self.y+distance>self.goal+1e-5 or distance+closing*duration>=available:break
+                        if fits_scan is not None and not fits_scan(duration,distance):
+                            duration*=1.1
+                            continue
                         raw=floor.motion.Curve([local.point(0,0,self.v,self.a),local.point(duration,distance,0,0)])
                         candidate=self._quantized_clock(raw,self.y)
                         scalar=floor.motion.bounds(candidate)
@@ -1180,15 +1184,18 @@ class Controller(local.LocalController):
 
     def _clock_requirement(self,clock,origin):
         """Bound every suffix using one maximum source cap, never samples."""
-        finish=origin+clock.points[-1][F[0]][0]
+        return self._stop_budget(clock.times[-1], clock.points[-1][F[0]][0], origin)
+
+    def _stop_budget(self,duration,distance,origin):
+        finish=origin+distance
         cap=max([self._zone_cap_at(origin),self._zone_cap_at(finish),
             *[min(self.settings['desired_speed_mm_s'],value)for at,value in self.zone_caps
               if origin<=at<=finish]])
         closing=max(cap,self.settings['maximum_obstacle_closing_speed_mm_s'])
         up=lambda value:math.nextafter(value,math.inf)
         reaction=up(up(self.settings['period_s']+self.settings['latency_s'])+self.settings['stale_after_s'])
-        required=up(up(up(self.settings['clearance_mm']+clock.points[-1][F[0]][0])+
-            up(up(cap+closing)*reaction))+up(closing*clock.times[-1]))
+        required=up(up(up(self.settings['clearance_mm']+distance)+
+            up(up(cap+closing)*reaction))+up(closing*duration))
         return required,cap,closing
 
     def _remaining_observation(self,anchor):
@@ -1320,9 +1327,15 @@ class Controller(local.LocalController):
                 required,_,_=self._clock_requirement(clock,self.y)
                 if required>=min(gap,self._visible_gap())or not self._valid_stop_clock(clock,self.y):return False
                 selected.append((stop,clock));return True
-            # The actual exported witness is the combined clock. Its check
-            # covers the stop as well as its prefix and join.
-            try:stop=probe._checked_brake(candidate_ok=complete_candidate)
+            def fits_scan(stop_duration, stop_distance):
+                # The quantized stop keeps its endpoint. These are exactly the
+                # final distance and time that complete_candidate will check.
+                end_time = round(duration + stop_duration, 3)
+                distance = tail[F[0]][0] + stop_distance
+                return self._stop_budget(end_time, distance, self.y)[0] < available
+            # Only the checked combined PVA can approve a forward step.
+            try:stop=probe._checked_brake(candidate_ok=complete_candidate,
+                    fits_scan=fits_scan if self.drive_on_sight else None)
             except RuntimeError:return None
             if stop is None:return None
             combined=next(clock for candidate,clock in selected if candidate is stop)

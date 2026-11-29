@@ -302,6 +302,45 @@ class SightControlTests(unittest.TestCase):
                 self.assertEqual(proved.points, previous.points)
                 self.assertTrue(driver._approve_step(proved, step, gap, scan))
 
+    def test_concrete_stop_filter_preserves_the_full_witness_in_motion(self):
+        from run_building_fleet_patrol import load_profile
+        source = model.patrol_source(self.source, load_profile())
+        path = motion.Path([[0, 0], [12000, 0]])
+        driver = control.Controller(path, source, zone_caps=[(0., 300.), (4000., 1100.)])
+        driver.drive_on_sight = True
+        driver._goal_plan(0.)
+        # Use the true jet of the quantized trajectory after departure.
+        driver.now = .37
+        jet = driver.plan.evaluate(driver.now)
+        driver.y, driver.v, driver.a = (jet[field][0] for field in control.F[:3])
+        self.assertGreater(driver.v, 0.)
+        self.assertGreater(driver.a, 0.)
+        scan = {'captured_s': driver.now, 'returns_local_mm': []}
+        original = control.Controller._checked_brake
+        def exhaustive(owner, *args, **kwargs):
+            kwargs.pop('fits_scan', None)
+            return original(owner, *args, **kwargs)
+        def witness(end, available):
+            clock = driver._preview_stop(end, available, scan)
+            return clock.points if clock is not None else None
+        for step in (.05, .1, .4):
+            with self.subTest(step=step):
+                end = round(driver.now + step, 3)
+                clock = driver._preview_stop(end, driver._visible_gap(), scan)
+                self.assertIsNotNone(clock)
+                required = driver._clock_requirement(clock, driver.y)[0]
+                weak = driver._prefix_stop_gap_lower_bound(driver._planned_prefix(end))
+                tight = math.nextafter(weak, math.inf)
+                self.assertLess(tight, required)
+                gaps = [tight, required, math.nextafter(required, math.inf), driver._visible_gap()]
+                with patch.object(control.Controller, '_checked_brake', exhaustive):
+                    reference = [witness(end, gap) for gap in gaps]
+                self.assertIsNone(reference[0])
+                self.assertEqual([witness(end, gap) for gap in gaps], reference)
+                approved = driver._preview_stop(end, gaps[2], scan)
+                self.assertEqual(approved.points, clock.points)
+                self.assertTrue(driver._approve_step(approved, end, gaps[2], scan))
+
     def drive_routes(self, routes, duration, *, patrol_step=None):
         source, settings = self.source, self.settings
         caps = []

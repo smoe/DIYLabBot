@@ -29,11 +29,11 @@ class RollingController(Controller):
     def _valid_stop_clock(self,clock,origin):
         return (not getattr(self,'awaiting_continuation',True)or self._inside_horizon(clock,origin))and super()._valid_stop_clock(clock,origin)
 
-    def _checked_brake(self,strict=False,*,candidate_ok=None):
-        if not self.awaiting_continuation:return super()._checked_brake(strict,candidate_ok=candidate_ok)
+    def _checked_brake(self,strict=False,*,candidate_ok=None,fits_scan=None):
+        if not self.awaiting_continuation:return super()._checked_brake(strict,candidate_ok=candidate_ok,fits_scan=fits_scan)
         def accept(clock):
             return self._inside_horizon(clock,self.y)and(candidate_ok is None or candidate_ok(clock))
-        return super()._checked_brake(strict,candidate_ok=accept)
+        return super()._checked_brake(strict,candidate_ok=accept,fits_scan=fits_scan)
 
     def set_plan(self,curve,now,mode,kind=None):
         # The ordinary goal-tail analysis is also valid for a checked prefix
