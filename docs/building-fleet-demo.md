@@ -70,11 +70,13 @@ Richtungsstreifen an den reservierten Wartebuchten vorbei. Ihre Lage ergibt
 sich aus den beiden offenen Raumgrenzen, den Buchten und der Fahrzeughülle.
 Die Kurven zum Ein- und Ausfädeln liegen in den angrenzenden offenen Flächen.
 Eine Fahrt zur eigenen Aufzugbucht oder zu einem Abzweig folgt ihrer
-zugewiesenen Zufahrt. Für die drei vollständigen EG-Durchfahrten in dieser
-Aufstellung ergab der Vergleich der gegenläufigen Fahrzeughüllen im Bereich
-des Vorraums mindestens 220,3 mm Abstand. Der Mindestabstand im laufenden
-Modell beträgt weiterhin 85 mm. Die tatsächlichen Begegnungen im Flur und an
-den Türen werden für jedes gefahrene Zeitintervall gesondert geprüft.
+zugewiesenen Zufahrt. Im geraden Teil zwischen den beiden offenen Enden
+liegen die Spurachsen der drei vollständigen EG-Durchfahrten 657,18 mm
+auseinander. Bei längs ausgerichteten, 412 mm breiten Fahrzeugen ergibt das
+245,18 mm seitlichen Abstand. An den Ein- und Ausfädelkurven sowie an Türen
+entscheidet die lokale Sichtfahrt anhand des verfügbaren Bremswegs. Die
+tatsächlichen Begegnungen werden für jedes gefahrene Zeitintervall gegen den
+unveränderten Mindestabstand von 85 mm geprüft.
 
 Für den Geschosswechsel werden weiterhin konkrete Start- und Zielbuchten,
 Kabinenplätze, die vollständige Türöffnung und die freie Schwelle geprüft.
