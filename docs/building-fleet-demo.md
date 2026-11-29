@@ -366,7 +366,46 @@ Entscheidungen wie der ursprüngliche Platz. Auf einer alternativen Fahrt
 163,6 Modellsekunden ab Depottür. Im Begegnungstest mit BF03 und BF06
 erreichte in 270 Modellsekunden keines der drei Fahrzeuge sein Abschnittsziel.
 Diese isolierten Versuche erklären die Grenzen der erprobten Anfahrten.
-Die fehlende sechste Raumquittung ist weiterhin im gemeinsamen Rundgang zu prüfen.
+
+#### Sechs bestätigte Erstziele im gemeinsamen Rundgang
+
+Im gemeinsamen Rundgang von Flotte und Labor 3.003 mit Modellstand `acb88dd`
+bestätigte der WebGL2-Lauf ab Modellzeit null alle sechs ursprünglichen
+Inspektionsziele außerhalb des Depots. Der Leitstand empfing jede
+`inspection_completed`-Meldung mit derselben Fahrzeug-, Missions- und
+Raumkennung wie beim zugehörigen quittierten Auftrag.
+
+| Fahrzeug | Auftrag | Ziel | Ankunft in Modellsekunden |
+| --- | --- | --- | ---: |
+| BF01 | `mission-1` | KG · `K0_009` | 416,3 |
+| BF02 | `mission-2` | KG · `K0_012` | 2.944,3 |
+| BF03 | `mission-3` | EG · `R0_002` | 336,0 |
+| BF04 | `mission-4` | EG · `R0_001` | 468,1 |
+| BF05 | `mission-5` | EG · `R0_003` | 2.043,9 |
+| BF06 | `mission-6` | EG · `R0_014A` | 449,5 |
+
+Bis zum Prüfende bei 2.944,8 Modellsekunden lagen die Abstandsuntergrenzen
+über 28.575 Intervalle bei 86,08 mm zwischen Fahrzeugen und 85,00 mm zur
+statischen Geometrie. BF02 verwendete für `mission-2` eigene Beobachtungen
+der geschlossenen inneren EG-Schachttür (`LiftPort_EG_inward`) mit `booking-2`
+und Bucht 1. Diese synthetischen Scanbelege waren ab Zustellung nach 50 ms
+bis höchstens 450 ms nach Aufnahme gültig. BF02 und BF05 benötigten deutlich
+länger für ihre Erstziele. Der Nachweis gilt für diese Sitzung und diese sechs
+Erstziele. Reale Fahrzeiten, Sensorik und Fahrsicherheit erfordern eigene
+Prüfungen. [WebGL-Prüfbericht](https://smoe.github.io/DIYLabBot/evidence/fleet-destinations-acb88dd81ec2/first-destinations.json)
+
+Nach der Bestätigung von `mission-4` verwarf die geometrische Prüfung bei
+BF04 eine spätere Bahnfortsetzung (`midpoint_mesh_or_exclusion_clearance`).
+Der Regler behielt den bereits geprüften Fahrabschnitt samt Bremskurve bei.
+BF04 stand ab 1.950 Modellsekunden in den beobachteten Zuständen bis zum
+Prüfende. Die Fortsetzung seiner Patrouille blieb offen.
+
+Der separate native CPython-Lauf desselben geprüften Pakets endete an der
+vorgegebenen Grenze von 1.500 Modellsekunden mit vier bestätigten Erstzielen.
+Die Ziele von BF02 und BF05 waren zu diesem Zeitpunkt offen. Über 14.301
+Intervalle betrugen die Abstandsuntergrenzen 86,02 mm zwischen Fahrzeugen und
+85,00 mm zur statischen Geometrie.
+[Nativer Prüfbericht](https://smoe.github.io/DIYLabBot/evidence/fleet-destinations-acb88dd81ec2/native-first-destinations.json)
 
 ## Aktive Browserfassung
 
