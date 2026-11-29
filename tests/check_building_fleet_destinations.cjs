@@ -127,9 +127,12 @@ async function run() {
         let nextLog = 0;
         do {
             const evidence = await page.evaluate(() => window.__fleetVisitEvidence);
+            if (evidence?.failure != null) {
+                report.worker_failure = evidence.failure;
+                throw new Error('Fleet worker failed: ' + JSON.stringify(evidence.failure));
+            }
             if (evidence?.session) {
                 assert.equal(evidence.start, 0);
-                assert.equal(evidence.failure, null);
                 assert.deepEqual(evidence.states.map(v=>v.id).sort(), ids);
                 report.session = evidence.session;
                 report.model_s = evidence.time;
