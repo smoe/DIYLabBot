@@ -7,7 +7,7 @@ import re
 import build_building_walkthrough as browser
 import building_fleet_progressive_presentation as geometry
 import export_building_walkthrough_freecad as native
-from build_lab3003_tr01_walkthrough import replace_mesh
+from build_lab3003_tr01_walkthrough import qualify_interactive_lab_doors, replace_mesh
 
 LAB = 'Lab3003'
 
@@ -128,12 +128,16 @@ def attach(payload, preview):
                 raise ValueError('The overlay would lose a default monitor assignment: ' + ident)
             ident = matches[0]
         defaults.append(ident)
-    return {**payload, 'scenes': {'building': scene}, 'objects': objects,
+    result = {**payload, 'scenes': {'building': scene}, 'objects': objects,
             'robots': replace_lab_rows(payload['robots'], donor['robots']),
             'laboratories': [checked if row['id'] == LAB else row for row in payload['laboratories']],
             'isolation': isolation, 'stops': [*payload['stops'], *stops], 'hidden_body_ids': hidden,
             'camera_wall': {**wall, 'cameras': cameras, 'default_assignments': defaults},
             'source_files_sha256': pins, 'tr01_lap': lap, 'lab3003_cf01_cycle': cycle}
+    if 'interactive_lab_door_checks' in donor:
+        result['interactive_lab_door_checks'] = dict(donor['interactive_lab_door_checks'])
+    qualify_interactive_lab_doors(result)
+    return result
 
 
 def viewer(template):

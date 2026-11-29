@@ -148,7 +148,9 @@ def configuration(program, lab, proof, route, body_ids, cover_id):
     for original in program['objects']:
         obj = dict(original)
         if obj['id'].startswith(lab['id']+'.') or boundary.intersection(obj['moving_body_ids']):
-            fixed = 'closed' if obj['id'].startswith(lab['id']+'.Freezer01.') else obj['reference_state']
+            # The stock lap was certified with the freezer closed and other
+            # fixtures in their native reference poses.
+            fixed = 'closed' if obj.get('asset') == 'freezer_minus20' else obj['reference_state']
             # Robot joints use their source reference value and are also
             # monitored through the arm session's home-state predicate.
             obj['initial_state'] = fixed
@@ -188,6 +190,79 @@ def equivalent(a, b):
     if isinstance(a, float) and type(b) in (int, float):
         return math.isclose(a, b, rel_tol=0, abs_tol=1e-9)
     return a == b
+
+
+def qualify_interactive_lab_doors(payload):
+    """Check swept native leaves and fittings against every composed lab motion."""
+    import building_fleet_lab3003_clearance as bounds
+    from check_lab3003_cf01_transfer_freecad import _swept_box, lower_distance
+    from walkthrough_mechanisms import COLD_STORAGE
+
+    policies = read(building_walkthrough.SOURCE)['mechanisms']['equipment']
+    lap = payload['tr01_lap']
+    cycle = payload.get('lab3003_cf01_cycle', {})
+    fixtures = [config['fixture_states'] for config in (lap, cycle.get('docked_start')) if config]
+    groups = {g['id']: g for g in payload['scenes']['building']['groups']}
+    proofs = {}
+    envelopes = None
+
+    def selected(ident):
+        return bounds.body_box(groups[ident])
+
+    for obj in payload['objects']:
+        ident = obj['id']
+        joint = obj.get('joint', {})
+        cold = obj.get('asset') in COLD_STORAGE
+        if (joint.get('type') != 'revolute' or obj.get('parent_object_id') or
+                not all(ident in states for states in fixtures) or
+                not (cold or obj.get('mechanism') == 'room_door' or
+                     'Door' in joint.get('id', '') or 'Flap' in joint.get('id', ''))):
+            continue
+        initial = obj.get('initial_state', obj['reference_state'])
+        previous = payload.get('interactive_lab_door_checks', {}).get(ident, {})
+        desired = policies[obj['asset']]['initial_state'] if cold else initial
+        if cold and (desired != 'closed' or desired not in obj['states']):
+            raise ValueError('Cold-storage fixture differs from its source: ' + ident)
+        adjust = cold and (obj['reference_state'] != desired and
+                           (initial != desired or previous.get('startup_state') == desired or
+                            any(states[ident] != desired for states in fixtures)))
+        if adjust and not all(states[ident] == initial for states in fixtures):
+            raise ValueError('Missing or inconsistent original motion fixture: ' + ident)
+        if envelopes is None:
+            if cycle.get('arm_motion'):
+                envelopes = bounds.lab_envelopes(payload)
+            else:
+                envelopes = {'covered TR01 and cassette': bounds.covered_lap_envelope(lap, selected)}
+                if cycle:
+                    envelopes['CF01 and supported tubes'] = bounds.padded(bounds.merge_boxes(bounds.station_envelopes(cycle, selected)))
+        ref = obj['states'][obj['reference_state']]
+        sweep = bounds.padded(bounds.merge_boxes(_swept_box(selected(body), robot.identity(), {
+            'type': 'revolute', 'axis': joint['axis'], 'origin': joint['origin_mm'],
+            'limits': tuple(value - ref for value in joint['limits_deg'])}) for body in obj['moving_body_ids']))
+        distances = {name: lower_distance(sweep, bound) for name, bound in envelopes.items()}
+        required = lap['minimum_clearance_mm']
+        if not math.isfinite(required) or required <= 0:
+            raise ValueError('A positive laboratory clearance is required')
+        if min(distances.values()) < required:
+            if adjust:
+                raise ValueError('Cold-storage swing lacks clearance from the displayed motion: ' + ident)
+            continue
+        proofs[ident] = {'reference_state': obj['reference_state'], 'startup_state': desired,
+                         'required_clearance_mm': required, 'lower_bounds_mm': distances,
+                         'scope': 'Entire rendered door swing against every composed laboratory motion.'}
+        if adjust:
+            obj['initial_state'] = desired
+            for states in fixtures:
+                states[ident] = desired
+    payload['interactive_lab_door_checks'] = proofs
+    if proofs:
+        checks_sources = (Path(__file__), Path(bounds.__file__), building_walkthrough.SOURCE,
+                          ROOT/'scripts/check_lab3003_cf01_transfer_freecad.py',
+                          ROOT/'scripts/tr01_floor_motion.py', ROOT/'scripts/robot_spec.py')
+        # These proofs can apply to an archived, byte-bound mesh as well. Keep
+        # current proof dependencies distinct from its historical input pins.
+        payload['interactive_lab_door_check_sources_sha256'] = {
+            file.relative_to(ROOT).as_posix(): mesh.digest(file) for file in checks_sources}
 
 
 def configure_cf01_cycle(program, lab, scene, *, cycle=None, truck=None):
@@ -313,6 +388,7 @@ def build(baseline_dir, cert, output, *, program=None):
     configure_cf01_cycle(program, lab, scene)
     camera_report.update(lab3003_tr01_camera.assign_monitor(program['camera_wall'], lab, device, frame))
     payload = {**program, 'scenes': {'building': scene}}
+    qualify_interactive_lab_doors(payload)
     output.mkdir(parents=True)
     index = output/'index.html'
     index.write_text(browser.embed_html(browser.TEMPLATE.read_text(), payload), encoding='utf-8')

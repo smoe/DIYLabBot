@@ -416,7 +416,10 @@ __WALKTHROUGH_SEMINAR__</script>
     function driveObject(id,name){
       advanceObjects(performance.now());const object=objectStates.get(id),target=object?.config.commands[name]?.target_state;
       if(!object||!target||!Number.isFinite(object.config.states[target]))return {status:'unknown_target',id};
-      if((lap?.locked||cf01?.active)&&Object.hasOwn(fixtureConfig.fixture_states,id))return {status:'rejected_lap_active',id};
+      if((lap?.locked||cf01?.active)&&Object.hasOwn(fixtureConfig.fixture_states,id)&&!Object.hasOwn(data.interactive_lab_door_checks||{},id)){
+        announcement.textContent=object.config.label+' · während der Laborbewegung gesperrt. Nach dem Andocken erneut betätigen.';
+        return {status:'rejected_lap_active',id};
+      }
       if(object.transition)return {status:'rejected_busy',id,state:object.state};
       if(object.state===target)return {status:'already_in_state',id,state:object.state};
       const blockers=WalkthroughInteraction.commandBlockers(objectStates,id,name);
@@ -608,6 +611,7 @@ __WALKTHROUGH_SEMINAR__</script>
     }
     function blockedLapFixture(){
       for(const [id,expected] of Object.entries(fixtureConfig.fixture_states)){
+        if(Object.hasOwn(data.interactive_lab_door_checks||{},id))continue;
         const object=objectStates.get(id);
         if(object.transition||Math.abs(object.value-object.config.states[expected])>1e-7)return object.config.label;
       }
@@ -655,7 +659,7 @@ __WALKTHROUGH_SEMINAR__</script>
         return playing;
       }
       if(playing)return lap.advance(now);
-      if(!lapAutoplay)return false;
+      if(!lapAutoplay||lap.arrived)return false;
       const previousMessage=lapMessage;
       if(!checkLapFixtures())return previousMessage!==lapMessage;
       lap.play(now);

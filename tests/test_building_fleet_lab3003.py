@@ -16,6 +16,64 @@ import building_fleet_lab3003 as lab
 import export_building_walkthrough_freecad as native
 
 
+class ColdStorageFixtureTest(unittest.TestCase):
+    def fixture(self):
+        identity = 'Lab3003.Fridge01.OuterDoor'
+        def group(name, lo, hi):
+            return {'id': name, 'bounds_mm': {'min': lo, 'max': hi}}
+        def knot(time, y):
+            return {'time_s': time, 'pose_mm_rad': [0, y, 0], 'velocity_mm_rad_s': [0, 0, 0],
+                    'acceleration_mm_rad_s2': [0, 0, 0]}
+        door = {'id': identity, 'asset': 'fridge_4c', 'initial_state': 'open', 'reference_state': 'open',
+                'joint': {'type': 'revolute', 'axis': [0, 0, 1], 'origin_mm': [1000, 0, 0],
+                          'limits_deg': [0, 90]}, 'states': {'closed': 0, 'open': 90},
+                'moving_body_ids': ['leaf', 'handle']}
+        lap = {'minimum_clearance_mm': 15, 'fixture_states': {identity: 'open'}, 'body_ids': ['truck'],
+               'room_to_world': [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],
+               'points': [knot(0,0), knot(4,100)]}
+        groups = [group('leaf', [1000,10,0], [1001,50,10]), group('handle', [1005,45,2], [1007,48,8]),
+                  group('truck', [-10,-20,0], [10,20,20])]
+        return {'objects': [door], 'tr01_lap': lap, 'scenes': {'building': {'groups': groups}}}
+
+    def test_source_startup_does_not_change_native_footprint_or_original_qualification(self):
+        data = self.fixture()
+        before = copy.deepcopy(data)
+        lab.qualify_interactive_lab_doors(data)
+        door, = data['objects']
+        self.assertEqual(door['initial_state'], 'closed')
+        self.assertEqual(door['reference_state'], 'open')
+        self.assertEqual(data['tr01_lap']['fixture_states'][door['id']], 'closed')
+        self.assertEqual(before['scenes'], data['scenes'])
+        evidence = data['interactive_lab_door_checks'][door['id']]
+        self.assertGreater(evidence['lower_bounds_mm']['covered TR01 and cassette'], 15)
+        self.assertEqual(data['tr01_lap']['minimum_clearance_mm'], 15)
+        # A composing adapter checks the finished motion again.
+        data['tr01_lap']['points'][-1]['pose_mm_rad'][0] = 1100
+        with self.assertRaisesRegex(ValueError, 'lacks clearance'):
+            lab.qualify_interactive_lab_doors(data)
+
+    def test_room_door_swing_is_independent_of_its_open_startup_pose(self):
+        data = self.fixture()
+        door = data['objects'][0]
+        del door['asset']
+        door['mechanism'] = 'room_door'
+        lab.qualify_interactive_lab_doors(data)
+        self.assertIn(door['id'], data['interactive_lab_door_checks'])
+        self.assertEqual(door['initial_state'], 'open')
+        self.assertEqual(data['tr01_lap']['fixture_states'][door['id']], 'open')
+        data['scenes']['building']['groups'][1]['bounds_mm'] = {'min': [0,1,1], 'max': [2,3,4]}
+        lab.qualify_interactive_lab_doors(data)
+        self.assertNotIn(door['id'], data['interactive_lab_door_checks'])
+
+    def test_handle_sweep_can_veto_a_separated_door_leaf(self):
+        data = self.fixture()
+        handle = data['scenes']['building']['groups'][1]
+        handle['bounds_mm'] = {'min': [0, 1, 1], 'max': [2, 3, 4]}
+        with self.assertRaisesRegex(ValueError, 'lacks clearance'):
+            lab.qualify_interactive_lab_doors(data)
+        self.assertEqual(data['objects'][0]['initial_state'], 'open')
+
+
 class LabOverlayTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=ROOT)

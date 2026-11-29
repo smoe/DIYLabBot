@@ -103,11 +103,10 @@ async function attachObserver(page) {
         if (liveWorkers.has(this) && packet?.type === 'command') add('worker_command', {command: packet});
       }
     };
-    globalThis.__labFleetObservation = {
-      sample() {
+    function presentation() {
         const view = globalThis.__buildingWalkthrough, fleet = globalThis.__buildingFleet;
         const data = document.getElementById('building-walkthrough')?.dataset;
-        const value = {
+        return {
           ready: view?.ready === true, renderer: view?.renderer,
           station: view?.lab3003CF01, lap: view?.tr01Lap,
           model_s: fleet?.time_s, display_s: fleet?.display_time_s,
@@ -116,7 +115,20 @@ async function attachObserver(page) {
           drawn: fleet?.renderer_stats.last_instance_count, geometry: view?.visualGeometry,
           error: document.querySelector('#walkthrough-error:not([hidden])')?.textContent,
         };
-        add('presentation', value);
+    }
+    // A short rendered pivot may fall entirely between two host-side polls.
+    // Capture its first actual browser frame without advancing either clock.
+    requestAnimationFrame(function witnessPivot() {
+      const lap = globalThis.__buildingWalkthrough?.tr01Lap;
+      if (lap?.state === 'playing' && lap.direction === 'pivot') {
+        add('presentation', presentation());
+      } else {
+        requestAnimationFrame(witnessPivot);
+      }
+    });
+    globalThis.__labFleetObservation = {
+      sample() {
+        add('presentation', presentation());
         return rows.splice(0);
       },
     };
@@ -216,6 +228,8 @@ async function main() {
         } else if (row.type === 'worker_ack' && row.ack.action === 'lab3003_docked') {
           assert(!ack, 'Exactly one release acknowledgement belongs to this run');
           ack = row;
+        } else if (row.type === 'presentation' && row.lap?.state === 'playing' && row.lap.direction === 'pivot') {
+          report.pivot ??= row;
         } else if (row.type === 'worker_error') {
           errors.push(JSON.stringify(row.error));
         }

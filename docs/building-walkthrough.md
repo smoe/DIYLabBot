@@ -301,7 +301,12 @@ Dockpose stehen. Der Export prüft die zugehörigen Nachweise für Armfahrt,
 Fahrzeugabstand und Bodenunterstützung vor dem Einbetten.
 
 Im Rundgang starten der Kühlschrank und der Gefrierschrank im Labor sowie
-beide Küchenkühlschränke geschlossen. Ihre Türen lassen sich per Klick oder
+beide Küchenkühlschränke geschlossen. Das gilt auch für die TR01-Runde und
+ihre Kombination mit CF01 und Gebäudeflotte. Die ältere native TR01-Prüfstellung
+zeigt die Laborkühlschranktür geöffnet. Der Aufbau prüft deshalb den gesamten
+Schwenkbereich von Blatt, Griff und Haltern gegen die Bewegungshüllen des
+jeweiligen Laborprogramms, bevor er die geschlossene Stellung übernimmt.
+Ihre Türen lassen sich per Klick oder
 Leertaste öffnen und schließen. Beim Gefrierschrank muss die Außentür offen
 sein, bevor eine Schublade herausgezogen wird. Vor dem Schließen der Tür
 müssen die Schubladen wieder eingeschoben sein. Der Browser verwendet dafür
@@ -752,7 +757,12 @@ Die Leertaste erreicht auch die geschlossene Fläche, wenn das Blatt bereits
 weggeschwenkt ist. Davorliegende Körper sperren den Zugriff weiterhin.
 Die Reichweite bleibt der gemeinsame Rundgangparameter.
 
-Die Bedienung umfasst alle 139 vorhandenen Raumtüren auf KG, EG und OG1–OG3.
+Die Bedienung umfasst alle vorhandenen Raumtüren auf KG, EG und OG1–OG3.
+Im Gebäudemodell mit offenen Treppenhauszugängen sind dies 133 Türblätter.
+Für Türen mit geprüftem, freiem Schwenkbereich funktioniert die Bedienung
+auch während der Laborbewegung. An den übrigen gebundenen Gelenken gibt
+die Vorführung die Prüfstellung nach dem Andocken frei. Die eigenständige
+TR01-Runde lässt sich anschließend über **Erneut fahren** wieder starten.
 Fensterlose Holz- und Stahlblätter, runde Guckfenster samt Ringen und das
 Glastürblatt behalten ihre bestehenden Körper und Materialien.
 
@@ -775,8 +785,8 @@ Griff wieder öffnen.
 ### Aufzug
 
 Die eine vorhandene Kabine erhält zwei gegenüberliegende Schiebetürpaare.
-Jeder aktive Geschosszugang besitzt ein eigenes Türpaar. EG und KG öffnen
-nach innen, OG1–OG3 nach außen. Nach einem Ruf oder einer
+Jeder aktive Geschosszugang besitzt ein eigenes Türpaar. Im EG öffnen beide Seiten,
+im KG die Innenseite und in OG1–OG3 die Außenseite. Nach einem Ruf oder einer
 Zielwahl schließen zuerst die Türen. Erst nach deren Abschluss fährt die
 Kabine; am Ziel öffnen die dort aktiven Kabinen- und Geschosstüren automatisch.
 Ein- und Aussteigen ist erst nach vollständiger Öffnung möglich.
@@ -801,6 +811,29 @@ die Gelenke der referenzierten Geräte. Die native Referenzstellung bleibt
 erhalten, auch beim zunächst ausgezogenen vierten Gefrierfach und bei den
 teilweise geöffneten Gerätehebeln. Die Browsertransformation wird relativ zu
 dieser Stellung ausgewertet.
+
+Der Türtest in `tests/check_walkthrough_cold_storage_browser.cjs` prüft den
+normalen und den kombinierten Rundgang im Browser. Beide Modellfassungen
+enthalten 571 manuell bedienbare Türen und Klappen, darunter 133 Raumtüren.
+Der Test sendet Öffnen und Schließen über den gemeinsamen Objektbefehl und
+prüft für jedes gebundene Blatt und Zubehör die tatsächlich erreichte
+Gelenkstellung. In der Einzelprüfung ließen sich alle 133 Raumtüren auch
+direkt im Bild per Maus oder Leertaste in beide Richtungen betätigen.
+Bei den engen Kellerzugängen `DK008` und `DK018` erreicht man die freie
+Türseite vom benachbarten Zugang `DK007` beziehungsweise `DK017` aus.
+Die beiden Türen vom Flur nach Labor 3.003 (`D3_003A` und `D3_003B`)
+und die Kühlschranktür lassen sich auch während der Laborvorführung schließen
+und wieder öffnen. Der Export prüft die vollständige Drehung von Türblatt,
+Griff und Beschlag gegen sämtliche dargestellten Laborbewegungen. Die
+konservativen Mindestabstände zum überdeckten TR01 betragen für beide
+Raumtüren jeweils 556 mm und für den Laborkühlschrank 408 mm im kombinierten
+Modell. Nur bei ausreichendem geometrischem Abstand darf eine Tür von der
+für den Laborablauf vorgesehenen Startstellung abweichen. Eine geschlossene
+Flotten-Routentür sperrt weiterhin die entsprechende Flottenwiedergabe.
+Für die vier Kühlgerätetüren kommen Klicks und Leertaste
+sowie die beiden Gefrierschranksperren hinzu. Die 16 Schiebeelemente von
+Kabine und Schacht werden über Ruf und Zielwahl betätigt. Andockung,
+Türschwelle und aktive Türseiten bleiben Bedingungen der Aufzugsteuerung.
 
 Die Gefrierschrankbedingungen werden aus der bestehenden `validate_pose`-Prüfung
 des Geräteproviders abgeleitet. Der Compiler vergleicht die abgeleiteten

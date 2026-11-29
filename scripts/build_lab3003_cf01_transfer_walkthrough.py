@@ -7,7 +7,7 @@ from pathlib import Path
 
 import build_building_walkthrough as browser
 from build_lab3003_armc_preview import parked_payload
-from build_lab3003_tr01_walkthrough import configure_cf01_cycle, read, replace_mesh
+from build_lab3003_tr01_walkthrough import qualify_interactive_lab_doors, configure_cf01_cycle, read, replace_mesh
 import centrifuge_robot_pickup as pickup
 import export_building_walkthrough_freecad as mesh
 import lab3003_cf01_cycle
@@ -165,6 +165,7 @@ def build(stock, arm_path, program_path, proof_path, pusher_path, output,
     if returns is not None:
         cycle['arm_motion'].update(return_samples=returns, home_deg=proof['home_joints_deg'])
         payload['tr01_lap'] = checked_lap(truck, lap_program, lap_report, stock, program_path)
+        qualify_interactive_lab_doors(payload)
         lap_pins = read(lap_report)['source_files_sha256']
         payload['source_files_sha256'] = browser.merge_pins(payload['source_files_sha256'], lap_pins)
     cycle['playback_rate'] = 4

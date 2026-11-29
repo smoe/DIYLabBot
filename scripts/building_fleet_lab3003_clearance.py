@@ -104,6 +104,52 @@ def flange(arm, track, time):
     return transform
 
 
+def covered_lap_envelope(lap, selected):
+    """Bound every orientation of the covered vehicle over the continuous PVA lap."""
+    room = lap['room_to_world']
+    native.validate_rigid(room)
+    if any(abs(a-b)>1e-9 for a,b in zip(room[2], (0,0,1,room[2][3]))):
+        raise ValueError('The covered lap requires a horizontal room frame')
+    dock = robot.transform(room, [*lap['points'][0][PLANAR[0]][:2],0.])
+    covered = merge_boxes(selected(ident) for ident in lap['body_ids'])
+    radius = radial_xy(covered, dock)
+    xy = box(robot.transform(room, [point[0],point[1],0.])
+             for left,right in zip(lap['points'],lap['points'][1:])
+             for point in pva_control(left,right,PLANAR,3))
+    return padded((xy[0]-radius, xy[1]-radius, covered[2], xy[3]+radius, xy[4]+radius, covered[5]))
+
+
+def station_joint_envelope(bounds, joint, values):
+    if joint['type'] == 'revolute':
+        # A full circle is conservative for a lid and covers spin and braking.
+        return _swept_box(bounds, robot.identity(), {'type':'revolute',
+            'axis':joint['axis'], 'origin':joint['origin_mm'], 'limits':(0, 360)})
+    if joint['type'] != 'prismatic':
+        raise ValueError('Unsupported station joint')
+    return shift_box(bounds, joint['axis'], min(values)-joint['reference_value'],
+                     max(values)-joint['reference_value'])
+
+
+def station_envelopes(cycle, selected):
+    """Enclose each rendered station joint and its native tube representations."""
+    joints = cycle['joints']
+    steps = cycle['steps']
+    strokes = [(joints['lid'], (0,)), (joints['rotor'], (0,))]
+    if cycle.get('arm_motion') or any('pusher_mm' in row for row in steps):
+        strokes.append((joints['pusher'], [row['pusher_mm'] for row in steps]))
+    for index, joint in enumerate(joints['latches']):
+        strokes.append((joint, [row['latch_mm'][index] for row in steps]))
+    if cycle.get('arm_motion') or cycle.get('open_lid_indexing'):
+        strokes.extend((joint, [0., joint['release_mm']]) for joint in joints['brakes'])
+    station_boxes = []
+    for joint, values in strokes:
+        station_boxes.extend(station_joint_envelope(selected(ident), joint, values) for ident in joint['body_ids'])
+    station_boxes.extend(station_joint_envelope(selected(ident), joints['rotor'], (0,))
+                         for ident in cycle['empty_rotor_body_ids'])
+
+    return station_boxes
+
+
 def lab_envelopes(payload):
     """Bound arm, tool, carried tubes, station articulation and covered lap."""
     cycle, lap = payload['lab3003_cf01_cycle'], payload['tr01_lap']
@@ -128,30 +174,8 @@ def lab_envelopes(payload):
                             + max(math.dist(pivots[-1], p) for p in corners(selected(row['id']))))
                      for row in arm['tool']['bodies'])
 
-    def swept(bounds, joint, values):
-        if joint['type'] == 'revolute':
-            # A full circle is conservative for a lid and covers spin and braking.
-            return _swept_box(bounds, robot.identity(), {'type':'revolute',
-                'axis':joint['axis'], 'origin':joint['origin_mm'], 'limits':(0, 360)})
-        if joint['type'] != 'prismatic':
-            raise ValueError('Unsupported station joint')
-        return shift_box(bounds, joint['axis'], min(values)-joint['reference_value'],
-                         max(values)-joint['reference_value'])
-
     steps = cycle['steps']
-    station_boxes = []
-    for joint, values in [
-        (joints['lid'], (0,)),
-        (joints['rotor'], (0,)),
-        (joints['pusher'], [row['pusher_mm'] for row in steps]),
-        *((joint, [row['latch_mm'][i] for row in steps])
-          for i, joint in enumerate(joints['latches'])),
-        *((joint, [0., joint['release_mm']]) for joint in joints['brakes']),
-    ]:
-        station_boxes.extend(swept(selected(ident), joint, values) for ident in joint['body_ids'])
-    station_boxes.extend(swept(selected(ident), joints['rotor'], (0,))
-                         for ident in cycle['empty_rotor_body_ids'])
-
+    station_boxes = station_envelopes(cycle, selected)
     lift_values = [row['lift_mm'] for row in steps]
     returns = {row['id']: row for row in arm['return_samples']}
     for sample, track in zip(cycle['samples'], arm['samples'], strict=True):
@@ -169,19 +193,8 @@ def lab_envelopes(payload):
         event, = (row for row in steps if row['phase']=='pusher_transfer' and row['tube_id']==ident)
         lift = event['lift_mm']
         supported = shift_box(raised, joints['pusher']['axis'], min(lift_values)-lift, max(lift_values)-lift)
-        station_boxes.extend([supported, swept(supported, joints['rotor'], (0,))])
+        station_boxes.extend([supported, station_joint_envelope(supported, joints['rotor'], (0,))])
 
-    room = lap['room_to_world']
-    native.validate_rigid(room)
-    if any(abs(a-b)>1e-9 for a,b in zip(room[2], (0,0,1,room[2][3]))):
-        raise ValueError('The covered lap requires a horizontal room frame')
-    dock = robot.transform(room, [*lap['points'][0][PLANAR[0]][:2],0.])
-    covered = merge_boxes(selected(ident) for ident in lap['body_ids'])
-    radius = radial_xy(covered, dock)
-    xy = box(robot.transform(room, [point[0],point[1],0.])
-             for left,right in zip(lap['points'],lap['points'][1:])
-             for point in pva_control(left,right,PLANAR,3))
-    mobile = (xy[0]-radius, xy[1]-radius, covered[2], xy[3]+radius, xy[4]+radius, covered[5])
     for item in groups.values():
         ident = item['id']
         if item.get('role') in {'viewing_cone','planning_overlay','marker','room_marker','surface_marking_visual_only'}:
@@ -195,7 +208,7 @@ def lab_envelopes(payload):
         raise ValueError('The composed scene omits an animated laboratory assembly')
     return {'ArmC and carried tubes':padded(merge_boxes(arm_boxes)),
             'CF01 and supported tubes':padded(merge_boxes(station_boxes)),
-            'covered TR01 and cassette':padded(mobile)}
+            'covered TR01 and cassette':covered_lap_envelope(lap, selected)}
 
 
 def fleet_box(ctrl, z_low, z_high, hull):

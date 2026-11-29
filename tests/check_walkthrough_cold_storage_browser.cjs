@@ -1,4 +1,4 @@
-// Usage: node tests/check_walkthrough_cold_storage_browser.cjs <index.html> <playwright> <chrome>
+// Usage: node tests/check_walkthrough_cold_storage_browser.cjs <index.html> <playwright> <chrome> [served-url]
 // Camera arrangement uses the QA view; device actions use real pointer/Space input.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
@@ -30,7 +30,12 @@ const {chromium}=require(process.argv[3]||'playwright');
   try{
     page=await browser.newPage({viewport:{width:1280,height:950},reducedMotion:'reduce'});
     page.on('pageerror',error=>report.errors.push(error.message));
-    await page.goto(pathToFileURL(file).href,{waitUntil:'load',timeout:120000});
+    const url=process.argv[5]||pathToFileURL(file).href;
+    if(process.argv[5]){
+      const response=await page.request.get(url);
+      assert(response.ok());assert.equal(crypto.createHash('sha256').update(await response.body()).digest('hex'),report.html_sha256);
+    }
+    await page.goto(url,{waitUntil:'load',timeout:120000});
     await page.waitForFunction(()=>window.__buildingWalkthrough?.ready||document.querySelector('#building-walkthrough').dataset.error,
       null,{timeout:120000});
     assert.equal(await page.locator('#building-walkthrough').getAttribute('data-error'),null,
@@ -51,6 +56,84 @@ const {chromium}=require(process.argv[3]||'playwright');
     }
     for(const id of coldIds){const snapshot=await state(id);verifyPose(id,snapshot,'closed');report.initial_closed.push(id);}
 
+    // Enter the running public demonstration before resetting or awaiting a dock.
+    // Geometry-checked room doors and fridge must remain directly usable.
+    if(data.tr01_lap){
+      const stationFirst=Boolean(data.lab3003_cf01_cycle?.docked_start);
+      const phase=()=>page.evaluate(stationFirst=>{
+        const view=window.__buildingWalkthrough;
+        const station=view.lab3003CF01,lap=view.tr01Lap;
+        const stationPlaying=stationFirst&&station?.state!=='completed';
+        const track=stationPlaying?station:lap;
+        return {state:track?.state,phase:stationPlaying?'CF01':'TR01',time_s:track?.time_s,
+          elapsed_s:lap.time_s+(stationFirst?station.time_s:0),isolated:view.isolated};
+      },stationFirst);
+      await page.waitForFunction(stationFirst=>{
+        const view=window.__buildingWalkthrough;
+        return (stationFirst?view.lab3003CF01:view.tr01Lap)?.state==='playing';
+      },stationFirst,{timeout:120000});
+      const before=await phase();
+      const doors=Object.keys(data.tr01_lap.fixture_states).filter(id=>objects.get(id)?.mechanism==='room_door');
+      assert.deepEqual(doors.sort(),['OG3.D3_003A.Door','OG3.D3_003B.Door']);
+      const checked=[];
+      for(const id of [fridge,...doors]){
+        const proof=data.interactive_lab_door_checks[id];
+        assert(Object.values(proof.lower_bounds_mm).every(mm=>mm>=data.tr01_lap.minimum_clearance_mm));
+        const first=id===fridge?'open':'closed',second=first==='closed'?'open':'closed';
+        await operate(id,first);
+        const reached=await phase();assert.equal(reached.state,'playing',id+': lab keeps moving');
+        const fleet=await page.evaluate(id=>{const f=window.__buildingFleet;return f?{
+          route:f.snapshot.room_route_object_ids.includes(id),frozen:f.frozen}:null;},id);
+        if(first==='closed'&&fleet?.route)assert.equal(fleet.frozen,true,id+': the fleet observes its closed route door');
+        await operate(id,second,{key:true});
+        const restored=await phase();assert.equal(restored.state,'playing',id+': articulation while in motion');
+        assert.equal(restored.isolated,false,'Operate from the normal building view');
+        checked.push({id,first,second,reached,restored,fleet});
+      }
+      const after=await phase();assert(after.elapsed_s>before.elapsed_s,'The laboratory advances across the actual inputs');
+      report.active_lab_doors={before,after,checked};
+    }
+    if(data.tr01_lap){
+      if(data.lab3003_cf01_cycle?.docked_start){
+        await page.waitForFunction(()=>window.__buildingWalkthrough.tr01Lap?.state==='docked',null,{timeout:480000});
+      }else{
+        await page.locator('button[data-stop="'+data.tr01_lap.stop_id+'"]').click();
+        const reset=page.locator('#walkthrough-lap-reset');
+        if(await reset.isEnabled())await reset.click();
+      }
+    }
+    // Exercise the actual command dispatcher in the rendered page for every
+    // manually operated door, including furniture leaves outside Lab 3.003.
+    const doorEvidence=await page.evaluate(()=>{
+      const view=window.__buildingWalkthrough;
+      const source=JSON.parse(document.querySelector('#walkthrough-data').textContent);
+      const doors=source.objects.filter(o=>o.mechanism==='room_door'||o.joint.type==='revolute'&&
+        (/Door|Flap/.test(o.joint.id)||o.asset==='fridge_4c'||o.asset==='freezer_minus20'));
+      const allDoorBodies=new Set(doors.flatMap(o=>o.moving_body_ids));
+      const physicalLeaves=source.scenes.building.groups.filter(g=>
+        ['hinged_cabinet_door','outer_door'].includes(g.role)||/^concept_open_.*_room_door$/.test(g.role));
+      for(const g of physicalLeaves)if(!allDoorBodies.has(g.id))throw Error('Unbound native door: '+g.id);
+      const before=new Map(view.objects.map(o=>[o.id,o]));
+      for(const [action,target] of [['open','open'],['close','closed']]){
+        for(const door of doors){
+          const result=view.command(door.id,action);
+          if(!['accepted','already_in_state'].includes(result.status))throw Error(door.id+' '+action+' '+result.status);
+        }
+        const states=new Map(view.objects.map(o=>[o.id,o]));
+        for(const door of doors){
+          const s=states.get(door.id);
+          if(s.state!==target||s.joint_value!==door.states[target]||
+            !door.moving_body_ids.every(id=>s.body_angles_deg[id]===door.states[target]))
+            throw Error('Incomplete native door motion: '+door.id+' '+target);
+        }
+      }
+      for(const door of doors)if(before.get(door.id).state==='open')view.command(door.id,'open');
+      return {doors:doors.map(o=>o.id),native_leaf_count:physicalLeaves.length,
+        room_count:doors.filter(o=>o.mechanism==='room_door').length,
+        lift_leaf_count:source.objects.filter(o=>o.mechanism==='lift_door').length};
+    });
+    report.manual_door_cycles=doorEvidence;
+
     async function lookAt(target){
       const camera=await page.evaluate(()=>window.__buildingWalkthrough.camera),d=target.map((v,i)=>v-camera.eye_mm[i]);
       const turn=Math.atan2(Math.sin(Math.atan2(d[1],d[0])-camera.yaw_rad),Math.cos(Math.atan2(d[1],d[0])-camera.yaw_rad));
@@ -65,7 +148,7 @@ const {chromium}=require(process.argv[3]||'playwright');
         await page.mouse.move(x+dx/steps,y+dy/steps,{steps:4});await page.mouse.up();
       }
     }
-    async function operate(id,expected,{status='accepted'}={}){
+    async function operate(id,expected,{status='accepted',key=false}={}){
       const object=objects.get(id);
       if(id.startsWith('Kitchen3008.'))await page.locator('#walkthrough-stops button[data-stop="kitchen3008"]').click();
       else await page.evaluate(id=>window.__buildingWalkthrough.viewObject(id),id);
@@ -74,13 +157,15 @@ const {chromium}=require(process.argv[3]||'playwright');
       let interaction;
       for(const group of [...handles,...groups.filter(group=>!handles.includes(group))]){
         const snapshot=await state(id),world=point(centre(group),snapshot.model_matrix).map(v=>v*1000);
-        await lookAt(world);
-        const pixel=await page.evaluate(world=>{
+        const project=()=>page.evaluate(world=>{
           const p=window.__buildingWalkthrough.projectPoint(world),canvas=document.querySelector('#walkthrough-canvas'),r=canvas.getBoundingClientRect();
           return {x:r.left+p.x*r.width/canvas.width,y:r.top+p.y*r.height/canvas.height,visible:p.visible};
         },world);
+        let pixel=await project();
+        if(key||!pixel.visible){await lookAt(world);pixel=await project();}
         if(!pixel.visible)continue;
-        await page.mouse.click(pixel.x,pixel.y);
+        if(key){await page.locator('#walkthrough-canvas').focus();await page.keyboard.press('Space');}
+        else await page.mouse.click(pixel.x,pixel.y);
         interaction=await page.evaluate(()=>window.__buildingWalkthrough.lastInteraction);
         if(interaction?.id===id&&interaction.status===status)break;
         assert(interaction?.status!=='accepted',id+': a candidate must not operate another object');
@@ -96,7 +181,7 @@ const {chromium}=require(process.argv[3]||'playwright');
       assert.equal(interaction?.id,id,id+': public input selects its native surface');
       assert.equal(interaction.status,status,id+': public command result');
       await settled(id,expected);verifyPose(id,await state(id),expected);
-      report.public_interactions.push({id,expected,...interaction});return interaction;
+      report.public_interactions.push({id,expected,input:key?'Space':'pointer or aperture Space',...interaction});return interaction;
     }
     async function cycle(id){
       const before=await state(id);verifyPose(id,before,'closed');

@@ -30,7 +30,8 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
   assert.equal(camera.availability, 'available');
   assert(cameraBodies.some(group => group.id === camera.mount_body_id && group.index_count > 0));
   const browser = await chromium.launch({headless:true, executablePath:process.argv[4],
-    args:['--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    args:['--enable-gpu','--enable-webgl','--ignore-gpu-blocklist',
+      ...(process.platform==='darwin'?['--use-angle=metal']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'])]});
   const page = await browser.newPage({viewport:{width:1440,height:1000}});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -46,9 +47,15 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
   }
   try {
     await page.clock.install({time:new Date('2026-11-25T21:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-11-25T21:01:00Z'));
     await page.goto(pathToFileURL(file).href, {timeout:120000});
-    await page.waitForFunction(() => window.__buildingWalkthrough?.tr01Lap?.state === 'playing', null, {timeout:120000});
-    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()+1000)));
+    // A busy native renderer can overtake a pause timestamp captured in a
+    // second DevTools round trip. Step this UI-only clock from startup.
+    for(let frame=0;frame<180;frame++){
+      await page.clock.runFor(34);
+      if(await page.evaluate(()=>window.__buildingWalkthrough?.tr01Lap?.state==='playing'))break;
+    }
+    assert.equal((await snapshot()).state,'playing');
     const panel = page.locator('#walkthrough-lap');
     await panel.waitFor({state:'visible'});
     assert.match(await panel.innerText(), /mit Haube.*15 mm/);
@@ -130,6 +137,14 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
     assert.deepEqual(arrived.matrix, dockMatrix);
     assert.equal(await page.locator('#walkthrough-lap-status').innerText(), 'Wieder angedockt');
     await page.clock.fastForward(34);
+    assert.equal((await snapshot()).state, 'docked');
+    const fridge = 'Lab3003.Fridge01.OuterDoor';
+    for (const action of ['open', 'close']) {
+      const result = await page.evaluate(([id, action]) => window.__buildingWalkthrough.command(id, action), [fridge, action]);
+      assert.equal(result.status, 'accepted', 'The parked lap releases the door for inspection');
+      await page.clock.fastForward(1500);
+    }
+    await play.click({force:true});
     const nextLap = await snapshot();
     assert.equal(nextLap.state, 'playing');
     assert(nextLap.time_s < 1);
