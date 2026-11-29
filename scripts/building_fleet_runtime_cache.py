@@ -420,6 +420,12 @@ def bind_active_fleet(prepared, source, profile):
     expected = set(model.active_vehicle_ids(source))
     _require(nav.config == source and set(nav.homes) == expected,
              'The active fleet needs the complete source-matched reference home map')
+    from building_fleet_sight_roads import depot_approach_policy
+    approach = depot_approach_policy(profile, source['depot'])
+    if approach is not None:
+        matches = sum(home['level'] == source['depot']['level'] and home['area'] == approach['depot_area']
+                      and home['slot'] == approach['inner_approach_slot'] for home in nav.homes.values())
+        _require(matches == 1, 'Depot approach must identify one local slot in the full reference home map')
     if len(identities) == len(expected):
         return prepared
     _require(set(planner.states) == expected and all(
@@ -446,8 +452,7 @@ def bind_active_fleet(prepared, source, profile):
         active_planner.circulation_cache = {}
         active_planner.ground_room_circulation = profile.get('ground_room_circulation')
         active_planner.depot_passing_opening = profile.get('ground_depot_passing_opening')
-        from building_fleet_sight_roads import depot_approach_policy
-        active_planner.depot_approaches = depot_approach_policy(profile, source['depot'])
+        active_planner.depot_approaches = approach
     active_planner.nav, active_planner.graph = active_nav, graph
     active_planner.states = {identity: copy.deepcopy(planner.states[identity]) for identity in identities}
     if planner.port_paths is not None:

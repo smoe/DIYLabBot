@@ -22,10 +22,10 @@ def prepared_map(source):
     """Small scan-only fixture; no native or motion qualification is asserted."""
     envelope = {'length_mm': 512, 'width_mm': 412, 'height_mm': 700,
                 'radius_mm': math.hypot(256, 206)}
-    homes = {'BF%02d' % i: {'level': 'EG', 'area': 'R0_004' if i <= 10 else 'R0_013',
-        'slot': i - 1, 'pose_mm_rad': [3000. * i, 0. if i <= 10 else 20000., 0.],
-        'departure_xy_mm': [3000. * i + 1000., 0. if i <= 10 else 20000.],
-        'arrival_xy_mm': [3000. * i - 1000., 0. if i <= 10 else 20000.]}
+    homes = {'BF%02d' % i: {'level': 'EG', 'area': 'R0_004' if i <= 2 else 'R0_013',
+        'slot': i - 1 if i <= 2 else i - 3, 'pose_mm_rad': [3000. * i, 0. if i <= 2 else 20000., 0.],
+        'departure_xy_mm': [3000. * i + 1000., 0. if i <= 2 else 20000.],
+        'arrival_xy_mm': [3000. * i - 1000., 0. if i <= 2 else 20000.]}
         for i in range(1, 21)}
     port = {'id': 'EG-inward', 'level_id': 'EG', 'z_mm': 0., 'active': True,
             'side': 'inward', 'plane_x_mm': -50000., 'door_object_ids': []}
@@ -38,10 +38,10 @@ def prepared_map(source):
         level_z={'EG': 0.}, waits={'EG': [[-10000., 0., 0.], [-10000., 1000., 0.]]},
         cabin_interior_mm=interior, mesh=SimpleNamespace(manifest={
             'elevator': elevator, 'objects': []}),
-        polygons={'EG': {'R0_004': [[0., -2000.], [33000., -2000.],
-                    [33000., 2000.], [0., 2000.]],
-            'R0_013': [[30000., 18000.], [64000., 18000.],
-                    [64000., 22000.], [30000., 22000.]]}})
+        polygons={'EG': {'R0_004': [[0., -2000.], [9000., -2000.],
+                    [9000., 2000.], [0., 2000.]],
+            'R0_013': [[6000., 18000.], [64000., 18000.],
+                    [64000., 22000.], [6000., 22000.]]}})
     graph = SimpleNamespace(navigation=nav, sealed=True, centreline={'fixture': 'unchanged'})
     aliases = {('EG', 'R0_004'): 'A', ('EG', 'R0_013'): 'B'}
     catalog = SimpleNamespace(nav=nav, room_alias=aliases, canonical={'A': 'A', 'B': 'B'},
@@ -131,6 +131,22 @@ class ActiveFleetTests(unittest.TestCase):
         self.assertIs(active['geometry_checks'].nav, active['nav'])
         active['nav'].homes['BF01']['pose_mm_rad'][0] = -1
         self.assertEqual(original['nav'].homes, before)
+
+    def test_depot_approach_requires_an_existing_room_local_slot_before_selection(self):
+        original = prepared_map(self.source)
+        for area, slot in (('R0_013', 19), ('R0_004', 2)):
+            profile = {**self.profile, 'ground_depot_approaches': {'depot_area': area, 'inner_approach_slot': slot}}
+            with self.subTest(area=area, slot=slot), self.assertRaisesRegex(ValueError, 'full reference home map'):
+                bind_active_fleet(original, self.source, profile)
+
+        active = bind_active_fleet(original, self.source, self.profile)
+        occupied = {(h['area'], h['slot']) for h in active['nav'].homes.values()}
+        slot = next(h['slot'] for h in original['nav'].homes.values()
+                    if h['area'] == 'R0_013' and ('R0_013', h['slot']) not in occupied)
+        profile = {**self.profile, 'ground_depot_approaches': {'depot_area': 'R0_013', 'inner_approach_slot': slot}}
+        rebound = bind_active_fleet(original, self.source, profile)
+        self.assertEqual(rebound['planner'].depot_approaches['inner_approach_slot'], slot)
+        self.assertEqual(rebound['nav'].homes, active['nav'].homes)
 
     def test_sight_home_selection_separates_complete_lanes_and_breaks_ties_stably(self):
         # The most distant parking centre lies behind the first departure;
@@ -230,11 +246,11 @@ class ActiveFleetTests(unittest.TestCase):
                 self.assertEqual(set(engine.geometry_checker.nav.homes), expected)
                 self.assertEqual(len(prepared['nav'].homes), 20)
                 if not engine.sight_driving:
-                    engine.depot_maps['BF01'].set_own_grant({'status': 'granted', 'resource': 'A'})
-                matches = engine.static_return('EG', identity='BF01')
+                    engine.depot_maps['BF03'].set_own_grant({'status': 'granted', 'resource': 'B'})
+                matches = engine.static_return('EG', identity='BF03')
                 # An inactive source slot is available space, not a known
                 # occupied surface that may hide an anonymous return.
-                origin = prepared['nav'].homes['BF01']['pose_mm_rad']
+                origin = prepared['nav'].homes['BF03']['pose_mm_rad']
                 at = prepared['nav'].homes['BF07']['pose_mm_rad'][0] - 256.
                 self.assertEqual(matches(origin, [0., at - origin[0]]), count == 20)
                 # No mission or native geometry is mocked as qualified. The
