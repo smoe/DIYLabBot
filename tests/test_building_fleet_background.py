@@ -1,6 +1,7 @@
 """Real scalar/PVA worker boundaries, without native CAD startup costs."""
 import copy
 import json
+import math
 from pathlib import Path as FilePath
 from types import SimpleNamespace
 import sys
@@ -304,6 +305,76 @@ class BackgroundTests(unittest.TestCase):
         self.assertFalse(car.commit_continuation(result['clock'],self.program['scalar_clock'],result['anchor'],result['proof']))
         self.assertTrue(car.commit_continuation(result['clock'],self.program['scalar_clock'],result['anchor'],result['proof'],allow_static_rest_rebase=True))
         self.assertEqual(car.plan_start,3.)
+
+    def test_rest_inside_submillimetre_bend_rejoins_checked_nominal(self):
+        from run_building_fleet_patrol import load_profile
+        from building_fleet_motion import interval_extrema, action_path
+        # The first six real BF04 route points include its short double
+        # bend at the depot exit. This fixture has a flat rectangular floor.
+        points = [[13200,21800], [13200,20729.227206705316], [11325,20575],
+                  [11025.570633209069,20125.855949813602], [11024.315059362427,20125.118641135996],
+                  [10820.23069493202,18522.98086956711]]
+        origin = 3620.2805503358304
+        ctx, _ = self.source_context()
+        ctx['source'] = model.patrol_source(ctx['source'], load_profile())
+        ctx['nav'].homes = {'BF01': {}}
+        ctx.update(variable_corner_speed=True, sight_driving=True)
+        def check_floor_and_walls(action, curve, observed):
+            # Whole-interval centre extrema, expanded in every direction
+            # by the circumscribed footprint, bound the swept vehicle.
+            bounds = interval_extrema(curve)
+            x, y = bounds['min'][:2]
+            u, v = bounds['max'][:2]
+            lower = min(x-10000., y-17500., 14500.-u, 23000.-v) - self.car.radius
+            return {'passed': lower >= 85., 'floor_and_wall_margin_mm': lower}
+        ctx['geometry_checks'] = check_floor_and_walls
+        full = self.request()
+        full['action'].update(points_mm=points, corner_trim_mm=250)
+        full['own_pose_mm_rad'] = [*points[0], -math.pi/2]
+        full['observed']['own_grants_at_start'] = {}
+        full['fence'].update(level='EG',generation=1,action_sha256=preparation_digest(full['action']))
+        full['rolling_horizon_mm'] = origin
+        nominal = background.prepare_route(full, ctx)
+        self.assertNotIn('status', nominal)
+        horizon = nominal['interval']['end_mm']
+        self.assertGreater(horizon, origin)
+        self.assertLess(horizon-origin, 5.)
+        anchor = {'time_s': 1., 'progress_mm': origin,'velocity_mm_s': 0.,'acceleration_mm_s2': 0.}
+        request = {**full,'kind':'continuation','anchor':anchor,'horizon_mm':horizon,
+                   'program':nominal['program'],'program_sha256':nominal['program_sha256'],
+                   'nominal_proof':nominal['nominal_proof']}
+        # Later checked sections can extend the horizon. The short join
+        # still lies on the original bend, within its exact approved PVA.
+        section = background.prepare_route({**full,'kind':'route_interval','start_knot':nominal['interval']['end_knot'],
+                                            'program_sha256':nominal['program_sha256']}, ctx)
+        request['horizon_mm'] = section['interval']['end_mm']
+        result = background.prepare_route(request, ctx)
+        self.assertNotIn('status', result)
+        proof = result['proof']
+        self.assertGreaterEqual(proof['receipt']['geometry']['floor_and_wall_margin_mm'], 85.)
+        self.assertGreater(proof['join_progress_mm'], origin)
+        self.assertLess(proof['join_progress_mm'], origin + 1.)
+        path = action_path(full['action'])
+        prepared = PreparedNominal(ctx['source'],path,full['zone_caps'],nominal['program'],
+                                   nominal['nominal_proof'],path.length)
+        car = RollingController(path,ctx['source'],full['zone_caps'],motion_program=nominal['program'],
+                                prepared_nominal=prepared)
+        car.now, car.y = anchor['time_s'], origin
+        car.certified_horizon_mm = horizon
+        self.assertTrue(car.commit_continuation(result['clock'],nominal['program']['scalar_clock'],
+            anchor,proof,horizon_mm=request['horizon_mm']))
+        ctx['geometry_checks'] = lambda *args: {'passed': False, 'reason': 'floor support unavailable'}
+        rejected = background.prepare_route(request, ctx)
+        self.assertEqual(rejected['status'], 'no_checked_connector')
+        self.assertNotIn('clock', rejected)
+        # The non-rolling native controller joins the same geometry from
+        # rest and independently checks the complete resulting clock.
+        native = Controller(path,ctx['source'],full['zone_caps'],motion_program=nominal['program'],
+                            prepared_nominal=prepared)
+        native.y, native.drive_on_sight = origin, True
+        native._goal_plan(1.)
+        self.assertLess(next(p['join_progress_mm'] for p in native.profile_checks if p['kind']=='resume_rejoin'), origin+1.)
+        self.assertTrue(any(p['kind']=='resume_whole_clock' for p in native.profile_checks))
 
     def test_original_endpoint_roundoff_keeps_existing_goal_tolerance(self):
         car=self.rolling();car.now=1.;car.y=1000.;car.v=car.a=0.

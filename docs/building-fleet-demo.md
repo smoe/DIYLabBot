@@ -19,16 +19,33 @@ Oberflächen. Auch ein Transporter am Heimplatz kann jederzeit anfahren und
 bleibt deshalb für seine Nachbarn ein Hindernis.
 
 Beim Start wählt die aktive Sechserflotte sechs der 20 geprüften Heimplätze.
-Sie verteilt die Fahrzeuge anhand der gesamten Ein- und Ausfahrgeraden.
+Sie vergleicht die Abstände gleichgerichteter Einfahrten und Ausfahrten und
+verteilt die Fahrzeuge auf zwei Depotgassen. Bei einem durchfahrbaren Platz
+weist die Ausfahrt entlang der kürzeren der beiden vorbereiteten Verbindungen
+zum Flurknoten. Die Rückfahrt nutzt die Gegenseite desselben Platzes.
 Das lässt beim Anfahren Platz für die Messunsicherheit. Jedes Fahrzeug
 behält seinen zugewiesenen Platz auch für die Rückkehr. Die statische
 Depotprüfung hält die Fahrbahnen von den übrigen zugewiesenen Parkflächen frei.
+
+Im EG schlägt der Planer auf gemeinsamen Wegen eine rechte Fahrspur vor.
+Er prüft den Platzbedarf des gesamten Fahrzeugkörpers einschließlich der
+Wandabstände. Die 835 mm breite Öffnung zu 0.002 reicht für Gegenverkehr
+zweier 412 mm breiter Fahrzeuge bei 85 mm Abstand zwischen den Fahrzeugen
+und zu beiden Türpfosten nicht aus. Für Besuche der Räume 0.001 bis 0.003
+führt das Patrouillenprofil die Einfahrt über 0.002 und die Ausfahrt über
+0.003. Die Verbindung zwischen den beiden Räumen wird aus dem Gebäudeplan
+übernommen. Auch diese Fahrt benötigt die Prüfungen der tatsächlichen Kurve,
+der Bodenunterstützung und des Abstands.
 
 Zwischen den modellierten Fahrzeughüllen gelten **85 mm Mindestabstand**
 (75 mm aus dem Verkehrsprofil plus 10 mm Ortungstoleranz). Bei Fahrt können
 deutlich größere Abstände nötig sein. Der Regler berücksichtigt die
 Annäherung während der Reaktionszeit und muss den nächsten Fahrtabschnitt
 einschließlich der anschließenden Bremsung mit dem vorliegenden Scan abdecken.
+Reicht die Sichtweite schon für die rechnerische Mindestbremszeit am Ende
+dieses Abschnitts nicht aus, verwirft er den Vorschlag frühzeitig. Diese
+Untergrenze ergibt sich aus der verbleibenden Geschwindigkeit und Beschleunigung
+sowie den zulässigen Beschleunigungs- und Ruckgrenzen.
 Ein fehlender oder veralteter Scan sperrt das Anfahren. Die unabhängige
 Weltprüfung kontrolliert den Abstand der bewegten Fahrzeughüllen über das
 gesamte ausgeführte Zeitintervall.
@@ -40,7 +57,13 @@ Halt benötigt er erneut freie Sicht und einen geprüften Bremsweg. Zum
 Wiederanfahren kann er an einem früheren Punkt der eigenen Sollbahn
 anschließen, auch wenn das Fahrzeug dort beschleunigt. Am Anschluss müssen
 Position, Geschwindigkeit und Beschleunigung übereinstimmen. Für die gesamte
-neu berechnete Bewegung gelten die bisherigen Grenzen.
+neu berechnete Bewegung gelten die bisherigen Grenzen. Liegen die Stützpunkte
+in einer engen Kurve weniger als 5 mm auseinander, können der lokale Regler
+und der Planungsworker aus dem bestätigten Stillstand auch dort wieder
+anschließen. Als Startwert für die Zeitberechnung verwenden sie die
+Geschwindigkeit am Zielstützpunkt. Der Worker prüft die erzeugte Verbindung
+auf Bodenunterstützung und Hüllabstand und erhält die folgenden Stützpunkte
+der geprüften Sollbahn.
 
 Für den Geschosswechsel werden weiterhin konkrete Start- und Zielbuchten,
 Kabinenplätze, die vollständige Türöffnung und die freie Schwelle geprüft.
@@ -66,10 +89,67 @@ BF02, BF04, BF05 und BF06 warteten zu diesem Zeitpunkt am gemeinsamen
 Ausgang auf ausreichend freien Bremsweg. Für die gesamte Sitzung war keine
 Fahrwegreservierung nötig.
 
-Der Kreuzungstest verwendet zwei je zwölf Meter lange, rechtwinklig zueinander
-verlaufende Fahrwege. Beide Fahrzeuge erreichten ihr Ziel nach 37,15
-beziehungsweise 58,60 Modellsekunden. Die konservative Abstandsuntergrenze
-lag in dieser Begegnung bei 4,39 m.
+Im Gegenverkehr vergleicht der Regler die seitliche Lage der nächsten
+beobachteten Fahrzeugkante über mehrere Scans. Dadurch kann ein entgegenkommendes
+Fahrzeug auf seiner Spur vorbeifahren, wenn sich nur seine sichtbare Kontur
+ändert. Beim eigenen Einlenken kann sich auch die sichtbare Länge einer links
+stehenden Fläche ändern. Der Regler vergleicht dafür die Lage der gemessenen
+Geraden und ihrer Enden über aufeinanderfolgende Scans. Eine neu sichtbare
+Kante, die sich keiner der Flächen zuordnen lässt, löst die Querverkehrsprüfung
+aus. Kommt eine vorher als herannahend beobachtete Fläche zum Stillstand,
+benötigt der Regler ein vollständiges neues Beobachtungsfenster mit eindeutig
+zugeordneten, ortsfesten Rückläufen. Wiederholungen derselben Aufnahme zählen
+dabei nicht. Bei einer zuvor von rechts herannahenden Fläche lässt er zusätzlich
+Zeit für die freie Beobachtung und den Fahrtbeginn des anderen Fahrzeugs sowie
+für die Übermittlung des nächsten Scans. Ein querendes Fahrzeug hat das Heck
+erst passiert, wenn jeder gemessene Punkt der Fläche einschließlich Mess- und
+Ortungstoleranz hinter der Heckkante liegt und den Hüllabstand einhält.
+Die Prüfung der eigenen vorausliegenden Kurve gilt auch dann weiter.
+Für das Wiederanfahren hinter einem Hindernis wird der unmittelbar
+bevorstehende Fahrabschnitt zusammen mit seiner vollständigen Bremsbahn geprüft.
+Für erkannten Querverkehr gilt weiter die größere Wiederanfahrreserve.
+
+Die Begegnungstests verwenden zwei Modellfahrzeuge, verzögerte Scans und
+eigene Teststrecken. Die Zeit endet, sobald beide Fahrzeuge ihr Ziel erreicht
+haben. Die Abstandsuntergrenze gilt jeweils über alle geprüften Intervalle.
+
+| Strecke | Reglertakt | Modellzeit bis zu beiden Zielen | Hüllabstand mindestens |
+|---|---:|---:|---:|
+| Gegenverkehr, je 8 m, 650 mm Mittellinienabstand | 50 ms | 14,65 s | 86,54 mm |
+| Rechtwinklige Kreuzung, je 12 m | 50 ms | 43,2 s | 3 875,04 mm |
+| Dieselbe Kreuzung mit 300 mm/s Zonenlimit | 100 ms | 74,1 s | 2 668,58 mm |
+| Dieselbe Kreuzung mit 300 mm/s Zonenlimit | 400 ms | 99,6 s | 2 474,06 mm |
+
+Im 100- und 400-ms-Test werden die Scans während der Bewegung alle 100 ms
+aufgenommen und erst nach 50 ms übermittelt. Die Zielankünfte aller sechs
+Fahrzeuge im Gebäude benötigen einen eigenen Rundganglauf.
+
+### Zielankunft im Rundgang prüfen
+
+Der [Zielankunftstest](../tests/check_building_fleet_destinations.cjs) beobachtet
+eine frisch gestartete WebGL-Sitzung. Er verfolgt für BF01 bis BF06 jeweils den
+ersten quittierten Inspektionsauftrag außerhalb der Depoträume. Dafür müssen die
+Fahrzeugkennung, die Missionskennung, das Geschoss und der Raum in der
+empfangenen Abschlussmeldung zum Auftrag passen. Der Laufzeitkern erzeugt
+`inspection_completed` beim Durchfahren des Zielraums und prüft dabei die
+tatsächliche Position gegen dessen Polygon. Eine Ausfahrt aus dem Stellplatz
+oder eine freigegebene Strecke allein erfüllt dieses Kriterium nicht.
+
+```sh
+node tests/check_building_fleet_destinations.cjs "$RUNDGANG_URL" "$NEUER_BERICHT" "$PLAYWRIGHT" "$CHROME" "$WANDZEIT_SEKUNDEN"
+```
+
+Der Bericht enthält die letzte beobachtete Position und den Wartegrund jedes
+Fahrzeugs, die quittierten Ziele und die empfangenen Ankünfte. Für einen
+erfolgreichen Lauf müssen außerdem die über sämtliche ausgeführten Intervalle
+geprüften Abstandsuntergrenzen zwischen Fahrzeugen und zur statischen Geometrie
+jeweils mindestens 85 mm betragen. Bei Ablauf der
+Frist mit fehlenden Ankünften schlägt der Test fehl. Im öffentlichen Stand
+`9ec7a51` lag nach 161,6 Modellsekunden für keines der sechs Ziele eine
+Ankunftsbestätigung vor.
+BF02, BF04 und BF06 standen zu diesem Zeitpunkt jeweils 821 mm entlang der
+eigenen Ausfahrbahn am gemeldeten Hindernis. Die beiden Kelleraufträge und
+vier EG-Aufträge bleiben anhand ihrer ursprünglichen Missionskennungen prüfbar.
 
 ## Aktive Browserfassung
 

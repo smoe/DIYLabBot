@@ -9,7 +9,8 @@ import re
 from bisect import bisect_right
 from time import perf_counter
 from types import SimpleNamespace
-from building_fleet_control import Controller,PreparedNominal,preparation_digest,source_perception_limit,F
+from building_fleet_control import (Controller,PreparedNominal,preparation_digest,source_perception_limit,F,
+                                   rejoin_targets,rejoin_duration)
 from building_fleet_model import control_step_s
 from building_fleet_motion import Path,action_path,compile_motion
 from building_fleet_depot import fixed_home_curve_proof
@@ -287,7 +288,7 @@ def prepare_route(request,context,*,phase_complete=None):
             assets[request['vehicle_id']]=asset
             # Cover a moving rejoin beyond the starter when available. Later
             # quanta contain at most 32 original intervals.
-            first_join=next((i for i,p in enumerate(points) if p[F[0]][0]>horizon+5
+            first_join=next((i for i,p in enumerate(points) if p[F[0]][0]>horizon
                 and p[F[1]][0]>1e-6 and abs(p[F[2]][0])<1e-8),None)
             first_past=next((i for i,p in enumerate(points) if p[F[0]][0]>=horizon),len(points)-1)
             end=min(len(points)-1,max(32,first_past,(first_join+1) if first_join is not None else first_past))
@@ -332,14 +333,13 @@ def prepare_route(request,context,*,phase_complete=None):
     # endpoint PVA and pass the same bounds and geometry checks.
     earlier_rest_join = ('horizon_mm' in request and control_step_s(source) > .05
                          and abs(v) < 1e-8 and abs(a) < 1e-8)
-    candidates=[p for p in driver.nominal_clock.points if origin+5<p[F[0]][0]<=horizon and p[F[1]][0]>1e-6
-                and (earlier_rest_join or abs(p[F[2]][0])<1e-8)]
+    candidates = rejoin_targets(driver.nominal_clock.points, origin, horizon, allow_rest_join=earlier_rest_join)
     # A terminal rest anchor is also valid when no moving nominal node remains.
     if horizon==path.length:candidates.append(driver.nominal_clock.points[-1])
     for target in candidates:
         distance=target[F[0]][0]-origin
         if distance<=0:continue
-        duration=max(.02,distance/max(driver._zone_cap_at(origin),1e-9))
+        duration = rejoin_duration(distance, target[F[1]][0], driver._zone_cap_at(origin), allow_rest_join=earlier_rest_join)
         for _ in range(18):
             duration=math.ceil(duration*1000)/1000
             raw=floor.motion.Curve([local.point(0,0,v,a),local.point(duration,distance,target[F[1]][0],target[F[2]][0])])

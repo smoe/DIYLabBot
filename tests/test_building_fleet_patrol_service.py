@@ -32,6 +32,7 @@ class PatrolServiceTests(unittest.TestCase):
         self.assertEqual(value['patrol']['corner_timing'], 'variable_progress')
         self.assertEqual(value['patrol']['traffic_policy'], 'local_sight')
         legacy = copy.deepcopy(value)
+        del legacy['ground_room_circulation']
         del legacy['patrol']['traffic_policy']
         del legacy['patrol']['corner_timing']
         with patch.object(live.model, 'read_json', return_value=legacy):

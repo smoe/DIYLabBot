@@ -1,0 +1,279 @@
+"""Direction-specific public drive proposals on the checked static building map."""
+import copy
+import math
+import re
+
+from building_fleet_navigation import point_in_polygon
+
+
+def room_circulation(profile):
+    """Validate the optional ground-floor traffic arrangement."""
+    if 'ground_room_circulation' in profile:
+        circuit = profile['ground_room_circulation']
+        if (profile['patrol'].get('traffic_policy') != 'local_sight' or not isinstance(circuit, dict)
+                or set(circuit) != {'rooms', 'entry_room', 'exit_room', 'connector_opening'}
+                or type(circuit['rooms']) is not list or len(circuit['rooms']) < 2
+                or any(type(room) is not str or not re.fullmatch(r'R0_[A-Za-z0-9]+', room)
+                       for room in circuit['rooms'])
+                or len(set(circuit['rooms'])) != len(circuit['rooms'])
+                or circuit['entry_room'] not in circuit['rooms']
+                or circuit['exit_room'] not in circuit['rooms']
+                or circuit['entry_room'] == circuit['exit_room']
+                or type(circuit['connector_opening']) is not str
+                or not re.fullmatch(r'D0_[A-Za-z0-9_]+', circuit['connector_opening'])):
+            raise ValueError('Invalid sight-driving room circulation')
+        return circuit
+    return None
+
+
+def right_hand_road(navigation, route):
+    """Choose the rightmost connected swept lane on the existing public route.
+
+    Endpoints and original zone boundaries are retained. Offsets use only the
+    building and the vehicle footprint. The normal downstream C2, support and
+    simultaneous occupancy checks still apply to the chosen action.
+    """
+    original = route['points_mm']
+    if len(original) < 2:
+        return route
+    level = route['level']
+    probe = navigation
+    mesh = getattr(navigation, 'mesh', None)
+    if mesh is not None:
+        # Extra proposal clearance accommodates smoothed bends and mesh error.
+        # The immutable native sources and the independently checked 85 mm
+        # operating reserve are kept on the original navigation object.
+        probe = copy.copy(navigation)
+        probe.reserve += (mesh.scene['linear_tessellation_deflection_mm']
+                          + math.sqrt(3) * mesh.scene['maximum_float32_error_mm']
+                          + navigation.config['geometry']['localization_tolerance_mm'])
+        if not hasattr(navigation, '_sight_road_sweeps'):
+            navigation._sight_road_sweeps = {}
+        probe._straight_cache = navigation._sight_road_sweeps
+    width = navigation.envelope['width_mm']
+    offset = max(width + 2 * navigation.reserve, 2 * navigation.radius)
+    # The lane may need to return to its original line at a narrow doorway.
+    # Keep enough straight lead for the ordinary rounded route constructor.
+    spacing = 2 * offset
+    points = [original[0]]
+    original_indices = [0]
+    for start, end in zip(original, original[1:]):
+        count = max(1, math.ceil(math.dist(start, end) / spacing))
+        points.extend([[x + (y - x) * i / count for x, y in zip(start, end)]
+                       for i in range(1, count)])
+        points.append(end)
+        original_indices.append(len(points) - 1)
+
+    frozen = {0, len(points) - 1}
+    home_areas = {home['area'] for home in getattr(navigation, 'homes', {}).values()
+                  if home['level'] == level}
+    for area in home_areas.union(route.get('one_way_areas', ())):
+        polygon = navigation.polygons[level][area]
+        frozen.update(i for i, point in enumerate(points) if point_in_polygon(point, polygon))
+    # The legacy generator has already proved both straight lanes here.
+    for lane in route.get('right_lane_segments', []):
+        frozen.update(range(original_indices[lane['start_index']],
+                            original_indices[lane['end_index']] + 1))
+
+    # A narrow portal may already occupy the rightmost traversable lane. A
+    # connected sequence may therefore use a full lane shift on the roomy
+    # side and zero on the wall side. Always retain the original alternative.
+    fractions = (1., .75, .5, .25, .125, .0625, .03125, 0.)
+    choices = []
+    for index, point in enumerate(points):
+        if index in frozen:
+            choices.append([point])
+            continue
+        before, after = points[index - 1], points[index + 1]
+        u = [point[k] - before[k] for k in (0, 1)]
+        v = [after[k] - point[k] for k in (0, 1)]
+        lu, lv = math.hypot(*u), math.hypot(*v)
+        if min(lu, lv) < 1e-6:
+            choices.append([point])
+            continue
+        tx, ty = (u[k] / lu + v[k] / lv for k in (0, 1))
+        norm = math.hypot(tx, ty)
+        if norm < 1e-5:
+            choices.append([point])
+            continue
+        # Cap the normal displacement beside short kinks. Near-collinear
+        # boundary splits, including millimetre-long ones, share a right line.
+        turn = abs(u[0] * v[1] - u[1] * v[0]) / (lu * lv)
+        step = min(offset, min(lu, lv) / max(1e-6, 2 * turn))
+        choices.append([[point[0] + fraction * step * ty / norm,
+                         point[1] - fraction * step * tx / norm] for fraction in fractions])
+
+    # Starting from a proved centreline, improve only when the incoming and
+    # outgoing sweeps both fit. Never invent a line through an obstacle.
+    offsets = [len(options) - 1 for options in choices]
+    accepted = list(points)
+    changed = True
+    while changed:
+        changed = False
+        for indices in (range(1, len(points) - 1), range(len(points) - 2, 0, -1)):
+            for index in indices:
+                for candidate_index in range(offsets[index]):
+                    candidate = choices[index][candidate_index]
+                    if (not probe._straight_hits(level, accepted[index - 1], candidate)
+                            and not probe._straight_hits(level, candidate, accepted[index + 1])):
+                        accepted[index] = candidate
+                        offsets[index] = candidate_index
+                        changed = True
+                        break
+    if max(math.dist(before, after) for before, after in zip(points, accepted)) < (width + navigation.reserve) / 2:
+        return route
+    # Drop auxiliary probes on a straight line. Otherwise their spacing would
+    # unnecessarily change the corner trim of an unchanged neighbouring bend.
+    source_knots = set(original_indices)
+    retained = []
+    index_map = {}
+    for i, point in enumerate(accepted):
+        if i not in source_knots:
+            a, b = accepted[i-1], accepted[i+1]
+            u = [point[k] - a[k] for k in (0, 1)]
+            v = [b[k] - point[k] for k in (0, 1)]
+            if (abs(u[0]*v[1] - u[1]*v[0]) <= 1e-9*math.hypot(*u)*math.hypot(*v)
+                    and u[0]*v[0] + u[1]*v[1] > 0):
+                continue
+        index_map[i] = len(retained)
+        retained.append(point)
+    original_indices = [index_map[i] for i in original_indices]
+    zones = [{**zone, 'start_index': original_indices[zone['start_index']],
+              'end_index': original_indices[zone['end_index']]} for zone in route['zone_segments']]
+    return {'points_mm': retained, 'zone_segments': zones, 'source_indices': original_indices}
+
+
+def selected_roads(navigation, level, points, zones, marks, caps, routes, cache):
+    """Refine only complete public subpaths of the selected mission candidate."""
+    starts = {}
+    for route in routes:
+        original = route['points_mm']
+        if len(original) > 1:
+            starts.setdefault(tuple(original[0]), []).append(route)
+    refined = [points[0]]
+    indices = [0]
+    public_interior = set()
+    first = 0
+    while first < len(points) - 1:
+        match = None
+        for route in starts.get(tuple(points[first]), ()):
+            original = route['points_mm']
+            if points[first:first + len(original)] == original:
+                match = route
+                break
+        if match is None:
+            refined.append(points[first + 1])
+            indices.append(len(refined) - 1)
+            first += 1
+            continue
+        original = match['points_mm']
+        key = (level, tuple(original[0]), tuple(original[-1]))
+        if key not in cache:
+            cache[key] = right_hand_road(navigation, match)
+        road = cache[key]
+        base = len(refined) - 1
+        mapping = road.get('source_indices', range(len(original)))
+        refined.extend(road['points_mm'][1:])
+        public_interior.update(range(base + 1, len(refined) - 1))
+        indices.extend(base + index for index in mapping[1:])
+        first += len(original) - 1
+
+    # A source polygon cut can land a millimetre before a grid vertex. Two
+    # bends there would force sub-millimetre trims at an ordinary doorway.
+    # Retain the exact zone cut and every functional/trim anchor. Only drop
+    # an unmarked public vertex if its replacement sweep clears the building.
+    boundaries = {indices[z[key]] for z in zones for key in ('start_index', 'end_index')}
+    anchors = boundaries | {indices[m['point_index']] for m in [*marks, *(caps or [])]}
+    tolerance = navigation.config['geometry']['localization_tolerance_mm']
+    removed = set()
+    for i in sorted(public_interior - anchors):
+        if i-1 in removed:
+            continue
+        if any(j in boundaries and math.dist(refined[i], refined[j]) <= tolerance
+               for j in (i-1, i+1)) and not navigation._straight_hits(level, refined[i-1], refined[i+1]):
+            removed.add(i)
+    if removed:
+        kept, mapping = [], []
+        for i, point in enumerate(refined):
+            if i not in removed:
+                kept.append(point)
+            mapping.append(len(kept)-1)
+        refined = kept
+        indices = [mapping[i] for i in indices]
+
+    zones = [{**zone, 'start_index': indices[zone['start_index']],
+              'end_index': indices[zone['end_index']]} for zone in zones]
+    marks = [{**mark, 'point_index': indices[mark['point_index']]} for mark in marks]
+    caps = [{**cap, 'point_index': indices[cap['point_index']]} for cap in caps or []]
+    return refined, zones, marks, caps
+
+
+def circulation_route(navigation, graph, original, policy):
+    """Use separate single-file entry and exit doors of a connected room suite."""
+    level = original['level']
+    entry, exit = policy['entry_room'], policy['exit_room']
+    rooms = policy['rooms']
+    start, finish = original['points_mm'][0], original['points_mm'][-1]
+    def room_at(point):
+        return next((room for room in rooms if point_in_polygon(
+            point, navigation.polygons[level][room])), None)
+
+    origin, destination = room_at(start), room_at(finish)
+    leaving = origin is not None and origin != exit and destination is None
+    entering = origin is None and destination == exit
+    if not leaving and not entering:
+        return {**original, 'one_way_areas': rooms}
+    portal = next((p for p in navigation.portals[level]
+                   if p.get('opening') == policy['connector_opening']
+                   and set(p['areas']) == {entry, exit}), None)
+    if portal is None:
+        raise ValueError('The sight circulation requires its actual source room connector')
+    connector = navigation._portal(level, portal, entry)['points_mm']
+    entry_anchor = navigation.inspections[level, entry]['points_mm'][0]
+    exit_anchor = navigation.inspections[level, exit]['points_mm'][0]
+    upstream = original if leaving else graph.route(level, start, entry_anchor)
+    downstream = graph.route(level, exit_anchor, finish) if leaving else {
+        'points_mm': [finish], 'zone_segments': []}
+
+    def splice(route, area, anchor, forward):
+        # Join a real point of the sealed route inside the correct source room.
+        # Try a native straight before a room-constrained grid detour. Never
+        # use a bounding box or a connection across an unrelated wall.
+        from building_fleet_routes import segment_in_polygon
+        points = route['points_mm']
+        polygon = navigation.polygons[level][area]
+        lengths = [0.]
+        for first, last in zip(points, points[1:]):
+            lengths.append(lengths[-1] + math.dist(first, last))
+        eligible = sorted(
+            ((lengths[i] if forward else lengths[-1] - lengths[i]) + math.dist(point, anchor), i)
+            for i, point in enumerate(points) if point_in_polygon(point, polygon))
+        for detour in (False, True):
+            for _, i in eligible:
+                a, b = (points[i], anchor) if forward else (anchor, points[i])
+                if detour:
+                    try:
+                        link = navigation._area_route(level, area, a, b)
+                    except ValueError:
+                        continue
+                elif segment_in_polygon(a, b, polygon):
+                    link = [a, b]
+                else:
+                    continue
+                if not any(navigation._straight_hits(level, p, q) for p, q in zip(link, link[1:])):
+                    return i, link
+        raise ValueError('No native-checked connection to the one-way suite in ' + area)
+
+    i, before = splice(upstream, entry, connector[0], True)
+    j, after = splice(downstream, exit, connector[1], False)
+    points = [*upstream['points_mm'][:i + 1], *before[1:], connector[1], *after[1:]]
+    first_exit = len(points)-1
+    points.extend(downstream['points_mm'][j + 1:])
+    zones = [{**z, 'end_index': min(z['end_index'], i)} for z in upstream['zone_segments']
+             if z['start_index'] < i]
+    zones.append({'start_index': i, 'end_index': first_exit,
+                  'velocity_mm_s': navigation.config['motion']['zone_velocity_mm_s']})
+    zones.extend({**z, 'start_index': first_exit + max(z['start_index'], j) - j,
+                  'end_index': first_exit + z['end_index'] - j} for z in downstream['zone_segments']
+                 if z['end_index'] > j)
+    return {'level': level, 'points_mm': points, 'zone_segments': zones, 'one_way_areas': rooms}

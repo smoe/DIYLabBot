@@ -40,6 +40,9 @@ def load_profile(path=PROFILE):
             'network_video_implemented': False, 'full_mission_coverage_verified': False,
             'native_full_program_verified': False, 'independent_export_verified': False,
             'hardware_or_real_safety_qualified': False}}
+    if 'ground_room_circulation' in value:
+        from building_fleet_sight_roads import room_circulation
+        expected['ground_room_circulation'] = room_circulation(value)
     if 'vehicle_count' in value:
         expected['vehicle_count'] = value['vehicle_count']
     if 'timing' in value:
@@ -315,7 +318,7 @@ def main(argv=None):
     output.mkdir(parents=True, exist_ok=False)
     build_page(source, profile, args, output)
     runtime_modules = ('building_fleet_patrol.py', 'run_building_fleet_patrol.py',
-        'building_fleet_runner.py', 'building_fleet_missions.py',
+        'building_fleet_runner.py', 'building_fleet_missions.py', 'building_fleet_sight_roads.py',
         'building_fleet_resources.py', 'building_fleet_geometry_checks.py',
         'building_fleet_control.py', 'building_fleet_motion.py',
         'building_fleet_comm.py', 'building_fleet_sim.py', 'building_fleet_services.py',

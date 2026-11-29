@@ -13,7 +13,7 @@ import building_fleet_browser_runtime as browser
 import building_fleet_model as model
 from building_fleet_missions import MissionPlanner
 from building_fleet_patrol import PatrolWorldRunner
-from building_fleet_runtime_cache import _separated_home_slots, bind_active_fleet
+from building_fleet_runtime_cache import _outward_home, _separated_home_slots, bind_active_fleet
 from building_fleet_services import cabin_lanes
 import run_building_fleet_patrol as local
 
@@ -69,6 +69,7 @@ class ActiveFleetTests(unittest.TestCase):
     def untimed_profile(self):
         profile = copy.deepcopy(self.profile)
         profile.pop('timing')
+        profile.pop('ground_room_circulation', None)
         profile['patrol'].pop('traffic_policy', None)
         for route in ('ground_boarding', 'ground_boarding_alternate', 'foyer_wait_approach', 'basement_alighting',
                       'basement_departure', 'basement_return'):
@@ -134,6 +135,29 @@ class ActiveFleetTests(unittest.TestCase):
                                    ('C', 1500., 0.), ('D', -1500., 0.)]}
         self.assertEqual(_separated_home_slots(homes, 2), ['A', 'C'])
         self.assertEqual(_separated_home_slots(dict(reversed(homes.items())), 2), ['A', 'C'])
+
+    def test_two_parking_rows_keep_their_own_departure_and_arrival_aisles(self):
+        homes = {key: {'arrival_xy_mm': [x, y - 1000.], 'pose_mm_rad': [x, y, math.pi / 2],
+                       'departure_xy_mm': [x, y + 1000.]}
+                 for key, x, y in [('A', 0., 0.), ('B', 0., 2500.), ('C', 1000., 0.)]}
+        self.assertEqual(_separated_home_slots(homes, 2), ['A', 'B'])
+
+    def test_through_bay_faces_its_shorter_verified_exit_and_returns_to_the_same_centre(self):
+        home = {'level': 'EG', 'pose_mm_rad': [0., 0., math.pi / 2],
+                'arrival_xy_mm': [0., -1000.], 'departure_xy_mm': [0., 1000.],
+                'aisle_loop_mm': [[-600., -1000.], [600., -1000.], [600., 1000.],
+                                  [-600., 1000.], [-600., -1000.]]}
+        original = copy.deepcopy(home)
+        hub = (0., -5000.)
+        graph = SimpleNamespace(hubs={'EG': hub}, centreline={
+            ('EG', (0., -1000.), hub): {'points_mm': [[0., -1000.], hub]},
+            ('EG', (0., 1000.), hub): {'points_mm': [[0., 1000.], [-600., 1000.], [-600., -1000.], hub]}})
+        outgoing = _outward_home(home, graph)
+        self.assertEqual(outgoing['pose_mm_rad'], [0., 0., -math.pi / 2])
+        self.assertEqual(outgoing['departure_xy_mm'], original['arrival_xy_mm'])
+        self.assertEqual(outgoing['arrival_xy_mm'], original['departure_xy_mm'])
+        self.assertEqual(_outward_home(outgoing, graph), outgoing)
+        self.assertEqual(home, original)
 
     def test_sight_start_and_confirmed_return_reference_the_same_checked_slot(self):
         active = bind_active_fleet(prepared_map(self.source), self.source, self.profile)

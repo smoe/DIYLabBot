@@ -56,6 +56,12 @@
       "bypassed_waypoints": 3
     }
   },
+  "ground_room_circulation": {
+    "rooms": ["R0_001", "R0_002", "R0_003"],
+    "entry_room": "R0_002",
+    "exit_room": "R0_003",
+    "connector_opening": "D0_002_003"
+  },
   "recruitment": {
     "selection": "lowest_feasible_route_eta",
     "diversion": "observed_stationary_boundary",

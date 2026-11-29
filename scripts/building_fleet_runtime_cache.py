@@ -360,18 +360,23 @@ def _restore_catalog(data,nav):
 
 
 def _separated_home_slots(homes, count):
-    """Select existing parking lanes before dispatch; this is a placement heuristic."""
-    bounds = {}
-    for key, home in homes.items():
-        points = (home['arrival_xy_mm'], home['pose_mm_rad'][:2], home['departure_xy_mm'])
-        bounds[key] = [(min(axis), max(axis)) for axis in zip(*points)]
+    """Spread simultaneous departures and simultaneous returns across the depot."""
+    def bounds(origin, end):
+        return [(min(a, b), max(a, b)) for a, b in zip(origin, end)]
+
+    def separation(first, second):
+        gaps = [max(0., a_min - b_max, b_min - a_max)
+                for (a_min, a_max), (b_min, b_max) in zip(first, second)]
+        return math.hypot(*gaps)
+
+    lanes = {key: [bounds(home['pose_mm_rad'][:2], home[end])
+                   for end in ('departure_xy_mm', 'arrival_xy_mm')]
+             for key, home in homes.items()}
 
     def lane_gap(first, second):
-        # The XY boxes include the whole arrival and departure straights. For
-        # angled lanes their separation is a conservative selection metric.
-        gaps = [max(0., a_min - b_max, b_min - a_max)
-                for (a_min, a_max), (b_min, b_max) in zip(bounds[first], bounds[second])]
-        return math.hypot(*gaps)
+        # Keeping opposite ends of one parking lane in a single box can rule
+        # out an entire second row whose *incoming* aisle adjoins an outgoing one.
+        return min(separation(a, b) for a, b in zip(lanes[first], lanes[second]))
 
     available = sorted(homes)
     selected = [available.pop(0)]
@@ -380,6 +385,27 @@ def _separated_home_slots(homes, count):
         available.remove(next_slot)
         selected.append(next_slot)
     return selected
+
+
+def _outward_home(home, graph):
+    """Orient a through-bay along its shorter prepared connection to the floor hub."""
+    slot = copy.deepcopy(home)
+    if not slot.get('aisle_loop_mm'):
+        return slot
+    level = slot['level']
+    hub = tuple(graph.hubs[level])
+
+    def egress_length(endpoint):
+        point = tuple(slot[endpoint])
+        if point == hub:
+            return 0.
+        points = graph.centreline[level, point, hub]['points_mm']
+        return math.fsum(math.dist(a, b) for a, b in zip(points, points[1:]))
+
+    if egress_length('arrival_xy_mm') < egress_length('departure_xy_mm'):
+        slot['arrival_xy_mm'], slot['departure_xy_mm'] = slot['departure_xy_mm'], slot['arrival_xy_mm']
+        slot['pose_mm_rad'][2] = math.remainder(slot['pose_mm_rad'][2] + math.pi, 2 * math.pi)
+    return slot
 
 
 def bind_active_fleet(prepared, source, profile):
@@ -403,15 +429,21 @@ def bind_active_fleet(prepared, source, profile):
         and state['home_confirmation'] is None for state in planner.states.values()),
         'Select live occupants before any assignment, observation or execution')
     active_nav = copy.copy(nav)
-    slots = (_separated_home_slots(nav.homes, len(identities))
-             if profile['patrol'].get('traffic_policy') == 'local_sight' else identities)
-    active_nav.homes = {identity: copy.deepcopy(nav.homes[slot])
-                        for identity, slot in zip(identities, slots)}
+    if profile['patrol'].get('traffic_policy') == 'local_sight':
+        homes = {slot: _outward_home(home, prepared['graph']) for slot, home in nav.homes.items()}
+        slots = _separated_home_slots(homes, len(identities))
+        active_nav.homes = {identity: homes[slot] for identity, slot in zip(identities, slots)}
+    else:
+        active_nav.homes = {identity: copy.deepcopy(nav.homes[identity]) for identity in identities}
     graph = copy.copy(prepared['graph'])
     graph.navigation = active_nav
     catalog = copy.copy(prepared['catalog'])
     catalog.nav = active_nav
     active_planner = copy.copy(planner)
+    if profile['patrol'].get('traffic_policy') == 'local_sight':
+        active_planner.sight_road_cache = {}
+        active_planner.circulation_cache = {}
+        active_planner.ground_room_circulation = profile.get('ground_room_circulation')
     active_planner.nav, active_planner.graph = active_nav, graph
     active_planner.states = {identity: copy.deepcopy(planner.states[identity]) for identity in identities}
     if planner.port_paths is not None:

@@ -18,6 +18,80 @@ def preparation_digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
 
+@lru_cache(maxsize=512)
+def _registered_face(points):
+    """Find the longest measured planar face with at least three returns."""
+    if len(points) < 3:
+        return None
+    tolerance = 512 * math.ulp(max(1., *(abs(x) for p in points for x in p)))
+    first = 0
+    best = None
+    for i in range(2, len(points) + 1):
+        a, b = points[first], points[i-1]
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        length = math.hypot(dx, dy)
+        if i < len(points) and abs(dx*(points[i][1]-a[1]) - dy*(points[i][0]-a[0])) <= tolerance*length:
+            continue
+        if i-first >= 3 and length and (best is None or length > best[0]):
+            best = (length, a, b)
+        first = i-1
+    return best
+
+
+def _unchanged_left_face(first, second, tolerance):
+    """Positive synthetic face registration for a resampled side surface."""
+    faces = [_registered_face(surface[1]) for surface in (first, second)]
+    if any(face is None or face[0] <= 4*tolerance for face in faces):
+        return False
+    length, a, b = faces[0]
+    _, c, d = faces[1]
+    tx, ty = (b[0]-a[0])/length, (b[1]-a[1])/length
+    error = 1024 * math.ulp(max(1., *(abs(x) for p in (a,b,c,d) for x in p)))
+    def local(p):
+        x, y = p[0]-a[0], p[1]-a[1]
+        return x*tx+y*ty, y*tx-x*ty
+    projections = [local(p) for p in (c, d)]
+    if any(abs(normal) > error for _, normal in projections):
+        return False
+    low, high = sorted(along for along, _ in projections)
+    # The observed finite span must persist on the very same supporting
+    # line. A matching normal alone cannot distinguish sideways traffic.
+    if abs(low) > tolerance or abs(high-length) > tolerance:
+        return False
+    # A grazing ray can expose the short adjacent face as the eye turns.
+    # Its measured points must support the perpendicular at a persistent
+    # end of this same finite face. A separate nearer return invalidates it.
+    ends = []
+    for surface in (first, second):
+        perpendicular = []
+        for p in surface[1]:
+            along, normal = local(p)
+            if abs(normal) > error:
+                if min(abs(along), abs(along-length)) > tolerance:
+                    return False
+                perpendicular.append((along, normal))
+        ends.append(perpendicular)
+    return all(any(abs(along-old) <= error and side*old_side > 0 for old, old_side in ends[1])
+               for along, side in ends[0])
+
+
+def rejoin_targets(points, origin, horizon, *, allow_rest_join):
+    """Return forward nominal knots eligible for a checked C2 connector."""
+    minimum = origin if allow_rest_join else origin + 5.
+    return [point for point in points
+            if minimum < point[F[0]][0] <= horizon and point[F[1]][0] > 1e-6
+            and (allow_rest_join or abs(point[F[2]][0]) < 1e-8)]
+
+
+def rejoin_duration(distance, speed, zone_cap, *, allow_rest_join):
+    if allow_rest_join and distance <= 5. and speed > 1e-6:
+        # A tight turn may permit only a fraction of one mm/s. Seed the
+        # bounded search with the average speed of a constant acceleration
+        # from rest. Acceptance uses the actual millisecond C2 curve.
+        return max(.02, 2 * distance / speed)
+    return max(.02, distance / max(zone_cap, 1e-9))
+
+
 class PreparedNominal:
     """An explicit source-bound receipt from the same isolated planning code.
 
@@ -779,8 +853,7 @@ class Controller(local.LocalController):
         return (settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
                 + far * math.sin(math.radians(settings['angular_step_deg'])))
 
-    def _crossing_gap(self, points, captured, own, travel):
-        """Yield to transverse approaches using registered anonymous surface returns."""
+    def _scan_clusters(self, beams, lane_frame=None):
         # Split neighbouring beams at gaps between surfaces. Angular order is
         # circular, so the group across the zero-bearing seam is joined last.
         join_distance = self.settings['range_error_mm'] * 2
@@ -788,13 +861,161 @@ class Controller(local.LocalController):
         clusters = []
         def neighbours(a, b):
             reach = min(a[1], b[1]) * math.sin(step) * 2 + join_distance
-            return math.dist(a[2], b[2]) <= reach
-        for beam in sorted(points):
+            separation = math.dist(a[2], b[2])
+            if separation <= reach:
+                return True
+            # Grazing adjacent rays can be far apart on one flat face. A
+            # missing beam or a radial jump without a shared lane-aligned
+            # surface coordinate still separates the observations.
+            if lane_frame is None:
+                return False
+            c, s = lane_frame
+            delta = (b[0] - a[0]) % math.tau
+            dx, dy = b[2][0] - a[2][0], b[2][1] - a[2][1]
+            along = dx*c + dy*s
+            across = -dx*s + dy*c
+            return (delta <= step + 1e-9 and separation <= 2*self.radius
+                    and min(abs(along), abs(across)) <= join_distance)
+        for beam in beams:
             if not clusters or not neighbours(clusters[-1][-1], beam):
                 clusters.append([])
             clusters[-1].append(beam)
         if len(clusters) > 1 and neighbours(clusters[-1][-1], clusters[0][0]):
             clusters[0].extend(clusters.pop())
+        return clusters
+
+    def _parallel_returns(self, beams, captured, own, travel):
+        """Recognize measured longitudinal movement in a separate lateral lane."""
+        c, s = math.cos(travel), math.sin(travel)
+        clusters = self._scan_clusters(beams, (c, s))
+        # In a glancing view one ray can land far down a perpendicular
+        # end face. Join only the adjacent bearing, within one body diagonal,
+        # when its orthogonal projection meets an observed end of the face.
+        merged = []
+        step = math.radians(self.settings['angular_step_deg'])
+        for cluster in clusters:
+            if merged and (cluster[0][0]-merged[-1][-1][0]) % math.tau <= step+1e-9:
+                first = merged[-1]
+                separation = math.dist(first[-1][2], cluster[0][2])
+                larger, smaller = (first,cluster) if len(first) >= len(cluster) else (cluster,first)
+                face = _registered_face(tuple(tuple(ray[2]) for ray in larger))
+                tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
+                left = all(-(ray[2][0]-own[0])*s+(ray[2][1]-own[1])*c > 0.
+                           for group in (first, cluster) for ray in group)
+                if left and separation <= 2*self.radius and face and face[0] > 4*tolerance:
+                    length, a, b = face
+                    tx, ty = (b[0]-a[0])/length, (b[1]-a[1])/length
+                    along = [(ray[2][0]-a[0])*tx + (ray[2][1]-a[1])*ty for ray in smaller]
+                    if any(all(abs(p-end) <= tolerance for p in along) for end in (0., length)):
+                        first.extend(cluster)
+                        continue
+            merged.append(cluster)
+        clusters = merged
+        surfaces = []
+        for cluster in clusters:
+            points_xy = tuple((x, y) for _, _, (x, y) in cluster)
+            xs, ys = zip(*points_xy)
+            surfaces.append(((min(xs), min(ys), max(xs), max(ys)), points_xy))
+        history = getattr(self, '_parallel_scans', [])
+        if history and (captured < history[-1][0] or
+                        captured == history[-1][0] and surfaces != history[-1][1]):
+            return set(), set(), set()
+        if not history or captured > history[-1][0]:
+            # Never connect observations on opposite sides of a scan outage.
+            if history and captured - history[-1][0] > self.settings['stale_after_s']:
+                history.clear()
+            history.append((captured, surfaces, {}, {}))
+            while len(history) > 1 and captured - history[1][0] >= self.settings['clear_observation_s']:
+                history.pop(0)
+            self._parallel_scans = history
+        def relative(xy):
+            dx, dy = xy[0] - own[0], xy[1] - own[1]
+            return dx*c + dy*s, -dx*s + dy*c
+        def side(surface):
+            # Compare measured edges in one common current frame. A changing
+            # view of the front/side of a passing vehicle moves its silhouette
+            # centre even when every point of its nearest face stays in lane.
+            _, points_xy = surface
+            along, across = zip(*(relative(point) for point in points_xy))
+            low, high = min(across), max(across)
+            nearest = low if low > 0 else min(high, 0.)
+            return min(along), max(along), nearest
+        def box_distance(a, b):
+            return math.hypot(max(0., a[0]-b[2], b[0]-a[2]), max(0., a[1]-b[3], b[1]-a[3]))
+
+        parallel, approaching, stationary = set(), set(), set()
+        tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
+        for cluster, surface in zip(clusters, surfaces):
+            rear, front, lateral = side(surface)
+            uncertainty = max(self._hit_uncertainty(ray[1]) for ray in cluster)
+            if abs(lateral) <= self.half_width + self.settings['clearance_mm'] + uncertainty:
+                continue
+            previous = surface
+            last_time = captured
+            anchor = history[-1][2].get(surface)
+            established = False
+            unchanged = len(surface[1]) >= 3
+            for at, older, earlier_passes, earlier_still in reversed(history[:-1]):
+                reach = self.settings['maximum_obstacle_closing_speed_mm_s'] * (last_time-at) + 2*tolerance
+                candidates = [row for row in older if box_distance(row[0], previous[0]) <= reach]
+                if len(candidates) != 1:
+                    established = unchanged = False
+                    break
+                previous = candidates[0]
+                unchanged = unchanged and previous[1] == surface[1]
+                if last_time == captured:
+                    anchor = earlier_passes.get(previous, anchor)
+                    if unchanged:
+                        history[-1][3][surface] = earlier_still.get(previous, at)
+                old_rear, old_front, old_side = side(previous)
+                if lateral*old_side <= 0. or abs(old_side-lateral) > tolerance:
+                    established = unchanged = False
+                    break
+                last_time = at
+                if unchanged and captured-at >= self.settings['clear_observation_s']-1e-9:
+                    break
+                # Both longitudinal extrema must translate in one direction;
+                # merely revealing or hiding the far face is insufficient.
+                forward = min(rear - old_rear, front - old_front)
+                backward = min(old_rear - rear, old_front - front)
+                if max(forward, backward) > tolerance:
+                    established = True
+                elif lateral > 0 and _unchanged_left_face(surface, previous, tolerance):
+                    established = True
+            wait = self.settings['clear_observation_s']
+            if lateral < 0. and front > 0.:
+                # Give the driver on our right time to obtain its own clear
+                # observations, start a certified interval and be seen again.
+                step = control_step_s(self.source)
+                wait += self.settings['clear_observation_s'] + 2*step + self.settings['period_s'] + self.settings['latency_s']
+            since = history[-1][3].get(surface, captured)
+            if (unchanged and captured-last_time >= self.settings['clear_observation_s']-1e-9
+                    and captured-since >= wait-1e-9):
+                # A previously approaching surface can stop. Require the
+                # entire same registered observation across a fresh window,
+                # with one plausible predecessor at every capture. Reset the
+                # drift baseline so a subsequent slow approach accumulates.
+                history[-1][2][surface] = surface
+                stationary.update(surface[1])
+                continue
+            if anchor is not None:
+                # Carry the original edge across the short rolling history.
+                # A slow inward drift must accumulate, even when every scan
+                # pair by itself fits within the range error.
+                history[-1][2][surface] = anchor
+                anchor_lateral = side(anchor)[2]
+                if lateral*anchor_lateral <= 0. or abs(anchor_lateral)-abs(lateral) > tolerance:
+                    approaching.update(surface[1])
+                    continue
+            if established and captured-last_time >= self.settings['period_s'] - 1e-9:
+                history[-1][2][surface] = anchor or surface
+                parallel.update(surface[1])
+        return parallel, approaching, stationary
+
+    def _crossing_gap(self, points, captured, own, travel):
+        """Yield to transverse approaches using registered anonymous surface returns."""
+        beams = sorted(points)
+        clusters = self._scan_clusters(beams)
         centres = []
         for cluster in clusters:
             xy = [beam[2] for beam in cluster]
@@ -819,10 +1040,26 @@ class Controller(local.LocalController):
             dx, dy = xy[0] - own[0], xy[1] - own[1]
             return dx*c + dy*s, -dx*s + dy*c
 
+        def outside_rear_and_clear(beam):
+            x, y = relative(beam[2])
+            uncertainty = self._hit_uncertainty(beam[1])
+            behind = -x - self.half_length
+            side_gap = abs(y) - self.half_width
+            return behind > uncertainty and max(behind, side_gap) > self.settings['clearance_mm'] + uncertainty
+
+        parallel_returns, inward_returns, stationary_returns = self._parallel_returns(beams, captured, own, travel)
         gap = math.inf
         for cluster, centre in zip(clusters, centres):
             ahead, lateral = relative(centre)
-            if ahead < -self.half_length - self.radius:
+            # A transverse surface fully behind the measured trailing face
+            # has passed the crossing. Check every return with its error
+            # and the body clearance. Future-route projection still applies.
+            if ahead < 0. and all(outside_rear_and_clear(ray) for ray in cluster):
+                continue
+            if all(tuple(ray[2]) in stationary_returns for ray in cluster):
+                # Supersede right-hand courtesy only after the complete
+                # surface stopped changing. The swept-path check is separate.
+                history[-1][2].discard(centre)
                 continue
             # Nearby stationary neighbours and traffic parallel to our tangent
             # need no crossing courtesy. A changed silhouette, multiple plausible
@@ -846,7 +1083,8 @@ class Controller(local.LocalController):
                     yielding = yielding or candidates[0] in previous_yields
                 previous = candidates[0]
                 last_time = at
-            if previous is not None and captured-last_time >= self.settings['period_s']-1e-9:
+            inward = any(tuple(ray[2]) in inward_returns for ray in cluster)
+            if not inward and previous is not None and captured-last_time >= self.settings['period_s']-1e-9:
                 _, previous_lateral = relative(previous)
                 approach = abs(previous_lateral) - abs(lateral)
                 if lateral * previous_lateral > 0:
@@ -858,6 +1096,8 @@ class Controller(local.LocalController):
                         history[-1][2].add(centre)
                     elif approach <= tolerance:
                         continue
+            if not inward and all(tuple(ray[2]) in parallel_returns for ray in cluster):
+                continue
             # Both sides need a stopping budget. For the right-hand approach
             # start yielding earlier, on the projected longitudinal distance.
             # The distance to the actual surface bounds the hard response on
@@ -957,6 +1197,33 @@ class Controller(local.LocalController):
         moved=up(self.y-anchor['origin_mm']);age=up(self.now-anchor['time_s'])
         return down(down(anchor['gap_mm']-moved)-up(anchor['closing_mm_s']*age))
 
+    def _prefix_stop_gap_lower_bound(self, prefix):
+        """Least possible budget, even before constructing a stop at the prefix end."""
+        down = lambda value: math.nextafter(value, -math.inf)
+        up = lambda value: math.nextafter(value, math.inf)
+        last = prefix.points[-1]
+        # Any accepted suffix ends with |v|, |a| <= 1e-8. Integrating its
+        # allowed acceleration and jerk gives necessary times for both
+        # changes. Bound the actual millisecond-grid clock continuously;
+        # rounding a candidate's nominal duration to the grid is immaterial.
+        epsilon = 1e-8
+        def time_to_zero(field, limit):
+            change = down(abs(last[field][0]) - epsilon)
+            allowed = up(self.limits[limit] * (1 + 1e-6))
+            return down(change / allowed)
+        time = max(0., time_to_zero(F[1], 'acceleration'), time_to_zero(F[2], 'jerk'))
+        # The complete clock always includes the cap at its origin. Other
+        # zones can only increase its reaction budget. Its scalar velocity
+        # is at least -epsilon, including any numerical reverse creep.
+        cap = self._zone_cap_at(self.y)
+        closing = max(cap, self.settings['maximum_obstacle_closing_speed_mm_s'])
+        reaction = down(down(self.settings['period_s'] + self.settings['latency_s']) +
+                        self.settings['stale_after_s'])
+        required = down(self.settings['clearance_mm'] + last[F[0]][0])
+        required = down(required + down(down(cap + closing) * reaction))
+        required = down(required + down(closing * prefix.times[-1]))
+        return down(required + down(down(closing - epsilon) * time))
+
     def _valid_stop_clock(self,clock,origin):
         if clock is None:return False
         if (clock.times[0]!=0 or abs(clock.points[0][F[0]][0])>1e-9 or
@@ -1027,6 +1294,13 @@ class Controller(local.LocalController):
         if scan is None or end-scan['captured_s']>self.settings['stale_after_s']+1e-9:return None
         prefix=self._planned_prefix(end)
         if prefix is None:return None
+        # Every forward stop extends this prefix in distance and time. If the
+        # prefix alone exhausts the scan, no candidate stop can be approved.
+        if self.drive_on_sight:
+            available = min(gap, self._visible_gap())
+            if (self._clock_requirement(prefix,self.y)[0] >= available or
+                    self._prefix_stop_gap_lower_bound(prefix) >= available):
+                return None
         tail=prefix.points[-1];duration=prefix.times[-1]
         if abs(tail[F[1]][0])<1e-8 and abs(tail[F[2]][0])<1e-8:
             combined=prefix
@@ -1091,18 +1365,71 @@ class Controller(local.LocalController):
         if self.goal-self.y<1e-5:self.mode='arrived';return
         if self.y<1e-8:
             self.set_plan(self.nominal_clock,now,'driving','goal');return
+        # A blocked vehicle can be offered the same recovery on every scan.
+        # Reuse only the motion curve. Each decision still needs its own
+        # observed gap, timed prefix, braking curve and execution certificate.
+        if self.drive_on_sight:
+            binding = (self.path, self.nominal_clock, self.goal, self.y, self.v, self.a,
+                       getattr(self, 'certified_horizon_mm', None), self.heading_offset, self.radius,
+                       self.settings['desired_speed_mm_s'], self.zone_velocity_cap,
+                       tuple(map(tuple, self.zone_caps)), tuple(sorted(self.limits.items())),
+                       tuple(sorted(self.angular.items())))
+            previous = getattr(self, '_rest_recovery', None)
+            if previous is not None and previous[0] == binding:
+                self.set_plan(previous[1], now, 'driving', 'goal')
+                return
+        clock = self._recovery_clock()
+        if self.drive_on_sight:
+            self._rest_recovery = (binding, clock)
+        self.set_plan(clock, now, 'driving', 'goal')
+
+    def _cruise_rejoin(self):
+        """Join a measured straight cruise after an ordinary acceleration ramp."""
+        piece = min(bisect.bisect_right(self.path.ends, self.y), len(self.path.pieces) - 1)
+        if len(self.path.pieces[piece]['controls']) != 2:
+            return None
+        limit = self.path.ends[piece]
+        for left, right in zip(self.nominal_clock.points, self.nominal_clock.points[1:]):
+            if left[F[0]][0] >= limit:
+                break
+            speed = left[F[1]][0]
+            if (right[F[0]][0] <= self.y or speed <= 0 or speed != right[F[1]][0] or
+                    left[F[2]][0] != 0 or right[F[2]][0] != 0):
+                continue
+            span = right['time_s'] - left['time_s']
+            if not math.isclose(right[F[0]][0] - left[F[0]][0], speed * span, abs_tol=1e-7):
+                continue
+            limits = {k: .98 * self.limits[k] for k in ('acceleration', 'jerk')}
+            ramp = transition(0., 0., speed, limits)
+            if ramp is None:
+                continue
+            station = self.y + ramp.points[-1][F[0]][0]
+            at = math.ceil(1000 * (left['time_s'] + (station - left[F[0]][0]) / speed)) / 1000
+            if not left['time_s'] < at < right['time_s']:
+                continue
+            jet = self.nominal_clock.evaluate(at)
+            station, velocity, acceleration = (jet[f][0] for f in F[:3])
+            if self.y < station <= limit:
+                return local.point(at, station, velocity, acceleration)
+        return None
+
+    def _recovery_clock(self):
         # Rejoin a future own nominal phase with matching position, velocity
         # and acceleration. This also permits recovery from inside a corner;
         # it does not request a reversing path or invent a new endpoint stop.
         # On sight, rejoin the next feasible nominal knot from rest, including
         # its acceleration. An entire bend can precede the next cruise knot.
         launch_cap = self._zone_cap_at(self.y) if self.drive_on_sight else self.zone_velocity_cap
-        candidates=[p for p in self.nominal_clock.points if p[F[0]][0]>self.y+5 and p[F[1]][0]>1e-6
-                    and (self.drive_on_sight or abs(p[F[2]][0])<1e-8)]
+        candidates = rejoin_targets(self.nominal_clock.points, self.y, self.goal, allow_rest_join=self.drive_on_sight)
+        cruise = self._cruise_rejoin() if self.drive_on_sight else None
+        if cruise is not None:
+            candidates.append(cruise)
+            candidates.sort(key=lambda p: p['time_s'])
         for target in candidates:
             distance=target[F[0]][0]-self.y;speed=target[F[1]][0]
             target_acceleration = target[F[2]][0] if self.drive_on_sight else 0.
-            duration=max(.02,distance/launch_cap)
+            duration = (2 * distance / speed if target is cruise else
+                        rejoin_duration(distance, speed, launch_cap, allow_rest_join=self.drive_on_sight))
             for _ in range(18):
                 duration=math.ceil(duration*1000)/1000
                 ramp=floor.motion.Curve([local.point(0,0,0,0),local.point(duration,distance,speed,target_acceleration)])
@@ -1115,9 +1442,15 @@ class Controller(local.LocalController):
                             if node['time_s']>target['time_s']+1e-9:
                                 points.append(local.point(join+node['time_s']-target['time_s'],node[F[0]][0]-self.y,node[F[1]][0],node[F[2]][0]))
                         self.profile_checks.append({'kind':'resume_rejoin','progress_mm':self.y,'join_progress_mm':target[F[0]][0],'dynamics':bounds})
-                        recovered,proof=self._bounded_start_clock(floor.motion.Curve(points),self.y)
+                        # The connector already has its dense fit, and every
+                        # remaining knot comes from the checked nominal. Keep
+                        # those knots and recheck the entire joined clock just
+                        # as at dispatch. Re-fitting a 500 s suffix at 20 Hz
+                        # on every depot restart can stall a live session.
+                        recovered,proof=self._bounded_start_clock(floor.motion.Curve(points),self.y,
+                            periodic_fit=not self.drive_on_sight)
                         self.profile_checks.append({'kind':'resume_whole_clock','proof':proof})
-                        self.set_plan(recovered,now,'driving','goal');return
+                        return recovered
                 duration*=1.2
         # A terminal suffix without a positive-speed rejoin can be retimed
         # from rest. Only this recovery episode is slowed to satisfy its actual
@@ -1127,7 +1460,7 @@ class Controller(local.LocalController):
             check=self._quantized_clock(raw,self.y);valid,bounds=self._admissible(check,self.y)
             if valid:
                 self.profile_checks.append({'kind':'terminal_resume','progress_mm':self.y,'dynamics':bounds})
-                self.set_plan(check,now,'driving','goal');return
+                return check
             factor=1.25
             raw=floor.motion.Curve([local.point(p['time_s']*factor,p[F[0]][0],p[F[1]][0]/factor,p[F[2]][0]/factor**2)for p in raw.points])
         raise RuntimeError('No bounded forward recovery from the confirmed stopped pose')
@@ -1156,7 +1489,11 @@ class Controller(local.LocalController):
             if launch is None:raise RuntimeError('Proposed launch has no qualified stopping envelope')
             launch_time=launch['duration_s'];launch_distance=launch['distance_mm']
             return self.settings['clearance_mm']+launch_distance+(launch_speed+closing)*reaction+closing*launch_time
-        if initial_mode in('waiting','braking'):required=max(required,launch_requirement())
+        # On a sight-controlled route the next prefix and its complete stop
+        # determine whether we may approach a forward obstacle from rest.
+        # Keep the wider restart margin when yielding to crossing traffic.
+        full_speed_launch = not self.drive_on_sight or reason == 'crossing_approach'
+        if full_speed_launch and initial_mode in('waiting','braking'):required=max(required,launch_requirement())
         obstructed = not grant_permits or gap <= required
         if self.mode == 'arrived':
             return {'mode':self.mode,'reason':'functional_endpoint'}
@@ -1201,7 +1538,7 @@ class Controller(local.LocalController):
                         # resume or discard a previous valid fallback.
                         self.plan=None;self.mode='waiting';self.reason='next_step_stop_unproven'
                     else:braking_now('next_step_stop_unproven')
-        if self.mode in('waiting','braking')or initial_mode in('waiting','braking'):
+        if full_speed_launch and (self.mode in('waiting','braking')or initial_mode in('waiting','braking')):
             required=max(required,launch_requirement())
         if self.continuation_stop_clock is not None:
             required=max(required,self._clock_requirement(self.continuation_stop_clock,self.y)[0])

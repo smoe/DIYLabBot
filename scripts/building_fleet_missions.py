@@ -9,6 +9,7 @@ import itertools
 import math
 
 import building_fleet_model as model
+from building_fleet_sight_roads import circulation_route, selected_roads
 from building_fleet_motion import LaneShiftPath, Path, action_path
 from building_fleet_services import cabin_lanes
 
@@ -536,18 +537,30 @@ class MissionPlanner:
             angular_velocity = model.reference(self.source, 'angular_profile')['limits']['angular']['velocity']
             linear_limits = self.source['motion']['empty_linear_limits']
         routes = {}
+        sight_roads = (getattr(self, 'sight_road_cache', None) is not None
+                       and level == self.source['depot']['level'] and lift_phase is None)
 
         def source_route(start, end):
-            if not rank_routes:
+            if not rank_routes and not sight_roads:
                 return self.graph.route(level, start, end)
             key = (tuple(start), tuple(end))
             if key not in routes:
-                routes[key] = self.graph.route(level, start, end)
+                road = self.graph.route(level, start, end)
+                if sight_roads and getattr(self, 'ground_room_circulation', None):
+                    if key not in self.circulation_cache:
+                        self.circulation_cache[key] = circulation_route(
+                            self.nav, self.graph, road, self.ground_room_circulation)
+                    road = self.circulation_cache[key]
+                routes[key] = road
             return routes[key]
 
         def drive(points, zones, marks):
+            caps = prefix_caps
+            if sight_roads:
+                points, zones, marks, caps = selected_roads(
+                    self.nav, level, points, zones, marks, caps, routes.values(), self.sight_road_cache)
             return self._drive(vehicle, level, points, zones, marks, terminal, lift_phase=lift_phase,
-                               initial_yaw=own['pose_mm_rad'][2], corner_trim_caps=prefix_caps)
+                               initial_yaw=own['pose_mm_rad'][2], corner_trim_caps=caps)
 
         # Every choice follows source route/inspection pieces. Reject cusps,
         # rather than creating a stop at a mission or arbitrary waypoint.

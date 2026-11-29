@@ -514,6 +514,10 @@ class PatrolWorldRunner(WorldRunner):
                              hold_reason=hold_reason, hold_condition=condition, held_resource=held,
                              requested_resource=requested, resource_holder=self.resources.owners.get(requested or held),
                              queue_position=self.resources.queues[requested].index(identity)+1 if request else None)
+                if self.sight_driving and driver is not None:
+                    decision = self.decision.get(identity, {})
+                    state['observed_gap_mm'] = decision.get('observed_gap_mm')
+                    state['required_gap_mm'] = decision.get('required_gap_mm')
                 if (self.sight_driving or self.departures is not None) and driver is not None:
                     # Retained only when the last executed step consumed this exact stop witness.
                     fallback=getattr(driver,'_fallback',None)
@@ -753,6 +757,7 @@ class PatrolWorldRunner(WorldRunner):
                 'vehicle_count': len(self.vehicles),
                 'traffic_policy': 'local_sight' if self.sight_driving else 'exclusive_passages',
                 'model_time_s': self.now, 'paused': self.paused,
+                'interval_clearance': {'required_mm': self.auditor.clearance, **self.auditor.statistics()},
                 'startup_ready': self._startup_ready,
                 'startup_phase': ('active' if self._startup_ready else 'independent_vehicle_startup'
                     if self._startup_policy()=='own_received_camera_frame'else 'awaiting_first_received_camera_frames'),

@@ -184,6 +184,59 @@ class ControllerTests(unittest.TestCase):
         self.assertGreaterEqual(result['required_gap_mm'],expected-1e-8)
         self.assertEqual(c.v,0)
 
+    def test_sight_launch_requires_the_executable_prefix_and_its_stop(self):
+        for obstacle_mm, should_move in [(2100., True), (1400., False)]:
+            with self.subTest(obstacle_mm=obstacle_mm):
+                car = self.controller(zone_caps=[(0, 300)])
+                car.drive_on_sight = True
+                for tick in range(20):
+                    start, end = tick / 20, (tick + 1) / 20
+                    scan = {'captured_s': start, 'returns_local_mm': [[0., obstacle_mm - car.y]]}
+                    decision = car.decide(start, scan, step_end_s=end)
+                    if decision['mode'] == 'driving':
+                        proof = car.continuation_stop_clock
+                        self.assertIsNotNone(proof)
+                        self.assertAlmostEqual(proof.points[-1][F[1]][0], 0.)
+                        self.assertAlmostEqual(proof.points[-1][F[2]][0], 0.)
+                        required, _, closing = car._clock_requirement(proof, car.y)
+                        self.assertGreaterEqual(closing, car.settings['maximum_obstacle_closing_speed_mm_s'])
+                        self.assertLess(required, decision['observed_gap_mm'])
+                        self.assertGreaterEqual(decision['required_gap_mm'], required)
+                    car.advance(start, end)
+                    if car.y > 0:
+                        break
+                self.assertEqual(car.y > 0, should_move)
+                if not should_move:
+                    self.assertFalse(any(e['event'] == 'resumed' for e in car.events))
+
+    def test_retried_sight_recovery_reuses_motion_but_needs_a_fresh_certificate(self):
+        car = self.controller(zone_caps=[(0, 300)])
+        car.drive_on_sight = True
+        car.y = 300.
+        car._goal_plan(0.)
+        original = car.plan
+        join = next(check['join_progress_mm'] for check in car.profile_checks if check['kind'] == 'resume_rejoin')
+        # The next stored cruise knot is near the end of this 6 m route.
+        # Restart within the acceleration distance on the same nominal cruise.
+        interior = car._cruise_rejoin()
+        self.assertIsNotNone(interior)
+        self.assertAlmostEqual(join, interior[F[0]][0])
+        self.assertLess(join - car.y, 500.)
+        suffix = [p for p in original.points if car.y + p[F[0]][0] > join + 1e-6]
+        nominal_suffix = [p for p in car.nominal_clock.points if p[F[0]][0] > join + 1e-6]
+        self.assertEqual(len(suffix), len(nominal_suffix))
+        for p, expected in zip(suffix, nominal_suffix):
+            self.assertAlmostEqual(car.y + p[F[0]][0], expected[F[0]][0])
+        self.assertTrue(any(check['kind'] == 'resume_whole_clock' for check in car.profile_checks))
+        car.plan = None
+        car._goal_plan(0.)
+        self.assertIs(car.plan, original)
+        with self.assertRaisesRegex(RuntimeError, 'certificate'):
+            car.advance(0., .05)
+        car.y += 1.
+        car._goal_plan(0.)
+        self.assertIsNot(car.plan, original)
+
     def test_stale_peer_metadata_and_nonfinite_vectors_are_rejected(self):
         c=self.controller()
         with self.assertRaises(ValueError):c._observed_gap({'captured_s':0.,'returns_local_mm':[],'vehicle_id':'foreign'},1.)
