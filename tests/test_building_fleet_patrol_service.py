@@ -74,9 +74,11 @@ class PatrolServiceTests(unittest.TestCase):
         depot = live.model.load()['depot']
         selected = profile['ground_depot_approaches']
         self.assertEqual(depot_approach_policy(profile, depot),
-                         {'opening': 'D0_013', 'depot_area': 'R0_013', 'inner_approach_slot': 6})
-        for invalid in (None, {**selected, 'depot_area': 'R0_001'}, {**selected, 'opening': 'D0_999'},
+                         {'opening': 'D0_013', 'depot_area': 'R0_013', 'inner_approach_slot': 6,
+                          'outer_circulation_area': 'C0_South'})
+        for invalid in (None, {}, {'depot_area': 'R0_013'}, {**selected, 'depot_area': 'R0_001'}, {**selected, 'opening': 'D0_999'},
                         {**selected, 'outer_approach_slot': 17},
+                        *({**selected, 'outer_circulation_area': val} for val in (None, True, 'R0_013', 'C1_East', '*')),
                         *({**selected, 'inner_approach_slot': slot} for slot in (True, -1, 6., depot['slots']))):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 depot_approach_policy({**profile, 'ground_depot_approaches': invalid}, depot)

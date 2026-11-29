@@ -164,10 +164,12 @@ class SightTrafficTests(unittest.TestCase):
         source = model.load()
         prepared = prepared_map(source)
         prepared['nav'].portals = {'EG': []}
+        profile = load_profile()
+        del profile['ground_depot_approaches']  # This straight scan fixture has no depot door.
         output = tempfile.TemporaryDirectory(dir=model.ROOT)
         self.addCleanup(output.cleanup)
         world = PatrolWorldRunner(source, prepared['nav'], prepared['graph'], prepared['catalog'],
-            prepared['planner'], load_profile(), geometry_checker=prepared['geometry_checks'],
+            prepared['planner'], profile, geometry_checker=prepared['geometry_checks'],
             output_dir=output.name, scan_geometry=({'EG': []}, {(): [], ('inward',): []},
             {('EG', ()): [], ('EG', ('inward',)): []}), zone_regions={'EG': []})
         self.addCleanup(world.evidence.close)

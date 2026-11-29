@@ -38,6 +38,7 @@ def prepared_map(source):
         level_z={'EG': 0.}, waits={'EG': [[-10000., 0., 0.], [-10000., 1000., 0.]]},
         cabin_interior_mm=interior, mesh=SimpleNamespace(manifest={
             'elevator': elevator, 'objects': []}),
+        portals={'EG': [{'kind': 'door', 'opening': 'D0_013', 'approach_areas': ['R0_013', 'C0_South']}]},
         polygons={'EG': {'R0_004': [[0., -2000.], [9000., -2000.],
                     [9000., 2000.], [0., 2000.]],
             'R0_013': [[6000., 18000.], [64000., 18000.],
@@ -126,7 +127,7 @@ class ActiveFleetTests(unittest.TestCase):
         self.assertIs(active['catalog'].nav, active['nav'])
         self.assertIs(active['planner'].nav, active['nav'])
         self.assertEqual(active['planner'].depot_approaches, {
-            'depot_area': 'R0_013', 'inner_approach_slot': 6, 'opening': 'D0_013'})
+            'depot_area': 'R0_013', 'inner_approach_slot': 6, 'opening': 'D0_013', 'outer_circulation_area': 'C0_South'})
         self.assertIs(active['planner'].port_paths.nav, active['nav'])
         self.assertIs(active['geometry_checks'].nav, active['nav'])
         active['nav'].homes['BF01']['pose_mm_rad'][0] = -1
@@ -147,6 +148,22 @@ class ActiveFleetTests(unittest.TestCase):
         rebound = bind_active_fleet(original, self.source, profile)
         self.assertEqual(rebound['planner'].depot_approaches['inner_approach_slot'], slot)
         self.assertEqual(rebound['nav'].homes, active['nav'].homes)
+
+    def test_each_approach_can_be_selected_independently(self):
+        for selector in ({'inner_approach_slot': 6}, {'outer_circulation_area': 'C0_South'}):
+            approach = {'depot_area': 'R0_013', **selector}
+            with self.subTest(approach=approach):
+                active = bind_active_fleet(prepared_map(self.source), self.source,
+                                           {**self.profile, 'ground_depot_approaches': approach})
+                self.assertEqual(active['planner'].depot_approaches, {**approach, 'opening': 'D0_013'})
+
+    def test_outer_approach_is_bound_to_the_opposite_side_of_the_source_door(self):
+        prepared = prepared_map(self.source)
+        for corridor, opening in (('C0_North', 'D0_013'), ('C0_South', 'D0_999')):
+            approach = {**self.profile['ground_depot_approaches'], 'outer_circulation_area': corridor}
+            profile = {**self.profile, 'ground_depot_approaches': approach, 'ground_depot_passing_opening': opening}
+            with self.subTest(corridor=corridor, opening=opening), self.assertRaisesRegex(ValueError, 'actual corridor'):
+                bind_active_fleet(prepared, self.source, profile)
 
     def test_sight_home_selection_separates_complete_lanes_and_breaks_ties_stably(self):
         # The most distant parking centre lies behind the first departure;
