@@ -1,0 +1,448 @@
+{
+  "artifact_reference_base": "../../bf01/",
+  "checks": {
+    "archive_sha256": "c046941bb4bc33d7f6ebca2c3bf77bf531d9e46afeedcea95d8b2ea9d5bde0bb",
+    "build_report_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+    "dynamic_clearance": {
+      "coverage": {
+        "checks": {
+          "executed PVA": 2483,
+          "sampled rendered state": 3354,
+          "worker state": 1698
+        },
+        "fleet_model_time_s": [
+          0.0,
+          112.4
+        ],
+        "lab_tr01_model_time_s": [
+          0.0,
+          733.3480000000001
+        ],
+        "occupied_levels": {
+          "BF01": [
+            "EG"
+          ],
+          "BF02": [
+            "EG"
+          ],
+          "BF03": [
+            "EG"
+          ],
+          "BF04": [
+            "EG"
+          ],
+          "BF05": [
+            "EG"
+          ],
+          "BF06": [
+            "EG"
+          ]
+        },
+        "session_id": "8b29ec5dcc9a4fa198b03a7d1dd88621",
+        "station_model_time_s": [
+          0.0,
+          455.481518086156
+        ],
+        "worker_null_windows": 1,
+        "worker_observations": 283
+      },
+      "inputs": {
+        "browser_report_sha256": "0a640e426443b503b35fd706b3ec4ff6a64a922fe9ae2c9c38e165a9f3d83fdb",
+        "build_report_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+        "checker_sha256": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
+        "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+        "motion_trace_sha256": "c01e3b6c8fcf5e6c68fe7d69f324ad139d19f848b6f7f81cb10a8c0d2d7aa5b4",
+        "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+      },
+      "minimum_separation": {
+        "ArmC and carried tubes": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 12297.261041523125,
+          "source": "worker state"
+        },
+        "CF01 and supported tubes": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 13278.907891214125,
+          "source": "worker state"
+        },
+        "covered TR01 and cassette": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 11883.8,
+          "source": "worker state"
+        }
+      },
+      "report": {
+        "bytes": 4285,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/dynamic-clearance.json",
+        "sha256": "06f571b14e0db270a5f6309f6ad33e493e6a466cf61090bc99737d4904a83b63"
+      },
+      "scope": "Rendered model geometry for one complete, source-bound live browser session. Independent clocks: all audited fleet intervals against every modeled pose of each lab mechanism. Local lab-only contact/collision evidence remains separate. No claims about physical tolerances, hardware, personnel protection, loads, other sessions, or complete fleet mission coverage."
+    },
+    "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+    "initial_destinations": {
+      "background_preparation_at_end": {
+        "failures": {
+          "BF04": "Background native curve support/clearance rejected: midpoint_mesh_or_exclusion_clearance"
+        },
+        "pending": 0,
+        "requests": []
+      },
+      "interval_clearance": {
+        "intervals": 28575,
+        "lower_bounds_mm": {
+          "vehicle_static": 85,
+          "vehicle_vehicle": 86.08105145720616
+        },
+        "oriented_fallbacks": 38975,
+        "polynomial_refinement_intervals": 1269,
+        "required_mm": 85,
+        "scope": "Disc broad phase with explicit angular-bound native-rectangle fallback; cabin/door native BRep proofs required separately"
+      },
+      "observed_landing_use": [
+        {
+          "first": {
+            "booking_id": "booking-2",
+            "captured_s": 604.65,
+            "confirmed_s": 604.7,
+            "matched_returns": 1,
+            "mission_id": "mission-2",
+            "port_id": "LiftPort_EG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 605.1
+          },
+          "last": {
+            "booking_id": "booking-2",
+            "captured_s": 733.05,
+            "confirmed_s": 733.1,
+            "matched_returns": 111,
+            "mission_id": "mission-2",
+            "port_id": "LiftPort_EG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 733.5
+          },
+          "snapshots": 322,
+          "vehicle": "BF02"
+        },
+        {
+          "first": {
+            "booking_id": "booking-5",
+            "captured_s": 2759.85,
+            "confirmed_s": 2759.9,
+            "matched_returns": 57,
+            "mission_id": "mission-9",
+            "port_id": "LiftPort_KG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 2760.2999999999997
+          },
+          "last": {
+            "booking_id": "booking-5",
+            "captured_s": 2812.25,
+            "confirmed_s": 2812.3,
+            "matched_returns": 9,
+            "mission_id": "mission-9",
+            "port_id": "LiftPort_KG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 2812.7
+          },
+          "snapshots": 131,
+          "vehicle": "BF02"
+        }
+      ],
+      "report": {
+        "bytes": 15117,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/first-destinations.json",
+        "sha256": "cdee4127eb44ac1c49a71b961ec57a2e527ec2200c309086f2ded21703708f10"
+      },
+      "scope": "First acknowledged inspection outside the depot for each vehicle in this synthetic session.",
+      "targets": {
+        "BF01": {
+          "acknowledged_s": 1.4436683726869304,
+          "area": "K0_009",
+          "completion_received_s": 416.43841038833784,
+          "level": "KG",
+          "mission_id": "mission-1",
+          "reached_s": 416.3
+        },
+        "BF02": {
+          "acknowledged_s": 1.4105871412480682,
+          "area": "K0_012",
+          "completion_received_s": 2944.399090735647,
+          "level": "KG",
+          "mission_id": "mission-2",
+          "reached_s": 2944.3
+        },
+        "BF03": {
+          "acknowledged_s": 1.2729271685575472,
+          "area": "R0_002",
+          "completion_received_s": 336.1273568420384,
+          "level": "EG",
+          "mission_id": "mission-3",
+          "reached_s": 336
+        },
+        "BF04": {
+          "acknowledged_s": 1.4304219806074965,
+          "area": "R0_001",
+          "completion_received_s": 468.24788500528297,
+          "level": "EG",
+          "mission_id": "mission-4",
+          "reached_s": 468.1
+        },
+        "BF05": {
+          "acknowledged_s": 1.2513859904705211,
+          "area": "R0_003",
+          "completion_received_s": 2043.988977326472,
+          "level": "EG",
+          "mission_id": "mission-5",
+          "reached_s": 2043.9
+        },
+        "BF06": {
+          "acknowledged_s": 1.3697343723448567,
+          "area": "R0_014A",
+          "completion_received_s": 449.6035934905786,
+          "level": "EG",
+          "mission_id": "mission-6",
+          "reached_s": 449.5
+        }
+      }
+    },
+    "laboratory_and_fleet": {
+      "inputs": {
+        "build_report_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+        "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+        "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+      },
+      "motion_trace": {
+        "bytes": 265432,
+        "encoding": "gzip",
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/motion-trace.jsonl.gz",
+        "sha256": "81b33c887d0bd385f8b02eb9eaf92191ba36f7ca98f2e125c6009b2b36263957",
+        "uncompressed": {
+          "bytes": 4814200,
+          "sha256": "c01e3b6c8fcf5e6c68fe7d69f324ad139d19f848b6f7f81cb10a8c0d2d7aa5b4"
+        }
+      },
+      "report": {
+        "bytes": 31175,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/webgl.json",
+        "sha256": "0a640e426443b503b35fd706b3ec4ff6a64a922fe9ae2c9c38e165a9f3d83fdb"
+      },
+      "scope": "One local synthetic WebGL2 co-playback session with an autonomous WASM fleet, measured with native browser timing. Motion is not evaluated for collision, hardware or safety by this browser check.",
+      "worker_model_s": 112.4
+    },
+    "operable_doors": {
+      "active_lab_doors": [
+        "Lab3003.Fridge01.OuterDoor",
+        "OG3.D3_003A.Door",
+        "OG3.D3_003B.Door"
+      ],
+      "cold_storage_initially_closed": [
+        "Kitchen1008.Fridge.Door",
+        "Kitchen3008.Fridge.Door",
+        "Lab3003.Freezer01.Drawer01",
+        "Lab3003.Freezer01.Drawer02",
+        "Lab3003.Freezer01.Drawer03",
+        "Lab3003.Freezer01.Drawer04",
+        "Lab3003.Freezer01.Drawer05",
+        "Lab3003.Freezer01.Drawer06",
+        "Lab3003.Freezer01.OuterDoor",
+        "Lab3003.Fridge01.OuterDoor"
+      ],
+      "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+      "lift_leaves_in_model": 16,
+      "manual_doors_opened_and_closed": 571,
+      "native_hinged_leaves": 561,
+      "release_checker_sha256": "fc914f54236237efe51a682bbda6e8eefd396a758403a45e0885b895c34eca92",
+      "report": {
+        "bytes": 36322,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/doors.json",
+        "sha256": "e07b3ff92a86f38d11b37469256ea6faee1b49e5109fadf551539a769fc61b10"
+      },
+      "room_door_count": 133,
+      "scope": "Public browser inputs during the running laboratory demonstration, manual command cycles, and synthetic default poses. Lift leaves are counted separately."
+    },
+    "passed": true,
+    "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+    "separate_cpython_session": {
+      "acknowledged_assignments": {
+        "BF01": {
+          "area": "K0_009",
+          "assignment_received_s": 1.4436683726869304,
+          "completion_received_s": 349.91749051745313,
+          "level": "KG",
+          "mission_id": "mission-1"
+        },
+        "BF02": {
+          "area": "K0_012",
+          "assignment_received_s": 1.4105871412480682,
+          "completion_received_s": null,
+          "level": "KG",
+          "mission_id": "mission-2"
+        },
+        "BF03": {
+          "area": "R0_002",
+          "assignment_received_s": 1.2729271685575472,
+          "completion_received_s": 249.6450902772811,
+          "level": "EG",
+          "mission_id": "mission-3"
+        },
+        "BF04": {
+          "area": "R0_001",
+          "assignment_received_s": 1.4304219806074965,
+          "completion_received_s": 372.64210208334407,
+          "level": "EG",
+          "mission_id": "mission-4"
+        },
+        "BF05": {
+          "area": "R0_003",
+          "assignment_received_s": 1.2513859904705211,
+          "completion_received_s": null,
+          "level": "EG",
+          "mission_id": "mission-5"
+        },
+        "BF06": {
+          "area": "R0_014A",
+          "assignment_received_s": 1.3697343723448567,
+          "completion_received_s": 316.8411203997932,
+          "level": "EG",
+          "mission_id": "mission-6"
+        }
+      },
+      "audit": {
+        "intervals": 14301,
+        "lower_bounds_mm": {
+          "vehicle_static": 85.0,
+          "vehicle_vehicle": 86.02347612610292
+        },
+        "oriented_fallbacks": 13229,
+        "polynomial_refinement_intervals": 1030,
+        "scope": "Disc broad phase with explicit angular-bound native-rectangle fallback; cabin/door native BRep proofs required separately"
+      },
+      "checker": {
+        "bytes": 7405,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/native-six.py",
+        "sha256": "bcd40c7641074224771528aa9e233466b2c2ca9e38601d79bfbcd8ca96ac5602"
+      },
+      "depot_exit_count": 6,
+      "depot_exit_ids": [
+        "BF01",
+        "BF02",
+        "BF03",
+        "BF04",
+        "BF05",
+        "BF06"
+      ],
+      "initial_destination_count": 6,
+      "minimum_separation_mm": 85,
+      "missing_completion_count": 2,
+      "missing_completion_ids": [
+        "BF02",
+        "BF05"
+      ],
+      "model_s": 1500.0,
+      "model_time_limit_s": 1500.0,
+      "observed_process_exit_code": 2,
+      "passed": false,
+      "process_exit": {
+        "bytes": 552,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/native-exit.json",
+        "sha256": "1ffed34dc53afef37dcdadfae430719001f1fafd7373c8d0c33d9b2be17d2bf5"
+      },
+      "received_completion_count": 4,
+      "received_completion_ids": [
+        "BF01",
+        "BF03",
+        "BF04",
+        "BF06"
+      ],
+      "report": {
+        "bytes": 7714,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/native-first-destinations.json",
+        "sha256": "74432cf772adafa44cb492d0fcd7d7251a5a521ce479ccae41effd48e2d045f0"
+      },
+      "role": "Supplementary CPython session with independent preparation scheduling",
+      "scope": "CPython original sealed release, authentic geometry results accepted on the next model tick; synthetic motion, no browser/real sensors",
+      "source": {
+        "archive_sha256": "c046941bb4bc33d7f6ebca2c3bf77bf531d9e46afeedcea95d8b2ea9d5bde0bb",
+        "browser_build_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+        "checker_sha256": "bcd40c7641074224771528aa9e233466b2c2ca9e38601d79bfbcd8ca96ac5602",
+        "interpreter": "3.13.12 (main, Feb  3 2026, 17:53:27) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "launcher_sha256": "52fc8074357c0dfe1394cb8863d8b88e0551378321605a54287b8a395b9645bd",
+        "log_sha256": "7a2914f43461bb6b63c8f8353ca7784123678448b28c7891eef1997fa270bfbb",
+        "native_inputs_sha256": "9fdd241f76ab5fcd71b583d286126a7bcd9eb2d6595e365240693945ab0add87",
+        "profile_sha256": "0ee3fcadabca327ae3e6564df5e2649063b0996303f38cf16fc229990f2f1810",
+        "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+        "source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89"
+      },
+      "status": "incomplete_at_model_time_limit"
+    },
+    "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+  },
+  "combined_html": {
+    "bytes": 10261975,
+    "sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866"
+  },
+  "format": "solidcraftbot.walkthrough-fleet-destination-release/1",
+  "passed": true,
+  "previous_pages_commit": "2de74fd6772ef25d9d7f09b19c407a889626b7f2",
+  "qualification": {
+    "empty_vehicles": true,
+    "full_mission_coverage_verified": false,
+    "hardware_or_real_safety_qualified": false,
+    "independent_export_verified": false,
+    "native_full_program_verified": false,
+    "network_video_implemented": false,
+    "simulation_only": true
+  },
+  "root_html": {
+    "bytes": 53798017,
+    "sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa"
+  },
+  "scope": "Six first acknowledged destinations in one WebGL session. Doors and laboratory co-playback were checked in separate sessions of the same bytes.",
+  "source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89",
+  "source_tree": "b6e59d3dbfd09cd5535f5eec1c524b69ce37fa85"
+}

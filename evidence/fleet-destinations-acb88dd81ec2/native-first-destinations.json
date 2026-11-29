@@ -1,0 +1,320 @@
+{
+  "scope": "CPython original sealed release, authentic geometry results accepted on the next model tick; synthetic motion, no browser/real sensors",
+  "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+  "model_s": 1500.0,
+  "wall_s": 6615.471440749941,
+  "first": {
+    "BF05": {
+      "seq": 4,
+      "vehicle_id": "BF05",
+      "sent_s": 1.2,
+      "received_s": 1.2513859904705211,
+      "kind": "event",
+      "payload": {
+        "event": "mission_assigned",
+        "details": {
+          "mission_id": "mission-5",
+          "goal": {
+            "level": "EG",
+            "area": "R0_003",
+            "basis": "plan_label",
+            "weight": 1,
+            "minimum_visits": 1,
+            "kind": "inspection_pass"
+          },
+          "source_level": "EG",
+          "booking_id": null,
+          "acknowledged": true
+        }
+      },
+      "delivered_late": false
+    },
+    "BF03": {
+      "seq": 4,
+      "vehicle_id": "BF03",
+      "sent_s": 1.2,
+      "received_s": 1.2729271685575472,
+      "kind": "event",
+      "payload": {
+        "event": "mission_assigned",
+        "details": {
+          "mission_id": "mission-3",
+          "goal": {
+            "level": "EG",
+            "area": "R0_002",
+            "basis": "plan_label",
+            "weight": 1,
+            "minimum_visits": 1,
+            "kind": "inspection_pass"
+          },
+          "source_level": "EG",
+          "booking_id": null,
+          "acknowledged": true
+        }
+      },
+      "delivered_late": false
+    },
+    "BF06": {
+      "seq": 4,
+      "vehicle_id": "BF06",
+      "sent_s": 1.2,
+      "received_s": 1.3697343723448567,
+      "kind": "event",
+      "payload": {
+        "event": "mission_assigned",
+        "details": {
+          "mission_id": "mission-6",
+          "goal": {
+            "level": "EG",
+            "area": "R0_014A",
+            "basis": "plan_label",
+            "weight": 1,
+            "minimum_visits": 1,
+            "kind": "inspection_pass"
+          },
+          "source_level": "EG",
+          "booking_id": null,
+          "acknowledged": true
+        }
+      },
+      "delivered_late": false
+    },
+    "BF02": {
+      "seq": 4,
+      "vehicle_id": "BF02",
+      "sent_s": 1.2,
+      "received_s": 1.4105871412480682,
+      "kind": "event",
+      "payload": {
+        "event": "mission_assigned",
+        "details": {
+          "mission_id": "mission-2",
+          "goal": {
+            "level": "KG",
+            "area": "K0_012",
+            "basis": "plan_label",
+            "weight": 1,
+            "minimum_visits": 1,
+            "kind": "inspection_pass"
+          },
+          "source_level": "EG",
+          "booking_id": "booking-2",
+          "acknowledged": true
+        }
+      },
+      "delivered_late": false
+    },
+    "BF04": {
+      "seq": 4,
+      "vehicle_id": "BF04",
+      "sent_s": 1.2,
+      "received_s": 1.4304219806074965,
+      "kind": "event",
+      "payload": {
+        "event": "mission_assigned",
+        "details": {
+          "mission_id": "mission-4",
+          "goal": {
+            "level": "EG",
+            "area": "R0_001",
+            "basis": "plan_label",
+            "weight": 1,
+            "minimum_visits": 1,
+            "kind": "inspection_pass"
+          },
+          "source_level": "EG",
+          "booking_id": null,
+          "acknowledged": true
+        }
+      },
+      "delivered_late": false
+    },
+    "BF01": {
+      "seq": 4,
+      "vehicle_id": "BF01",
+      "sent_s": 1.2,
+      "received_s": 1.4436683726869304,
+      "kind": "event",
+      "payload": {
+        "event": "mission_assigned",
+        "details": {
+          "mission_id": "mission-1",
+          "goal": {
+            "level": "KG",
+            "area": "K0_009",
+            "basis": "plan_label",
+            "weight": 1,
+            "minimum_visits": 1,
+            "kind": "inspection_pass"
+          },
+          "source_level": "EG",
+          "booking_id": "booking-1",
+          "acknowledged": true
+        }
+      },
+      "delivered_late": false
+    }
+  },
+  "reached": {
+    "BF03": {
+      "seq": 812,
+      "vehicle_id": "BF03",
+      "sent_s": 249.5,
+      "received_s": 249.6450902772811,
+      "kind": "event",
+      "payload": {
+        "event": "inspection_completed",
+        "details": {
+          "level": "EG",
+          "area": "R0_002",
+          "mission_id": "mission-3"
+        }
+      },
+      "delivered_late": false
+    },
+    "BF06": {
+      "seq": 1041,
+      "vehicle_id": "BF06",
+      "sent_s": 316.6,
+      "received_s": 316.8411203997932,
+      "kind": "event",
+      "payload": {
+        "event": "inspection_completed",
+        "details": {
+          "level": "EG",
+          "area": "R0_014A",
+          "mission_id": "mission-6"
+        }
+      },
+      "delivered_late": false
+    },
+    "BF01": {
+      "seq": 1132,
+      "vehicle_id": "BF01",
+      "sent_s": 349.7,
+      "received_s": 349.91749051745313,
+      "kind": "event",
+      "payload": {
+        "event": "inspection_completed",
+        "details": {
+          "level": "KG",
+          "area": "K0_009",
+          "mission_id": "mission-1"
+        }
+      },
+      "delivered_late": false
+    },
+    "BF04": {
+      "seq": 1169,
+      "vehicle_id": "BF04",
+      "sent_s": 372.4,
+      "received_s": 372.64210208334407,
+      "kind": "event",
+      "payload": {
+        "event": "inspection_completed",
+        "details": {
+          "level": "EG",
+          "area": "R0_001",
+          "mission_id": "mission-4"
+        }
+      },
+      "delivered_late": false
+    }
+  },
+  "prepared_jobs": 289,
+  "ticks": 3750,
+  "left_depot": {
+    "BF01": {
+      "first_observed_s": 20.4,
+      "xy_mm": [
+        9539.081959944459,
+        7998.4926076699285
+      ],
+      "depot_area": "R0_004"
+    },
+    "BF03": {
+      "first_observed_s": 78.4,
+      "xy_mm": [
+        10643.253019808271,
+        19622.63373585688
+      ],
+      "depot_area": "R0_013"
+    },
+    "BF04": {
+      "first_observed_s": 122.8,
+      "xy_mm": [
+        10648.286813707427,
+        19700.552585611582
+      ],
+      "depot_area": "R0_013"
+    },
+    "BF06": {
+      "first_observed_s": 186.4,
+      "xy_mm": [
+        10648.728206955153,
+        19707.384977807436
+      ],
+      "depot_area": "R0_013"
+    },
+    "BF02": {
+      "first_observed_s": 320.4,
+      "xy_mm": [
+        10648.833962865901,
+        19709.021989390636
+      ],
+      "depot_area": "R0_013"
+    },
+    "BF05": {
+      "first_observed_s": 1054.4,
+      "xy_mm": [
+        10650.213988707757,
+        19730.383616104667
+      ],
+      "depot_area": "R0_013"
+    }
+  },
+  "audit": {
+    "intervals": 14301,
+    "lower_bounds_mm": {
+      "vehicle_vehicle": 86.02347612610292,
+      "vehicle_static": 85.0
+    },
+    "oriented_fallbacks": 13229,
+    "polynomial_refinement_intervals": 1030,
+    "scope": "Disc broad phase with explicit angular-bound native-rectangle fallback; cabin/door native BRep proofs required separately"
+  },
+  "preparation": {
+    "submitted": 289,
+    "accepted": 269,
+    "stale": 0,
+    "starters": 8,
+    "continuations": 20,
+    "rejected": 0,
+    "pending": 0,
+    "failures": {},
+    "checked_intervals": {
+      "BF04": {
+        "end_knot": 1690,
+        "horizon_mm": 70563.53465791936
+      },
+      "BF05": {
+        "end_knot": 1877,
+        "horizon_mm": 67557.27949692913
+      },
+      "BF06": {
+        "end_knot": 1226,
+        "horizon_mm": 40633.39144178362
+      },
+      "BF01": {
+        "end_knot": 810,
+        "horizon_mm": 23393.354795307718
+      },
+      "BF03": {
+        "end_knot": 507,
+        "horizon_mm": 13561.311705689635
+      }
+    },
+    "requests": []
+  },
+  "passed": false
+}

@@ -1,0 +1,11 @@
+{
+  "exit_code": 2,
+  "sha256": {
+    "native.log": "7a2914f43461bb6b63c8f8353ca7784123678448b28c7891eef1997fa270bfbb",
+    "native-inputs.json": "9fdd241f76ab5fcd71b583d286126a7bcd9eb2d6595e365240693945ab0add87",
+    "run-native.sh": "52fc8074357c0dfe1394cb8863d8b88e0551378321605a54287b8a395b9645bd",
+    "native/result.json": "74432cf772adafa44cb492d0fcd7d7251a5a521ce479ccae41effd48e2d045f0"
+  },
+  "commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89",
+  "observed_by": "Original exec-command session 80671, process exit status returned by tool"
+}

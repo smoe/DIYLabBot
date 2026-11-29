@@ -1,0 +1,602 @@
+{
+  "url": "http://127.0.0.1:50544/index.html",
+  "passed": true,
+  "depot": {
+    "level": "EG",
+    "areas": [
+      "R0_004",
+      "R0_013"
+    ],
+    "slots": 20,
+    "basis": "owner_assumption_E3"
+  },
+  "vehicles": [
+    "BF01",
+    "BF02",
+    "BF03",
+    "BF04",
+    "BF05",
+    "BF06"
+  ],
+  "test_sha256": "581da8063237fcb44efee8c067c5712c084445e7c7b5f460b1ce530a24c9fc34",
+  "scope": "First acknowledged inspection outside the depot for each vehicle in this synthetic session.",
+  "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+  "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+  "session": "1bc6a2569f614c1692a11360ee989938",
+  "model_s": 2944.8,
+  "interval_clearance": {
+    "required_mm": 85,
+    "intervals": 28575,
+    "lower_bounds_mm": {
+      "vehicle_vehicle": 86.08105145720616,
+      "vehicle_static": 85
+    },
+    "oriented_fallbacks": 38975,
+    "polynomial_refinement_intervals": 1269,
+    "scope": "Disc broad phase with explicit angular-bound native-rectangle fallback; cabin/door native BRep proofs required separately"
+  },
+  "preparation": {
+    "pending": 0,
+    "requests": [],
+    "failures": {
+      "BF04": "Background native curve support/clearance rejected: midpoint_mesh_or_exclusion_clearance"
+    }
+  },
+  "lift": {
+    "z_mm": 4250,
+    "door_values": {
+      "LiftCabinDoor_outward_Low": 411.7027028335142,
+      "LiftCabinDoor_outward_High": 517.9189186691892,
+      "LiftCabinDoor_inward_Low": 0,
+      "LiftCabinDoor_inward_High": 0,
+      "LiftLandingDoor_KG_inward_Low": 0,
+      "LiftLandingDoor_KG_inward_High": 0,
+      "LiftLandingDoor_EG_outward_Low": 0,
+      "LiftLandingDoor_EG_outward_High": 0,
+      "LiftLandingDoor_EG_inward_Low": 0,
+      "LiftLandingDoor_EG_inward_High": 0,
+      "LiftLandingDoor_OG1_outward_Low": 411.7027028335142,
+      "LiftLandingDoor_OG1_outward_High": 517.9189186691892,
+      "LiftLandingDoor_OG2_outward_Low": 0,
+      "LiftLandingDoor_OG2_outward_High": 0,
+      "LiftLandingDoor_OG3_outward_Low": 0,
+      "LiftLandingDoor_OG3_outward_High": 0
+    }
+  },
+  "latest": [
+    {
+      "id": "BF01",
+      "level": "OG3",
+      "xy": [
+        8224.533851859604,
+        15909.462158305989
+      ],
+      "progress": 4179.590583112118,
+      "reason": "clear_scan",
+      "horizon": 18584.07519331503,
+      "observed_gap_mm": 11571.011341315065,
+      "required_gap_mm": 2192.1502307845894
+    },
+    {
+      "id": "BF02",
+      "level": "KG",
+      "xy": [
+        17427.635670386542,
+        19660.165614325142
+      ],
+      "progress": 11488.512170397218,
+      "reason": "clear_scan",
+      "horizon": 20255.34151018547,
+      "observed_gap_mm": 11571.011341315065,
+      "required_gap_mm": 3141.2579397824943
+    },
+    {
+      "id": "BF03",
+      "level": "OG1",
+      "xy": [
+        9584.66762935088,
+        16019.046762663787
+      ],
+      "progress": 1837.7481946881194,
+      "reason": "clear_scan",
+      "horizon": 52656.30401645934,
+      "observed_gap_mm": 11571.011341315065,
+      "required_gap_mm": 1773.0397415868588
+    },
+    {
+      "id": "BF04",
+      "level": "EG",
+      "xy": [
+        12283.052896229978,
+        21202.940166736837
+      ],
+      "progress": 2186.1894370318955,
+      "reason": "local_obstacle",
+      "horizon": 11587.252000587376,
+      "observed_gap_mm": 1073.5133598076027,
+      "required_gap_mm": 1125.0000000000002
+    },
+    {
+      "id": "BF05",
+      "level": "EG",
+      "xy": [
+        11409.965178380153,
+        19003.192398494306
+      ],
+      "progress": 58781.02900946716,
+      "reason": "crossing_approach",
+      "horizon": 67557.27949692913,
+      "observed_gap_mm": 1862.476654892461,
+      "required_gap_mm": 10267.943454456487
+    },
+    {
+      "id": "BF06",
+      "level": "EG",
+      "xy": [
+        10768.040172037074,
+        21554.232756519847
+      ],
+      "progress": 4974.330478783111,
+      "reason": "crossing_approach",
+      "horizon": 13910.662852451504,
+      "observed_gap_mm": 1084.6862069675271,
+      "required_gap_mm": 2936.136842105263
+    }
+  ],
+  "events": [
+    {
+      "id": "BF05",
+      "seq": 4,
+      "sent": 1.2,
+      "received": 1.2513859904705211,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-5",
+        "goal": {
+          "level": "EG",
+          "area": "R0_003",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": null,
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF03",
+      "seq": 4,
+      "sent": 1.2,
+      "received": 1.2729271685575472,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-3",
+        "goal": {
+          "level": "EG",
+          "area": "R0_002",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": null,
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF06",
+      "seq": 4,
+      "sent": 1.2,
+      "received": 1.3697343723448567,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-6",
+        "goal": {
+          "level": "EG",
+          "area": "R0_014A",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": null,
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF02",
+      "seq": 4,
+      "sent": 1.2,
+      "received": 1.4105871412480682,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-2",
+        "goal": {
+          "level": "KG",
+          "area": "K0_012",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": "booking-2",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF04",
+      "seq": 4,
+      "sent": 1.2,
+      "received": 1.4304219806074965,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-4",
+        "goal": {
+          "level": "EG",
+          "area": "R0_001",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": null,
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF01",
+      "seq": 4,
+      "sent": 1.2,
+      "received": 1.4436683726869304,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-1",
+        "goal": {
+          "level": "KG",
+          "area": "K0_009",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": "booking-1",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF01",
+      "seq": 619,
+      "sent": 198.3,
+      "received": 198.49524409830778,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-7",
+        "goal": {
+          "level": "OG3",
+          "area": "R3_007",
+          "basis": "owner_description",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "KG",
+        "booking_id": "booking-3",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF03",
+      "seq": 1045,
+      "sent": 336,
+      "received": 336.1273568420384,
+      "event": "inspection_completed",
+      "details": {
+        "level": "EG",
+        "area": "R0_002",
+        "mission_id": "mission-3"
+      }
+    },
+    {
+      "id": "BF01",
+      "seq": 1298,
+      "sent": 416.3,
+      "received": 416.43841038833784,
+      "event": "inspection_completed",
+      "details": {
+        "level": "KG",
+        "area": "K0_009",
+        "mission_id": "mission-1"
+      }
+    },
+    {
+      "id": "BF06",
+      "seq": 1419,
+      "sent": 449.5,
+      "received": 449.6035934905786,
+      "event": "inspection_completed",
+      "details": {
+        "level": "EG",
+        "area": "R0_014A",
+        "mission_id": "mission-6"
+      }
+    },
+    {
+      "id": "BF04",
+      "seq": 1454,
+      "sent": 468.1,
+      "received": 468.24788500528297,
+      "event": "inspection_completed",
+      "details": {
+        "level": "EG",
+        "area": "R0_001",
+        "mission_id": "mission-4"
+      }
+    },
+    {
+      "id": "BF03",
+      "seq": 1956,
+      "sent": 616.7,
+      "received": 616.8183504333676,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-8",
+        "goal": {
+          "level": "OG1",
+          "area": "R3_001",
+          "basis": "template_area_use_unconfirmed",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": "booking-4",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF02",
+      "seq": 2457,
+      "sent": 772.2,
+      "received": 772.3301371070862,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-9",
+        "goal": {
+          "level": "OG1",
+          "area": "R3_003",
+          "basis": "template_area_use_unconfirmed",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "KG",
+        "booking_id": "booking-5",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF06",
+      "seq": 6164,
+      "sent": 1878.8,
+      "received": 1879.041316271315,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-10",
+        "goal": {
+          "level": "OG2",
+          "area": "R3_001",
+          "basis": "template_area_use_unconfirmed",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": "booking-6",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF04",
+      "seq": 7333,
+      "sent": 1916.8,
+      "received": 1916.89582871128,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-11",
+        "goal": {
+          "level": "EG",
+          "area": "R0_015",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "EG",
+        "booking_id": null,
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF05",
+      "seq": 8087,
+      "sent": 2043.9,
+      "received": 2043.988977326472,
+      "event": "inspection_completed",
+      "details": {
+        "level": "EG",
+        "area": "R0_003",
+        "mission_id": "mission-5"
+      }
+    },
+    {
+      "id": "BF01",
+      "seq": 8450,
+      "sent": 2759.3,
+      "received": 2759.504015180148,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-12",
+        "goal": {
+          "level": "OG2",
+          "area": "R3_007",
+          "basis": "template_area_use_unconfirmed",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "OG3",
+        "booking_id": "booking-7",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF03",
+      "seq": 11592,
+      "sent": 2919.3,
+      "received": 2919.519099366819,
+      "event": "mission_assigned",
+      "details": {
+        "mission_id": "mission-13",
+        "goal": {
+          "level": "KG",
+          "area": "K0_002",
+          "basis": "plan_label",
+          "weight": 1,
+          "minimum_visits": 1,
+          "kind": "inspection_pass"
+        },
+        "source_level": "OG1",
+        "booking_id": "booking-8",
+        "acknowledged": true
+      }
+    },
+    {
+      "id": "BF02",
+      "seq": 11604,
+      "sent": 2944.3,
+      "received": 2944.399090735647,
+      "event": "inspection_completed",
+      "details": {
+        "level": "KG",
+        "area": "K0_012",
+        "mission_id": "mission-2"
+      }
+    }
+  ],
+  "landing_observations": [
+    {
+      "vehicle": "BF02",
+      "first": {
+        "mission_id": "mission-2",
+        "booking_id": "booking-2",
+        "slot": 1,
+        "port_id": "LiftPort_EG_inward",
+        "state": "closed",
+        "captured_s": 604.65,
+        "confirmed_s": 604.7,
+        "valid_until_s": 605.1,
+        "matched_returns": 1
+      },
+      "snapshots": 322,
+      "last": {
+        "mission_id": "mission-2",
+        "booking_id": "booking-2",
+        "slot": 1,
+        "port_id": "LiftPort_EG_inward",
+        "state": "closed",
+        "captured_s": 733.05,
+        "confirmed_s": 733.1,
+        "valid_until_s": 733.5,
+        "matched_returns": 111
+      }
+    },
+    {
+      "vehicle": "BF02",
+      "first": {
+        "mission_id": "mission-9",
+        "booking_id": "booking-5",
+        "slot": 1,
+        "port_id": "LiftPort_KG_inward",
+        "state": "closed",
+        "captured_s": 2759.85,
+        "confirmed_s": 2759.9,
+        "valid_until_s": 2760.2999999999997,
+        "matched_returns": 57
+      },
+      "snapshots": 131,
+      "last": {
+        "mission_id": "mission-9",
+        "booking_id": "booking-5",
+        "slot": 1,
+        "port_id": "LiftPort_KG_inward",
+        "state": "closed",
+        "captured_s": 2812.25,
+        "confirmed_s": 2812.3,
+        "valid_until_s": 2812.7,
+        "matched_returns": 9
+      }
+    }
+  ],
+  "targets": {
+    "BF01": {
+      "mission_id": "mission-1",
+      "level": "KG",
+      "area": "K0_009",
+      "acknowledged_s": 1.4436683726869304,
+      "reached_s": 416.3,
+      "completion_received_s": 416.43841038833784
+    },
+    "BF02": {
+      "mission_id": "mission-2",
+      "level": "KG",
+      "area": "K0_012",
+      "acknowledged_s": 1.4105871412480682,
+      "reached_s": 2944.3,
+      "completion_received_s": 2944.399090735647
+    },
+    "BF03": {
+      "mission_id": "mission-3",
+      "level": "EG",
+      "area": "R0_002",
+      "acknowledged_s": 1.2729271685575472,
+      "reached_s": 336,
+      "completion_received_s": 336.1273568420384
+    },
+    "BF04": {
+      "mission_id": "mission-4",
+      "level": "EG",
+      "area": "R0_001",
+      "acknowledged_s": 1.4304219806074965,
+      "reached_s": 468.1,
+      "completion_received_s": 468.24788500528297
+    },
+    "BF05": {
+      "mission_id": "mission-5",
+      "level": "EG",
+      "area": "R0_003",
+      "acknowledged_s": 1.2513859904705211,
+      "reached_s": 2043.9,
+      "completion_received_s": 2043.988977326472
+    },
+    "BF06": {
+      "mission_id": "mission-6",
+      "level": "EG",
+      "area": "R0_014A",
+      "acknowledged_s": 1.3697343723448567,
+      "reached_s": 449.5,
+      "completion_received_s": 449.6035934905786
+    }
+  },
+  "presentation": {
+    "renderer": "webgl2",
+    "drawn": 6,
+    "pins_match": true
+  }
+}
