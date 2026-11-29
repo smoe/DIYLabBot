@@ -1,0 +1,1565 @@
+{
+  "passed": true,
+  "html_sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe",
+  "initial_closed": [
+    "Lab3003.Fridge01.OuterDoor",
+    "Lab3003.Freezer01.OuterDoor",
+    "Lab3003.Freezer01.Drawer01",
+    "Lab3003.Freezer01.Drawer02",
+    "Lab3003.Freezer01.Drawer03",
+    "Lab3003.Freezer01.Drawer04",
+    "Lab3003.Freezer01.Drawer05",
+    "Lab3003.Freezer01.Drawer06",
+    "Kitchen1008.Fridge.Door",
+    "Kitchen3008.Fridge.Door"
+  ],
+  "public_interactions": [
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1060.4286601673953,
+      "frame": 3860
+    },
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "expected": "closed",
+      "input": "space",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 593.4917870163057,
+      "frame": 6290
+    },
+    {
+      "id": "OG3.D3_003A.Door",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 754.8703348305296,
+      "frame": 6888
+    },
+    {
+      "id": "OG3.D3_003A.Door",
+      "expected": "open",
+      "input": "space",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1245.2343284419317,
+      "frame": 7280
+    },
+    {
+      "id": "OG3.D3_003B.Door",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 760.7261651891819,
+      "frame": 8370
+    },
+    {
+      "id": "OG3.D3_003B.Door",
+      "expected": "open",
+      "input": "space",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1249.789188706143,
+      "frame": 8872
+    },
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1060.4286601673953,
+      "frame": 10340
+    },
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 593.4920411567454,
+      "frame": 10437
+    },
+    {
+      "id": "Lab3003.Freezer01.OuterDoor",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1052.4991945666832,
+      "frame": 10480
+    },
+    {
+      "id": "Lab3003.Freezer01.Drawer04",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 832.4922797310383,
+      "frame": 10507
+    },
+    {
+      "id": "Lab3003.Freezer01.Drawer04",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 505.00965451299,
+      "frame": 10533
+    },
+    {
+      "id": "Lab3003.Freezer01.OuterDoor",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 454.5878772461413,
+      "frame": 10611
+    },
+    {
+      "id": "Lab3003.Freezer01.OuterDoor",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1052.4991945666832,
+      "frame": 10656
+    },
+    {
+      "id": "Lab3003.Freezer01.OuterDoor",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 454.5878772461413,
+      "frame": 10751
+    },
+    {
+      "id": "Kitchen1008.Fridge.Door",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 2254.2718653050715,
+      "frame": 10783
+    },
+    {
+      "id": "Kitchen1008.Fridge.Door",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 1955.5498966626046,
+      "frame": 10840
+    },
+    {
+      "id": "Kitchen3008.Fridge.Door",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "open",
+      "distance_mm": 1164.608424175229,
+      "frame": 11034
+    },
+    {
+      "id": "Kitchen3008.Fridge.Door",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closed",
+      "distance_mm": 948.765397985148,
+      "frame": 11259
+    },
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "expected": "open",
+      "input": "click",
+      "status": "accepted",
+      "state": "opening",
+      "distance_mm": 1060.4286601673953,
+      "frame": 11307
+    },
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "expected": "closed",
+      "input": "click",
+      "status": "accepted",
+      "state": "closing",
+      "distance_mm": 593.4920411567454,
+      "frame": 11385
+    }
+  ],
+  "guard_probes": [
+    {
+      "status": "rejected_interlock",
+      "id": "Lab3003.Freezer01.Drawer04",
+      "blockers": [
+        "Lab3003.Freezer01.OuterDoor"
+      ]
+    },
+    {
+      "status": "rejected_interlock",
+      "id": "Lab3003.Freezer01.OuterDoor",
+      "blockers": [
+        "Lab3003.Freezer01.Drawer04"
+      ]
+    }
+  ],
+  "geometry_cycles": [
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "moving_body_centres_displacement_mm": {
+        "Lab3003_Fridge01_OuterDoor": 490.6111250143096,
+        "Lab3003_Fridge01_OuterHandle": 920.98988245976,
+        "Lab3003_Fridge01_HandleSupport0": 917.5537224210526,
+        "Lab3003_Fridge01_HandleSupport1": 917.5537224210526
+      }
+    },
+    {
+      "id": "Lab3003.Freezer01.OuterDoor",
+      "moving_body_centres_displacement_mm": {
+        "Lab3003_Freezer01_OuterDoor": 425.6195433119246,
+        "Lab3003_Freezer01_OuterHandle": 799.2196428567406,
+        "Lab3003_Freezer01_HandleSupport0": 796.2691202872637,
+        "Lab3003_Freezer01_HandleSupport1": 796.2691202872637
+      }
+    },
+    {
+      "id": "Kitchen1008.Fridge.Door",
+      "moving_body_centres_displacement_mm": {
+        "Kitchen1008_Fridge_Door": 301.85418915275875,
+        "Kitchen1008_Fridge_Handle": 527.4794018830423
+      }
+    },
+    {
+      "id": "Kitchen3008.Fridge.Door",
+      "moving_body_centres_displacement_mm": {
+        "Kitchen3008_Fridge_Door": 396.7530358796477,
+        "Kitchen3008_Fridge_Handle": 693.3119014093909
+      }
+    },
+    {
+      "id": "Lab3003.Fridge01.OuterDoor",
+      "moving_body_centres_displacement_mm": {
+        "Lab3003_Fridge01_OuterDoor": 490.6111250143096,
+        "Lab3003_Fridge01_OuterHandle": 920.98988245976,
+        "Lab3003_Fridge01_HandleSupport0": 917.5537224210526,
+        "Lab3003_Fridge01_HandleSupport1": 917.5537224210526
+      }
+    }
+  ],
+  "errors": [],
+  "active_lab_doors": {
+    "before": {
+      "state": "playing",
+      "phase": "CF01",
+      "time_s": 9.66640000000002,
+      "elapsed_s": 9.66640000000002,
+      "isolated": false
+    },
+    "after": {
+      "state": "playing",
+      "phase": "TR01",
+      "time_s": 384.7840000000024,
+      "elapsed_s": 840.2655180861584,
+      "isolated": false
+    },
+    "checked": [
+      {
+        "id": "Lab3003.Fridge01.OuterDoor",
+        "first": "open",
+        "second": "closed",
+        "reached": {
+          "state": "playing",
+          "phase": "CF01",
+          "time_s": 40.664799999999985,
+          "elapsed_s": 40.664799999999985,
+          "isolated": false
+        },
+        "restored": {
+          "state": "playing",
+          "phase": "CF01",
+          "time_s": 311.98760000000334,
+          "elapsed_s": 311.98760000000334,
+          "isolated": false
+        },
+        "fleet": {
+          "route": false,
+          "frozen": false
+        }
+      },
+      {
+        "id": "OG3.D3_003A.Door",
+        "first": "closed",
+        "second": "open",
+        "reached": {
+          "state": "playing",
+          "phase": "CF01",
+          "time_s": 387.1848000000024,
+          "elapsed_s": 387.1848000000024,
+          "isolated": false
+        },
+        "restored": {
+          "state": "playing",
+          "phase": "CF01",
+          "time_s": 443.5824000000011,
+          "elapsed_s": 443.5824000000011,
+          "isolated": false
+        },
+        "fleet": {
+          "route": false,
+          "frozen": false
+        }
+      },
+      {
+        "id": "OG3.D3_003B.Door",
+        "first": "closed",
+        "second": "open",
+        "reached": {
+          "state": "playing",
+          "phase": "TR01",
+          "time_s": 250.2560000000015,
+          "elapsed_s": 705.7375180861575,
+          "isolated": false
+        },
+        "restored": {
+          "state": "playing",
+          "phase": "TR01",
+          "time_s": 375.7176000000023,
+          "elapsed_s": 831.1991180861583,
+          "isolated": false
+        },
+        "fleet": {
+          "route": false,
+          "frozen": false
+        }
+      }
+    ]
+  },
+  "manual_door_cycles": {
+    "doors": [
+      "Kitchen1008.Microwave.Door",
+      "Kitchen1008.MiniOven.Door",
+      "Kitchen1008.Fridge.Door",
+      "Kitchen3008.Fridge.Door",
+      "Kitchen3008.Microwave.Door",
+      "LabEG001.WetStation.Door1",
+      "LabEG001.WetStation.Door2",
+      "LabEG001.WetStation.Door3",
+      "LabEG001.Hood01.HoodBase_Door1",
+      "LabEG001.Hood01.HoodBase_Door2",
+      "LabEG001.Hood01.HoodBase_Door3",
+      "LabEG001.Side_EW003_1.Door1",
+      "LabEG001.Side_EW003_1.Door2",
+      "LabEG001.Side_EW003_1.Door3",
+      "LabEG001.Side_EW007_1.Door1",
+      "LabEG001.Side_EW007_1.Door2",
+      "LabEG001.Side_EW007_1.Door3",
+      "LabEG001.Side_EW007_1.Door4",
+      "LabEG001.Side_EW007_1.Door5",
+      "LabEG001.IslandLeft.Door1",
+      "LabEG001.IslandLeft.Door2",
+      "LabEG001.IslandLeft.Door3",
+      "LabEG001.IslandLeft.Door4",
+      "LabEG001.IslandLeft.Door5",
+      "LabEG001.IslandLeft.Door6",
+      "LabEG001.IslandLeft.Door7",
+      "LabEG001.IslandRight.Door1",
+      "LabEG001.IslandRight.Door2",
+      "LabEG001.IslandRight.Door3",
+      "LabEG001.IslandRight.Door4",
+      "LabEG001.IslandRight.Door5",
+      "LabEG001.IslandRight.Door6",
+      "LabEG001.IslandRight.Door7",
+      "LabEG003.WetStation.Door1",
+      "LabEG003.WetStation.Door2",
+      "LabEG003.WetStation.Door3",
+      "LabEG003.Hood01.HoodBase_Door1",
+      "LabEG003.Hood01.HoodBase_Door2",
+      "LabEG003.Hood01.HoodBase_Door3",
+      "LabEG003.IslandLeft.Door1",
+      "LabEG003.IslandLeft.Door2",
+      "LabEG003.IslandLeft.Door3",
+      "LabEG003.IslandLeft.Door4",
+      "LabEG003.IslandLeft.Door5",
+      "LabEG003.IslandLeft.Door6",
+      "LabEG003.IslandLeft.Door7",
+      "LabEG003.IslandRight.Door1",
+      "LabEG003.IslandRight.Door2",
+      "LabEG003.IslandRight.Door3",
+      "LabEG003.IslandRight.Door4",
+      "LabEG003.IslandRight.Door5",
+      "LabEG003.IslandRight.Door6",
+      "LabEG003.IslandRight.Door7",
+      "LabEG003.Side_EW020_1.Door1",
+      "LabEG003.Side_EW020_1.Door2",
+      "LabEG003.Side_EW025_1.Door1",
+      "LabEG003.Side_EW025_1.Door2",
+      "LabEG003.Side_EW025_1.Door3",
+      "LabEG003.Side_EW025_1.Door4",
+      "LabEG003.Side_EW025_1.Door5",
+      "LabEG003.Side_EW025_1.Door6",
+      "LabEG015.WetStation.Door1",
+      "LabEG015.WetStation.Door2",
+      "LabEG015.WetStation.Door3",
+      "LabEG015.Hood01.HoodBase_Door1",
+      "LabEG015.Hood01.HoodBase_Door2",
+      "LabEG015.Hood01.HoodBase_Door3",
+      "LabEG015.IslandLeft.Door1",
+      "LabEG015.IslandLeft.Door2",
+      "LabEG015.IslandLeft.Door3",
+      "LabEG015.IslandLeft.Door4",
+      "LabEG015.IslandLeft.Door5",
+      "LabEG015.IslandLeft.Door6",
+      "LabEG015.IslandLeft.Door7",
+      "LabEG015.IslandRight.Door1",
+      "LabEG015.IslandRight.Door2",
+      "LabEG015.IslandRight.Door3",
+      "LabEG015.IslandRight.Door4",
+      "LabEG015.IslandRight.Door5",
+      "LabEG015.IslandRight.Door6",
+      "LabEG015.IslandRight.Door7",
+      "LabEG015.Side_EW136_1.Door1",
+      "LabEG015.Side_EW136_1.Door2",
+      "LabEG015.Side_EW138_1.Door1",
+      "LabEG015.Side_EW138_1.Door2",
+      "LabEG015.Side_EW138_1.Door3",
+      "Lab1001.WetStation.Door1",
+      "Lab1001.WetStation.Door2",
+      "Lab1001.WetStation.Door3",
+      "Lab1001.Hood01.HoodBase_Door1",
+      "Lab1001.Hood01.HoodBase_Door2",
+      "Lab1001.Hood01.HoodBase_Door3",
+      "Lab1001.Side_W086_1.Door1",
+      "Lab1001.Side_W086_1.Door2",
+      "Lab1001.Side_W086_1.Door3",
+      "Lab1001.Side_W086_1.Door4",
+      "Lab1001.IslandLeft.Door1",
+      "Lab1001.IslandLeft.Door2",
+      "Lab1001.IslandLeft.Door3",
+      "Lab1001.IslandLeft.Door4",
+      "Lab1001.IslandLeft.Door5",
+      "Lab1001.IslandLeft.Door6",
+      "Lab1001.IslandLeft.Door7",
+      "Lab1001.IslandRight.Door1",
+      "Lab1001.IslandRight.Door2",
+      "Lab1001.IslandRight.Door3",
+      "Lab1001.IslandRight.Door4",
+      "Lab1001.IslandRight.Door5",
+      "Lab1001.IslandRight.Door6",
+      "Lab1001.IslandRight.Door7",
+      "Lab1003.WetStation.Door1",
+      "Lab1003.WetStation.Door2",
+      "Lab1003.WetStation.Door3",
+      "Lab1003.Hood01.HoodBase_Door1",
+      "Lab1003.Hood01.HoodBase_Door2",
+      "Lab1003.Hood01.HoodBase_Door3",
+      "Lab1003.Side_W070_1.Door1",
+      "Lab1003.Side_W070_1.Door2",
+      "Lab1003.Side_W070_1.Door3",
+      "Lab1003.Side_W070_1.Door4",
+      "Lab1003.Side_W035_1.Door1",
+      "Lab1003.Side_W035_1.Door2",
+      "Lab1003.Side_W035_1.Door3",
+      "Lab1003.Side_W035_1.Door4",
+      "Lab1003.Side_W035_1.Door5",
+      "Lab1003.Side_W035_1.Door6",
+      "Lab1003.Side_W035_1.Door7",
+      "Lab1003.Side_W035_1.Door8",
+      "Lab1003.Side_W035_1.Door9",
+      "Lab1003.Side_W035_1.Door10",
+      "Lab1003.IslandLeft.Door1",
+      "Lab1003.IslandLeft.Door2",
+      "Lab1003.IslandLeft.Door3",
+      "Lab1003.IslandLeft.Door4",
+      "Lab1003.IslandLeft.Door5",
+      "Lab1003.IslandLeft.Door6",
+      "Lab1003.IslandLeft.Door7",
+      "Lab1003.IslandRight.Door1",
+      "Lab1003.IslandRight.Door2",
+      "Lab1003.IslandRight.Door3",
+      "Lab1003.IslandRight.Door4",
+      "Lab1003.IslandRight.Door5",
+      "Lab1003.IslandRight.Door6",
+      "Lab1003.IslandRight.Door7",
+      "Lab1015.WetStation.Door1",
+      "Lab1015.WetStation.Door2",
+      "Lab1015.WetStation.Door3",
+      "Lab1015.Hood01.HoodBase_Door1",
+      "Lab1015.Hood01.HoodBase_Door2",
+      "Lab1015.Hood01.HoodBase_Door3",
+      "Lab1015.Side_W074_1.Door1",
+      "Lab1015.Side_W074_1.Door2",
+      "Lab1015.Side_W089_1.Door1",
+      "Lab1015.Side_W089_1.Door2",
+      "Lab1015.Side_W089_1.Door3",
+      "Lab1015.Side_W089_1.Door4",
+      "Lab1015.Side_W089_1.Door5",
+      "Lab1015.Side_W089_1.Door6",
+      "Lab1015.Side_W058_1.Door1",
+      "Lab1015.Side_W058_1.Door2",
+      "Lab1015.Side_W058_1.Door3",
+      "Lab1015.Side_W058_1.Door4",
+      "Lab1015.Side_W058_1.Door5",
+      "Lab1015.IslandLeft.Door1",
+      "Lab1015.IslandLeft.Door2",
+      "Lab1015.IslandLeft.Door3",
+      "Lab1015.IslandLeft.Door4",
+      "Lab1015.IslandLeft.Door5",
+      "Lab1015.IslandLeft.Door6",
+      "Lab1015.IslandLeft.Door7",
+      "Lab1015.IslandRight.Door1",
+      "Lab1015.IslandRight.Door2",
+      "Lab1015.IslandRight.Door3",
+      "Lab1015.IslandRight.Door4",
+      "Lab1015.IslandRight.Door5",
+      "Lab1015.IslandRight.Door6",
+      "Lab1015.IslandRight.Door7",
+      "Lab1016.WetStation.Door1",
+      "Lab1016.WetStation.Door2",
+      "Lab1016.WetStation.Door3",
+      "Lab1016.Hood01.HoodBase_Door1",
+      "Lab1016.Hood01.HoodBase_Door2",
+      "Lab1016.Hood01.HoodBase_Door3",
+      "Lab1016.Side_W089_1.Door1",
+      "Lab1016.Side_W089_1.Door2",
+      "Lab1016.Side_W089_1.Door3",
+      "Lab1016.Side_W089_1.Door4",
+      "Lab1016.IslandLeft.Door1",
+      "Lab1016.IslandLeft.Door2",
+      "Lab1016.IslandLeft.Door3",
+      "Lab1016.IslandLeft.Door4",
+      "Lab1016.IslandLeft.Door5",
+      "Lab1016.IslandLeft.Door6",
+      "Lab1016.IslandLeft.Door7",
+      "Lab1016.IslandRight.Door1",
+      "Lab1016.IslandRight.Door2",
+      "Lab1016.IslandRight.Door3",
+      "Lab1016.IslandRight.Door4",
+      "Lab1016.IslandRight.Door5",
+      "Lab1016.IslandRight.Door6",
+      "Lab1016.IslandRight.Door7",
+      "Lab2001.WetStation.Door1",
+      "Lab2001.WetStation.Door2",
+      "Lab2001.WetStation.Door3",
+      "Lab2001.Hood01.HoodBase_Door1",
+      "Lab2001.Hood01.HoodBase_Door2",
+      "Lab2001.Hood01.HoodBase_Door3",
+      "Lab2001.Side_W086_1.Door1",
+      "Lab2001.Side_W086_1.Door2",
+      "Lab2001.Side_W086_1.Door3",
+      "Lab2001.Side_W086_1.Door4",
+      "Lab2001.IslandLeft.Door1",
+      "Lab2001.IslandLeft.Door2",
+      "Lab2001.IslandLeft.Door3",
+      "Lab2001.IslandLeft.Door4",
+      "Lab2001.IslandLeft.Door5",
+      "Lab2001.IslandLeft.Door6",
+      "Lab2001.IslandLeft.Door7",
+      "Lab2001.IslandRight.Door1",
+      "Lab2001.IslandRight.Door2",
+      "Lab2001.IslandRight.Door3",
+      "Lab2001.IslandRight.Door4",
+      "Lab2001.IslandRight.Door5",
+      "Lab2001.IslandRight.Door6",
+      "Lab2001.IslandRight.Door7",
+      "Lab2003.WetStation.Door1",
+      "Lab2003.WetStation.Door2",
+      "Lab2003.WetStation.Door3",
+      "Lab2003.Hood01.HoodBase_Door1",
+      "Lab2003.Hood01.HoodBase_Door2",
+      "Lab2003.Hood01.HoodBase_Door3",
+      "Lab2003.Side_W070_1.Door1",
+      "Lab2003.Side_W070_1.Door2",
+      "Lab2003.Side_W070_1.Door3",
+      "Lab2003.Side_W070_1.Door4",
+      "Lab2003.Side_W035_1.Door1",
+      "Lab2003.Side_W035_1.Door2",
+      "Lab2003.Side_W035_1.Door3",
+      "Lab2003.Side_W035_1.Door4",
+      "Lab2003.Side_W035_1.Door5",
+      "Lab2003.Side_W035_1.Door6",
+      "Lab2003.Side_W035_1.Door7",
+      "Lab2003.Side_W035_1.Door8",
+      "Lab2003.Side_W035_1.Door9",
+      "Lab2003.Side_W035_1.Door10",
+      "Lab2003.IslandLeft.Door1",
+      "Lab2003.IslandLeft.Door2",
+      "Lab2003.IslandLeft.Door3",
+      "Lab2003.IslandLeft.Door4",
+      "Lab2003.IslandLeft.Door5",
+      "Lab2003.IslandLeft.Door6",
+      "Lab2003.IslandLeft.Door7",
+      "Lab2003.IslandRight.Door1",
+      "Lab2003.IslandRight.Door2",
+      "Lab2003.IslandRight.Door3",
+      "Lab2003.IslandRight.Door4",
+      "Lab2003.IslandRight.Door5",
+      "Lab2003.IslandRight.Door6",
+      "Lab2003.IslandRight.Door7",
+      "Lab2015.WetStation.Door1",
+      "Lab2015.WetStation.Door2",
+      "Lab2015.WetStation.Door3",
+      "Lab2015.Hood01.HoodBase_Door1",
+      "Lab2015.Hood01.HoodBase_Door2",
+      "Lab2015.Hood01.HoodBase_Door3",
+      "Lab2015.Side_W074_1.Door1",
+      "Lab2015.Side_W074_1.Door2",
+      "Lab2015.Side_W089_1.Door1",
+      "Lab2015.Side_W089_1.Door2",
+      "Lab2015.Side_W089_1.Door3",
+      "Lab2015.Side_W089_1.Door4",
+      "Lab2015.Side_W089_1.Door5",
+      "Lab2015.Side_W089_1.Door6",
+      "Lab2015.Side_W058_1.Door1",
+      "Lab2015.Side_W058_1.Door2",
+      "Lab2015.Side_W058_1.Door3",
+      "Lab2015.Side_W058_1.Door4",
+      "Lab2015.Side_W058_1.Door5",
+      "Lab2015.IslandLeft.Door1",
+      "Lab2015.IslandLeft.Door2",
+      "Lab2015.IslandLeft.Door3",
+      "Lab2015.IslandLeft.Door4",
+      "Lab2015.IslandLeft.Door5",
+      "Lab2015.IslandLeft.Door6",
+      "Lab2015.IslandLeft.Door7",
+      "Lab2015.IslandRight.Door1",
+      "Lab2015.IslandRight.Door2",
+      "Lab2015.IslandRight.Door3",
+      "Lab2015.IslandRight.Door4",
+      "Lab2015.IslandRight.Door5",
+      "Lab2015.IslandRight.Door6",
+      "Lab2015.IslandRight.Door7",
+      "Lab2016.WetStation.Door1",
+      "Lab2016.WetStation.Door2",
+      "Lab2016.WetStation.Door3",
+      "Lab2016.Hood01.HoodBase_Door1",
+      "Lab2016.Hood01.HoodBase_Door2",
+      "Lab2016.Hood01.HoodBase_Door3",
+      "Lab2016.Side_W089_1.Door1",
+      "Lab2016.Side_W089_1.Door2",
+      "Lab2016.Side_W089_1.Door3",
+      "Lab2016.Side_W089_1.Door4",
+      "Lab2016.IslandLeft.Door1",
+      "Lab2016.IslandLeft.Door2",
+      "Lab2016.IslandLeft.Door3",
+      "Lab2016.IslandLeft.Door4",
+      "Lab2016.IslandLeft.Door5",
+      "Lab2016.IslandLeft.Door6",
+      "Lab2016.IslandLeft.Door7",
+      "Lab2016.IslandRight.Door1",
+      "Lab2016.IslandRight.Door2",
+      "Lab2016.IslandRight.Door3",
+      "Lab2016.IslandRight.Door4",
+      "Lab2016.IslandRight.Door5",
+      "Lab2016.IslandRight.Door6",
+      "Lab2016.IslandRight.Door7",
+      "Lab3001.WetStation.Door1",
+      "Lab3001.WetStation.Door2",
+      "Lab3001.WetStation.Door3",
+      "Lab3001.Hood01.HoodBase_Door1",
+      "Lab3001.Hood01.HoodBase_Door2",
+      "Lab3001.Hood01.HoodBase_Door3",
+      "Lab3001.Side_W086_1.Door1",
+      "Lab3001.Side_W086_1.Door2",
+      "Lab3001.Side_W086_1.Door3",
+      "Lab3001.Side_W086_1.Door4",
+      "Lab3001.IslandLeft.Door1",
+      "Lab3001.IslandLeft.Door2",
+      "Lab3001.IslandLeft.Door3",
+      "Lab3001.IslandLeft.Door4",
+      "Lab3001.IslandLeft.Door5",
+      "Lab3001.IslandLeft.Door6",
+      "Lab3001.IslandLeft.Door7",
+      "Lab3001.IslandRight.Door1",
+      "Lab3001.IslandRight.Door2",
+      "Lab3001.IslandRight.Door3",
+      "Lab3001.IslandRight.Door4",
+      "Lab3001.IslandRight.Door5",
+      "Lab3001.IslandRight.Door6",
+      "Lab3001.IslandRight.Door7",
+      "Lab3015.WetStation.Door1",
+      "Lab3015.WetStation.Door2",
+      "Lab3015.WetStation.Door3",
+      "Lab3015.Hood01.HoodBase_Door1",
+      "Lab3015.Hood01.HoodBase_Door2",
+      "Lab3015.Hood01.HoodBase_Door3",
+      "Lab3015.Side_W074_1.Door1",
+      "Lab3015.Side_W074_1.Door2",
+      "Lab3015.Side_W089_1.Door1",
+      "Lab3015.Side_W089_1.Door2",
+      "Lab3015.Side_W089_1.Door3",
+      "Lab3015.Side_W089_1.Door4",
+      "Lab3015.Side_W089_1.Door5",
+      "Lab3015.Side_W089_1.Door6",
+      "Lab3015.Side_W058_1.Door1",
+      "Lab3015.Side_W058_1.Door2",
+      "Lab3015.Side_W058_1.Door3",
+      "Lab3015.Side_W058_1.Door4",
+      "Lab3015.Side_W058_1.Door5",
+      "Lab3015.IslandLeft.Door1",
+      "Lab3015.IslandLeft.Door2",
+      "Lab3015.IslandLeft.Door3",
+      "Lab3015.IslandLeft.Door4",
+      "Lab3015.IslandLeft.Door5",
+      "Lab3015.IslandLeft.Door6",
+      "Lab3015.IslandLeft.Door7",
+      "Lab3015.IslandRight.Door1",
+      "Lab3015.IslandRight.Door2",
+      "Lab3015.IslandRight.Door3",
+      "Lab3015.IslandRight.Door4",
+      "Lab3015.IslandRight.Door5",
+      "Lab3015.IslandRight.Door6",
+      "Lab3015.IslandRight.Door7",
+      "Lab3016.WetStation.Door1",
+      "Lab3016.WetStation.Door2",
+      "Lab3016.WetStation.Door3",
+      "Lab3016.Hood01.HoodBase_Door1",
+      "Lab3016.Hood01.HoodBase_Door2",
+      "Lab3016.Hood01.HoodBase_Door3",
+      "Lab3016.Side_W089_1.Door1",
+      "Lab3016.Side_W089_1.Door2",
+      "Lab3016.Side_W089_1.Door3",
+      "Lab3016.Side_W089_1.Door4",
+      "Lab3016.IslandLeft.Door1",
+      "Lab3016.IslandLeft.Door2",
+      "Lab3016.IslandLeft.Door3",
+      "Lab3016.IslandLeft.Door4",
+      "Lab3016.IslandLeft.Door5",
+      "Lab3016.IslandLeft.Door6",
+      "Lab3016.IslandLeft.Door7",
+      "Lab3016.IslandRight.Door1",
+      "Lab3016.IslandRight.Door2",
+      "Lab3016.IslandRight.Door3",
+      "Lab3016.IslandRight.Door4",
+      "Lab3016.IslandRight.Door5",
+      "Lab3016.IslandRight.Door6",
+      "Lab3016.IslandRight.Door7",
+      "Lab3016.IceMakerIM01.Flap",
+      "Kitchen3008.Cabinet.SinkDoor",
+      "Kitchen3008.Cabinet.UpperDoor1",
+      "Kitchen3008.Cabinet.UpperDoor2",
+      "Kitchen3008.Cabinet.UpperFlap",
+      "KG.DK001.Door",
+      "KG.DK002.Door",
+      "KG.DK003B.Door",
+      "KG.DK004.Door",
+      "KG.DK005A.Door",
+      "KG.DK005B.Door",
+      "KG.DK006.Door",
+      "KG.DK007.Door",
+      "KG.DK008.Door",
+      "KG.DK009.Door",
+      "KG.DK010.Door",
+      "KG.DK011.Door",
+      "KG.DK012.Door",
+      "KG.DK014B.Door",
+      "KG.DK014C.Door",
+      "KG.DK014A.Door",
+      "KG.DK018.Door",
+      "KG.DK017.Door",
+      "KG.DK016.Door",
+      "KG.DK015.Door",
+      "KG.DK020.Door",
+      "EG.D0_001.Door",
+      "EG.D0_002.Door",
+      "EG.D0_003.Door",
+      "EG.D0_001_002.Door",
+      "EG.D0_002_003.Door",
+      "EG.D0_004.Door",
+      "EG.D0_004_North.Door",
+      "EG.D0_005.Door",
+      "EG.D0_007.Door",
+      "EG.D0_008.Door",
+      "EG.D0_009.Door",
+      "EG.D0_010.Door",
+      "EG.D0_015.Door",
+      "EG.D0_014A.Door",
+      "EG.D0_014B.Door",
+      "EG.D0_013.Door",
+      "EG.D0_013_Exterior.Door",
+      "EG.D0_012.Door",
+      "EG.D0_011.Door",
+      "EG.D0_022.Door",
+      "OG1.D3_001A.Door",
+      "OG1.D3_001B.Door",
+      "OG1.D3_002N.Door",
+      "OG1.D3_003A.Door",
+      "OG1.D3_003B.Door",
+      "OG1.D3_004.Door",
+      "OG1.D3_005.Door",
+      "OG1.D3_006.Door",
+      "OG1.D3_006_005.Door",
+      "OG1.D3_007.Door",
+      "OG1.D3_008A.Door",
+      "OG1.D3_010.Door",
+      "OG1.D3_011.Door",
+      "OG1.D3_012.Door",
+      "OG1.D3_013_014.Door",
+      "OG1.D3_014.Door",
+      "OG1.D3_015A.Door",
+      "OG1.D3_015B.Door",
+      "OG1.D3_016A.Door",
+      "OG1.D3_016B.Door",
+      "OG1.D3_015_016.Door",
+      "OG1.D3_017.Door",
+      "OG1.D3_021_018.Door",
+      "OG1.D3_002_003.Door",
+      "OG1.D3_002_001.Door",
+      "OG1.D3_023.Door",
+      "OG1.D3_024.Door",
+      "OG1.D3_025.Door",
+      "OG1.D3_026.Door",
+      "OG1.D3_027.Door",
+      "OG2.D3_001A.Door",
+      "OG2.D3_001B.Door",
+      "OG2.D3_002N.Door",
+      "OG2.D3_003A.Door",
+      "OG2.D3_003B.Door",
+      "OG2.D3_004.Door",
+      "OG2.D3_005.Door",
+      "OG2.D3_006.Door",
+      "OG2.D3_006_005.Door",
+      "OG2.D3_007.Door",
+      "OG2.D3_008A.Door",
+      "OG2.D3_008AB.Door",
+      "OG2.D3_009.Door",
+      "OG2.D3_010.Door",
+      "OG2.D3_011.Door",
+      "OG2.D3_012.Door",
+      "OG2.D3_013_014.Door",
+      "OG2.D3_014.Door",
+      "OG2.D3_015A.Door",
+      "OG2.D3_015B.Door",
+      "OG2.D3_016A.Door",
+      "OG2.D3_016B.Door",
+      "OG2.D3_015_016.Door",
+      "OG2.D3_017.Door",
+      "OG2.D3_021_018.Door",
+      "OG2.D3_002_003.Door",
+      "OG2.D3_002_001.Door",
+      "OG2.D3_023.Door",
+      "OG2.D3_024.Door",
+      "OG2.D3_025.Door",
+      "OG2.D3_026.Door",
+      "OG2.D3_027.Door",
+      "OG3.D3_001A.Door",
+      "OG3.D3_001B.Door",
+      "OG3.D3_002N.Door",
+      "OG3.D3_003A.Door",
+      "OG3.D3_003B.Door",
+      "OG3.D3_004.Door",
+      "OG3.D3_005.Door",
+      "OG3.D3_006.Door",
+      "OG3.D3_006_005.Door",
+      "OG3.D3_007.Door",
+      "OG3.D3_008A.Door",
+      "OG3.D3_008AB.Door",
+      "OG3.D3_010.Door",
+      "OG3.D3_011.Door",
+      "OG3.D3_012.Door",
+      "OG3.D3_013_014.Door",
+      "OG3.D3_014.Door",
+      "OG3.D3_015A.Door",
+      "OG3.D3_015B.Door",
+      "OG3.D3_016A.Door",
+      "OG3.D3_016B.Door",
+      "OG3.D3_015_016.Door",
+      "OG3.D3_017.Door",
+      "OG3.D3_021_018.Door",
+      "OG3.D3_002_001.Door",
+      "OG3.D3_023.Door",
+      "OG3.D3_024.Door",
+      "OG3.D3_025.Door",
+      "OG3.D3_026.Door",
+      "OG3.D3_027.Door",
+      "Lab3003.LeftBench.Door1",
+      "Lab3003.LeftBench.Door2",
+      "Lab3003.LeftBench.Door3",
+      "Lab3003.LeftBench.Door4",
+      "Lab3003.LeftBench.Door5",
+      "Lab3003.LeftBench.Door6",
+      "Lab3003.RightBench.Door1",
+      "Lab3003.RightBench.Door2",
+      "Lab3003.RightBench.Door3",
+      "Lab3003.RightBench.Door4",
+      "Lab3003.RightBench.Door5",
+      "Lab3003.RightBench.Door6",
+      "Lab3003.RightBench.Door7",
+      "Lab3003.RightBench.Door8",
+      "Lab3003.IslandLeft.Door1",
+      "Lab3003.IslandLeft.Door2",
+      "Lab3003.IslandLeft.Door3",
+      "Lab3003.IslandLeft.Door4",
+      "Lab3003.IslandLeft.Door5",
+      "Lab3003.IslandLeft.Door6",
+      "Lab3003.IslandLeft.Door7",
+      "Lab3003.IslandRight.Door1",
+      "Lab3003.IslandRight.Door2",
+      "Lab3003.IslandRight.Door3",
+      "Lab3003.IslandRight.Door4",
+      "Lab3003.IslandRight.Door5",
+      "Lab3003.IslandRight.Door6",
+      "Lab3003.IslandRight.Door7",
+      "Lab3003.WetStation.Door1",
+      "Lab3003.WetStation.Door2",
+      "Lab3003.WetStation.Door3",
+      "Lab3003.Freezer01.OuterDoor",
+      "Lab3003.Fridge01.OuterDoor",
+      "Lab3003.Hood01.HoodBase_Door1",
+      "Lab3003.Hood01.HoodBase_Door2",
+      "Lab3003.Hood01.HoodBase_Door3"
+    ],
+    "native_leaf_count": 561,
+    "room_count": 133,
+    "lift_leaf_count": 16
+  },
+  "timed_fridge_motion": [
+    {
+      "frame": 11290,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11291,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11292,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11293,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11294,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11295,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11296,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11297,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11298,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11299,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11300,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11301,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11302,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11303,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11304,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11305,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11306,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11307,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11308,
+      "state": "opening",
+      "value": 0
+    },
+    {
+      "frame": 11309,
+      "state": "opening",
+      "value": 0.038446028139415986
+    },
+    {
+      "frame": 11310,
+      "state": "opening",
+      "value": 0.16056220713160327
+    },
+    {
+      "frame": 11311,
+      "state": "opening",
+      "value": 0.8353457632974076
+    },
+    {
+      "frame": 11312,
+      "state": "opening",
+      "value": 2.302222185587017
+    },
+    {
+      "frame": 11313,
+      "state": "opening",
+      "value": 6.37119999873992
+    },
+    {
+      "frame": 11314,
+      "state": "opening",
+      "value": 10.436864330191296
+    },
+    {
+      "frame": 11315,
+      "state": "opening",
+      "value": 15.580235635326765
+    },
+    {
+      "frame": 11316,
+      "state": "opening",
+      "value": 21.725732116528935
+    },
+    {
+      "frame": 11317,
+      "state": "opening",
+      "value": 32.568087051670595
+    },
+    {
+      "frame": 11318,
+      "state": "opening",
+      "value": 36.49706782007092
+    },
+    {
+      "frame": 11319,
+      "state": "opening",
+      "value": 44.75604374698485
+    },
+    {
+      "frame": 11320,
+      "state": "opening",
+      "value": 53.272979304982584
+    },
+    {
+      "frame": 11321,
+      "state": "opening",
+      "value": 61.83762134542189
+    },
+    {
+      "frame": 11322,
+      "state": "opening",
+      "value": 70.21364892340937
+    },
+    {
+      "frame": 11323,
+      "state": "opening",
+      "value": 78.17264667553938
+    },
+    {
+      "frame": 11324,
+      "state": "opening",
+      "value": 85.52488014699385
+    },
+    {
+      "frame": 11325,
+      "state": "opening",
+      "value": 92.06119999782932
+    },
+    {
+      "frame": 11326,
+      "state": "opening",
+      "value": 97.6200354358349
+    },
+    {
+      "frame": 11327,
+      "state": "opening",
+      "value": 103.971892824538
+    },
+    {
+      "frame": 11328,
+      "state": "opening",
+      "value": 105.53527761592412
+    },
+    {
+      "frame": 11329,
+      "state": "opening",
+      "value": 107.88442519283585
+    },
+    {
+      "frame": 11330,
+      "state": "opening",
+      "value": 109.64882808353929
+    },
+    {
+      "frame": 11331,
+      "state": "opening",
+      "value": 109.9736659243759
+    },
+    {
+      "frame": 11332,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11333,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11334,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11335,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11336,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11337,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11338,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11339,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11340,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11341,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11342,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11343,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11344,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11345,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11346,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11347,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11348,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11349,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11350,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11351,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11352,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11353,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11354,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11355,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11356,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11357,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11358,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11359,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11360,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11361,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11362,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11363,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11364,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11365,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11366,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11367,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11368,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11369,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11370,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11371,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11372,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11373,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11374,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11375,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11376,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11377,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11378,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11379,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11380,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11381,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11382,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11383,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11384,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11385,
+      "state": "open",
+      "value": 110
+    },
+    {
+      "frame": 11386,
+      "state": "closing",
+      "value": 110
+    },
+    {
+      "frame": 11387,
+      "state": "closing",
+      "value": 109.95938396582483
+    },
+    {
+      "frame": 11388,
+      "state": "closing",
+      "value": 109.57657556243929
+    },
+    {
+      "frame": 11389,
+      "state": "closing",
+      "value": 108.52412524499483
+    },
+    {
+      "frame": 11390,
+      "state": "closing",
+      "value": 106.5658456924818
+    },
+    {
+      "frame": 11391,
+      "state": "closing",
+      "value": 105.21014628277142
+    },
+    {
+      "frame": 11392,
+      "state": "closing",
+      "value": 99.49375949835566
+    },
+    {
+      "frame": 11393,
+      "state": "closing",
+      "value": 94.31758928981817
+    },
+    {
+      "frame": 11394,
+      "state": "closing",
+      "value": 88.15506260821184
+    },
+    {
+      "frame": 11395,
+      "state": "closing",
+      "value": 81.1202294063062
+    },
+    {
+      "frame": 11396,
+      "state": "closing",
+      "value": 73.35840456215485
+    },
+    {
+      "frame": 11397,
+      "state": "closing",
+      "value": 65.11758346035226
+    },
+    {
+      "frame": 11398,
+      "state": "closing",
+      "value": 56.59818150204914
+    },
+    {
+      "frame": 11399,
+      "state": "closing",
+      "value": 48.03463146031462
+    },
+    {
+      "frame": 11400,
+      "state": "closing",
+      "value": 39.6385916888965
+    },
+    {
+      "frame": 11401,
+      "state": "closing",
+      "value": 31.689108021912418
+    },
+    {
+      "frame": 11402,
+      "state": "closing",
+      "value": 24.370837625224794
+    },
+    {
+      "frame": 11403,
+      "state": "closing",
+      "value": 17.847952100973487
+    },
+    {
+      "frame": 11404,
+      "state": "closing",
+      "value": 12.304354717849336
+    },
+    {
+      "frame": 11405,
+      "state": "closing",
+      "value": 7.804096835418747
+    },
+    {
+      "frame": 11406,
+      "state": "closing",
+      "value": 3.1256539977639477
+    },
+    {
+      "frame": 11407,
+      "state": "closing",
+      "value": 1.2933452972521025
+    },
+    {
+      "frame": 11408,
+      "state": "closing",
+      "value": 0.3423006778311617
+    },
+    {
+      "frame": 11409,
+      "state": "closing",
+      "value": 0.024387859795439226
+    },
+    {
+      "frame": 11410,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11411,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11412,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11413,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11414,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11415,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11416,
+      "state": "closed",
+      "value": 0
+    },
+    {
+      "frame": 11417,
+      "state": "closed",
+      "value": 0
+    }
+  ]
+}

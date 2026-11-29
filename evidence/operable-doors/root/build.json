@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "scope": "Browser interaction correction composed on the unchanged historical Pages building mesh and TR01 path. Original geometry and qualification receipts remain bound to their historical sources; new full-swing checks cover the shown laboratory motions. No hardware or general-purpose collision qualification.",
+  "source_html": {
+    "bytes": 53787561,
+    "sha256": "4414ce4fc5af86f85ae4fe09d35c6460bf98aac8abba7caa7eeb227b404996c4"
+  },
+  "historical_source_commit": "de0b6c238ff9e5a701eab5230b6f7f29ff5abdb5",
+  "historical_manifest_sha256": "a5fcdffdfb33b21ec3a98fdc8af5234238e76c57c45f9d8862ad135bcbe32a36",
+  "retained_scene_pins": 180,
+  "unchanged_native_mesh": true,
+  "unchanged_tr01_program_points": true,
+  "payload_fields_changed": [
+    "interactive_lab_door_check_sources_sha256",
+    "interactive_lab_door_checks",
+    "objects",
+    "tr01_lap"
+  ],
+  "objects_changed": [
+    "Lab3003.Fridge01.OuterDoor"
+  ],
+  "source_cold_defaults": {
+    "fridge_4c": "closed",
+    "freezer_minus20": "closed"
+  },
+  "current_renderer_sources_sha256": {
+    "scripts/build_building_walkthrough.py": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6",
+    "scripts/building_walkthrough_viewer.html": "080cb0c2f2ab5e4c0d01ce288f22cbd6f569ba4160a5a1d140cc9033474d20f2",
+    "scripts/walkthrough_interaction.js": "3296cbeec87e23b368765f1a14ae1b449a2f4b54473add31a32aa17cff89661d",
+    "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
+    "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
+    "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
+    "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097",
+    "scripts/walkthrough_lab3003_cf01.js": "84a000894a132fcb298eee41e849afa4ba06381ce909c68e786bc0e6ea8f5523",
+    "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
+    "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f"
+  },
+  "lab_swing_sources_sha256": {
+    "scripts/build_lab3003_tr01_walkthrough.py": "ccb4485d6f48264514fb110aec628111c45847648b5b5b6e082d7bcdf17fd44e",
+    "scripts/building_fleet_lab3003_clearance.py": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
+    "model/building-walkthrough.shared.json": "0a90f08a3683a282b03c25f0763dbde34ab1cacc96b46bf83d3bb42b043242e5",
+    "scripts/check_lab3003_cf01_transfer_freecad.py": "37a4fbcc574e3c7029f5910d4ed4e36b24d1f8bacb82bec4cc240250320da18b",
+    "scripts/tr01_floor_motion.py": "282fe65f4a8d4c27a5845021c65b1c68a7c6422ee5cd982218e0ae316c621304",
+    "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0"
+  },
+  "lab_door_proofs": 11,
+  "selected_doors": {
+    "OG3.D3_003A.Door": {
+      "reference_state": "open",
+      "startup_state": "open",
+      "required_clearance_mm": 15.0,
+      "lower_bounds_mm": {
+        "covered TR01 and cassette": 556.2090547968764
+      },
+      "scope": "Entire rendered door swing against every composed laboratory motion."
+    },
+    "OG3.D3_003B.Door": {
+      "reference_state": "open",
+      "startup_state": "open",
+      "required_clearance_mm": 15.0,
+      "lower_bounds_mm": {
+        "covered TR01 and cassette": 556.2090547968764
+      },
+      "scope": "Entire rendered door swing against every composed laboratory motion."
+    },
+    "Lab3003.Fridge01.OuterDoor": {
+      "reference_state": "open",
+      "startup_state": "closed",
+      "required_clearance_mm": 15.0,
+      "lower_bounds_mm": {
+        "covered TR01 and cassette": 408.3124153635945
+      },
+      "scope": "Entire rendered door swing against every composed laboratory motion."
+    }
+  },
+  "output_html": {
+    "bytes": 53792712,
+    "sha256": "305d6a9fcad6ed8348cdd4eb5d21f2f1582c29f426566ae70a45a8dc2857c29f"
+  }
+}

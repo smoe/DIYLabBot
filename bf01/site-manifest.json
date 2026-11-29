@@ -1,16 +1,17 @@
 {
   "bounded_browser_evidence": {
-    "archive_sha256": "008a01d1af4b745868b60464b936e427cbbf24c707ebef10c658caf474a76390",
+    "archive_sha256": "bbf912201aaff8e10a23cc30da11eeed762daa1bb3be149652747790f1e8c4f5",
+    "build_report_sha256": "13f65185779cd523c1426e14f415d2eb35ef23ba1d576ac6b699013ba09373bb",
     "dynamic_clearance": {
       "coverage": {
         "checks": {
-          "executed PVA": 804,
-          "sampled rendered state": 2034,
-          "worker state": 786
+          "executed PVA": 2401,
+          "sampled rendered state": 2928,
+          "worker state": 1746
         },
         "fleet_model_time_s": [
           0.0,
-          51.6
+          115.6
         ],
         "lab_tr01_model_time_s": [
           0.0,
@@ -36,22 +37,22 @@
             "EG"
           ]
         },
-        "session_id": "9a1e3b8811c14eb784d724ade43c8c46",
+        "session_id": "6fd2d3b5fc2b489d810ab753a9157eeb",
         "station_model_time_s": [
           0.0,
           455.481518086156
         ],
         "worker_null_windows": 1,
-        "worker_observations": 131
+        "worker_observations": 291
       },
       "inputs": {
-        "browser_report_sha256": "bc5f444b45a3f956ae001f848e4a657177ee5c6d4de89f10e82ae0d5883c6ec5",
-        "build_report_sha256": "c822a17b812a776ccb11ec39c05279012cbd02f988f7c45a4690dd68e27ea32f",
-        "checker_sha256": "e54b2de999de04407dcc5bfd34a0246c2e52f88fba04f0af1b0f70bdb54b0176",
-        "html_sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960",
-        "motion_trace_sha256": "c7b8203dda159709e54bd40e62ba26677e1a66152b56398c0c892fc783a1e1f4",
-        "runtime_manifest_sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7",
-        "test_sha256": "36c27dfc23d5573c99be64a82d205e5c38d601664ed61108812323fee5e150ad"
+        "browser_report_sha256": "5ff017742dc8919cf9b6eb5b9f636988413da921b8663370e2deaf4f53c9f596",
+        "build_report_sha256": "13f65185779cd523c1426e14f415d2eb35ef23ba1d576ac6b699013ba09373bb",
+        "checker_sha256": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
+        "html_sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe",
+        "motion_trace_sha256": "4eb654956190498c6c19110e3e2277be84524d07f62dd9a1b2bc003381cac6c5",
+        "runtime_manifest_sha256": "7123b03e72e20f367e47330be45872d41cc51cfe6bec226de2babc1f5affa549",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
       },
       "minimum_separation": {
         "ArmC and carried tubes": {
@@ -110,100 +111,72 @@
         }
       },
       "report": {
-        "bytes": 4279,
-        "sha256": "5e547ae65dd493ba5a86286497bf98bdbc47566427beb2b75d5821f6a04d7afb"
+        "bytes": 4282,
+        "path": "../evidence/operable-doors/bf01/dynamic-clearance.json",
+        "sha256": "09c70d7f2af5243dfb4d98bf4bd48b9b6b3238d00fd32570b180b253d99ea0c2"
       },
       "scope": "Rendered model geometry for one complete, source-bound live browser session. Independent clocks: all audited fleet intervals against every modeled pose of each lab mechanism. Local lab-only contact/collision evidence remains separate. No claims about physical tolerances, hardware, personnel protection, loads, other sessions, or complete fleet mission coverage."
     },
-    "ground_lift_ports": {
-      "LiftPort_EG_inward": [
-        "LiftCabinDoor_inward_Low",
-        "LiftCabinDoor_inward_High",
-        "LiftLandingDoor_EG_inward_Low",
-        "LiftLandingDoor_EG_inward_High"
-      ],
-      "LiftPort_EG_outward": [
-        "LiftCabinDoor_outward_Low",
-        "LiftCabinDoor_outward_High",
-        "LiftLandingDoor_EG_outward_Low",
-        "LiftLandingDoor_EG_outward_High"
-      ]
-    },
-    "html_sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960",
+    "html_sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe",
     "laboratory_and_fleet": {
       "inputs": {
-        "build_report_sha256": "c822a17b812a776ccb11ec39c05279012cbd02f988f7c45a4690dd68e27ea32f",
-        "html_sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960",
-        "runtime_manifest_sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7",
-        "test_sha256": "36c27dfc23d5573c99be64a82d205e5c38d601664ed61108812323fee5e150ad"
+        "build_report_sha256": "13f65185779cd523c1426e14f415d2eb35ef23ba1d576ac6b699013ba09373bb",
+        "html_sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe",
+        "runtime_manifest_sha256": "7123b03e72e20f367e47330be45872d41cc51cfe6bec226de2babc1f5affa549",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+      },
+      "motion_trace": {
+        "bytes": 242803,
+        "encoding": "gzip",
+        "path": "../evidence/operable-doors/bf01/motion-trace.jsonl.gz",
+        "sha256": "80a166b04d5edfd2f05caa5b6f46a5bccf5fc757670a91b7d9b20f36d85d8b96",
+        "uncompressed": {
+          "bytes": 4474254,
+          "sha256": "4eb654956190498c6c19110e3e2277be84524d07f62dd9a1b2bc003381cac6c5"
+        }
       },
       "report": {
-        "bytes": 28116,
-        "sha256": "bc5f444b45a3f956ae001f848e4a657177ee5c6d4de89f10e82ae0d5883c6ec5"
+        "bytes": 30916,
+        "path": "../evidence/operable-doors/bf01/webgl.json",
+        "sha256": "5ff017742dc8919cf9b6eb5b9f636988413da921b8663370e2deaf4f53c9f596"
       },
       "scope": "One local synthetic WebGL2 co-playback session with an autonomous WASM fleet, measured with native browser timing. Motion is not evaluated for collision, hardware or safety by this browser check.",
-      "trace_sha256": "c7b8203dda159709e54bd40e62ba26677e1a66152b56398c0c892fc783a1e1f4",
-      "worker_model_s": 51.6
+      "worker_model_s": 115.6
+    },
+    "operable_doors": {
+      "active_lab_doors": [
+        "Lab3003.Fridge01.OuterDoor",
+        "OG3.D3_003A.Door",
+        "OG3.D3_003B.Door"
+      ],
+      "cold_storage_initially_closed": [
+        "Kitchen1008.Fridge.Door",
+        "Kitchen3008.Fridge.Door",
+        "Lab3003.Freezer01.Drawer01",
+        "Lab3003.Freezer01.Drawer02",
+        "Lab3003.Freezer01.Drawer03",
+        "Lab3003.Freezer01.Drawer04",
+        "Lab3003.Freezer01.Drawer05",
+        "Lab3003.Freezer01.Drawer06",
+        "Lab3003.Freezer01.OuterDoor",
+        "Lab3003.Fridge01.OuterDoor"
+      ],
+      "html_sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe",
+      "lift_leaves_in_model": 16,
+      "manual_doors_opened_and_closed": 571,
+      "native_hinged_leaves": 561,
+      "release_checker_sha256": "fc914f54236237efe51a682bbda6e8eefd396a758403a45e0885b895c34eca92",
+      "report": {
+        "bytes": 38530,
+        "path": "../evidence/operable-doors/bf01/doors.json",
+        "sha256": "911b2db068762ff87d4a0707bcda90f7cd173b56f885cda6fc6fcb0b24fb29e1"
+      },
+      "room_door_count": 133,
+      "scope": "Public browser inputs during the running laboratory demonstration, manual command cycles, and synthetic default poses. Lift leaves are counted separately."
     },
     "passed": true,
-    "runtime_manifest_sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7",
-    "sight_driving": {
-      "beyond_first_straight": [
-        "BF01",
-        "BF03"
-      ],
-      "checker_sha256": "153d8ed5bfa09378fe4bd855a49a20901551d1fff5d19321c3dbb63176f9cebb",
-      "departed": [
-        "BF01",
-        "BF02",
-        "BF03",
-        "BF04",
-        "BF05",
-        "BF06"
-      ],
-      "end_model_s": 95.2,
-      "report": {
-        "bytes": 25485,
-        "sha256": "11fb6924ff003bdd33f36cd4d6521304cfdad2c2f92f713881b5188ab597e408"
-      },
-      "trace_sha256": "5fb060704baee2623b5d70e459db7dc397a893d452154f5383a60fceabbf73c4"
-    },
-    "stair_viewpoints": [
-      "stairs_eg",
-      "stairs_kg",
-      "stairs_og1",
-      "stairs_og2",
-      "stairs_og3"
-    ],
-    "traffic_policy": "local_sight",
-    "visitor_lift": {
-      "checkpoints": [
-        "Live browser fleet ready",
-        "Call and cancellation acknowledged, both EG doors open",
-        "Keyboard boarding and threshold interlock confirmed",
-        "Camera attached to a moving cabin while the autonomous fleet clock advanced",
-        "Keyboard exit cleared the threshold and released the cabin"
-      ],
-      "destination": "OG1",
-      "during_ride": {
-        "end_elevation_mm": 96.79459412051402,
-        "end_model_s": 6.4,
-        "moved_vehicles": [
-          "BF01",
-          "BF02",
-          "BF03",
-          "BF04",
-          "BF05",
-          "BF06"
-        ],
-        "start_elevation_mm": 50.92859637622589,
-        "start_model_s": 6
-      },
-      "report": {
-        "bytes": 2297,
-        "sha256": "ebb2234019129e622ad5b52a564f23e3e8dbe7a75dc140cc89596002a228b053"
-      }
-    }
+    "runtime_manifest_sha256": "7123b03e72e20f367e47330be45872d41cc51cfe6bec226de2babc1f5affa549",
+    "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
   },
   "files": {
     "building_fleet_browser_transport.js": {
@@ -239,8 +212,8 @@
       "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096"
     },
     "index.html": {
-      "bytes": 10265956,
-      "sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960"
+      "bytes": 10270886,
+      "sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe"
     },
     "python/314.0.8-8669e653e69e0356/BZIP2-LICENSE": {
       "bytes": 1901,
@@ -323,119 +296,389 @@
       "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
     },
     "runtime-manifest.json": {
-      "bytes": 72149,
-      "sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7"
+      "bytes": 70791,
+      "sha256": "7123b03e72e20f367e47330be45872d41cc51cfe6bec226de2babc1f5affa549"
     },
     "runtime.zip": {
-      "bytes": 9132407,
-      "sha256": "008a01d1af4b745868b60464b936e427cbbf24c707ebef10c658caf474a76390"
+      "bytes": 9131063,
+      "sha256": "bbf912201aaff8e10a23cc30da11eeed762daa1bb3be149652747790f1e8c4f5"
     }
   },
   "format": "solidcraftbot.building-fleet-browser-pages/1",
   "geometry_source_commit": "f966bab49b00ffe75d1fff4fd80041f12f4484e9",
   "html": {
-    "bytes": 10265956,
-    "sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960"
+    "bytes": 10270886,
+    "sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe"
   },
   "provenance": {
     "current_release": {
-      "build_report": {
-        "bytes": 55849,
-        "sha256": "c822a17b812a776ccb11ec39c05279012cbd02f988f7c45a4690dd68e27ea32f"
+      "bounded_motion_trace": {
+        "bytes": 242803,
+        "encoding": "gzip",
+        "path": "../evidence/operable-doors/bf01/motion-trace.jsonl.gz",
+        "sha256": "80a166b04d5edfd2f05caa5b6f46a5bccf5fc757670a91b7d9b20f36d85d8b96",
+        "uncompressed": {
+          "bytes": 4474254,
+          "sha256": "4eb654956190498c6c19110e3e2277be84524d07f62dd9a1b2bc003381cac6c5"
+        }
       },
-      "geometry_source": "All published progressive asset bytes and geometry groups are identical to the previous release. The site carries the current source and lab donor pins.",
-      "native_world_equivalence": {
-        "added_nonphysical_viewpoints": [
-          "stairs_kg",
+      "build_report": {
+        "bytes": 55163,
+        "path": "../evidence/operable-doors/bf01/build.json",
+        "sha256": "13f65185779cd523c1426e14f415d2eb35ef23ba1d576ac6b699013ba09373bb"
+      },
+      "geometry_source_commit": "f966bab49b00ffe75d1fff4fd80041f12f4484e9",
+      "previous_pages_commit": "ae80a2175bfb01adc2aef73832836bfad0238896",
+      "source_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
+      "source_tree": "87be160fda870ab57c933c27e0ab0e8723519ded",
+      "unchanged_compressed_geometry_files": {
+        "geometry/7d0c089612d20dc5-753df713bfa1/KG.json.gz": {
+          "bytes": 587498,
+          "sha256": "53e8180dba96c531fb1dc2be3dd50431b5dfd8cfccaf4d9d5be70488800bf4e5"
+        },
+        "geometry/7d0c089612d20dc5-753df713bfa1/OG1.json.gz": {
+          "bytes": 843215,
+          "sha256": "d47ebc404e7634b87ac2bd972a19901b4802102c2d8d86b78fd8a7001861106b"
+        },
+        "geometry/7d0c089612d20dc5-753df713bfa1/OG2.json.gz": {
+          "bytes": 758075,
+          "sha256": "aeca1639d55bef7e2bcc95bcc4ba6a5ad87ab36fdc0ae2112adba93f1ae8c996"
+        },
+        "geometry/7d0c089612d20dc5-753df713bfa1/OG3.json.gz": {
+          "bytes": 9542544,
+          "sha256": "9a78fd217a8a8b50dda074f62825238816756d87ee72dfc4a7bcee349024f247"
+        }
+      }
+    },
+    "previous_release": {
+      "bounded_browser_evidence": {
+        "archive_sha256": "008a01d1af4b745868b60464b936e427cbbf24c707ebef10c658caf474a76390",
+        "dynamic_clearance": {
+          "coverage": {
+            "checks": {
+              "executed PVA": 804,
+              "sampled rendered state": 2034,
+              "worker state": 786
+            },
+            "fleet_model_time_s": [
+              0.0,
+              51.6
+            ],
+            "lab_tr01_model_time_s": [
+              0.0,
+              733.3480000000001
+            ],
+            "occupied_levels": {
+              "BF01": [
+                "EG"
+              ],
+              "BF02": [
+                "EG"
+              ],
+              "BF03": [
+                "EG"
+              ],
+              "BF04": [
+                "EG"
+              ],
+              "BF05": [
+                "EG"
+              ],
+              "BF06": [
+                "EG"
+              ]
+            },
+            "session_id": "9a1e3b8811c14eb784d724ade43c8c46",
+            "station_model_time_s": [
+              0.0,
+              455.481518086156
+            ],
+            "worker_null_windows": 1,
+            "worker_observations": 131
+          },
+          "inputs": {
+            "browser_report_sha256": "bc5f444b45a3f956ae001f848e4a657177ee5c6d4de89f10e82ae0d5883c6ec5",
+            "build_report_sha256": "c822a17b812a776ccb11ec39c05279012cbd02f988f7c45a4690dd68e27ea32f",
+            "checker_sha256": "e54b2de999de04407dcc5bfd34a0246c2e52f88fba04f0af1b0f70bdb54b0176",
+            "html_sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960",
+            "motion_trace_sha256": "c7b8203dda159709e54bd40e62ba26677e1a66152b56398c0c892fc783a1e1f4",
+            "runtime_manifest_sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7",
+            "test_sha256": "36c27dfc23d5573c99be64a82d205e5c38d601664ed61108812323fee5e150ad"
+          },
+          "minimum_separation": {
+            "ArmC and carried tubes": {
+              "fleet_envelope_mm": [
+                8371.309068901772,
+                3171.3090689017727,
+                -0.1,
+                9028.690931098228,
+                3828.6909310982273,
+                866.1
+              ],
+              "fleet_interval_s": [
+                0,
+                0
+              ],
+              "identity": "BF01",
+              "level_id": "EG",
+              "lower_bound_mm": 12297.261041523125,
+              "source": "worker state"
+            },
+            "CF01 and supported tubes": {
+              "fleet_envelope_mm": [
+                8371.309068901772,
+                3171.3090689017727,
+                -0.1,
+                9028.690931098228,
+                3828.6909310982273,
+                866.1
+              ],
+              "fleet_interval_s": [
+                0,
+                0
+              ],
+              "identity": "BF01",
+              "level_id": "EG",
+              "lower_bound_mm": 13278.907891214125,
+              "source": "worker state"
+            },
+            "covered TR01 and cassette": {
+              "fleet_envelope_mm": [
+                8371.309068901772,
+                3171.3090689017727,
+                -0.1,
+                9028.690931098228,
+                3828.6909310982273,
+                866.1
+              ],
+              "fleet_interval_s": [
+                0,
+                0
+              ],
+              "identity": "BF01",
+              "level_id": "EG",
+              "lower_bound_mm": 11883.8,
+              "source": "worker state"
+            }
+          },
+          "report": {
+            "bytes": 4279,
+            "sha256": "5e547ae65dd493ba5a86286497bf98bdbc47566427beb2b75d5821f6a04d7afb"
+          },
+          "scope": "Rendered model geometry for one complete, source-bound live browser session. Independent clocks: all audited fleet intervals against every modeled pose of each lab mechanism. Local lab-only contact/collision evidence remains separate. No claims about physical tolerances, hardware, personnel protection, loads, other sessions, or complete fleet mission coverage."
+        },
+        "ground_lift_ports": {
+          "LiftPort_EG_inward": [
+            "LiftCabinDoor_inward_Low",
+            "LiftCabinDoor_inward_High",
+            "LiftLandingDoor_EG_inward_Low",
+            "LiftLandingDoor_EG_inward_High"
+          ],
+          "LiftPort_EG_outward": [
+            "LiftCabinDoor_outward_Low",
+            "LiftCabinDoor_outward_High",
+            "LiftLandingDoor_EG_outward_Low",
+            "LiftLandingDoor_EG_outward_High"
+          ]
+        },
+        "html_sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960",
+        "laboratory_and_fleet": {
+          "inputs": {
+            "build_report_sha256": "c822a17b812a776ccb11ec39c05279012cbd02f988f7c45a4690dd68e27ea32f",
+            "html_sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960",
+            "runtime_manifest_sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7",
+            "test_sha256": "36c27dfc23d5573c99be64a82d205e5c38d601664ed61108812323fee5e150ad"
+          },
+          "report": {
+            "bytes": 28116,
+            "sha256": "bc5f444b45a3f956ae001f848e4a657177ee5c6d4de89f10e82ae0d5883c6ec5"
+          },
+          "scope": "One local synthetic WebGL2 co-playback session with an autonomous WASM fleet, measured with native browser timing. Motion is not evaluated for collision, hardware or safety by this browser check.",
+          "trace_sha256": "c7b8203dda159709e54bd40e62ba26677e1a66152b56398c0c892fc783a1e1f4",
+          "worker_model_s": 51.6
+        },
+        "passed": true,
+        "runtime_manifest_sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7",
+        "sight_driving": {
+          "beyond_first_straight": [
+            "BF01",
+            "BF03"
+          ],
+          "checker_sha256": "153d8ed5bfa09378fe4bd855a49a20901551d1fff5d19321c3dbb63176f9cebb",
+          "departed": [
+            "BF01",
+            "BF02",
+            "BF03",
+            "BF04",
+            "BF05",
+            "BF06"
+          ],
+          "end_model_s": 95.2,
+          "report": {
+            "bytes": 25485,
+            "sha256": "11fb6924ff003bdd33f36cd4d6521304cfdad2c2f92f713881b5188ab597e408"
+          },
+          "trace_sha256": "5fb060704baee2623b5d70e459db7dc397a893d452154f5383a60fceabbf73c4"
+        },
+        "stair_viewpoints": [
           "stairs_eg",
+          "stairs_kg",
           "stairs_og1",
           "stairs_og2",
           "stairs_og3"
         ],
-        "current_native_world": {
-          "bytes": 20482,
-          "path": "exports/furnishings-walkthrough/world-build-report.json",
-          "sha256": "b1fae545b2f8aa65e167c96bca16cd2738d71e14007b72f936e5687f27f97895"
-        },
-        "current_static_cache": {
-          "bytes": 435524,
-          "sha256": "1f0883cbae0f672c73b3bc2edb278e1a0f90c97923f7decee2bf874699b28019"
-        },
-        "native_mesh_sha256": "b63316efe60d18ec1fd77a1fe16b142c48721724fc695981c4301ab2c873eadd",
-        "original_native_world": {
-          "bytes": 20540,
-          "path": "exports/building-fleet/lab3003-current/verified/native-world/world-build-report.json",
-          "sha256": "357df91313d315912bac5a463c31e913faa0787825bcba9345576bab2b5b2cee"
-        },
-        "previous_static_cache": {
-          "bytes": 435089,
-          "path": "exports/sight-qa/merged-static-lazy/cache-report.json",
-          "sha256": "2712c026c009bc5090c07d176182dd95657e6a6194588eaafbc0e4eb112337b0"
-        },
-        "report": {
-          "bytes": 9016,
-          "sha256": "4eb2830fdeae69fc7504bc8985d06f5d596b0ffd674f03c2dcc587c0b4cb062f"
-        },
-        "scope": "Exact native mesh, physical world fields, routing, resources and checked static operations. Only embedded world provenance and staircase camera viewpoints were updated.",
-        "unchanged_spatial_files": 22,
-        "unchanged_static_operations": 45
+        "traffic_policy": "local_sight",
+        "visitor_lift": {
+          "checkpoints": [
+            "Live browser fleet ready",
+            "Call and cancellation acknowledged, both EG doors open",
+            "Keyboard boarding and threshold interlock confirmed",
+            "Camera attached to a moving cabin while the autonomous fleet clock advanced",
+            "Keyboard exit cleared the threshold and released the cabin"
+          ],
+          "destination": "OG1",
+          "during_ride": {
+            "end_elevation_mm": 96.79459412051402,
+            "end_model_s": 6.4,
+            "moved_vehicles": [
+              "BF01",
+              "BF02",
+              "BF03",
+              "BF04",
+              "BF05",
+              "BF06"
+            ],
+            "start_elevation_mm": 50.92859637622589,
+            "start_model_s": 6
+          },
+          "report": {
+            "bytes": 2297,
+            "sha256": "ebb2234019129e622ad5b52a564f23e3e8dbe7a75dc140cc89596002a228b053"
+          }
+        }
       },
-      "previous_manifest": {
-        "bytes": 36040,
-        "sha256": "89380cca74da5dabf45cc83102c6d646c133d0abe1aaa59c54634542c1e64a51"
-      },
-      "previous_pages_commit": "1ad6a50d5d5c7eb15c0d09ded447bbc5da083fa7",
-      "source_commit": "9ec7a51890995a34bb5c9f1892da27b2a841118b",
-      "source_tree": "99a73c13cfa542da75ffdbd9c4172db0f8162ad3"
-    },
-    "previous_release": {
       "geometry_source_commit": "f966bab49b00ffe75d1fff4fd80041f12f4484e9",
-      "pages_commit": "1ad6a50d5d5c7eb15c0d09ded447bbc5da083fa7",
+      "html": {
+        "bytes": 10265956,
+        "sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960"
+      },
+      "pages_commit": "ae80a2175bfb01adc2aef73832836bfad0238896",
       "provenance": {
-        "audited_bundle_source_commit": "1eddb0a288cbdb72f71c24a2811159e7cf0e5cd6",
-        "base_bundle_html_sha256": "d4cf6903cce647160e475d8f6da60485b6b71d116be8e3231a357b4efa173354",
-        "browser_execution": {
-          "bytes": 27776,
-          "path": "docs/evidence/fleet-lab3003-f966bab/live-webgl-report.json",
-          "sha256": "546693e1db0cb0183a4786f40257baa2a65ccfbdf82acab6f502b66f753d04c8"
+        "current_release": {
+          "build_report": {
+            "bytes": 55849,
+            "sha256": "c822a17b812a776ccb11ec39c05279012cbd02f988f7c45a4690dd68e27ea32f"
+          },
+          "geometry_source": "All published progressive asset bytes and geometry groups are identical to the previous release. The site carries the current source and lab donor pins.",
+          "native_world_equivalence": {
+            "added_nonphysical_viewpoints": [
+              "stairs_kg",
+              "stairs_eg",
+              "stairs_og1",
+              "stairs_og2",
+              "stairs_og3"
+            ],
+            "current_native_world": {
+              "bytes": 20482,
+              "path": "exports/furnishings-walkthrough/world-build-report.json",
+              "sha256": "b1fae545b2f8aa65e167c96bca16cd2738d71e14007b72f936e5687f27f97895"
+            },
+            "current_static_cache": {
+              "bytes": 435524,
+              "sha256": "1f0883cbae0f672c73b3bc2edb278e1a0f90c97923f7decee2bf874699b28019"
+            },
+            "native_mesh_sha256": "b63316efe60d18ec1fd77a1fe16b142c48721724fc695981c4301ab2c873eadd",
+            "original_native_world": {
+              "bytes": 20540,
+              "path": "exports/building-fleet/lab3003-current/verified/native-world/world-build-report.json",
+              "sha256": "357df91313d315912bac5a463c31e913faa0787825bcba9345576bab2b5b2cee"
+            },
+            "previous_static_cache": {
+              "bytes": 435089,
+              "path": "exports/sight-qa/merged-static-lazy/cache-report.json",
+              "sha256": "2712c026c009bc5090c07d176182dd95657e6a6194588eaafbc0e4eb112337b0"
+            },
+            "report": {
+              "bytes": 9016,
+              "sha256": "4eb2830fdeae69fc7504bc8985d06f5d596b0ffd674f03c2dcc587c0b4cb062f"
+            },
+            "scope": "Exact native mesh, physical world fields, routing, resources and checked static operations. Only embedded world provenance and staircase camera viewpoints were updated.",
+            "unchanged_spatial_files": 22,
+            "unchanged_static_operations": 45
+          },
+          "previous_manifest": {
+            "bytes": 36040,
+            "sha256": "89380cca74da5dabf45cc83102c6d646c133d0abe1aaa59c54634542c1e64a51"
+          },
+          "previous_pages_commit": "1ad6a50d5d5c7eb15c0d09ded447bbc5da083fa7",
+          "source_commit": "9ec7a51890995a34bb5c9f1892da27b2a841118b",
+          "source_tree": "99a73c13cfa542da75ffdbd9c4172db0f8162ad3"
         },
-        "dynamic_clearance": {
-          "bytes": 4282,
-          "path": "docs/evidence/fleet-lab3003-f966bab/dynamic-clearance.json",
-          "sha256": "c112c6c84e2ce7a58f7ce6b0db638f06490a87b7b542ba5c84ebbb9fd7e91389"
-        },
-        "evidence_commit": "81b1f7451bac064cbdce66ab4884b3dfc8121617",
-        "live_build": {
-          "bytes": 56409,
-          "path": "docs/evidence/fleet-lab3003-f966bab/browser-build-report.json",
-          "sha256": "2633448a03aa31b2323f2e6cd903f5a42b81014ebfe55fb63ff57d75d24e4fa0"
-        },
-        "previous_combined_html_sha256": "f2edc4942ba964712a9a7edc1894544fabc5dfaf67acdebff0f9669c6d69f560",
-        "previous_pages_commit": "f4433a3f31ad60fa84e56acafbeed24265a94d95",
-        "runtime_source_scope": "The runtime and viewer add visitor reservations to the shared lift. The release retains the checked scene payload, native geometry, lab cycle, and all five stair viewpoints.",
-        "stair_viewpoints_source_commit": "d1e07c3a5ad8b3192e697a62c60678f383e5febf",
-        "stair_viewpoints_source_files_sha256": {
-          "model/building-doors.shared.json": "652d68f31fa2f8dfc8e69af69fb2ece922e21abb849ceddee427c6fa8118879c",
-          "model/building-stack.shared.json": "c031b24585f308ba33368d0708aaae598d198678736c0d9fba11f79dbe3649c6",
-          "model/building-walkthrough.shared.json": "0a90f08a3683a282b03c25f0763dbde34ab1cacc96b46bf83d3bb42b043242e5",
-          "scripts/building_walkthrough.py": "db4649dc36f937723042f7661ca75432acb4141dcf9cbf375f879e83fee9cf04"
-        },
-        "standalone_viewpoint_source_html_sha256": "747f89352af5dbf19905c435be7a8a6a86ca83fa23045da98c494282d33ad766",
-        "visitor_lift_browser_receipt": {
-          "bytes": 597,
-          "sha256": "3d6dd4c190a0a903296dd583d4ab9cd4957f2b05ec33eb80ce6e4fa74bf6f979"
-        },
-        "visitor_lift_build_receipt": {
-          "bytes": 9114,
-          "sha256": "3c698c20d6b24c92dd1693cf4a4f6eec87ac81be03862aafa60755d81a7a172d"
-        },
-        "visitor_lift_source_commit": "6dbb96fdbdf1f1cab77ff166ad19dc90f90e9dd9"
+        "previous_release": {
+          "geometry_source_commit": "f966bab49b00ffe75d1fff4fd80041f12f4484e9",
+          "pages_commit": "1ad6a50d5d5c7eb15c0d09ded447bbc5da083fa7",
+          "provenance": {
+            "audited_bundle_source_commit": "1eddb0a288cbdb72f71c24a2811159e7cf0e5cd6",
+            "base_bundle_html_sha256": "d4cf6903cce647160e475d8f6da60485b6b71d116be8e3231a357b4efa173354",
+            "browser_execution": {
+              "bytes": 27776,
+              "path": "docs/evidence/fleet-lab3003-f966bab/live-webgl-report.json",
+              "sha256": "546693e1db0cb0183a4786f40257baa2a65ccfbdf82acab6f502b66f753d04c8"
+            },
+            "dynamic_clearance": {
+              "bytes": 4282,
+              "path": "docs/evidence/fleet-lab3003-f966bab/dynamic-clearance.json",
+              "sha256": "c112c6c84e2ce7a58f7ce6b0db638f06490a87b7b542ba5c84ebbb9fd7e91389"
+            },
+            "evidence_commit": "81b1f7451bac064cbdce66ab4884b3dfc8121617",
+            "live_build": {
+              "bytes": 56409,
+              "path": "docs/evidence/fleet-lab3003-f966bab/browser-build-report.json",
+              "sha256": "2633448a03aa31b2323f2e6cd903f5a42b81014ebfe55fb63ff57d75d24e4fa0"
+            },
+            "previous_combined_html_sha256": "f2edc4942ba964712a9a7edc1894544fabc5dfaf67acdebff0f9669c6d69f560",
+            "previous_pages_commit": "f4433a3f31ad60fa84e56acafbeed24265a94d95",
+            "runtime_source_scope": "The runtime and viewer add visitor reservations to the shared lift. The release retains the checked scene payload, native geometry, lab cycle, and all five stair viewpoints.",
+            "stair_viewpoints_source_commit": "d1e07c3a5ad8b3192e697a62c60678f383e5febf",
+            "stair_viewpoints_source_files_sha256": {
+              "model/building-doors.shared.json": "652d68f31fa2f8dfc8e69af69fb2ece922e21abb849ceddee427c6fa8118879c",
+              "model/building-stack.shared.json": "c031b24585f308ba33368d0708aaae598d198678736c0d9fba11f79dbe3649c6",
+              "model/building-walkthrough.shared.json": "0a90f08a3683a282b03c25f0763dbde34ab1cacc96b46bf83d3bb42b043242e5",
+              "scripts/building_walkthrough.py": "db4649dc36f937723042f7661ca75432acb4141dcf9cbf375f879e83fee9cf04"
+            },
+            "standalone_viewpoint_source_html_sha256": "747f89352af5dbf19905c435be7a8a6a86ca83fa23045da98c494282d33ad766",
+            "visitor_lift_browser_receipt": {
+              "bytes": 597,
+              "sha256": "3d6dd4c190a0a903296dd583d4ab9cd4957f2b05ec33eb80ce6e4fa74bf6f979"
+            },
+            "visitor_lift_build_receipt": {
+              "bytes": 9114,
+              "sha256": "3c698c20d6b24c92dd1693cf4a4f6eec87ac81be03862aafa60755d81a7a172d"
+            },
+            "visitor_lift_source_commit": "6dbb96fdbdf1f1cab77ff166ad19dc90f90e9dd9"
+          },
+          "site_manifest": {
+            "bytes": 36040,
+            "sha256": "89380cca74da5dabf45cc83102c6d646c133d0abe1aaa59c54634542c1e64a51"
+          },
+          "source_commit": "6dbb96fdbdf1f1cab77ff166ad19dc90f90e9dd9"
+        }
+      },
+      "qualification": {
+        "empty_vehicles": true,
+        "full_mission_coverage_verified": false,
+        "hardware_or_real_safety_qualified": false,
+        "independent_export_verified": false,
+        "native_full_program_verified": false,
+        "network_video_implemented": false,
+        "simulation_only": true
       },
       "site_manifest": {
-        "bytes": 36040,
-        "sha256": "89380cca74da5dabf45cc83102c6d646c133d0abe1aaa59c54634542c1e64a51"
+        "bytes": 67861,
+        "sha256": "6603dc9c70649624e449f4189421454b6920fed0f0b5c1984cd6b7e4de830813"
       },
-      "source_commit": "6dbb96fdbdf1f1cab77ff166ad19dc90f90e9dd9"
+      "source_commit": "9ec7a51890995a34bb5c9f1892da27b2a841118b",
+      "source_tree": "99a73c13cfa542da75ffdbd9c4172db0f8162ad3"
     }
   },
   "qualification": {
@@ -450,11 +693,11 @@
   "recording_fallback": false,
   "root_walkthrough": {
     "html": {
-      "bytes": 53787561,
-      "sha256": "4414ce4fc5af86f85ae4fe09d35c6460bf98aac8abba7caa7eeb227b404996c4"
+      "bytes": 53792712,
+      "sha256": "305d6a9fcad6ed8348cdd4eb5d21f2f1582c29f426566ae70a45a8dc2857c29f"
     },
-    "source_commit": "de0b6c238ff9e5a701eab5230b6f7f29ff5abdb5",
-    "source_tree": "b261a3369245ab9a0f64082b5e4dec2b6135d97c",
+    "source_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
+    "source_tree": "87be160fda870ab57c933c27e0ab0e8723519ded",
     "url": "https://smoe.github.io/DIYLabBot/"
   },
   "runtime": {
@@ -469,9 +712,9 @@
     "version": "314.0.8"
   },
   "runtime_manifest": {
-    "bytes": 72149,
+    "bytes": 70791,
     "path": "runtime-manifest.json",
-    "sha256": "629526b6efe86080f6b3964010677e46cfd27bd7cd0513d6deeaba9559649bb7"
+    "sha256": "7123b03e72e20f367e47330be45872d41cc51cfe6bec226de2babc1f5affa549"
   },
   "scope": "Original engine sources and source-bound static geometry/cache inputs only; a new independent live world starts per page, without prior mission, snapshot, action journal or recording fallback. Compact derivations retain their build-only native provenance separately.",
   "session": {
@@ -479,7 +722,7 @@
     "scope": "independent_live_session_per_page",
     "start": "new_patrol_world"
   },
-  "source_commit": "9ec7a51890995a34bb5c9f1892da27b2a841118b",
+  "source_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
   "source_files_sha256": {
     "cad/generated/building-stack-c031b24585f3/overview.FCStd": "752da0272aa198b17772b8d2c74cadcd3ce0b19a60ecbfe1203fde03c38b2c70",
     "cad/generated/lab-layout-l01-b59b4cca61a1/LabLayout_L01.FCStd": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
@@ -493,54 +736,54 @@
     "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/interface-check-fit-v1.json": "564bcc859e8df9b2c6a33dd399007c9d5701ee78109a3afb34c9ef393ce31c67",
     "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/output.step": "0cfb142e92638955ffb11cc617e4393840a291bb8875eee16f01a77ea9936c11",
     "cad/vendor/myactuator/component-library.json": "d5768ba366a09d8aaa2ca487a069eb4206cba13492bd3787867cfcc50bb82efa",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": "08e975445eb64cade3d02c0e765575a419408c31e49e9a50d00e7277762ebf07",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": "9da5fb516cb64494886c6865139f6c55bc0bb45afae2616d3da1e10b1850e8cb",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": "1a4349c675941c5fac4fbb709217c314f3ff12024750e0b1f27226306f8752e7",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": "8752d0ba7e4bffe920a7028f7619e058d2b4ebaf0ce20c473b99412269c78d66",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": "7da6fa149c9d63d7cd2eba246669f870cc00a801f51264c757701a4ba11d1ff3",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": "8c5c2000b481daf7580fb735f28989ce7687de0de811b34b65fec454500e9f68",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": "2c41ad8cbacf90fa48532458c08945ba62e3cdc5b9193f5ec41d035d1234d9a4",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": "382d4fd8e3624541e899036be1e0cbb64927ccb7dcc47e288b40e25ffe9ac1da",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": "512f8b2119b5dc87d1b793c9c433c54c020064d95a8796817c78d6799cb23dfb",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9",
-    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": "08e975445eb64cade3d02c0e765575a419408c31e49e9a50d00e7277762ebf07",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": "9da5fb516cb64494886c6865139f6c55bc0bb45afae2616d3da1e10b1850e8cb",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": "1a4349c675941c5fac4fbb709217c314f3ff12024750e0b1f27226306f8752e7",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": "8752d0ba7e4bffe920a7028f7619e058d2b4ebaf0ce20c473b99412269c78d66",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": "7da6fa149c9d63d7cd2eba246669f870cc00a801f51264c757701a4ba11d1ff3",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": "8c5c2000b481daf7580fb735f28989ce7687de0de811b34b65fec454500e9f68",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": "2c41ad8cbacf90fa48532458c08945ba62e3cdc5b9193f5ec41d035d1234d9a4",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": "382d4fd8e3624541e899036be1e0cbb64927ccb7dcc47e288b40e25ffe9ac1da",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": "512f8b2119b5dc87d1b793c9c433c54c020064d95a8796817c78d6799cb23dfb",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9",
+    "exports/building-fleet/lab3003-door-release/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c",
     "exports/furnishings-walkthrough/native-mesh.json": "b63316efe60d18ec1fd77a1fe16b142c48721724fc695981c4301ab2c873eadd",
     "exports/furnishings-walkthrough/world-build-report.json": "b1fae545b2f8aa65e167c96bca16cd2738d71e14007b72f936e5687f27f97895",
     "exports/furnishings-walkthrough/world-manifest.json": "9854047c5222faa26f6fe95261199cda8b6d11fe6e17f4c8840774920c3743cf",
@@ -743,7 +986,7 @@
     "scripts/building_fleet_geometry.py": "b479436d4e4ecda1d2957e6d59528c6d21d7a2f86e6d53edb9c2850261f36c38",
     "scripts/building_fleet_geometry_checks.py": "70fcbb0b225307f30b1944fe1dc2927f5310ec906b7fb974cdb87af162be2f98",
     "scripts/building_fleet_l01.py": "fda852e8b03cb60164e401bb6a0948734df022ab2cecbaedbc7c42cb2a72613f",
-    "scripts/building_fleet_lab3003.py": "a7b4a3e29bc9a1194917ae61cb77ce4df79b7b0a3a72de2a439764ff46a70f65",
+    "scripts/building_fleet_lab3003.py": "25f5b1c9dfd2a389d3f10b59414b2d6e12fb87e520fe52dd86b413feca86af12",
     "scripts/building_fleet_lift_checks.py": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1",
     "scripts/building_fleet_lift_geometry.py": "f76c999e6d19f2bf4ae73faaf217343da25e07b75ceb6f11a3d240b1e11f4661",
     "scripts/building_fleet_live_view.js": "bcf829a28eeae056e2de538c7f224dad803c806d3462e882b064ad0a7b23ceba",
@@ -779,7 +1022,7 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "95a9fb51f335097d902225fe561902eba709bd84b8c68aaff2e15aed1e0aacb6",
     "scripts/building_walkthrough.py": "db4649dc36f937723042f7661ca75432acb4141dcf9cbf375f879e83fee9cf04",
-    "scripts/building_walkthrough_viewer.html": "2f0ff172066ccea4a09a88998b4c3b08f2f22d578993278d4492f9f57cc6d9dc",
+    "scripts/building_walkthrough_viewer.html": "080cb0c2f2ab5e4c0d01ce288f22cbd6f569ba4160a5a1d140cc9033474d20f2",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/centrifuge_control.py": "61bf739416f92f991318f371de8b557deacfe2e0d5c00f74afb15d07e8c5bb18",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
@@ -861,7 +1104,7 @@
     "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "99a73c13cfa542da75ffdbd9c4172db0f8162ad3",
+  "source_tree": "87be160fda870ab57c933c27e0ab0e8723519ded",
   "status": "experimental_live_browser_patrol",
   "url": "https://smoe.github.io/DIYLabBot/bf01/",
   "vehicle_count": 6

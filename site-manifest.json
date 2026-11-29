@@ -1,11 +1,31 @@
 {
-  "export_revision": "open-stairwell-pages",
+  "current_renderer_sources_sha256": {
+    "scripts/build_building_walkthrough.py": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6",
+    "scripts/building_walkthrough_viewer.html": "080cb0c2f2ab5e4c0d01ce288f22cbd6f569ba4160a5a1d140cc9033474d20f2",
+    "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
+    "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
+    "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
+    "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
+    "scripts/walkthrough_interaction.js": "3296cbeec87e23b368765f1a14ae1b449a2f4b54473add31a32aa17cff89661d",
+    "scripts/walkthrough_lab3003_cf01.js": "84a000894a132fcb298eee41e849afa4ba06381ce909c68e786bc0e6ea8f5523",
+    "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
+    "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097"
+  },
+  "export_revision": "operable-lab-doors-pages",
   "format": "solidcraftbot.building-walkthrough-pages/1",
   "html": {
-    "bytes": 53787561,
-    "sha256": "4414ce4fc5af86f85ae4fe09d35c6460bf98aac8abba7caa7eeb227b404996c4"
+    "bytes": 53792712,
+    "sha256": "305d6a9fcad6ed8348cdd4eb5d21f2f1582c29f426566ae70a45a8dc2857c29f"
   },
-  "integrated_commit": "de0b6c238ff9e5a701eab5230b6f7f29ff5abdb5",
+  "integrated_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
+  "lab_swing_sources_sha256": {
+    "model/building-walkthrough.shared.json": "0a90f08a3683a282b03c25f0763dbde34ab1cacc96b46bf83d3bb42b043242e5",
+    "scripts/build_lab3003_tr01_walkthrough.py": "ccb4485d6f48264514fb110aec628111c45847648b5b5b6e082d7bcdf17fd44e",
+    "scripts/building_fleet_lab3003_clearance.py": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
+    "scripts/check_lab3003_cf01_transfer_freecad.py": "37a4fbcc574e3c7029f5910d4ed4e36b24d1f8bacb82bec4cc240250320da18b",
+    "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
+    "scripts/tr01_floor_motion.py": "282fe65f4a8d4c27a5845021c65b1c68a7c6422ee5cd982218e0ae316c621304"
+  },
   "limitations": [
     "Building XY dimensions are presentation-scaled and storey heights are assumptions, not a survey.",
     "The L01 definition is evaluated as a presentation variant inside OG3/R3_003; this is not a surveyed building registration.",
@@ -13,7 +33,7 @@
     "Furniture dimensions and the number of desks remain presentation assumptions; the 3.002 arrangement and first-aid location follow the owner description.",
     "Native CAD surfaces are tessellated with the recorded deflection. The semantic ConceptExchange marker is hidden in this viewer.",
     "Interactive opening is a browser-only illustration derived from shared joints and native reference poses; it does not control hardware.",
-    "No door-swing clearance, collision, hardware or robot-command qualification.",
+    "Full-swing checks are limited to the shown laboratory motions. General collision, real safety, hardware and robot commands remain unqualified.",
     "The single elevator cabin and boarded camera move only in the browser; doors open only at active destination ports; real lift control and navigation qualification remain unimplemented.",
     "Native building CAD contains the bound laboratory furniture; equipment is instanced into its browser view from the checked L01 layout.",
     "Native CAD qualification remains the scope of each pinned build report.",
@@ -22,10 +42,36 @@
     "The native building CAD contains laboratory furniture; equipment instancing is implemented in this browser exporter only."
   ],
   "local_browser_evidence": {
-    "current_stairwell_and_retained_tr01": {
-      "bytes": 930,
-      "path": "exports/open-stairwell-pages/browser-validation.json",
-      "sha256": "f7cf0c95185cb75f7487e15a375ff275b6c5470b586f33d7bf44545a358f64d9"
+    "operable_doors": {
+      "active_lab_doors": [
+        "Lab3003.Fridge01.OuterDoor",
+        "OG3.D3_003A.Door",
+        "OG3.D3_003B.Door"
+      ],
+      "cold_storage_initially_closed": [
+        "Kitchen1008.Fridge.Door",
+        "Kitchen3008.Fridge.Door",
+        "Lab3003.Freezer01.Drawer01",
+        "Lab3003.Freezer01.Drawer02",
+        "Lab3003.Freezer01.Drawer03",
+        "Lab3003.Freezer01.Drawer04",
+        "Lab3003.Freezer01.Drawer05",
+        "Lab3003.Freezer01.Drawer06",
+        "Lab3003.Freezer01.OuterDoor",
+        "Lab3003.Fridge01.OuterDoor"
+      ],
+      "html_sha256": "305d6a9fcad6ed8348cdd4eb5d21f2f1582c29f426566ae70a45a8dc2857c29f",
+      "lift_leaves_in_model": 16,
+      "manual_doors_opened_and_closed": 571,
+      "native_hinged_leaves": 561,
+      "release_checker_sha256": "fc914f54236237efe51a682bbda6e8eefd396a758403a45e0885b895c34eca92",
+      "report": {
+        "bytes": 43021,
+        "path": "evidence/operable-doors/root/doors.json",
+        "sha256": "c837207e76ff1de56c3208769fddf0a7d8acfc3ec2a0356bc0aacc1c02cef0b3"
+      },
+      "room_door_count": 133,
+      "scope": "Public browser inputs during the running laboratory demonstration, manual command cycles, and synthetic default poses. Lift leaves are counted separately."
     }
   },
   "native_baseline": {
@@ -49,31 +95,78 @@
       "source_sha256": "953a32f28782681f4caaadfaee9143b6fb0a01a7ca5e6db37a1909d3d994a247"
     }
   },
-  "previous_pages_commit": "d11d65955d4344fb27c7ee5dad6b73cb1f1e4f3a",
+  "previous_pages_commit": "ae80a2175bfb01adc2aef73832836bfad0238896",
+  "previous_release": {
+    "html": {
+      "bytes": 53787561,
+      "sha256": "4414ce4fc5af86f85ae4fe09d35c6460bf98aac8abba7caa7eeb227b404996c4"
+    },
+    "limitations": [
+      "Building XY dimensions are presentation-scaled and storey heights are assumptions, not a survey.",
+      "The L01 definition is evaluated as a presentation variant inside OG3/R3_003; this is not a surveyed building registration.",
+      "Free camera translation uses a presentation-radius sphere against native mesh triangles and excludes unboarded shaft entry. This is not a human-body, escape-route or real-world safety qualification.",
+      "Furniture dimensions and the number of desks remain presentation assumptions; the 3.002 arrangement and first-aid location follow the owner description.",
+      "Native CAD surfaces are tessellated with the recorded deflection. The semantic ConceptExchange marker is hidden in this viewer.",
+      "Interactive opening is a browser-only illustration derived from shared joints and native reference poses; it does not control hardware.",
+      "No door-swing clearance, collision, hardware or robot-command qualification.",
+      "The single elevator cabin and boarded camera move only in the browser; doors open only at active destination ports; real lift control and navigation qualification remain unimplemented.",
+      "Native building CAD contains the bound laboratory furniture; equipment is instanced into its browser view from the checked L01 layout.",
+      "Native CAD qualification remains the scope of each pinned build report.",
+      "Tessellation and Float32 positions approximate display surfaces; they are not collision or navigation proofs.",
+      "L01 equipment is rigidly instanced into a source-derived building room variant; surveyed registration remains unqualified.",
+      "The native building CAD contains laboratory furniture; equipment instancing is implemented in this browser exporter only."
+    ],
+    "local_browser_evidence": {
+      "current_stairwell_and_retained_tr01": {
+        "bytes": 930,
+        "path": "exports/open-stairwell-pages/browser-validation.json",
+        "sha256": "f7cf0c95185cb75f7487e15a375ff275b6c5470b586f33d7bf44545a358f64d9"
+      }
+    },
+    "manifest": {
+      "bytes": 43326,
+      "sha256": "a5fcdffdfb33b21ec3a98fdc8af5234238e76c57c45f9d8862ad135bcbe32a36"
+    },
+    "pages_commit": "ae80a2175bfb01adc2aef73832836bfad0238896",
+    "qualification": {
+      "collision_checked": false,
+      "lab_to_building_registered": false,
+      "metric_scale_known": false
+    },
+    "recomposition_evidence": {
+      "bytes": 21214,
+      "path": "exports/open-stairwell-pages/recomposition-check.json",
+      "sha256": "ec6a4a1ec185556909549a69a7667a24d61f2cf89472eb3767b3fa433ed2ab64"
+    },
+    "source_commit": "de0b6c238ff9e5a701eab5230b6f7f29ff5abdb5",
+    "source_tree": "b261a3369245ab9a0f64082b5e4dec2b6135d97c",
+    "validation_profile": "current-native-stairwell-with-retained-lab3003-tr01-overlay"
+  },
   "qualification": {
     "collision_checked": false,
     "lab_to_building_registered": false,
     "metric_scale_known": false
   },
   "recomposition_evidence": {
-    "bytes": 21214,
-    "path": "exports/open-stairwell-pages/recomposition-check.json",
-    "sha256": "ec6a4a1ec185556909549a69a7667a24d61f2cf89472eb3767b3fa433ed2ab64"
+    "bytes": 4009,
+    "path": "evidence/operable-doors/root/build.json",
+    "sha256": "08bd5de5e9c8a58ac67e5f0caef507fcdbbd89b1b50af022eee5b149ccb90964"
   },
   "related_pages": {
     "bf01": {
       "html": {
-        "bytes": 10265956,
-        "sha256": "3eb4087a4e92691998af871d797bc48da5ba69bb5b2793b016377ce0a3ca9960"
+        "bytes": 10270886,
+        "sha256": "2779a2d4b80f505b554f8f97b41bae7aa15a12ef66ce30209e4ef0cd4e150cfe"
       },
-      "manifest_sha256": "6603dc9c70649624e449f4189421454b6920fed0f0b5c1984cd6b7e4de830813",
-      "source_commit": "9ec7a51890995a34bb5c9f1892da27b2a841118b",
-      "source_tree": "99a73c13cfa542da75ffdbd9c4172db0f8162ad3",
+      "manifest_sha256": "89f8002a0c350fa52418f8fa6672e17d586bc9fede878d18a48e231919209309",
+      "source_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
+      "source_tree": "87be160fda870ab57c933c27e0ab0e8723519ded",
       "status": "experimental_live_browser_patrol",
       "url": "https://smoe.github.io/DIYLabBot/bf01/",
       "vehicle_count": 6
     }
   },
+  "retained_scene_source_commit": "de0b6c238ff9e5a701eab5230b6f7f29ff5abdb5",
   "retained_tr01": {
     "local_browser_evidence": {
       "building_route": {
@@ -280,7 +373,7 @@
       "sha256": "b3f689d62a160cdd2a6ea6432c5cdba8c424036aee8e03c4acd1f6dd7eed8664"
     }
   },
-  "source_commit": "de0b6c238ff9e5a701eab5230b6f7f29ff5abdb5",
+  "source_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
   "source_files_sha256": {
     "cad/generated/building-stack-f6269e2a12c7/overview.FCStd": "76cab405914d53678d7313b117a9c144d60bc91eaaffaf867cec76cf632916f1",
     "cad/generated/lab-layout-l01-953a32f28782/LabLayout_L01.FCStd": "565b7b5f39ff0af15cd3bc34e11d53c1481bbd2d4fbcef019b8f9a16bd877335",
@@ -464,7 +557,7 @@
     "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "b261a3369245ab9a0f64082b5e4dec2b6135d97c",
+  "source_tree": "87be160fda870ab57c933c27e0ab0e8723519ded",
   "url": "https://smoe.github.io/DIYLabBot/",
-  "validation_profile": "current-native-stairwell-with-retained-lab3003-tr01-overlay"
+  "validation_profile": "retained-native-root-and-tr01-with-checked-browser-door-swings"
 }
