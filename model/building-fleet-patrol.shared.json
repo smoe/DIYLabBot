@@ -57,6 +57,10 @@
     }
   },
   "booked_landing_observers": ["BF02"],
+  "bay_departure_lane": {
+    "level": "KG", "waiting_slot": 1, "circulation_area": "K0_019",
+    "inspection_area": "K0_012", "wall_body": "KG__Wall_KW072"
+  },
   "ground_depot_passing_opening": "D0_013",
   "ground_room_circulation": {
     "rooms": ["R0_001", "R0_002", "R0_003"],

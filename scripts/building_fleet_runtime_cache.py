@@ -441,6 +441,7 @@ def bind_active_fleet(prepared, source, profile):
     catalog.nav = active_nav
     active_planner = copy.copy(planner)
     if profile['patrol'].get('traffic_policy') == 'local_sight':
+        active_planner.bay_departure_lane = profile.get('bay_departure_lane')
         active_planner.sight_road_cache = {}
         active_planner.circulation_cache = {}
         active_planner.ground_room_circulation = profile.get('ground_room_circulation')

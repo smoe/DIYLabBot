@@ -9,7 +9,7 @@ import itertools
 import math
 
 import building_fleet_model as model
-from building_fleet_sight_roads import circulation_route, selected_roads
+from building_fleet_sight_roads import bay_departure_points, circulation_route, selected_roads
 from building_fleet_motion import LaneShiftPath, Path, action_path
 from building_fleet_services import cabin_lanes
 
@@ -573,7 +573,11 @@ class MissionPlanner:
                 try:
                     for mission, loop in zip(inspections, selected):
                         route = source_route(points[-1], loop[0])
-                        offset = _append(points, route['points_mm'])
+                        road_points = route['points_mm']
+                        lane = getattr(self, 'bay_departure_lane', None)
+                        if lane and prefix and lift_phase is None and mission is inspections[0]:
+                            road_points = bay_departure_points(self.nav, route, lane, own, grants, mission['goal'])
+                        offset = _append(points, road_points)
                         zones.extend({**z, 'start_index': z['start_index']+offset, 'end_index': z['end_index']+offset} for z in route.get('zone_segments', []))
                         if basement_departure and mission is inspections[0]:
                             points = self._shorten_basement_departure(points, zones, len(initial), basement_departure)

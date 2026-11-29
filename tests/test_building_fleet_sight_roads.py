@@ -8,6 +8,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from building_fleet_motion import action_path
 from building_fleet_sight_roads import right_hand_road, selected_roads, circulation_route, _lift_lobby_lanes, _depot_door_lanes
+from building_fleet_sight_roads import bay_departure_lane, bay_departure_points
 from building_fleet_sim import footprint, polygon_distance
 
 
@@ -243,6 +244,73 @@ class SightRoadTest(unittest.TestCase):
             self.assertIn([7600.,2000.], points)
             self.assertIn([8400.,2000.], points)
             self.assertTrue(new['zone_segments'])
+
+
+class BayDepartureLaneTests(unittest.TestCase):
+    def setUp(self):
+        self.lane = {'level': 'KG', 'waiting_slot': 1, 'circulation_area': 'hall',
+                     'inspection_area': 'lab', 'wall_body': 'KG__Wall_east'}
+        self.profile = {'patrol': {'traffic_policy': 'local_sight'}, 'bay_departure_lane': self.lane}
+        wall = {'id': 'KG__Wall_east', 'level_id': 'KG', 'role': 'concept_storey_wall'}
+        mesh = SimpleNamespace(scene={'groups': [wall], 'linear_tessellation_deflection_mm': 1.,
+                                     'maximum_float32_error_mm': 0.},
+                               bounds=lambda _: {'min': [3000., -500.], 'max': [3180., 1800.]})
+        self.nav = SimpleNamespace(mesh=mesh, radius=328., reserve=85., navigation_margin_mm=4.,
+                                   waits={'KG': [[0., -500., math.pi], [0., 500., math.pi]]},
+                                   road_hubs={'KG': [0., 0.]}, _straight_hits=lambda *_: [],
+                                   polygons={'KG': {'hall': [[-500., -1000.], [3000., -1000.],
+                                                            [3000., 3000.], [-500., 3000.]]}})
+        self.route = {'level': 'KG', 'points_mm': [[0., 0.], [50., 0.], [650., 200.], [1100., 1450.],
+                                                   [1900., 2400.], [2000., 2600.]],
+                      'bottleneck_spans': [{'start_index': 0, 'end_index': 1}],
+                      'zone_segments': [{'start_index': 4, 'end_index': 5}]}
+        self.own = {'level': 'KG', 'pose_mm_rad': self.nav.waits['KG'][1]}
+        self.grants = {'waiting_place': {'status': 'granted', 'level': 'KG', 'role': 'start', 'slot': 1}}
+        self.goal = {'kind': 'inspection_pass', 'level': 'KG', 'area': 'lab'}
+
+    def propose(self):
+        return bay_departure_points(self.nav, self.route, self.lane, self.own, self.grants, self.goal)
+
+    def test_uses_inside_mesh_face_envelope_and_only_unmarked_road(self):
+        self.assertEqual(bay_departure_lane(self.profile), self.lane)
+        source = copy.deepcopy(self.route)
+        result = self.propose()
+        self.assertEqual(result, [*source['points_mm'][:2], [2582., 200.], [2582., 1450.], *source['points_mm'][4:]])
+        self.assertEqual(self.route, source)
+        self.route['resources'] = [{'start_index': 3, 'end_index': 4}]
+        self.assertEqual(self.propose()[3:], source['points_mm'][3:])
+
+    def test_requires_original_departure_grant_position_heading_and_target(self):
+        for obj, key, value in [(self.grants['waiting_place'], 'slot', 0),
+                                (self.grants['waiting_place'], 'role', 'destination'),
+                                (self.own, 'pose_mm_rad', [0., 500., 0.]),
+                                (self.own, 'pose_mm_rad', self.nav.waits['KG'][0]),
+                                (self.goal, 'area', 'other'), (self.route, 'level', 'EG')]:
+            with self.subTest(key=key, value=value):
+                original = obj[key]
+                obj[key] = value
+                self.assertIs(self.propose(), self.route['points_mm'])
+                obj[key] = original
+
+    def test_no_remaining_width_or_unmarked_controls_rejects_a_selected_route(self):
+        self.nav.mesh.bounds = lambda _: {'min': [250., -500.], 'max': [430., 1800.]}
+        with self.assertRaisesRegex(ValueError, 'No clear width'):
+            self.propose()
+        self.nav.mesh.bounds = lambda _: {'min': [3000., -500.], 'max': [3180., 1800.]}
+        self.route['zone_segments'] = [{'start_index': 2, 'end_index': 4}]
+        with self.assertRaisesRegex(ValueError, 'no movable public connection'):
+            self.propose()
+
+    def test_missing_wall_wrong_policy_and_obstructed_segments_rejected(self):
+        self.profile['patrol']['traffic_policy'] = 'reservation'
+        with self.assertRaises(ValueError):
+            bay_departure_lane(self.profile)
+        self.nav._straight_hits = lambda *_: ['actual obstruction']
+        with self.assertRaisesRegex(ValueError, 'straight clearance'):
+            self.propose()
+        self.nav.mesh.scene['groups'] = []
+        with self.assertRaisesRegex(ValueError, 'Missing source wall'):
+            self.propose()
 
 
 if __name__ == '__main__':

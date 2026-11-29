@@ -69,6 +69,7 @@ class ActiveFleetTests(unittest.TestCase):
     def untimed_profile(self):
         profile = copy.deepcopy(self.profile)
         profile.pop('timing')
+        profile.pop('bay_departure_lane', None)
         profile.pop('ground_room_circulation', None)
         profile.pop('ground_depot_passing_opening', None)
         profile.pop('booked_landing_observers', None)

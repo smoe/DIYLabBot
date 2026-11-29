@@ -36,6 +36,90 @@ def depot_passing_opening(profile):
     return opening
 
 
+def bay_departure_lane(profile):
+    """An optional map-bound departure from a single waiting bay."""
+    if 'bay_departure_lane' not in profile:
+        return None
+    lane = profile['bay_departure_lane']
+    if (profile['patrol'].get('traffic_policy') != 'local_sight' or not isinstance(lane, dict)
+            or set(lane) != {'level', 'waiting_slot', 'circulation_area', 'inspection_area', 'wall_body'}
+            or type(lane['waiting_slot']) is not int or lane['waiting_slot'] < 0
+            or any(type(lane[k]) is not str or not re.fullmatch(r'[A-Za-z0-9_]+', lane[k])
+                   for k in ('level', 'circulation_area', 'inspection_area', 'wall_body'))
+            or lane['circulation_area'] == lane['inspection_area']
+            or not lane['wall_body'].startswith(lane['level'] + '__Wall_')):
+        raise ValueError('Invalid source wall or inspection for sight-driving bay departure')
+    return lane
+
+
+def bay_departure_points(nav, route, lane, own, grants, goal):
+    """Keep the owned bay and hub, then use the clear side of the specified hall wall."""
+    points = route['points_mm']
+    level, slot = lane['level'], lane['waiting_slot']
+    grant = grants.get('waiting_place', {})
+    if (route['level'] != level or own['level'] != level or goal.get('level') != level
+            or goal.get('kind') != 'inspection_pass' or goal.get('area') != lane['inspection_area']
+            or any(grant.get(k) != v for k, v in (('status', 'granted'), ('role', 'start'),
+                                                  ('level', level), ('slot', slot)))):
+        return points
+    if slot >= len(nav.waits[level]):
+        raise ValueError('Selected waiting slot is missing from the source map')
+    wait = nav.waits[level][slot]
+    pose = own['pose_mm_rad']
+    if (math.dist(pose[:2], wait[:2]) > 1e-6 or abs(math.remainder(pose[2] - wait[2], math.tau)) > 1e-6
+            or math.dist(points[0], nav.road_hubs[level]) > 1e-6):
+        return points
+    wall = next((g for g in nav.mesh.scene['groups'] if g['id'] == lane['wall_body']
+                 and g['level_id'] == level and g['role'] == 'concept_storey_wall'), None)
+    if wall is None or lane['circulation_area'] not in nav.polygons[level]:
+        raise ValueError('Missing source wall or circulation area for the selected departure')
+    bounds = nav.mesh.bounds(wall)
+    # The modelled wall is an axis-aligned prism. Use its actual inside face,
+    # including wall thickness, rather than a room polygon's wall centreline.
+    low, high = bounds['min'], bounds['max']
+    normal = min((0, 1), key=lambda k: high[k] - low[k])
+    along = 1 - normal
+    hub = points[0]
+    if not low[along] < hub[along] < high[along] or low[normal] <= hub[normal] <= high[normal]:
+        raise ValueError('The source road hub is not beside the selected wall')
+    mesh = nav.mesh.scene
+    margin = (nav.radius + nav.reserve + nav.navigation_margin_mm + mesh['linear_tessellation_deflection_mm']
+              + math.sqrt(3) * mesh['maximum_float32_error_mm'])
+    side = 1 if hub[normal] < low[normal] else -1
+    face = low[normal] if side == 1 else high[normal]
+    lateral = face - side * margin
+    if (lateral - hub[normal]) * side <= 0:
+        raise ValueError('No clear width between the road hub and selected wall')
+    hall = nav.polygons[level][lane['circulation_area']]
+    fixed = {0, 1, len(points) - 1}
+    # Historical exclusive fallback spans cover the whole hall. Only the
+    # sight policy uses this proposal; physical portals and speed anchors stay fixed.
+    exclusive = route.get('bottleneck_spans', ())
+    spans = [r for r in route.get('resources', ()) if r not in exclusive or 'crossing_mm' in r]
+    for span in (*spans, *route.get('right_lane_segments', ()), *route.get('zone_segments', ())):
+        fixed.update(range(span['start_index'], span['end_index'] + 1))
+    changed = set()
+    proposed = list(points)
+    for i in range(2, len(points) - 1):
+        point = points[i]
+        if not low[along] < point[along] < high[along] or not point_in_polygon(point, hall):
+            break
+        if i in fixed:
+            break
+        candidate = list(point)
+        candidate[normal] = lateral
+        if not point_in_polygon(candidate, hall):
+            raise ValueError('Bay departure lane leaves the source circulation area')
+        if candidate != point:
+            proposed[i] = candidate
+            changed.update((i - 1, i))
+    if not changed:
+        raise ValueError('The selected departure has no movable public connection beside the wall')
+    if any(nav._straight_hits(level, proposed[i], proposed[i + 1]) for i in changed):
+        raise ValueError('Bay departure lane lacks native straight clearance')
+    return proposed
+
+
 def right_hand_road(navigation, route):
     """Choose the rightmost connected swept lane on the existing public route.
 

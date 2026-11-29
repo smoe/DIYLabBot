@@ -36,6 +36,7 @@ class PatrolServiceTests(unittest.TestCase):
         legacy = copy.deepcopy(value)
         del legacy['ground_depot_passing_opening']
         del legacy['booked_landing_observers']
+        del legacy['bay_departure_lane']
         del legacy['ground_room_circulation']
         del legacy['patrol']['traffic_policy']
         del legacy['patrol']['corner_timing']
