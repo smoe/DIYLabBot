@@ -85,6 +85,37 @@ Geschwindigkeit am Zielstützpunkt. Der Worker prüft die erzeugte Verbindung
 auf Bodenunterstützung und Hüllabstand und erhält die folgenden Stützpunkte
 der geprüften Sollbahn.
 
+Im Keller können die Rückfahrt zur Bucht 0 und die Fahrt von Bucht 1 nach
+`K0_012` im Flur `K0_019` aufeinandertreffen. Am ursprünglichen
+Anschluss blieben BF01 und BF02 bei mehr als 1,88 m Abstand stehen.
+Beide konnten aus ihren eigenen Scans den nächsten Fahrabschnitt samt
+anschließender Bremsung nicht bestätigen.
+
+Für die Abfahrt von der bestätigten Bucht 1 zu diesem Ziel wählt das
+Patrouillenprofil deshalb die Spur entlang der Ostwand `KG__Wall_KW072`.
+Ihre Lage ergibt sich aus der tatsächlichen inneren Wandfläche, der rotierenden
+Fahrzeughülle, der 85-mm-Reserve und den Modellfehlergrenzen. Sie beginnt
+hinter der unveränderten Buchtenabfahrt und dem gemeinsamen Flurknoten.
+Türdurchgänge, Geschwindigkeitszonen und der ursprüngliche Inspektionspunkt
+bleiben erhalten. Der Planer prüft die veränderten Geraden. Der reguläre
+Lauf prüft zusätzlich die ausgeführte Kurve, Bodenunterstützung und Abstände.
+
+Der örtliche Begegnungstest lässt die beiden ursprünglichen Fahrzeuge mit
+frischen anonymen Scans im 100-ms-Takt fahren. Die Kellerkabine steht dabei
+mit offenem Innenport. Nach 80,1 Modellsekunden hatten beide die Begegnung
+passiert. Bei 245,7 Modellsekunden bestätigte der Runner den bewegten
+Inspektionspunkt von BF02 in `K0_012`. Der zeitdurchgängige Fahrzeugabstand
+betrug mindestens 284,6 mm. Die vollständige Boden- und Hüllenprüfung der
+abgeleiteten BF02-Kurve umfasst 257 Intervalle. Der Vergleich am selben
+Start mit der ursprünglichen Strecke enthält einen
+beidseitigen Stillstand von mindestens 90 Modellsekunden. Der Test mit dem
+geprüften statischen Gebäudecache ist über
+`python3 tests/check_building_fleet_kg_passing.py --static-runtime-cache <cache-report.json>`
+wiederholbar, der Vergleich über dieselbe Zeile mit `--reference`.
+Die Prüfung gilt für diese synthetische Begegnung. Der vollständige
+Sechserrundgang, reale Sensoren und die Personensicherheit benötigen
+eigene Nachweise.
+
 Im EG führt der Durchgangsverkehr im Aufzugsvorraum `C0_016` auf zwei
 Richtungsstreifen an den reservierten Wartebuchten vorbei. Ihre Lage ergibt
 sich aus den beiden offenen Raumgrenzen, den Buchten und der Fahrzeughülle.
