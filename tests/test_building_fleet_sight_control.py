@@ -122,6 +122,78 @@ class SightControlTests(unittest.TestCase):
         for tick in range(174, 203):
             self.assertFalse(car._stationary_corner_returns(scan(tick/10), tick/10))
 
+    def test_stationary_left_corner_on_straight_approach_to_a_two_face_bypass(self):
+        from run_building_fleet_patrol import load_profile
+        observer = self.stationary_observer()
+        observer.source = model.patrol_source(self.source, load_profile())
+        observer.settings = model.resolved_sensor(observer.source)
+        world = sim.SensorWorld(observer.settings, {'EG': []})
+        body = {'level': 'EG', 'z_mm': 0., 'floor_z_mm': 0., 'aboard': False,
+                'footprint_mm': [2*observer.half_length, 2*observer.half_width]}
+        route = [[0., 0.], [0., -1800.], [2800., -2900.], [5600., -4100.]]
+        mirror = False
+
+        def capture(at, *, dx=0., rotation=0., spare=False, block=False):
+            observer.y = at * .01  # Resample the resting body's two finite faces from a moving eye.
+            own = observer.pose()
+            peer = [1715.+dx, -287., 2.743+rotation]
+            if mirror:
+                peer = [-peer[0], peer[1], math.pi-peer[2]]
+            scene = {'ego': {**body, 'pose_mm': own}, 'peer': {**body, 'pose_mm': peer}}
+            if block:
+                scene['near'] = {**body, 'pose_mm': [own[0], own[1]-630., own[2]]}
+            raw = world.scan('ego', scene, at, {'level': 'EG', 'z_mm': 0., 'doors_open': False})
+            observer.own_pose_at = lambda _: own
+            c, s = math.cos(own[2]), math.sin(own[2])
+            beams = sorted((math.atan2(side, forward), math.hypot(side, forward),
+                            (own[0]+c*forward-s*side, own[1]+s*forward+c*side))
+                           for side, forward in raw['returns_local_mm'])
+            if spare:
+                angle, distance, _ = beams[0]
+                angle -= 2 * math.radians(observer.settings['angular_step_deg'])
+                beams.insert(0, (angle, distance, (own[0]+distance*math.cos(own[2]+angle),
+                                                   own[1]+distance*math.sin(own[2]+angle))))
+            return raw, beams
+
+        def learn(start):
+            for tick in range(start, start+30):
+                at = tick/10
+                _, beams = capture(at)
+                matched = observer._stationary_corner_returns(beams, at)
+            return matched
+
+        observer.path = motion.Path(route)
+        self.assertTrue(learn(0))
+        _, shifted = capture(3., dx=.001)
+        self.assertFalse(observer._stationary_corner_returns(shifted, 3.))
+        self.assertTrue(learn(31))
+        _, turned = capture(6.1, rotation=.0001)
+        self.assertFalse(observer._stationary_corner_returns(turned, 6.1))
+        self.assertTrue(learn(62))
+        _, ambiguous = capture(9.2, spare=True)
+        self.assertFalse(observer._stationary_corner_returns(ambiguous, 9.2))
+        _, clear = capture(9.3)
+        self.assertFalse(observer._stationary_corner_returns(clear, 9.3))
+        self.assertTrue(learn(94))
+        raw, _ = capture(12.4, block=True)
+        gap, why = observer._observed_gap(raw, 12.45)
+        self.assertEqual(why, 'local_obstacle')
+        self.assertLess(gap, 150.)
+        self.assertEqual(observer._observed_gap(None, 12.45), (0., 'scan_missing_or_stale'))
+        self.assertEqual(observer._observed_gap(raw, 13.), (0., 'scan_missing_or_stale'))
+        _, after_outage = capture(13.1)
+        self.assertFalse(observer._stationary_corner_returns(after_outage, 13.1))
+        self.assertFalse(observer._stationary_corner_returns(after_outage[:2], 13.2))
+        # A pure straight, or a route which actually intersects the measured body,
+        # must retain its original crossing behaviour even with complete history.
+        for index, points in enumerate(([[0., 0.], [0., -6000.]], [[0., 0.], [0., -100.], [1715., -287.]])):
+            observer.path = motion.Path(points)
+            self.assertFalse(learn(140+index*30))
+        # Right-hand traffic keeps its priority even on the same two-face bypass.
+        mirror = True
+        observer.path = motion.Path([[-x, y] for x, y in route])
+        self.assertFalse(learn(200))
+
     def test_sight_restart_before_a_bend_joins_a_nonzero_acceleration_knot(self):
         path = motion.Path([[0, 0], [1070, 0], [325, 725], [160, 2000]], 250)
         zones = [(0, 300), (1700, 1100)]

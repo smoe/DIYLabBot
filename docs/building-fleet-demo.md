@@ -247,6 +247,34 @@ einem separaten Versuch auf zwei gebogenen, sich kreuzenden Wegen standen die
 Fahrzeuge mit beiden Reglerfassungen nach 170 s an denselben Positionen vor
 ihren Zielen. Reale Sensorik bleibt ungeprüft.
 
+Auf der geraden Zufahrt kann eine ruhende Ecke links vollständig im Sichtfeld
+liegen, während der eigene Weg an ihren beiden Flächen vorbeiführt. Auch hier
+müssen Eckpunkt und Ausrichtung über das gesamte Beobachtungsfenster eindeutig
+wiederkehren. Für jedes vollständige Bézierstück im Sichthorizont prüft der
+Regler die vollständige Kontrollhülle einschließlich Fahrzeugradius und
+bestehender Abstands- und Messreserve gegen eine der beiden Flächen. Die Ergänzung greift nur, wenn
+der Weg dafür beide Flächen braucht und sämtliche Treffer der Ecke sicher
+links liegen. Drift, Drehung, eine mehrdeutige Zuordnung oder eine Lücke im
+Beobachtungsfenster heben den Nachweis auf. Jeder Rohpunkt bleibt für die
+vorausliegende Fahrkurve und den unmittelbaren Hüllabstand wirksam.
+
+Im EG-Ausschnitt bei Modellsekunde 537,2 von `cb049a345dc3` erfasste BF02
+48 Strahlen des stehenden BF05. Kleine Eigenbewegungen verschoben die
+Treffer auf dessen zwei Flächen. In 32 s kam BF02 mit der vorherigen
+Reglerfassung 0,24 mm voran, mit der ergänzten Beobachtung 3,36 m.
+Die Hülle hatte die Tür `D0_013` einschließlich der 85-mm-Reserve vollständig
+passiert. Über 320 aufeinanderfolgende Fahrintervalle blieben mindestens
+105,96 mm zwischen den Fahrzeugen. Die vollständige native BF02-Route
+erfüllte die Bodenprüfung über 341 Intervalle bei mindestens 86,39 mm
+Abstand zum Gebäude.
+Der Prüfer rekonstruiert die originalen Fahrzeuglagen aus den
+Missionskurven und hält die vier anderen EG-Fahrzeuge für den Vergleich
+an ihren beobachteten Positionen. Drei Sekunden interpolierte
+BF02-Wegmessungen liefern die Beobachtungsvorgeschichte.
+`python3 tests/check_building_fleet_left_corner.py --static-runtime-cache <cache-report.json>`
+wiederholt den lokalen Versuch. Die reale Wahrnehmung und der vollständige
+Sechserrundgang benötigen eigene Nachweise.
+
 Nach einem bestätigten Stillstand suchen Fahrzeugregler und Hintergrundworker
 einen Anschluss an die eigene Nominalbahn. Bei Geschwindigkeit und Beschleunigung
 null kann die Ruckgrenze `J` nach der Zeit `t` höchstens die Geschwindigkeit

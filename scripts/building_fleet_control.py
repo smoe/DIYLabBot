@@ -1075,7 +1075,9 @@ class Controller(local.LocalController):
         # front already covers the turn entrance before the centre gets there.
         front_at_turn = (piece+1 < len(self.path.pieces) and len(self.path.pieces[piece+1]['controls']) > 2
                          and self.path.ends[piece]-self.y <= self.half_length)
-        if len(self.path.pieces[piece]['controls']) <= 2 and not front_at_turn:
+        at_turn = front_at_turn or len(self.path.pieces[piece]['controls']) > 2
+        horizon = self.y + self.settings['range_mm'] + self.radius
+        if not at_turn and (piece == len(self.path.pieces)-1 or self.path.ends[piece] > horizon):
             self._corner_scans = []
             return set()
         tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
@@ -1104,7 +1106,7 @@ class Controller(local.LocalController):
         if not history or captured > history[-1][0]:
             if history and captured - history[-1][0] > self.settings['stale_after_s']:
                 history.clear()
-            history.append((captured, observations))
+            history.append((captured, observations, at_turn))
             self._corner_scans = history
         # Require the full observation and restart window of right-hand traffic.
         window = (2*self.settings['clear_observation_s'] + 2*control_step_s(self.source) +
@@ -1119,7 +1121,7 @@ class Controller(local.LocalController):
                 continue
             corner, u, v, epsilon = witness
             previous_box, previous_time, newer = box, captured, observations
-            for at, older in reversed(history[:-1]):
+            for at, older, _ in reversed(history[:-1]):
                 reach = self.settings['maximum_obstacle_closing_speed_mm_s']*(previous_time-at) + 2*tolerance
                 matches = [row for row in older if _box_distance(row[0], previous_box) <= reach]
                 if (len(matches) != 1 or matches[0][1] is None or
@@ -1132,18 +1134,31 @@ class Controller(local.LocalController):
                     break
                 previous_box, previous_time, newer = matches[0][0], at, older
             else:
-                # The entire observed material lies behind both supporting
-                # planes. Keep our circumscribed body and scan error outside
-                # at least one plane over every upcoming Bezier piece in view.
                 reserve = (self.radius + self.settings['clearance_mm'] + epsilon +
                            max(self._hit_uncertainty(ray[1]) for ray in beams))
-                horizon = self.y + self.settings['range_mm'] + self.radius
-                controls = [p for j, piece in enumerate(self.path.pieces)
-                            if self.path.ends[j] >= self.y and (not j or self.path.ends[j-1] <= horizon)
-                            for p in piece['controls']]
-                if controls and any(all((p[0]-corner[0])*normal[0] + (p[1]-corner[1])*normal[1] > reserve
-                                        for p in controls) for normal in (u, v)):
-                    stationary.update(points)
+                # Each Bezier lies in its complete control hull. A separating
+                # face must cover every control point of the particular piece.
+                sides = [tuple(all((p[0]-corner[0])*normal[0] + (p[1]-corner[1])*normal[1] > reserve
+                                   for p in segment['controls']) for normal in (u, v))
+                         for j, segment in enumerate(self.path.pieces)
+                         if self.path.ends[j] >= self.y and (not j or self.path.ends[j-1] <= horizon)]
+                if not sides or not all(first or second for first, second in sides):
+                    continue
+                if any(all(face) for face in zip(*sides)):
+                    # Preserve the established single-face rule and its full
+                    # observation window at the turn, including right-hand traffic.
+                    if at_turn and all(sample[2] for sample in history):
+                        stationary.update(points)
+                else:
+                    # The route turns past both faces. Extend recognition to the
+                    # straight approach only when every return is on our left.
+                    own = self.pose()
+                    travel = self.path.evaluate(self.y)[0][2]
+                    c, s = math.cos(travel), math.sin(travel)
+                    left_margin = self.half_width + self.settings['clearance_mm'] + max(
+                        self._hit_uncertainty(math.dist(p, own[:2])) for p in points)
+                    if all(-(x-own[0])*s + (y-own[1])*c > left_margin for x, y in points):
+                        stationary.update(points)
         return stationary
 
     def _crossing_gap(self, points, captured, own, travel):

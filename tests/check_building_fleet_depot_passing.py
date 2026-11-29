@@ -37,6 +37,15 @@ OUTER_START = {
 }
 
 
+def assigned_floor_leg(engine, who, mission, level, area, booking_id=None):
+    goal = next(g for g in engine.source['missions']['targets'] if (g['level'], g['area']) == (level, area))
+    engine.planner.receive_assignment(who, {'vehicle_id': who, 'mission_id': mission,
+        'source_level': 'EG', 'goal': goal, 'assigned_s': 0., 'booking_id': booking_id})
+    engine.planner.states[who]['admission_deferred'] = True
+    grants = engine.own_grants(who)
+    return engine.planner._floor_leg(engine.own(who), grants), grants
+
+
 def prepare_drives(engine, starts, returning):
     # Preserve the original slot allocation: BF01 held the earlier reservation
     # for its own KG mission. It is on a different floor in the source snapshot.
@@ -46,13 +55,8 @@ def prepare_drives(engine, starts, returning):
     checked = {}
     drivers = {}
     for who, (mission, level, area, distance, xy) in starts.items():
-        goal = next(g for g in engine.source['missions']['targets'] if (g['level'], g['area']) == (level, area))
-        engine.planner.receive_assignment(who, {'vehicle_id': who, 'mission_id': mission,
-            'source_level': 'EG', 'goal': goal, 'assigned_s': 0.,
-            'booking_id': booking['booking_id'] if who == 'BF02' else None})
-        engine.planner.states[who]['admission_deferred'] = True
-        grants = engine.own_grants(who)
-        action = engine.planner._floor_leg(engine.own(who), grants)
+        action, grants = assigned_floor_leg(engine, who, mission, level, area,
+                                            booking['booking_id'] if who == 'BF02' else None)
         path = action_path(action)
         progress = path.length - distance if who == returning else distance
         terminal = action['terminal']
