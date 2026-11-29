@@ -24,7 +24,7 @@
       ],
       "interaction": {
         "distance_mm": 2363.053685282767,
-        "frame": 7,
+        "frame": 8,
         "id": "Kitchen1008.Fridge.Door",
         "input": "click",
         "state": "open",
@@ -45,8 +45,8 @@
     "passed": true,
     "report": {
       "bytes": 21689,
-      "path": "exports/furnishings-gallery-visitor-lift-capture/browser-gallery-report.json",
-      "sha256": "459f08c85fceb13ab1d261a0f893a0552043026b38050086a8e8685f7738bb91"
+      "path": "exports/door-release-gallery/captures/browser-gallery-report.json",
+      "sha256": "c7c30a8512d679e4d7d55d2acaf8f3f664a4e9567e6cad0b4b517200c3a25f41"
     }
   },
   "cross_cad_checked": false,
@@ -832,7 +832,7 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "95a9fb51f335097d902225fe561902eba709bd84b8c68aaff2e15aed1e0aacb6",
     "scripts/building_walkthrough.py": "db4649dc36f937723042f7661ca75432acb4141dcf9cbf375f879e83fee9cf04",
-    "scripts/building_walkthrough_viewer.html": "2f0ff172066ccea4a09a88998b4c3b08f2f22d578993278d4492f9f57cc6d9dc",
+    "scripts/building_walkthrough_viewer.html": "080cb0c2f2ab5e4c0d01ce288f22cbd6f569ba4160a5a1d140cc9033474d20f2",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/capture_building_furnishings_gallery.cjs": "fca0908b9e979a76f744e396f4c729e060935313d36f96f948cf17d57605f8de",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
@@ -888,23 +888,23 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25559,
-      "path": "exports/furnishings-walkthrough/build-report.json",
-      "sha256": "6f9d2e7aa5515dca8d03da6418c51071fb159f7550b63b609f4523321ddb3c7c"
+      "bytes": 25592,
+      "path": "exports/door-release-gallery/walkthrough/build-report.json",
+      "sha256": "4c099c2d47491e241ef72e50407f01857d42f82e062e05ed236b304558cb028a"
     },
     "html": {
-      "bytes": 53708269,
-      "path": "exports/furnishings-walkthrough/index.html",
-      "sha256": "e96f306fc0011160067864d81f9d0f9bfb21ee5e89302a0cf1f3f9246f1cbf60"
+      "bytes": 53708567,
+      "path": "exports/door-release-gallery/walkthrough/index.html",
+      "sha256": "4814085ac4ea3f37298af7d11e686584b6ccf1d30bc2c35f098dc92f77c1fac5"
     },
     "manifest": {
       "bytes": 2981385,
-      "path": "exports/furnishings-walkthrough/manifest.json",
-      "sha256": "68096a6532934b50ef3f9fcc2a352cba18a7a46fb51370b56c43f904195bf251"
+      "path": "exports/door-release-gallery/walkthrough/manifest.json",
+      "sha256": "6a9d2d6836d1f4002c8359290547e72a2fd59cbc07a94604ebf2e26e0f5b7d41"
     },
     "native_mesh": {
       "bytes": 51840747,
-      "path": "exports/furnishings-walkthrough/native-mesh.json",
+      "path": "exports/door-release-gallery/walkthrough/native-mesh.json",
       "sha256": "b63316efe60d18ec1fd77a1fe16b142c48721724fc695981c4301ab2c873eadd"
     }
   }
