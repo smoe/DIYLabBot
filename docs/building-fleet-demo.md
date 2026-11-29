@@ -27,17 +27,71 @@ Scans, Bremsnachweise, Rekrutierung, Buchten-, Aufzug- und Bench-Regeln
 kommen aus denselben Python-Modulen wie beim lokalen Dienst. BF01–BF06
 verwenden im Browser 400-ms-Reglerschritte, solange alle Fahrzeuge im
 Erdgeschoss fahren oder warten und der Aufzug weder belegt noch angefordert
-ist. Andernfalls prüft der Regler im bisherigen 50-ms-Raster. Der archivierte
-Rohvertrag `/2` verwendet weiterhin 50 ms.
+ist. Andernfalls verwendet das aktuelle Sechserprofil 100-ms-Reglerschritte.
+Der archivierte Rohvertrag `/2` verwendet weiterhin 50 ms.
 
 Der synthetische Lidar-Abstand zwischen zwei Aufnahmen bleibt 100 ms.
 Die Zustellung erfolgt nach 50 ms. Ein neuer Fahrtbeleg prüft den vollständigen
 Schritt samt Bremskurve gegen genau den Scan, der am geprüften Schrittende
-höchstens 450 ms alt ist. Innerhalb langer Schritte entstehen Scans aus den
-tatsächlich ausgeführten simultanen PVA-Kurven. Der Browser gleicht kurze
+höchstens 450 ms alt ist. Innerhalb längerer Schritte entstehen Scans aus den
+tatsächlich ausgeführten simultanen PVA-Kurven und der Aufzugstellung zum
+Erfassungszeitpunkt. Der Browser gleicht kurze
 Rechenverzögerungen nur mit weiteren vollständig geprüften Schritten aus.
 Die Anzeige puffert bereits ausgeführte Kurven und vermeidet eine
 Fortschreibung über das letzte ausgeführte Intervall hinaus.
+
+Für reguläre Patrouillen auf einem Geschoss vergleicht der Planer die
+vorhandenen Varianten für Rundenausrichtung und Anfahrt zur eigenen Bucht.
+Die Schätzung addiert Fahrzeiten aus Weg und Zonengeschwindigkeit sowie
+Zeit für jeden Richtungswechsel. Fast vollständige Kehrtwenden erhalten
+einen höheren Zeitaufschlag, weil die enge Verrundung langsamer gefahren
+werden muss. Die ausgewählte Variante
+durchläuft die regulären Kurven-, Geometrie-, Ressourcen- und Bremsprüfungen.
+
+Bei der Einfahrt aus EG-Wartebucht 0 in Kabinenplatz 0 verlagert eine
+durchgehende S-Kurve die Fahrspur vor der Schwelle. Die Mittellinie setzt
+mit derselben Richtung wie die Warteposition an und läuft achsparallel
+durch die Tür bis zum unveränderten Kabinenplatz. Die bisherige
+3-mm-Gerade mit unmittelbar anschließender enger Verrundung entfällt.
+Diese Einfahrt behält die gebuchte Bucht und den freigegebenen Port.
+
+Der unmittelbare Vergleich der Einfahrt ergibt nominal 25,314 s für die
+frühere Diagonale und 23,120 s für den Bogen. Im Browser erreichte BF01 mit
+dem neuen Bogen die erste Richtungsänderung von mindestens 50° nach 5,2 s
+Modellzeit und 16,1 s Wandzeit ab der ersten Bewegung. Im archivierten
+Lauf mit dem bisherigen veröffentlichten Paket waren es 7,2 s und 56,8 s.
+In diesem Abschnitt bewegte sich das Fahrzeug im neuen Lauf rund 172 mm
+statt rund 3 mm. Alle 36 im neuen Lauf beobachteten Fahrfreigaben an der
+Einfahrt enthalten den vollständigen 100-ms-Schritt mit Anschlussbremsung.
+Das Scan-Alter am Schrittende lag bei höchstens 150 ms.
+
+Beide Browserpakete luden jeweils sechs Fahrzeuge. Im neuen Lauf blieb die
+Geometrieprüfung vor Einfahrt mit 208 s Wandzeit der längste Anteil der
+Vorbereitung. Der erneute Referenzlauf wartete rund 81 s auf die
+Einfahrfreigabe. Die unterschiedlichen Ausführungsbedingungen erlauben
+keinen belastbaren Gesamtzeitgewinn. Der neue Browserlauf erfasste die
+Lenkbewegung über 0,8 m Fahrt. Die Beobachtung endete vor dem Kabinenparkplatz.
+Die lokalen Berichte liegen unter `exports/qa/bf01-boarding-cadence/`
+als `combined-live-r2.json` und `paired-browser-segments.json`.
+
+Bei der Aufzugprüfung werden für vorläufig abgelehnte Teilintervalle
+die exakte Flächenprüfung und die zulässige Spaltschließung ausgewertet.
+Die ausführliche Spaltmessung folgt bei einem endgültigen Fehler.
+Erfolgreiche Prüfungen erfassen weiterhin ihre vollständigen Belege
+einschließlich der angewandten Spaltregel und der Tür- und Kabinenstellungen.
+
+Zwei aufeinanderfolgende Chromium-Läufe mit sechs Live-Fahrzeugen
+bestätigten BF01 am selben Kabinenplatz. Vom Laden der Seite bis zum
+beobachteten Parken vergingen 615,54 s vor und 557,86 s nach der Optimierung.
+Die Geometrieprüfung im Planer sank von 245,05 auf 168,92 s Wandzeit. Der
+abschließende Reglertakt mit der Prüfung der gefahrenen Kurve sank von
+181,35 auf 127,91 s. Beide Fahrten enthalten je 58 beobachtete
+100-ms-Fahrfreigaben an der Einfahrt, jeweils samt Anschlussbremsung und
+mit höchstens 150 ms Scan-Alter am Schrittende. Beide Läufe verwendeten
+dieselbe physische Geometrie und denselben Kabinenplatz. Die Anfahrt bis
+zur Wartebucht war im zweiten Lauf langsamer.
+Der lokale Vergleich steht in
+`exports/qa/bf01-geometry-speed/full-parking-comparison.json`.
 
 Auf ausreichend langen, freien Geraden ist die leere Flotte auf Schritttempo
 ausgelegt. Das BF01-Profil begrenzt die Geschwindigkeit dort auf 1,45 m/s und
@@ -319,7 +373,8 @@ der bereits eigenen Ressource beginnen und benötigt ihre eigenen Grenz-,
 Boden- und nativen Abstandsprüfungen. Sie behält die vollständige ursprüngliche
 Fahrt und deren Ziel; ihr Planungshorizont ist kein Missionsabschluss.
 Alle ausgeführten Schritte benötigen weiterhin den vollständigen nächsten
-höchstens 50-ms-Abschnitt samt anschließender Bremskurve gegen denselben Scan.
+Fahrabschnitt des aktiven Reglertakts samt anschließender Bremskurve gegen
+denselben Scan.
 Auch die gesamte Rückfallbremsung muss innerhalb des geprüften Horizonts liegen.
 
 Eine Fortsetzung während der Fahrt benötigt einen geprüften C2-Anschluss am
@@ -363,7 +418,7 @@ frischen freien Scan. Aufzugaktionen benötigen vor Fahrtbeginn den bisherigen
 vollständigen Einzelnachweis.
 
 Die Darstellungsnachrichten folgen der gewählten Bildrate; die internen
-50-ms-Schritte laufen auch ohne neue vollständige Darstellungsnachricht.
+Reglerschritte laufen auch ohne neue vollständige Darstellungsnachricht.
 Die Anzeige schätzt aus neu eingetroffenen Modellzeiten und ihrer tatsächlichen
 Ankunftszeit, wie schnell sie die ausgeführte Bewegung abspielen kann.
 Der Regler der Anzeige strebt 0,3 Modellsekunden Puffer an. Er spielt mit

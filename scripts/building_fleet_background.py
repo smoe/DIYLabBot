@@ -11,7 +11,7 @@ from time import perf_counter
 from types import SimpleNamespace
 from building_fleet_control import Controller,PreparedNominal,preparation_digest,source_perception_limit,F
 from building_fleet_model import control_step_s
-from building_fleet_motion import Path,compile_motion
+from building_fleet_motion import Path,action_path,compile_motion
 from building_fleet_depot import fixed_home_curve_proof
 from building_fleet_zones import progress_windows
 from building_fleet_starter import RollingController
@@ -248,7 +248,7 @@ def prepare_route(request,context,*,phase_complete=None):
     if request['fence']['action_sha256']!=preparation_digest(request['action']):raise ValueError('Immutable own action differs from its request fence')
     source,nav=context['source'],context['nav'];action=request['action']
     if request['kind']=='route_interval':return _next_interval(request,context,mark)
-    path=Path(action['points_mm'],action['corner_trim_mm'],corner_trim_caps=action.get('corner_trim_caps'))
+    path=action_path(action)
     caps=copy.deepcopy(request['zone_caps'])
     mark('path_setup')
     if request['kind']=='full_route':
@@ -420,7 +420,7 @@ class BackgroundPreparation:
     def start_drive(self,identity,action):
         e=self.engine;row=e.vehicles[identity]
         if action['level']!=row['level']or row['driver']is not None:raise RuntimeError('Own drive must begin at its observed same-floor rest')
-        path=Path(action['points_mm'],action['corner_trim_mm'],corner_trim_caps=action.get('corner_trim_caps'))
+        path=action_path(action)
         if math.dist(path.evaluate(0)[0][:2],row['pose_mm_rad'][:2])>1e-6:raise RuntimeError('Own route does not begin at observed localization')
         caps=_caps(e.source,e.nav,path,action,e.zone_regions)
         row['preparation_generation']=row.get('preparation_generation',0)+1
@@ -640,7 +640,7 @@ class BackgroundPreparation:
             self.full[identity]=(request,copy.deepcopy(result));self.statistics['accepted']+=1
             if row['driver']is None:
                 if row['pose_mm_rad']!=request['own_pose_mm_rad']:return {'accepted':False,'status':'stale_localization','request_id':request['request_id']}
-                path=Path(request['action']['points_mm'],request['action']['corner_trim_mm'],corner_trim_caps=request['action'].get('corner_trim_caps'))
+                path=action_path(request['action'])
                 token=PreparedNominal(self.engine.source,path,request['zone_caps'],result['program'],result['nominal_proof'],path.length)
                 driver=Controller(path,self.engine.source,request['zone_caps'],own_start_s=self.engine.now,radius_mm=self.engine.nav.radius,
                     static_return=self.engine.static_return(row['level'],request['action'].get('lift_phase'),identity),

@@ -277,10 +277,10 @@ class Controller(local.LocalController):
         if abs(self.nominal_clock.points[-1][F[0]][0]-endpoint)>1e-5:raise ValueError('Own compiled clock must cover its certified horizon exactly')
         self.certified_horizon_mm=endpoint
         self._brake_cache=None;self.profile_checks=[];self._geometry_cache={}
-        self.perception_audit={'checks':0,'minimum_range_margin_mm':None,'maximum_required_gap_mm':0.,'scope':'actual checked stop at each own decision state; discrete 0.05 s synthetic controller clock'}
+        self.perception_audit={'checks':0,'minimum_range_margin_mm':None,'maximum_required_gap_mm':0.,'scope':'actual checked stop at each own decision state; discrete synthetic controller clock'}
         # Nominal geometry/ramp events already provide a fully bounded fit.
         # Protective stops and recovery retain their existing periodic nodes;
-        # actual decision/advance prefixes remain independently capped at 50 ms.
+        # Each actual decision/advance checks its own complete interval.
         if prepared_proof is None:self.nominal_clock,self.nominal_clock_proof=self._bounded_start_clock(self.nominal_clock,0.,periodic_fit=False)
         else:self.nominal_clock_proof=prepared_proof
         self.profile_checks.append({'kind':'nominal_clock','proof':self.nominal_clock_proof})

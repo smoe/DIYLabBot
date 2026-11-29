@@ -101,13 +101,17 @@ class PortSupportContext:
         key = (tuple(centre), yaw, half_length, half_width,
                tuple(tuple(tuple(v) for v in tri) for tri in ordinary_triangles),
                tuple(ordinary_body_ids), tuple(bodies))
-        if key not in self._proof_cache:
+        proof = self._proof_cache.get(key)
+        if proof is None:
             proof = support_covers([*ordinary_triangles, *raised], centre, yaw,
                 half_length, half_width, gap, body_ids=[*ordinary_body_ids, *bodies],
                 curve_ref=curve_ref)
-            if len(self._proof_cache) >= 512: self._proof_cache.clear()
-            self._proof_cache[key] = copy.deepcopy(proof)
-        result = copy.deepcopy(self._proof_cache[key])
+            # A provisional failure can omit the measured unsupported regions.
+            # Do not let it serve a later request for a full rejection report.
+            if proof['passed'] or 'unsupported_regions' in proof:
+                if len(self._proof_cache) >= 512: self._proof_cache.clear()
+                self._proof_cache[key] = copy.deepcopy(proof)
+        result = copy.deepcopy(proof)
         for application in result.get('applications', []):
             application['curve_refs'] = [] if curve_ref is None else [copy.deepcopy(curve_ref)]
             self.applications.append(copy.deepcopy(application))

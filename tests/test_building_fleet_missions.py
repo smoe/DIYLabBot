@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import building_fleet_model as model
-from building_fleet_missions import MissionPlanner, inspection_variants, waypoint_progress, _path
+from building_fleet_missions import MissionPlanner, estimate_route_time, inspection_variants, waypoint_progress, _path
 
 
 class Grid:
@@ -111,6 +111,41 @@ class MissionTests(unittest.TestCase):
         self.assertTrue(all(row[0] == row[-1] for row in variants))
         fixed = {'points_mm': [[0, 0], [0, 10], [10, 10], [10, 20]], 'connector_source': 'source.json'}
         self.assertEqual(inspection_variants(fixed), [fixed['points_mm']])
+
+    def test_route_estimate_penalizes_turns_that_cancel_in_the_net_heading(self):
+        limits = {'velocity_mm_s': 1450, 'acceleration_mm_s2': 500, 'jerk_mm_s3': 1000}
+        dogleg = [[0, 0], [1000, 0], [1000, 500], [2000, 500]]
+        straight = [[0, 0], [2600, 0]]
+        self.assertLess(estimate_route_time(straight, limits, .35),
+                        estimate_route_time(dogleg, limits, .35))
+
+    def test_route_estimate_avoids_near_reversal_despite_smaller_total_turn(self):
+        limits = {'velocity_mm_s': 1450, 'acceleration_mm_s2': 500, 'jerk_mm_s3': 1000}
+        nearly_reversed = [[0, 0], [1000, 0], [0, 1], [0, 1000]]
+        around = [[0, 0], [2000, 0], [2000, -1000], [-1000, -1000], [-1000, 1000], [0, 1000]]
+        self.assertLess(estimate_route_time(around, limits, .35),
+                        estimate_route_time(nearly_reversed, limits, .35))
+
+    def test_live_floor_ranking_chooses_fastest_continuous_approach_to_same_owned_bay(self):
+        ordinary = [[1000, 0], [2000, 0], [2000, 1200], [3400, 1200], [3400, 1500]]
+        smoother = [[1400, 0], [3400, 1200], [3400, 1500]]
+        wrong_heading = [[3000, 1000], [3400, 1200], [3400, 1500]]
+        for enabled, approach in ((False, ordinary), (True, smoother)):
+            with self.subTest(live_ranking=enabled):
+                planner, nav, _ = fixture()
+                planner.source = model.load()
+                planner.rank_floor_routes = enabled
+                planner.wait_approaches['EG', 0] = [ordinary, smoother, wrong_heading]
+                nav.waits['EG'][0] = [3400, 1500, math.pi/2]
+                assignment = {**mission('m1', 'OG3', 'lab'), 'source_level': 'EG', 'booking_id': 'booking-1'}
+                planner.receive_assignment('BF01', assignment)
+                grants = {'waiting_place': {'status': 'granted', 'level': 'EG', 'slot': 0,
+                                           'pose_mm': nav.waits['EG'][0]}}
+                action = planner.next_action(own(nav, pose_mm_rad=[0, 0, 0], home=False), 0., grants)
+                self.assertEqual(action['points_mm'], [[0, 0], *approach])
+                self.assertEqual(action['terminal'], {'kind': 'lift_wait', 'level': 'EG', 'slot': 0,
+                                                       'to_level': 'OG3', 'mission_id': 'm1', 'booking_id': 'booking-1'})
+                self.assertEqual(planner.states['BF01']['active'], action)
 
     def test_repeated_xy_completion_has_later_monotone_actual_progress(self):
         points = [[0, -1000], [0, 0], [1000, 0], [1000, 1000], [0, 1000], [0, 0], [0, -2000]]

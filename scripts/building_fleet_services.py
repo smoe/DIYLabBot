@@ -13,6 +13,10 @@ def finite(value, minimum=0):
     return value
 
 
+def lift_ease(value):
+    return 10*value**3-15*value**4+6*value**5
+
+
 class ResourceServices:
     """FIFO resource tokens; at most one narrow resource held per vehicle."""
     KINDS = frozenset({'passage', 'room', 'depot'})
@@ -579,7 +583,7 @@ class LiftService:
                 self._start_travel(target, purpose)
         elif self.phase == 'travelling':
             t = self.transition; u = min(1, (now-t['start_s'])/(t['end_s']-t['start_s']))
-            self.z = t['from_z_mm']+(t['to_z_mm']-t['from_z_mm'])*(10*u**3-15*u**4+6*u**5)
+            self.z = t['from_z_mm']+(t['to_z_mm']-t['from_z_mm'])*lift_ease(u)
             if u >= 1:
                 self.level = t['to_level']; self.z = t['to_z_mm']; self._phase('opening_pickup' if t['purpose'] == 'pickup' else 'opening_exit')
         elif self.phase.startswith('opening') and now-self.phase_started >= self.door_duration-1e-9:
@@ -635,14 +639,21 @@ class LiftService:
         result = copy.deepcopy(self.lanes[r['slot']]['pose_mm']); result[2] += self.z-self.reference_z
         return result
 
-    def snapshot(self):
+    def snapshot(self, at=None):
+        """Sample the current phase without advancing service observations."""
         # Service status goes to the event stream/control room, not controllers.
+        now = self.now if at is None else at
+        z = self.z
+        if at is not None and self.phase == 'travelling':
+            t = self.transition
+            u = min(1, max(0, (now-t['start_s'])/(t['end_s']-t['start_s'])))
+            z = t['from_z_mm']+(t['to_z_mm']-t['from_z_mm'])*lift_ease(u)
         fraction = 1.0 if self.doors_open else 0.0
         if self.phase.startswith(('opening', 'closing')):
-            u = min(1, max(0, (self.now-self.phase_started)/self.door_duration))
-            fraction = 10*u**3-15*u**4+6*u**5
+            u = min(1, max(0, (now-self.phase_started)/self.door_duration))
+            fraction = lift_ease(u)
             if self.phase.startswith('closing'): fraction = 1-fraction
-        return {'time_s':self.now, 'phase':self.phase, 'level':self.level, 'z_mm':self.z,
+        return {'time_s':now, 'phase':self.phase, 'level':self.level, 'z_mm':z,
                 'doors_open':self.doors_open and self.phase not in ('closing_pickup','closing_passengers'),
                 'door_open_fraction':fraction,
                 'active_ports':[p['id'] for p in self.ports.values() if p['level_id'] == self.level] if fraction > 0 else []}

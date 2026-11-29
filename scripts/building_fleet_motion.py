@@ -212,6 +212,48 @@ class Path:
 
 
 
+class LaneShiftPath(Path):
+    """A C3 lateral shift between parallel axial leads with fixed tangents."""
+
+    def __init__(self, points_xy_mm):
+        if (len(points_xy_mm) != 4 or any(len(point) != 2 or
+                any(type(value) not in (int, float) or not math.isfinite(value) for value in point)
+                for point in points_xy_mm)):
+            raise ValueError('A lane shift requires four finite XY points')
+        start, entry, exit, finish = ([*point, 0.] for point in points_xy_mm)
+        distance = exit[0] - entry[0]
+        if (start[1] != entry[1] or exit[1] != finish[1] or entry[1] == exit[1]
+                or (entry[0] - start[0]) * distance <= 0 or (finish[0] - exit[0]) * distance <= 0):
+            raise ValueError('Lane shift needs nonzero lateral travel between parallel axial leads')
+        self.pieces = []
+        self.ends = []
+        self.length = 0.
+        self.corner_trim_caps = []
+        self._line(start, entry)
+        # Four repetitions at each lateral endpoint annihilate the first three
+        # transverse derivatives, matching both straight segments' spatial jets.
+        controls = [[entry[0] + distance * i / 7, entry[1] if i < 4 else exit[1], 0.]
+                    for i in range(8)]
+        controls[0], controls[-1] = entry, exit
+        self._add(controls, abs(distance))
+        self._line(exit, finish)
+        self.samples = []
+        for begin, end in zip([0., *self.ends[:-1]], self.ends):
+            count = math.ceil((end - begin) / 25)
+            cuts = [begin + (end - begin) * i / count for i in range(count)] + [end]
+            poses = [self.position(progress) for progress in cuts]
+            self.samples.extend(zip(cuts, cuts[1:], poses, poses[1:]))
+
+
+def action_path(action):
+    """Reconstruct the same serialized source geometry for planning and replay."""
+    if 'lane_shift' in action:
+        if action['lane_shift'] is not True or 'corner_trim_caps' in action:
+            raise ValueError('A lane shift cannot also carry corner trim data')
+        return LaneShiftPath(action['points_mm'])
+    return Path(action['points_mm'], action['corner_trim_mm'], corner_trim_caps=action.get('corner_trim_caps'))
+
+
 def _bezier_split(values):
     left=[values[0]]; right=[values[-1]]; current=values
     while len(current)>1:

@@ -9,7 +9,7 @@ import itertools
 import math
 
 import building_fleet_model as model
-from building_fleet_motion import Path
+from building_fleet_motion import LaneShiftPath, Path, action_path
 from building_fleet_services import cabin_lanes
 
 
@@ -38,6 +38,39 @@ def _append(points, rows):
     return max(0, start)
 
 
+def estimate_route_time(points, linear_limits, angular_velocity, *, zones=(), velocity_cap=None):
+    """Rank source polylines cheaply by travel and absolute heading change."""
+    velocity = min(linear_limits['velocity_mm_s'], velocity_cap or math.inf)
+    velocities = [velocity] * (len(points) - 1)
+    for zone in zones:
+        start, end = zone['start_index'], zone['end_index']
+        if not 0 <= start <= end < len(points):
+            raise ValueError('Own zone indices outside source path')
+        for index in range(start, end):
+            velocities[index] = min(velocities[index], zone['velocity_mm_s'])
+    previous_heading = None
+    elapsed = 0.
+    for start, end, speed in zip(points, points[1:], velocities):
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        distance = math.hypot(dx, dy)
+        if distance <= 1e-7:
+            continue
+        heading = math.atan2(dy, dx)
+        elapsed += distance / speed
+        if previous_heading is not None:
+            turn = abs(math.remainder(heading - previous_heading, math.tau))
+            # At the C2 blend midpoint, the tangent is proportional to the
+            # sum of its two chord directions. Its yaw derivative rises like
+            # tan(turn/2) as the tangent tends to zero at a reversal. Scale
+            # that term to the ordinary angle for small turns.
+            elapsed += 2 * math.tan(turn / 2) / angular_velocity
+        previous_heading = heading
+    if previous_heading is None:
+        return 0.
+    acceleration = linear_limits['acceleration_mm_s2']
+    return elapsed + 2 * (velocity / acceleration + acceleration / linear_limits['jerk_mm_s3'])
+
+
 def inspection_variants(inspection):
     """Phase-shift an ordinary closed loop; preserve the fixed L01 connector."""
     points = [_xy(p) for p in inspection['points_mm']]
@@ -53,6 +86,16 @@ def inspection_variants(inspection):
         loop = [middle, *ring[index+1:], *ring[:index+1], middle]
         variants.extend([loop, list(reversed(loop))])
     return variants
+
+
+def _lane_shift_port_points(wait, park, port, settings):
+    """Align in the landing before crossing the port on the assigned axis."""
+    outward = math.copysign(1., port['exit_eye_mm'][0] - port['plane_x_mm'])
+    entry = wait[0] - outward * settings['departure_lead_mm']
+    exit = entry - outward * settings['lane_shift_mm']
+    if outward * (exit - port['plane_x_mm']) <= 0:
+        raise ValueError('A lane shift must align on the landing before the port')
+    return [wait, [entry, wait[1]], [exit, park[1]], park]
 
 
 def _diagonal_port_points(wait, inside, park, port, settings):
@@ -74,6 +117,8 @@ def waypoint_progress(path, points):
     A rounded waypoint is acknowledged after its blend. Repeated XY locations
     on a closed inspection therefore cannot be mistaken for first arrival.
     """
+    if isinstance(path, LaneShiftPath):
+        return [0., *path.ends]
     result = [0.]
     cursor = 0
     previous = 0.
@@ -322,9 +367,10 @@ class MissionPlanner:
         return slot
 
     def _drive(self, vehicle, level, points, zones, marks, terminal, reverse=False, lift_phase=None,
-               initial_yaw=None, corner_trim_caps=None, *, variable_corner_speed=False):
+               initial_yaw=None, corner_trim_caps=None, *, variable_corner_speed=False, lane_shift=False):
         trim = self.trim_mm
-        path = _path(points, trim,corner_trim_caps)
+        path = (action_path({'points_mm': points, 'lane_shift': True}) if lane_shift
+                else _path(points, trim, corner_trim_caps))
         if initial_yaw is not None:
             actual = path.evaluate(0)[0][2]+(math.pi if reverse else 0.)
             if abs(math.atan2(math.sin(actual-initial_yaw), math.cos(actual-initial_yaw))) > 1e-6:
@@ -337,6 +383,8 @@ class MissionPlanner:
                   'reverse': reverse, 'allow_lift': lift_phase is not None,
                   'corner_trim_mm': trim, 'prefetch_level': terminal.get('to_level', level)}
         if path.corner_trim_caps:action['corner_trim_caps']=copy.deepcopy(path.corner_trim_caps)
+        if lane_shift:
+            action['lane_shift'] = True
         if variable_corner_speed:
             action['variable_corner_speed'] = True
         if lift_phase is not None:
@@ -481,15 +529,36 @@ class MissionPlanner:
             variants = choices[0]
             if preferred < len(variants):
                 choices[0] = [variants[preferred], *variants[:preferred], *variants[preferred+1:]]
+        rank_routes = (getattr(self, 'rank_floor_routes', False) and lift_phase is None
+                       and basement_departure is None
+                       and (len(endpoints) > 1 or any(len(variants) > 1 for variants in choices)))
+        if rank_routes:
+            angular_velocity = model.reference(self.source, 'angular_profile')['limits']['angular']['velocity']
+            linear_limits = self.source['motion']['empty_linear_limits']
+        routes = {}
+
+        def source_route(start, end):
+            if not rank_routes:
+                return self.graph.route(level, start, end)
+            key = (tuple(start), tuple(end))
+            if key not in routes:
+                routes[key] = self.graph.route(level, start, end)
+            return routes[key]
+
+        def drive(points, zones, marks):
+            return self._drive(vehicle, level, points, zones, marks, terminal, lift_phase=lift_phase,
+                               initial_yaw=own['pose_mm_rad'][2], corner_trim_caps=prefix_caps)
+
         # Every choice follows source route/inspection pieces. Reject cusps,
         # rather than creating a stop at a mission or arbitrary waypoint.
         failures = []
+        candidates = []
         for selected in itertools.product(*choices) if choices else [()]:
             for ending in endpoints:
                 points = copy.deepcopy(initial); zones = []; marks = copy.deepcopy(prefix_marks or [])
                 try:
                     for mission, loop in zip(inspections, selected):
-                        route = self.graph.route(level, points[-1], loop[0])
+                        route = source_route(points[-1], loop[0])
                         offset = _append(points, route['points_mm'])
                         zones.extend({**z, 'start_index': z['start_index']+offset, 'end_index': z['end_index']+offset} for z in route.get('zone_segments', []))
                         if basement_departure and mission is inspections[0]:
@@ -506,7 +575,7 @@ class MissionPlanner:
                                       'mission_id': mission['mission_id'],
                                       'details': {'mission_id': mission['mission_id'], 'level': level,
                                                   'area': mission['goal']['area'], 'basis': mission['goal']['basis']}})
-                    route = self.graph.route(level, points[-1], ending[0])
+                    route = source_route(points[-1], ending[0])
                     offset = _append(points, route['points_mm'])
                     zones.extend({**z, 'start_index': z['start_index']+offset, 'end_index': z['end_index']+offset} for z in route.get('zone_segments', []))
                     _append(points, ending)
@@ -529,11 +598,20 @@ class MissionPlanner:
                         waiting=grants['waiting_place']
                         marks.append({'point_index':len(prefix)-1,'event':'waiting_place_released',
                                       'details':{'level':waiting['level'],'slot':waiting['slot']}})
-                    action = self._drive(vehicle, level, points, zones, marks, terminal, lift_phase=lift_phase,
-                                         initial_yaw=own['pose_mm_rad'][2],corner_trim_caps=prefix_caps)
-                    return action
+                    if not rank_routes:
+                        return drive(points, zones, marks)
+                    score = estimate_route_time(points, linear_limits, angular_velocity, zones=zones)
+                    candidates.append((score, points, zones, marks))
                 except ValueError as error:
                     failures.append(str(error))
+        # Stable sorting preserves source order for equal estimates. Only the
+        # first continuous candidate becomes the immutable drive action; its
+        # normal geometry, resource and controller checks still follow.
+        for _, points, zones, marks in sorted(candidates, key=lambda candidate: candidate[0]):
+            try:
+                return drive(points, zones, marks)
+            except ValueError as error:
+                failures.append(str(error))
         raise ValueError('No continuous own mission concatenation: '+str(failures[:3]))
 
     def _lift_metadata(self, grant, phase):
@@ -592,14 +670,18 @@ class MissionPlanner:
                     settings = getattr(self, 'ground_boarding_alternate', None)
             diagonal = (settings is not None and waiting_slot == settings['waiting_slot']
                         and slot == settings['cabin_slot'])
-            if diagonal:
+            lane_shift = diagonal and 'lane_shift_mm' in settings
+            if lane_shift:
+                points = _lane_shift_port_points(points[0], park, port, settings)
+                caps = []
+            elif diagonal:
                 points = _diagonal_port_points(points[0], points[-2], park, port, settings)
                 caps = []
             return self._drive(own['vehicle_id'],own['level'],points,[],[],
                 {'kind':'cabin_park','slot':slot,'from_level':own['level'],
                  'to_level':next(p['level_id']for p in self.ports.values()if p['id']==meta['destination_port'])},
                 lift_phase=meta,initial_yaw=own['pose_mm_rad'][2],corner_trim_caps=caps,
-                variable_corner_speed=diagonal)
+                variable_corner_speed=diagonal and not lane_shift, lane_shift=lane_shift)
         x, _ = self._inside_align(port); centre_y = port['cabin_entry_mm'][1]
         outside = port['plane_x_mm']+(1 if port['exit_eye_mm'][0] > port['plane_x_mm'] else -1)*(port['wall_thickness_mm']/2+self.nav.radius+self.nav.reserve+self.nav.navigation_margin_mm)
         points = []; _append(points, [own['pose_mm_rad'][:2], [outside, own['pose_mm_rad'][1]],

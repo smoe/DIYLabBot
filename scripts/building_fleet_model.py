@@ -157,14 +157,17 @@ def patrol_policy(profile):
             continue
         diagonal = policy[name]
         slots = ('waiting_slot', 'cabin_slot')
-        distances = ('departure_lead_mm', 'alignment_from_port_mm')
+        lane_shift = name == 'ground_boarding' and isinstance(diagonal, dict) and 'lane_shift_mm' in diagonal
+        distances = ('departure_lead_mm', 'lane_shift_mm' if lane_shift else 'alignment_from_port_mm')
         fraction = 'aperture_center_fraction'
-        if (timing is None or type(diagonal) is not dict or set(diagonal) != {*slots, *distances, fraction}
+        fields = {*slots, *distances} if lane_shift else {*slots, *distances, fraction}
+        if (timing is None or type(diagonal) is not dict or set(diagonal) != fields
                 or any(type(diagonal[key]) is not int or diagonal[key] < 0 for key in slots)
                 or any(type(diagonal[key]) not in (int, float) or not math.isfinite(diagonal[key])
                        or diagonal[key] <= 0 for key in distances)
-                or type(diagonal[fraction]) not in (int, float) or not 0 < diagonal[fraction] <= 1):
-            raise ValueError('Invalid live diagonal lift route: '+name)
+                or (not lane_shift and (type(diagonal[fraction]) not in (int, float)
+                                        or not 0 < diagonal[fraction] <= 1))):
+            raise ValueError('Invalid live lift route: '+name)
         expected[name] = diagonal
     if 'foyer_wait_approach' in policy:
         approach = policy['foyer_wait_approach']
@@ -219,8 +222,9 @@ def active_vehicle_ids(source, profile=None):
 
 def patrol_timing(profile):
     timing = profile.get('timing')
-    if 'timing' in profile and (profile.get('vehicle_count') != 6 or timing != {
-            'ground_step_ms': 400, 'scan_latency_ms': 50, 'maximum_scan_age_ms': 450}):
+    previous = {'ground_step_ms': 400, 'scan_latency_ms': 50, 'maximum_scan_age_ms': 450}
+    if 'timing' in profile and (profile.get('vehicle_count') != 6 or
+            timing not in (previous, {**previous, 'restricted_step_ms': 100})):
         raise ValueError('The tested live timing requires the six-vehicle patrol')
     return timing
 
@@ -242,6 +246,11 @@ def patrol_source(source, profile):
 def control_step_s(source):
     timing = getattr(source, 'timing', None)
     return timing['ground_step_ms']/1000 if timing else .05
+
+
+def restricted_control_step_s(source):
+    timing = getattr(source, 'timing', None)
+    return timing.get('restricted_step_ms', 50)/1000 if timing else .05
 
 
 def lift_route_ports(source, ports):

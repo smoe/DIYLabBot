@@ -6,6 +6,7 @@ are exact rational representations of the transformed Float64 inputs; seams,
 overlap and small holes are handled without an area-acceptance tolerance.
 Dynamic cabin stages retain their separate native/service proof.
 """
+from contextlib import nullcontext
 from fractions import Fraction as Q
 import bisect
 import itertools
@@ -14,6 +15,7 @@ import math
 import building_fleet_navigation as nav
 import building_fleet_model as model
 import building_fleet_geometry as geometry
+from building_fleet_support import defer_failed_support_diagnostics
 from building_fleet_l01 import _rectangle_distance
 import tr01_floor_motion as floor
 
@@ -256,10 +258,15 @@ class ClearanceCertificate:
             if not coarse and distance<self.reserve:return {'passed':False,'reason':'midpoint_mesh_or_exclusion_clearance','time_s':[start,end],'midpoint_pose_mm_rad':pose,'midpoint_clearance_mm':distance,'limiting_body':body,'evaluations':evaluations}
             # On an original interval an impossible midpoint cannot be repaired;
             # a larger interval-support failure may be a conservative envelope.
-            def floor_at(inflation,left,right):
-                try:return self.support(pose[:2],pose[2],inflation,start_s=left,end_s=right,
-                    curve_ref={'level':self.level,'time_s':[left,right]})
-                except ValueError as exc:return {'passed':False,'reason':str(exc),'lift_gate_failed':True}
+            def floor_at(inflation, left, right, *, diagnostics=False):
+                mode = (defer_failed_support_diagnostics()
+                        if self.lift_context is not None and not diagnostics else nullcontext())
+                with mode:
+                    try:
+                        return self.support(pose[:2], pose[2], inflation, start_s=left, end_s=right,
+                                            curve_ref={'level': self.level, 'time_s': [left, right]})
+                    except ValueError as exc:
+                        return {'passed': False, 'reason': str(exc), 'lift_gate_failed': True}
             support=floor_at(movement,start,end)if lower>=self.reserve else None
             if lower>=self.reserve and support['passed']:
                 applications.extend(support.get('applications',[]))
@@ -273,8 +280,21 @@ class ClearanceCertificate:
                 queue.extend([(start,split,0,first_index,middle_index),
                               (split,end,0,middle_index,last_index)])
                 continue
-            if depth>=max_depth:return {'passed':False,'reason':'interval_clearance_or_exact_floor_union_unresolved','time_s':[start,end],'midpoint_pose_mm_rad':pose,'interval_clearance_lower_mm':lower,'floor_union':support,'limiting_body':body,'evaluations':evaluations}
-            if support is not None and not floor_at(0,mid,mid)['passed']:return {'passed':False,'reason':'midpoint_expanded_oriented_rectangle_lacks_floor_union','time_s':[start,end],'midpoint_pose_mm_rad':pose,'floor_union':floor_at(0,mid,mid),'evaluations':evaluations}
+            if depth >= max_depth:
+                if support is not None and self.lift_context is not None:
+                    support = floor_at(movement, start, end, diagnostics=True)
+                return {'passed': False, 'reason': 'interval_clearance_or_exact_floor_union_unresolved',
+                        'time_s': [start, end], 'midpoint_pose_mm_rad': pose,
+                        'interval_clearance_lower_mm': lower, 'floor_union': support,
+                        'limiting_body': body, 'evaluations': evaluations}
+            if support is not None:
+                midpoint = floor_at(0, mid, mid)
+                if not midpoint['passed']:
+                    if self.lift_context is not None:
+                        midpoint = floor_at(0, mid, mid, diagnostics=True)
+                    return {'passed': False, 'reason': 'midpoint_expanded_oriented_rectangle_lacks_floor_union',
+                            'time_s': [start, end], 'midpoint_pose_mm_rad': pose,
+                            'floor_union': midpoint, 'evaluations': evaluations}
             queue.extend([(start,mid,depth+1,None,None),(mid,end,depth+1,None,None)])
         return {'passed':True,'minimum_interval_clearance_lower_mm':min(v['clearance_lower_mm']for v in accepted),'intervals':accepted,'evaluations':evaluations,'minimum_clearance_mm':self.reserve,'mesh_reserve_mm':self.mesh_error,'support_applications':applications,'lift_support':self.lift_context.report()if self.lift_context else None,'floor_support_method':'canonical exact native union plus conservative owner disk closing; full expanded oriented rectangle and source-gated lift-only raised surfaces','interval_partition':{'maximum_initial_original_segments':32,'original_knot_splits':knot_splits,'coarse_intervals_proved':coarse_accepted,'single_interval_midpoint_depth_limit':max_depth},'qualification':{'native_BRep_curve_checked':False,'dynamic_lift_checked':False,'bench_zones_changed':False},'scope':'Continuous actual PVA x/y/yaw projected-surface and excluded-area clearance plus whole-rectangle floor-union coverage; static enclosed-body start membership checked. Independent native BRep and lift-stage proofs remain required.'}
 

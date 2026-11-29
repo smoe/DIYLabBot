@@ -6,9 +6,24 @@ disk polygon erodes the result. Exact rational polygon coverage never accepts
 an area tolerance. Already-supported points are retained by the mathematical
 extensivity of closing; no outward fringe is added at a free convex edge.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
 from fractions import Fraction as Q
 from functools import lru_cache
 import math
+
+
+_defer_failure_details = ContextVar('defer_floor_support_failure_details', default=False)
+
+
+@contextmanager
+def defer_failed_support_diagnostics():
+    """Omit chord measurements for unsuccessful provisional interval probes."""
+    token = _defer_failure_details.set(True)
+    try:
+        yield
+    finally:
+        _defer_failure_details.reset(token)
 
 
 def _number(value):
@@ -483,6 +498,16 @@ def support_covers(triangles, centre, yaw, half_length, half_width, max_gap_mm,
         if attempts[-1]['passed']:
             accepted = enclosure
             break
+    if accepted is None:
+        failure = {**strict, 'rule_applied': False, 'applications': [], 'max_gap_mm': float(gap),
+                   'unsupported_regions': [],
+                   'coordinate_method': 'WORLD exact Fraction native coordinates and query affine products',
+                   'closing_attempts': attempts, 'reason': 'conservative_disk_closing_did_not_cover_query'}
+        if return_exact_cells:
+            failure['_certified_patches'] = ()
+        if _defer_failure_details.get():
+            del failure['unsupported_regions']
+            return failure
     def display(point):
         return [float(point[0]), float(point[1])]
     applications = []
@@ -506,13 +531,8 @@ def support_covers(triangles, centre, yaw, half_length, half_width, max_gap_mm,
             item['width_squared_mm2_exact'] = [str(chord['squared'].numerator), str(chord['squared'].denominator)]
         applications.append(item)
     if accepted is None:
-        result = {**strict, 'rule_applied': False, 'applications': [], 'max_gap_mm': float(gap),
-                  'unsupported_regions': applications,
-                  'coordinate_method': 'WORLD exact Fraction native coordinates and query affine products',
-                  'closing_attempts': attempts, 'reason': 'conservative_disk_closing_did_not_cover_query'}
-        if return_exact_cells:
-            result['_certified_patches'] = ()
-        return result
+        failure['unsupported_regions'] = applications
+        return failure
     for application in applications:
         application['filled_area_mm2'] = application.pop('region_area_mm2')
     result = {'passed': True, 'covered_area_mm2': strict['required_area_mm2'],

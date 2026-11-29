@@ -4,6 +4,7 @@
   "vehicle_count": 6,
   "timing": {
     "ground_step_ms": 400,
+    "restricted_step_ms": 100,
     "scan_latency_ms": 50,
     "maximum_scan_age_ms": 450
   },
@@ -22,9 +23,8 @@
     "ground_boarding": {
       "waiting_slot": 0,
       "cabin_slot": 0,
-      "departure_lead_mm": 3,
-      "alignment_from_port_mm": 217.297297297297,
-      "aperture_center_fraction": 0.35
+      "departure_lead_mm": 15,
+      "lane_shift_mm": 525
     },
     "ground_boarding_alternate": {
       "waiting_slot": 1,

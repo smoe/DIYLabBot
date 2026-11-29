@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from building_fleet_patrol import PatrolDispatcher, PatrolWorldRunner, PatrolStorageLimit
+from building_fleet_control import F
 
 
 def source():
@@ -201,6 +202,7 @@ class LiveAdapterTests(unittest.TestCase):
         r.now = 0.
         r.step_index = 0
         r.dt = .05
+        r.restricted_dt = .05
         r.control_room = SimpleNamespace(messages=[])
         r._deferred_patrol = {}
         r._startup_ready = True
@@ -231,6 +233,7 @@ class LiveAdapterTests(unittest.TestCase):
         r = self.runner()
         r.source = {'depot': {'level': 'EG'}}
         r.dt = .4
+        r.restricted_dt = .1
         r.lift.phase = 'idle'
         r.lift.requests = {}
         for row in r.vehicles.values():
@@ -248,14 +251,35 @@ class LiveAdapterTests(unittest.TestCase):
         self.assertEqual(intervals, [.4])
         r.lift.requests['BF01'] = {}
         self.assertEqual(r.step(), .8)
-        self.assertEqual(intervals[1:], [.05]*8)
+        self.assertEqual(intervals[1:], [.1]*4)
         r.lift.requests.clear()
         r.vehicles['BF01']['level'] = 'OG1'
         self.assertEqual(r.step(), 1.2)
-        self.assertEqual(intervals[9:], [.05]*8)
+        self.assertEqual(intervals[5:], [.1]*4)
         r.vehicles['BF01']['level'] = 'EG'
         self.assertEqual(r.step(), 1.6)
         self.assertEqual(intervals[-1], .4)
+
+    def test_midstep_scan_uses_executed_pose_and_original_cabin_height(self):
+        r = self.runner()
+        r.vehicles = {'BF01': r.vehicles['BF01']}
+        r.capture_history = {'BF01': {}}
+        r._scene_history = {}
+        r._states = lambda **_: [{'id': 'BF01', 'level_id': 'OG1'}]
+        r._lift_state = lambda snapshot: {'z_mm': snapshot['z_mm']}
+        pose = [500., 600., 0.]
+        curve = SimpleNamespace(evaluate=lambda at: {
+            F[0]: pose, F[1]: [0., 0., 0.], F[2]: [0., 0., 0.]})
+        previous = {'BF01': {'pose_mm': pose, 'level': 'EG', 'z_mm': 0., 'aboard': True}}
+        midpoint = {'time_s': .05, 'z_mm': 12.}
+        scans = []
+        r.capture_scans = lambda truth, at, lift: scans.append((at, truth['BF01']['z_mm'], lift))
+        r.capture_interval(0, .1, {'BF01': curve}, previous, {'time_s': 0., 'z_mm': 0.},
+                           scan_lift=midpoint)
+        self.assertEqual(scans, [(.05, 12., midpoint)])
+        self.assertEqual(r.capture_history['BF01'][.05]['z_mm'], 12.)
+        state = r._scene_history[.05]['states'][0]
+        self.assertEqual((state['level_id'], state['pose_xyz_mm']), ('EG', [500.,600.,12.]))
 
     def test_bid_uses_actual_map_route_instead_of_euclidean_distance(self):
         r = self.runner()

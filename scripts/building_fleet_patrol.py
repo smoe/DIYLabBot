@@ -1,7 +1,7 @@
 """Opt-in continuous BF01 patrol and empty-vehicle recruitment exercise.
 
-The seeded reference runner remains unchanged. This adapter reuses its exact
-50-ms control loop, own scans, stopping proofs, geometry checks and services.
+The seeded reference runner retains its 50-ms cadence. This adapter reuses
+its own scans, stopping proofs, geometry checks and services.
 Pickup/delivery are acknowledged visits to existing inspection targets; they
 do not represent a load, handover, material booking or workflow execution.
 """
@@ -13,9 +13,10 @@ import uuid
 
 from building_fleet_dispatch import Dispatcher
 from building_fleet_control import F
+from building_fleet_missions import estimate_route_time
 from building_fleet_motion import Path
 from building_fleet_runner import WorldRunner
-from building_fleet_model import control_step_s, patrol_source
+from building_fleet_model import control_step_s, patrol_source, reference, restricted_control_step_s
 
 
 SNAPSHOT_FORMAT = 'solidcraftbot.building-fleet-live-snapshot/1'
@@ -261,7 +262,9 @@ class PatrolWorldRunner(WorldRunner):
         runtime_source = patrol_source(source, profile) if kwargs.get('output_dir') is None else source
         super().__init__(runtime_source, nav, graph, catalog, planner, **kwargs)
         self.dt = control_step_s(runtime_source)
+        self.restricted_dt = restricted_control_step_s(runtime_source)
         if self.dt > .05:
+            self.planner.rank_floor_routes = self.variable_corner_speed
             self.planner.smooth_live_lift_wait = True
             self.planner.foyer_wait_approach = self.profile['patrol'].get('foyer_wait_approach')
             self.planner.ground_boarding = self.profile['patrol'].get('ground_boarding')
@@ -339,9 +342,8 @@ class PatrolWorldRunner(WorldRunner):
     def _travel_estimate(self, points):
         """Source-map route ETA estimate, not a guaranteed arrival deadline.
 
-        The conservative source zone speed and source acceleration/jerk ramp
-        allowance rank bids without relaxing or recompiling actual motion.
-        Actual motion still uses the original PVA compiler and scan cap.
+        The conservative zone speed and ramp allowance still apply. Live
+        ranking also accounts for steering without recompiling actual PVA.
         """
         points = [list(p) for i, p in enumerate(points) if not i or p != points[i-1]]
         if len(points) < 2:
@@ -349,6 +351,9 @@ class PatrolWorldRunner(WorldRunner):
         path = Path(points, self.planner.trim_mm)
         limits = self.source['motion']['empty_linear_limits']
         velocity = min(limits['velocity_mm_s'], self.source['motion']['zone_velocity_mm_s'])
+        if getattr(self.planner, 'rank_floor_routes', False):
+            angular_velocity = reference(self.source, 'angular_profile')['limits']['angular']['velocity']
+            return estimate_route_time(points, limits, angular_velocity, velocity_cap=velocity)
         ramp = velocity/limits['acceleration_mm_s2']+limits['acceleration_mm_s2']/limits['jerk_mm_s3']
         return path.length/velocity+2*ramp
 
@@ -513,8 +518,8 @@ class PatrolWorldRunner(WorldRunner):
             states.append(state)
         return states
 
-    def _lift_state(self):
-        values = self.lift_values()
+    def _lift_state(self, snapshot=None):
+        values = self.lift_values() if snapshot is None else self.lift_values(snapshot)
         elevator_id = self.nav.mesh.manifest['elevator']['object_id']
         return {'z_mm': values[elevator_id],
                 'door_values': {key: value for key, value in values.items() if key != elevator_id}}
@@ -642,28 +647,32 @@ class PatrolWorldRunner(WorldRunner):
                         and not (row['action'] or {}).get('lift_phase')
                         for row in self.vehicles.values()))
 
-    def capture_interval(self,start,end,curves,previous,lift):
+    def capture_interval(self,start,end,curves,previous,lift,*,scan_lift=None):
         # Evaluate anonymous lidar against simultaneous executed poses.
-        # A long interval is admitted only with stationary lift geometry.
-        final_lift=self.lift_snapshot()
-        if any(final_lift[key]!=value for key,value in lift.items() if key!='time_s'):
-            raise RuntimeError('Long-step scan requires stationary lift state')
+        # The 400-ms ground interval still requires stationary lift geometry.
+        if scan_lift is None:
+            final_lift=self.lift_snapshot()
+            if any(final_lift[key]!=value for key,value in lift.items() if key!='time_s'):
+                raise RuntimeError('Long-step scan requires stationary lift state')
+            scan_lift=lift
         for stamp in range(round(start*1000)+50,round(end*1000),100):
             at=stamp/1000
             truth={}
             for identity,row in previous.items():
                 jet=curves[identity].evaluate(at)
-                truth[identity]={**row,'pose_mm':list(jet[F[0]])}
+                z = scan_lift['z_mm'] if row['aboard'] else row['z_mm']
+                truth[identity]={**row,'pose_mm':list(jet[F[0]]),'z_mm':z}
                 self.capture_history[identity][at]={
                     'pose_mm_rad':truth[identity]['pose_mm'][:], 'level':row['level'],
-                    'z_mm':row['z_mm'], 'aboard':False,
+                    'z_mm':z, 'aboard':row['aboard'],
                     'own_rest':not any(jet[F[1]]) and not any(jet[F[2]])}
             states=self._states(diagnostics=False)
             for state in states:
                 row=truth[state['id']]
-                state.update(pose_xyz_mm=[*row['pose_mm'][:2],row['z_mm']],yaw_rad=row['pose_mm'][2])
-            self._scene_history[at]={'states':states,'lift':self._lift_state()}
-            self.capture_scans(truth,at,lift)
+                state.update(pose_xyz_mm=[*row['pose_mm'][:2],row['z_mm']],
+                             yaw_rad=row['pose_mm'][2],level_id=row['level'],attached_cabin=row['aboard'])
+            self._scene_history[at]={'states':states,'lift':self._lift_state(scan_lift)}
+            self.capture_scans(truth,at,scan_lift)
 
     def step(self):
         """Advance one presentation tick through fully checked control intervals."""
@@ -704,7 +713,7 @@ class PatrolWorldRunner(WorldRunner):
 
     def _advance_tick(self,target):
         end=target if (self.dt>.05 and self._can_use_long_step()
-                       and round(self.now*1000)%400==0) else round(self.now+.05,3)
+                       and round(self.now*1000)%400==0) else round(self.now+self.restricted_dt,3)
         self._last_control_start_s=self.now
         phase = getattr(self.lift, 'phase', None)
         before = (phase, getattr(self.lift, 'phase_started', None))
@@ -725,6 +734,9 @@ class PatrolWorldRunner(WorldRunner):
 
     def snapshot(self):
         """Bounded presentation state; no prediction or full-run qualification."""
+        eta_basis = 'source-map route length and source speed/acceleration/jerk allowance'
+        if getattr(self.planner, 'rank_floor_routes', False):
+            eta_basis += ', plus turning costs from source yaw limits'
         return {'format': SNAPSHOT_FORMAT, 'session_id': self.session_id,
                 'vehicle_count': len(self.vehicles),
                 'model_time_s': self.now, 'paused': self.paused,
@@ -746,4 +758,4 @@ class PatrolWorldRunner(WorldRunner):
                 'recruitment_scope': 'empty target visits; no loads, handovers, material ledger or workflow binding',
                 'storage_limits': {'jobs': _MAX_JOBS, 'received_messages': _MAX_MESSAGES,
                                    'retained_pva_points': _MAX_PVA_POINTS},
-                'eta_basis': 'source-map route length, source speed/acceleration/jerk allowance and aggregated lift timing; estimate, not guaranteed arrival'}
+                'eta_basis': eta_basis + ' and aggregated lift timing; estimate, not guaranteed arrival'}

@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from building_fleet_port_paths import PortPaths
 import building_fleet_port_paths as port_paths
-from building_fleet_motion import Path as OwnPath
+from building_fleet_motion import Path as OwnPath, action_path
 from test_building_fleet_missions import fixture,own
 
 
@@ -171,6 +171,34 @@ class PortPathTests(unittest.TestCase):
                                                [2680, crossing_y], inside, lane[:2]])
         self.assertTrue(second['variable_corner_speed'])
         self.assertNotIn('variable_corner_speed', planner._board(car, dict(grant, slot=1, cabin_pose_mm=other)))
+
+    def test_ground_boarding_lane_shift_keeps_tangents_and_enters_on_the_cabin_axis(self):
+        planner, nav, _ = setup()
+        planner.source['depot'] = {'level': 'EG'}
+        planner.ground_boarding = {'waiting_slot': 0, 'cabin_slot': 0,
+                                  'departure_lead_mm': 30, 'lane_shift_mm': 525}
+        bay = nav.waits['EG'][0]
+        lane = planner.cabin_lanes_override[0]['pose_mm']
+        self.assertNotEqual(bay[1], lane[1])
+        car = own(nav, home=False, pose_mm_rad=bay)
+        grant = {'status': 'assigned', 'slot': 0, 'start_port': 'EG.in',
+                 'destination_port': 'OG.out', 'boarding_ready': True, 'cabin_pose_mm': lane}
+        action = planner._board(car, grant)
+        path = action_path(action)
+        self.assertTrue(action['lane_shift'])
+        self.assertEqual(action['port_id'], 'EG.in')
+        self.assertEqual(path.evaluate(0)[0], bay)
+        self.assertEqual(path.evaluate(path.length)[0], [*lane[:2], bay[2]])
+        self.assertAlmostEqual(path.ends[1] - path.ends[0], 525)
+        for boundary in path.ends[:2]:
+            yaw_jet = path.evaluate(boundary)
+            self.assertAlmostEqual(yaw_jet[0][2], bay[2])
+            self.assertAlmostEqual(yaw_jet[1][2], 0)
+            self.assertAlmostEqual(yaw_jet[2][2], 0)
+        self.assertEqual(path.evaluate(path.ends[1])[0][1], lane[1])
+        self.assertEqual(planner._board(car, dict(grant, boarding_ready=False))['kind'], 'hold')
+        with self.assertRaisesRegex(ValueError, 'cannot also carry'):
+            action_path({**action, 'corner_trim_caps': []})
 
     def test_basement_diagonal_exit_keeps_open_port_and_body_clear_observation(self):
         planner, nav, helper = setup()

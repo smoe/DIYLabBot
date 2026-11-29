@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import building_fleet_support as support
@@ -48,6 +49,47 @@ class ClosingTests(unittest.TestCase):
                 self.assertEqual(result['applications'], [])
                 self.assertTrue(result['unsupported_regions'])
                 self.assertAlmostEqual(result['unsupported_regions'][0]['width_mm'], width)
+
+    def test_provisional_failed_query_defers_only_the_measured_diagnostics(self):
+        args = gap_floor(15.5), [7.75, 0], 0, 50, 20, 15
+        detailed = support.support_covers(*args)
+        with patch.object(support, '_chord', wraps=support._chord) as chord:
+            with support.defer_failed_support_diagnostics():
+                probe = support.support_covers(*args)
+            chord.assert_not_called()
+        self.assertFalse(probe['passed'])
+        self.assertEqual(probe, {key: value for key, value in detailed.items()
+                                 if key != 'unsupported_regions'})
+        self.assertEqual(support.support_covers(*args), detailed)
+        passing_args = gap_floor(8), [4, 0], 0, 50, 20, 15
+        receipt = support.support_covers(*passing_args)
+        with support.defer_failed_support_diagnostics():
+            self.assertEqual(support.support_covers(*passing_args), receipt)
+
+    def test_provisional_lift_failure_does_not_replace_full_diagnostics(self):
+        from building_fleet_clearance import PolygonIndex
+        from building_fleet_lift_geometry import PortSupportContext
+        context = PortSupportContext.__new__(PortSupportContext)
+        ordinary = rectangle(-1000, -1000, 0, 1000)
+        raised = rectangle(15.5, -1000, 1000, 1000)
+        context.settings = {'gap': {'maximum': 15}}
+        context.metadata = {}
+        context.applications, context.height_applications = [], []
+        context._proof_cache = {}
+        context._gate_interval = lambda start, end: [{'time_s': start}]
+        context._rows = lambda at: None
+        context._raised_index = PolygonIndex(raised)
+        context._raised_body_by_triangle = {id(triangle): 'cabin' for triangle in raised}
+        options = dict(start_s=0, end_s=.1, ordinary_triangles=ordinary,
+                       ordinary_body_ids=['flur', 'flur'])
+        with support.defer_failed_support_diagnostics():
+            probe = context.support([7.75, 0], 0, 50, 20, **options)
+        self.assertFalse(probe['passed'])
+        self.assertNotIn('unsupported_regions', probe)
+        final = context.support([7.75, 0], 0, 50, 20, **options)
+        self.assertEqual(final['unsupported_regions'][0]['width_mm'], 15.5)
+        self.assertEqual(probe, {key: value for key, value in final.items()
+                                 if key != 'unsupported_regions'})
 
     def test_open_edge_overhang_is_not_dilation(self):
         floor = rectangle(-1000, -1000, 0, 1000)

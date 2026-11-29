@@ -1,6 +1,7 @@
 """Own-state/controller timing regressions; no world state is passed to a car."""
 import copy
 import bisect
+import json
 import random
 from types import MethodType
 import math
@@ -67,6 +68,29 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(c.y,0)
         self.assertEqual(c.mode,'waiting')
         self.assertEqual(c.reason,'scan_missing_or_stale')
+
+    def test_live_100_ms_step_uses_one_scan_for_prefix_and_stop(self):
+        profile = json.loads((model.ROOT/'model/building-fleet-patrol.shared.json').read_text())
+        source = model.patrol_source(self.source, profile)
+        c = control.Controller(motion.Path([[0,0],[6000,0]]), source)
+        for tick in range(7):
+            start, end = tick/10, (tick+1)/10
+            captured = 0. if tick == 0 else start-.05
+            scan = {'captured_s': captured, 'returns_local_mm': []}
+            c.decide(start, scan, step_end_s=end)
+            if c.mode == 'driving':
+                proof = c.continuation_stop_clock
+                self.assertGreaterEqual(proof.times[-1], .1)
+                self.assertEqual(c._fallback['anchor']['captured_s'], captured)
+                self.assertAlmostEqual(proof.points[-1][F[1]][0], 0.)
+                self.assertAlmostEqual(proof.points[-1][F[2]][0], 0.)
+            c.advance(start,end)
+        self.assertGreater(c.y, 0.)
+        stale = {'captured_s': .3, 'returns_local_mm': []}
+        c.decide(.7, stale, step_end_s=.8)
+        self.assertEqual(c.reason, 'next_step_stop_unproven')
+        self.assertEqual(c.mode, 'braking')
+        c.advance(.7,.8)
 
     def test_peer_identifiers_and_world_poses_are_rejected(self):
         for extra in ['vehicle_id','peer_positions','world_pose']:

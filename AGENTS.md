@@ -290,7 +290,9 @@ Jede Weiterfahrt benötigt den vollständigen Nachweis ihres nächsten
 Präfixes samt anschließender Bremskurve gegen denselben vorhandenen Scan.
 Der Rohvertrag `/2` verwendet höchstens 50 ms. Das Browserprofil BF01–BF06
 verwendet 400 ms ausschließlich im Erdgeschoss bei inaktivem, unbelegtem
-Aufzug ohne offene Aufzuganforderung, andernfalls höchstens 50 ms.
+Aufzug ohne offene Aufzuganforderung, andernfalls höchstens 100 ms. Der
+100-ms-Schritt übernimmt die 50-ms-Scan-Zustelllatenz und erfasst zwischen
+seinen Endpunkten den tatsächlich ausgeführten Zustand.
 Einen gespeicherten Bremsrückfall erst nach nachgewiesener Ablösung ersetzen;
 ausgeführten Präfix und Rohvertrag unabhängig prüfen.
 

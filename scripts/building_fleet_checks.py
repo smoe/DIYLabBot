@@ -539,16 +539,15 @@ def check_lift_program(program,trajectories,navigation,source,lift):
 def _own_path_bank_row(row,limits):
     """Reconstruct only the original own geometry, including optional trims."""
     fields={'points_mm','corner_trim_mm','zone_caps','reverse'}
-    optional={'corner_trim_caps'}if 'corner_trim_caps'in row else set()
+    optional={'corner_trim_caps', 'lane_shift'} & row.keys()
     if set(row)!={'kind','id',*fields,*optional}or row['kind']!='own_path':
         raise ValueError('Own path bank contains unexpected controller knowledge')
-    if optional and type(row['corner_trim_caps'])is not list:
+    if 'corner_trim_caps' in optional and type(row['corner_trim_caps'])is not list:
         raise ValueError('Explicit own corner trim caps must be a JSON list')
     data={k:row[k]for k in fields|optional}
     digest=hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
     if digest!=row['id']:raise ValueError('Changed own path bank identity')
-    options={'corner_trim_caps':row['corner_trim_caps']}if optional else{}
-    path=motion.Path(row['points_mm'],row['corner_trim_mm'],**options);caps=row['zone_caps']
+    path=motion.action_path(row);caps=row['zone_caps']
     if type(row['reverse'])is not bool or any(len(v)!=2 or not 0<=finite(v[0])<=path.length or not 0<finite(v[1])<=limits['velocity']for v in caps)or caps!=sorted(caps)or len({v[0]for v in caps})!=len(caps):
         raise ValueError('Source-bounded ordered own zone caps required')
     return digest,{'path':path,'caps':caps,'reverse':row['reverse'],'geometry':{}}

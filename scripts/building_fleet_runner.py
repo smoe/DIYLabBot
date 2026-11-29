@@ -22,7 +22,7 @@ import building_fleet_services as service_model
 import building_fleet_comm as communication
 import walkthrough_world
 from building_fleet_dispatch import Dispatcher
-from building_fleet_motion import Path,compile_motion
+from building_fleet_motion import LaneShiftPath, Path, action_path,compile_motion
 from building_fleet_control import Controller,source_perception_limit
 from building_fleet_depot import FixedHomeMap,check_invariant,exact_home_rest,fixed_home_curve_proof
 import tr01_floor_motion as floor
@@ -257,6 +257,7 @@ class EvidenceWriter:
     def route(self,action,caps):
         row={'points_mm':action['points_mm'],'corner_trim_mm':action['corner_trim_mm'],'zone_caps':caps,'reverse':action['reverse']}
         if action.get('corner_trim_caps'):row['corner_trim_caps']=copy.deepcopy(action['corner_trim_caps'])
+        if action.get('lane_shift'):row['lane_shift']=True
         data=json.dumps(row,sort_keys=True,separators=(',',':'),allow_nan=False);key=hashlib.sha256(data.encode()).hexdigest()
         if key not in self.path_keys:self.write('own_path',id=key,**row);self.path_keys.add(key)
         return key
@@ -270,6 +271,8 @@ class EvidenceWriter:
 
 def point_progress(path,points,trim):
     """Ordered original-node event progress, including repeated loop positions."""
+    if isinstance(path, LaneShiftPath):
+        return [0., *path.ends]
     trims=[0.]*len(points);caps={r['point_index']:r['maximum_trim_mm']for r in getattr(path,'corner_trim_caps',[])}
     for i in range(1,len(points)-1):
         a=[points[i][k]-points[i-1][k]for k in range(2)];b=[points[i+1][k]-points[i][k]for k in range(2)]
@@ -586,8 +589,10 @@ class WorldRunner:
             if event in('inspection_completed','home_reached')and details.get('mission_id'):
                 self.dispatcher.receive_completion(identity,details['mission_id'])
 
-    def lift_snapshot(self):
-        value=self.lift.snapshot();value['open_sides']=sorted({p['side']for p in self.lift.ports.values()if p['level_id']==self.lift.level})if value['doors_open']else[]
+    def lift_snapshot(self, at=None):
+        value=self.lift.snapshot() if at is None else self.lift.snapshot(at)
+        value['open_sides']=sorted({p['side'] for p in self.lift.ports.values()
+                                   if p['level_id']==value['level']}) if value['doors_open'] else []
         return value
 
     def visitor_command(self, value):
@@ -595,9 +600,11 @@ class WorldRunner:
             return {'status': 'rejected_doorway_occupied'}
         return self.lift.visitor_command(value)
 
-    def lift_values(self):
+    def lift_values(self, snapshot=None):
         """Actual numeric source door/cabin FK, not a readiness Boolean."""
-        snapshot=self.lift.snapshot();config=self.nav.mesh.manifest['elevator']
+        if snapshot is None:
+            snapshot=self.lift.snapshot()
+        config=self.nav.mesh.manifest['elevator']
         result={config['object_id']:snapshot['z_mm']}
         active={ident for p in self.lift.ports.values()if p['level_id']==snapshot['level']for ident in p.get('door_object_ids',[])}
         for obj in self.nav.mesh.manifest['objects']:
@@ -737,7 +744,7 @@ class WorldRunner:
         shape=route_shape(action['points_mm'])
         if self.progress is not None:self.progress({'phase':'own_drive_prepare','vehicle_id':identity,
             'level':row['level'],'model_time_s':self.now,'points':len(action['points_mm']),**shape})
-        path=Path(action['points_mm'],action['corner_trim_mm'],corner_trim_caps=action.get('corner_trim_caps'))
+        path=action_path(action)
         if math.dist(path.evaluate(0)[0][:2],row['pose_mm_rad'][:2])>1e-6:raise RuntimeError('Own route does not begin at observed localization')
         from building_fleet_zones import progress_windows
         source_zones=progress_windows(path,self.zone_regions[row['level']],
@@ -746,7 +753,7 @@ class WorldRunner:
         velocity_cap=source_perception_limit(self.source,self.nav.radius)['applied_velocity_mm_s']
         variable = self.variable_corner_speed and (not action.get('lift_phase') or
                                                     action.get('variable_corner_speed') is True)
-        key=json.dumps([action['points_mm'],action['corner_trim_mm'],action.get('corner_trim_caps',[]),caps,action['reverse'],velocity_cap,variable],sort_keys=True)
+        key=json.dumps([action['points_mm'],action['corner_trim_mm'],action.get('corner_trim_caps',[]),action.get('lane_shift',False),caps,action['reverse'],velocity_cap,variable],sort_keys=True)
         if key not in self._motion_cache:
             self._motion_cache[key]=compile_motion(path,self.source,velocity_cap,reverse=action['reverse'],
                 zone_caps=caps,variable_corner_speed=variable)
@@ -1110,6 +1117,10 @@ class WorldRunner:
     def advance_world(self,end):
         if getattr(self,'_background_preparation',None)is not None:self._background_preparation.before_tick()
         start=self.now;previous=self.truth();drivers={i:r['driver']for i,r in self.vehicles.items()};lift_before=self.lift_snapshot()
+        # A 100-ms control interval crosses one lidar acquisition. Evaluate
+        # its lift pose with the pre-tick phase, before the service can change it.
+        scan_lift = (self.lift_snapshot(at=round(start+.05,3))
+                     if abs(end-start-.1)<1e-9 else None)
         self.check_depot_invariant()
         for identity,driver in drivers.items():
             if driver is None:continue
@@ -1164,7 +1175,7 @@ class WorldRunner:
         if departures is not None:departures.check_step_speeds(speed_bounds)
         self.auditor.audit(previous,self.truth(),end-start,speed_bounds,curves=curves,start_s=start,end_s=end)
         if end-start>.05+1e-9:
-            self.capture_interval(start,end,curves,previous,lift_before)
+            self.capture_interval(start,end,curves,previous,lift_before,scan_lift=scan_lift)
         for identity,driver in drivers.items():self.append_episode(identity,start,end,all_points[identity],driver,lift_before)
         for identity,row in self.vehicles.items():
             area=self.area(identity)
