@@ -376,6 +376,63 @@ class BackgroundTests(unittest.TestCase):
         self.assertLess(next(p['join_progress_mm'] for p in native.profile_checks if p['kind']=='resume_rejoin'), origin+1.)
         self.assertTrue(any(p['kind']=='resume_whole_clock' for p in native.profile_checks))
 
+    def test_stopped_bf03_rejoins_the_first_feasible_bend_knot_at_corridor_speed(self):
+        from building_fleet_motion import action_path, interval_extrema
+        from run_building_fleet_patrol import load_profile
+        ctx, _ = self.source_context()
+        ctx['source'] = model.patrol_source(ctx['source'], load_profile())
+        ctx['nav'].homes = {'BF01': {}}
+        ctx.update(variable_corner_speed=True, sight_driving=True)
+        def floor_receipt(action, curve, observed):
+            bounds = interval_extrema(curve)
+            x, y = bounds['min'][:2]
+            u, v = bounds['max'][:2]
+            margin = min(x-12000., y-12000., 16000.-u, 19000.-v) - self.car.radius
+            return {'passed': margin >= 85., 'floor_and_wall_margin_mm': margin}
+        ctx['geometry_checks'] = floor_receipt
+        # A local cut of the measured BF03 route. At 216 model seconds the
+        # stopped vehicle was 7.367 mm before this blend in a fast corridor.
+        full = self.request()
+        full['action'].update(corner_trim_mm=250, points_mm=[
+            [14170.704006723661, 17375.64000611242], [14418.183266146316, 16819.374034649878],
+            [14332.85303765228, 16347.556369718104], [13931.51917525518, 16054.450544361678],
+            [14136.17736657304, 15761.588600602625], [14419.363657761452, 14793.86780754521],
+            [14160.085063361967, 13486.390911862753]])
+        path = action_path(full['action'])
+        origin = path.ends[4] - 7.367394
+        full.update(zone_caps=[(0.,1450.)], own_pose_mm_rad=path.evaluate(0.)[0],
+                    rolling_horizon_mm=origin+35.)
+        full['observed']['own_grants_at_start'] = {}
+        full['fence'].update(level='EG', generation=1, action_sha256=preparation_digest(full['action']))
+        initial = background.prepare_route(full, ctx)
+        self.assertGreaterEqual(initial['interval']['end_mm'], origin+35.)
+        anchor = {'time_s': 216., 'progress_mm': origin, 'velocity_mm_s': 0., 'acceleration_mm_s2': 0.}
+        program = initial['program']
+        request = {**full, 'kind':'continuation', 'anchor':anchor, 'horizon_mm':origin+35.,
+                   'program':program, 'program_sha256':initial['program_sha256'],
+                   'nominal_proof':initial['nominal_proof']}
+        # The first four knots still cannot be reached within the bounds.
+        insufficient = background.prepare_route({**request, 'horizon_mm':origin+21.}, ctx)
+        self.assertEqual(insufficient['status'], 'no_checked_connector')
+        self.assertNotIn('clock', insufficient)
+        connector = background.prepare_route(request, ctx)
+        proof = connector['proof']
+        join = proof['join_progress_mm']
+        self.assertGreater(join-origin, 26.)
+        self.assertLess(join-origin, 28.)
+        self.assertGreaterEqual(proof['receipt']['geometry']['floor_and_wall_margin_mm'], 85.)
+        prepared = PreparedNominal(ctx['source'], path, full['zone_caps'], program,
+                                   initial['nominal_proof'], path.length)
+        native = Controller(path,ctx['source'],full['zone_caps'],motion_program=program,prepared_nominal=prepared)
+        native.y, native.drive_on_sight = origin, True
+        native._goal_plan(216.)
+        self.assertTrue(any(p['kind']=='resume_whole_clock' for p in native.profile_checks))
+        target = next(p for p in program['scalar_clock'] if p[F[0]][0] == join)
+        for points in (connector['clock'], native.plan.points):
+            knot = next(p for p in points if abs(p[F[0]][0]+origin-join) < 1e-8)
+            self.assertLess(knot['time_s'], 1.)
+            self.assertEqual((knot[F[1]], knot[F[2]]), (target[F[1]], target[F[2]]))
+
     def test_original_endpoint_roundoff_keeps_existing_goal_tolerance(self):
         car=self.rolling();car.now=1.;car.y=1000.;car.v=car.a=0.
         context,_=self.source_context();request=self.request('continuation')

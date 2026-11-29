@@ -339,7 +339,9 @@ def prepare_route(request,context,*,phase_complete=None):
     for target in candidates:
         distance=target[F[0]][0]-origin
         if distance<=0:continue
-        duration = rejoin_duration(distance, target[F[1]][0], driver._zone_cap_at(origin), allow_rest_join=earlier_rest_join)
+        duration = rejoin_duration(distance, target[F[1]][0], driver._zone_cap_at(origin),
+                                   allow_rest_join=earlier_rest_join,
+                                   rest_jerk_limit=driver.limits['jerk'] if v == a == 0. else None)
         for _ in range(18):
             duration=math.ceil(duration*1000)/1000
             raw=floor.motion.Curve([local.point(0,0,v,a),local.point(duration,distance,target[F[1]][0],target[F[2]][0])])

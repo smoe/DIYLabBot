@@ -83,13 +83,22 @@ def rejoin_targets(points, origin, horizon, *, allow_rest_join):
             and (allow_rest_join or abs(point[F[2]][0]) < 1e-8)]
 
 
-def rejoin_duration(distance, speed, zone_cap, *, allow_rest_join):
+def rejoin_duration(distance, speed, zone_cap, *, allow_rest_join, rest_jerk_limit):
     if allow_rest_join and distance <= 5. and speed > 1e-6:
         # A tight turn may permit only a fraction of one mm/s. Seed the
         # bounded search with the average speed of a constant acceleration
         # from rest. Acceptance uses the actual millisecond C2 curve.
         return max(.02, 2 * distance / speed)
-    return max(.02, distance / max(zone_cap, 1e-9))
+    duration = max(.02, distance / max(zone_cap, 1e-9))
+    if allow_rest_join and rest_jerk_limit is not None:
+        # Starting at v=a=0, even maximum jerk J can reach only J*t²/2
+        # in speed and J*t³/6 in distance. Preserve the millisecond search
+        # sequence and spend its finite trials on physically possible times.
+        jerk = rest_jerk_limit * (1 + 1e-6)
+        minimum = max(math.sqrt(2 * speed / jerk), (6 * distance / jerk) ** (1 / 3))
+        while math.ceil(duration * 1000) / 1000 < minimum:
+            duration = math.ceil(duration * 1000) / 1000 * 1.2
+    return duration
 
 
 class PreparedNominal:
@@ -1442,7 +1451,8 @@ class Controller(local.LocalController):
             distance=target[F[0]][0]-self.y;speed=target[F[1]][0]
             target_acceleration = target[F[2]][0] if self.drive_on_sight else 0.
             duration = (2 * distance / speed if target is cruise else
-                        rejoin_duration(distance, speed, launch_cap, allow_rest_join=self.drive_on_sight))
+                        rejoin_duration(distance, speed, launch_cap, allow_rest_join=self.drive_on_sight,
+                                        rest_jerk_limit=self.limits['jerk']))
             for _ in range(18):
                 duration=math.ceil(duration*1000)/1000
                 ramp=floor.motion.Curve([local.point(0,0,0,0),local.point(duration,distance,speed,target_acceleration)])

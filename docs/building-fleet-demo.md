@@ -109,6 +109,17 @@ Für das Wiederanfahren hinter einem Hindernis wird der unmittelbar
 bevorstehende Fahrabschnitt zusammen mit seiner vollständigen Bremsbahn geprüft.
 Für erkannten Querverkehr gilt weiter die größere Wiederanfahrreserve.
 
+Nach einem bestätigten Stillstand suchen Fahrzeugregler und Hintergrundworker
+einen Anschluss an die eigene Nominalbahn. Bei Geschwindigkeit und Beschleunigung
+null kann die Ruckgrenze `J` nach der Zeit `t` höchstens die Geschwindigkeit
+`J·t²/2` und den Weg `J·t³/6` zulassen. Die Suche verwendet ihr Zeitraster für
+Dauern, die beide Bedingungen erfüllen. An der gemessenen EG-Kurve von BF03
+reichte ein Anschluss über 26,90 mm in 0,818 s. Er traf die Nominalbahn bei
+62,91 mm/s und −29,43 mm/s². Der native Modelltest bestätigte die Bodenauflage
+und eine statische Abstandsuntergrenze von 85,62 mm für diesen Anschluss.
+Die Freigabe des nächsten Fahrabschnitts braucht weiterhin einen frischen Scan
+und die vollständige Bremsbahn.
+
 Die Begegnungstests verwenden zwei Modellfahrzeuge, verzögerte Scans und
 eigene Teststrecken. Die Zeit endet, sobald beide Fahrzeuge ihr Ziel erreicht
 haben. Die Abstandsuntergrenze gilt jeweils über alle geprüften Intervalle.
