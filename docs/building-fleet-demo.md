@@ -1011,8 +1011,8 @@ Personensicherheit sind dadurch nicht geprüft.
 ## Bestätigte Rückstellung von K0_013
 
 Der Eigentümer hat am **20. November 2026** `KG / K0_013` für E2 ausdrücklich
-zurückgestellt. Der Plan erschließt diesen Raum nur über den offenen Durchgang
-`DK013` an `KW061` aus `R3_028`. Der Treppenkern bleibt vollständig vom
+zurückgestellt. Die Gebäudekomposition erschließt den Raum an der offenen
+Begrenzung `KW061` aus `R3_028`. Der Treppenkern bleibt vollständig vom
 Flottenfahrgebiet ausgeschlossen.
 K0_013 zählt nicht zur Sollabdeckung dieses BF01-Laufs. Die Rückstellung wird
 in `missions.deferred_targets` der separaten Flottenquelle geführt und ist

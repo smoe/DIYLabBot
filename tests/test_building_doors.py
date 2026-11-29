@@ -55,8 +55,8 @@ class DoorTests(unittest.TestCase):
         self.assertTrue(all(v['material']=='steel' and v['leaf_thickness_mm']==self.catalog['materials']['steel']['thickness_mm'] for v in basement))
         self.assertTrue(all(v['mass_kg'] is None for v in basement))
 
-    def test_internal_stairwell_has_open_passages_on_all_levels(self):
-        expected={'KG':'DK013','EG':'D0_020','OG1':'D3_028','OG2':'D3_028','OG3':'D3_028'}
+    def test_internal_stairwell_passages_and_basement_open_boundary_have_no_leaves(self):
+        expected={'EG':'D0_020','OG1':'D3_028','OG2':'D3_028','OG3':'D3_028'}
         exterior=self.data['exterior']
         passages=exterior['open_passages']
         self.assertEqual(len(passages),len(expected))
@@ -73,6 +73,37 @@ class DoorTests(unittest.TestCase):
             self.assertFalse(any(body==leaf or body.startswith(leaf+'_') for body in exterior['body_ids']))
         for level in ('OG1','OG2','OG3'):
             self.assertIn(level+'__D3_017',exterior['door_leaves'])
+        self.assertNotIn('KG__DK013', exterior['door_leaves'])
+        self.assertNotIn('KG__DK013', exterior['door_bindings'])
+        self.assertFalse(any(body.startswith('KG__DoorLeaf_DK013') for body in exterior['body_ids']))
+
+    def test_stairside_foyer_doors_are_glazed_and_hinge_on_the_opposite_jamb(self):
+        opening_id = 'D3_021_018'
+        scale = self.p['display_scale']
+        for level in ('OG1', 'OG2', 'OG3'):
+            with self.subTest(level=level):
+                door = self.bindings[level+'__'+opening_id]
+                self.assertEqual((door['type'], door['material']), ('plain', 'glass'))
+                self.assertTrue(door['full_leaf_glazing'])
+                placement = door['placement']
+                self.assertEqual(
+                    (placement['approach_from'], placement['hinge_side'], placement['opens_into']),
+                    ('C3_018', 'right', 'C3_018'))
+                plan = building.level_plan(self.spec, level)
+                entry = next(item for item in plan['openings'] if item['id'] == opening_id)
+                wall = next(item for item in plan['walls'] if item['id'] == entry['wall'])
+                a, b = [plan['vertices'][wall[end]] for end in ('start', 'end')]
+                former, corrected = [
+                    [(start+fraction*(finish-start))*scale for start, finish in zip(a, b)]
+                    for fraction in entry['interval']
+                ]
+                self.assertGreater(corrected[0], former[0])
+                self.assertEqual(placement['hinge_mm'], corrected)
+                midpoint = [(start+finish)/(2*scale) for start, finish in zip(former, corrected)]
+                swing_side = [coord+axis*1e-4 for coord, axis in zip(midpoint, placement['opening_axis'])]
+                self.assertEqual(floor.point_membership(swing_side, floor.outline(plan, 'C3_018')), 1)
+        for level in ('KG', 'EG'):
+            self.assertNotIn(level+'__'+opening_id, self.bindings)
 
     def test_open_passage_rejects_conflicting_or_missing_opening(self):
         policy=copy.deepcopy(self.policy)
