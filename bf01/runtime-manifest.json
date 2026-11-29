@@ -1,310 +1,310 @@
 {
   "archive": {
-    "bytes": 9111096,
+    "bytes": 9132407,
     "path": "runtime.zip",
-    "sha256": "007fc0db24f4e013cfb7d43acfb29fe9aeeb3aba11b82a5a0e666a965dc9ae55"
+    "sha256": "008a01d1af4b745868b60464b936e427cbbf24c707ebef10c658caf474a76390"
   },
   "bootstrap_path": "scripts/building_fleet_browser_runtime.py",
   "browser_config": {
     "path": "model/building-fleet-browser.shared.json",
-    "sha256": "2419f7cc7ebb536fc1bb36f01bc2007d9f54ffb14a0d9864c64ce66799e81a93"
+    "sha256": "a5761353e36a52ece5e21cb5b76cdffa0d503877bb18bdd28bef8eff2adf1159"
   },
   "files": {
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": {
       "bytes": 11001,
       "sha256": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": {
-      "bytes": 70331,
-      "sha256": "dc31ce226b284f2728861aab45653403d534ee1bfe731e980611a294669b2288"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": {
+      "bytes": 70137,
+      "sha256": "08e975445eb64cade3d02c0e765575a419408c31e49e9a50d00e7277762ebf07"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": {
       "bytes": 13942,
       "sha256": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": {
-      "bytes": 34441,
-      "sha256": "a50d0a1bbc577af3d02cd2645dcbb6c2cad62fbfd2bbe4f2bb15230f65ef472d"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": {
+      "bytes": 34793,
+      "sha256": "9da5fb516cb64494886c6865139f6c55bc0bb45afae2616d3da1e10b1850e8cb"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": {
-      "bytes": 37192,
-      "sha256": "07fe9dc32beb5193e39b1a227c54450908a0f36bac239a2c98b7d89f734148fa"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": {
+      "bytes": 37716,
+      "sha256": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": {
       "bytes": 20104,
       "sha256": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": {
-      "bytes": 135431,
-      "sha256": "4cd9982121df1874dfc79d9a70fbe32784b5271fd8597e3b6fea199a3d151032"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": {
+      "bytes": 143187,
+      "sha256": "1a4349c675941c5fac4fbb709217c314f3ff12024750e0b1f27226306f8752e7"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": {
       "bytes": 19676,
       "sha256": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": {
       "bytes": 10487,
       "sha256": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": {
       "bytes": 5175,
       "sha256": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": {
       "bytes": 11265,
       "sha256": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": {
       "bytes": 8158,
       "sha256": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": {
       "bytes": 12789,
       "sha256": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": {
       "bytes": 3989,
       "sha256": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": {
       "bytes": 22304,
       "sha256": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": {
       "bytes": 31783,
       "sha256": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": {
       "bytes": 37322,
       "sha256": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": {
-      "bytes": 10894,
-      "sha256": "1fc041f0f6f2fdae7f365e1360898f722f0912fe746c89487e8ce3a2e2e8cfd2"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": {
+      "bytes": 10972,
+      "sha256": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": {
-      "bytes": 72132,
-      "sha256": "bbac6506b90b34eca37f91133cbf6740a3d1e44373a5d2af5bdc76ffad249a35"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": {
+      "bytes": 77684,
+      "sha256": "8752d0ba7e4bffe920a7028f7619e058d2b4ebaf0ce20c473b99412269c78d66"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": {
-      "bytes": 25775,
-      "sha256": "1bbc8d08bc9c2736664853d463516dba71ab122c0705720a027a27e05708fa39"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": {
+      "bytes": 26458,
+      "sha256": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": {
-      "bytes": 77643,
-      "sha256": "2c063b8b8a6024cc8a7c6b286b5e5c8bf06d1d47dedda54a832859621a8c202c"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": {
+      "bytes": 81858,
+      "sha256": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": {
       "bytes": 64055,
       "sha256": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": {
-      "bytes": 65883,
-      "sha256": "859ff5b5ecff38b67c97983611381e34cf9bfae5dd0b787a3c9185852e5565d4"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": {
+      "bytes": 68230,
+      "sha256": "7da6fa149c9d63d7cd2eba246669f870cc00a801f51264c757701a4ba11d1ff3"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": {
       "bytes": 14869,
       "sha256": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": {
       "bytes": 19813,
       "sha256": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": {
       "bytes": 26483,
       "sha256": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": {
       "bytes": 56320,
       "sha256": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": {
       "bytes": 102060,
       "sha256": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": {
-      "bytes": 166484,
-      "sha256": "a1e93da95cb7518117b6a27bfb3bda706382413ae870a9a678a39ad39bf82ea9"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": {
+      "bytes": 167916,
+      "sha256": "8c5c2000b481daf7580fb735f28989ce7687de0de811b34b65fec454500e9f68"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": {
-      "bytes": 91661,
-      "sha256": "24f5c2d22bd68e1861333e5b989b12201d7298cfb11e0eb822633885d6626994"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": {
+      "bytes": 93906,
+      "sha256": "2c41ad8cbacf90fa48532458c08945ba62e3cdc5b9193f5ec41d035d1234d9a4"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": {
-      "bytes": 63783,
-      "sha256": "7ec112d434f9fa4f8d5bd8de8ab9963ed7b830bf3e9f678d237d928b2bcd946e"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": {
+      "bytes": 64336,
+      "sha256": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": {
       "bytes": 73123,
       "sha256": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": {
       "bytes": 19249,
       "sha256": "382d4fd8e3624541e899036be1e0cbb64927ccb7dcc47e288b40e25ffe9ac1da"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": {
-      "bytes": 47029,
-      "sha256": "964e665406612b781f80ed245a81817e60a7deab69372642b5be5f8702157590"
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": {
+      "bytes": 47862,
+      "sha256": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": {
       "bytes": 5703,
       "sha256": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": {
       "bytes": 80029,
       "sha256": "512f8b2119b5dc87d1b793c9c433c54c020064d95a8796817c78d6799cb23dfb"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": {
       "bytes": 15578,
       "sha256": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": {
       "bytes": 50953,
       "sha256": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": {
       "bytes": 32800,
       "sha256": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": {
       "bytes": 48558,
       "sha256": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": {
       "bytes": 50847,
       "sha256": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": {
       "bytes": 31849,
       "sha256": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": {
       "bytes": 42738,
       "sha256": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": {
       "bytes": 17722,
       "sha256": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": {
       "bytes": 19202,
       "sha256": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": {
       "bytes": 27744,
       "sha256": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": {
       "bytes": 33354,
       "sha256": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": {
+    "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": {
       "bytes": 7929,
       "sha256": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/cache-report.json": {
-      "bytes": 435319,
-      "sha256": "ba5aab996731d2570ba3600097bf0ff245a60bb994c32eaa29bc1552f7789afc"
+    "exports/sight-qa/merged-static-lazy-current-world/cache-report.json": {
+      "bytes": 435524,
+      "sha256": "1f0883cbae0f672c73b3bc2edb278e1a0f90c97923f7decee2bf874699b28019"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/EG.blocked.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/EG.blocked.bin": {
       "bytes": 523710,
       "sha256": "bf3c253e83a07431c6336db6c758dd585fc6b707e30540216d71c221f8eaca44"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/EG.distance.f64le": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/EG.distance.f64le": {
       "bytes": 4189680,
       "sha256": "a312cbf4a68b6683c9e040ba439fb4c36a2fa01311f46ddf765db1e0147105d2"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/EG.supported.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/EG.supported.bin": {
       "bytes": 523710,
       "sha256": "a60abcfe587b222241c2a91b144f29ce8c1fcb6f5490b445f530d70028c7e326"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/KG.blocked.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/KG.blocked.bin": {
       "bytes": 523710,
       "sha256": "09362dad4d6f904b786b0f5837e7a766be0005481060ef44c6d1c10f51d44ab5"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/KG.distance.f64le": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/KG.distance.f64le": {
       "bytes": 4189680,
       "sha256": "3cf3bae73f68ab71e8de8bc6378282208902da0e4033875faa99ef34faf4374e"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/KG.supported.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/KG.supported.bin": {
       "bytes": 523710,
       "sha256": "b260a7fc082d4355ce082d8ea403645345df6f6cf443f85c092287133b4524d6"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG1.blocked.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG1.blocked.bin": {
       "bytes": 523710,
       "sha256": "50bb704e66ecf0b51579e3f48997adb8a596204c5276eed649c9ac19cacc5b4e"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG1.distance.f64le": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG1.distance.f64le": {
       "bytes": 4189680,
       "sha256": "288d2557f606254f63160e947dee6c1151f333ece10a75a9a69917ccc7e17b98"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG1.supported.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG1.supported.bin": {
       "bytes": 523710,
       "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG2.blocked.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG2.blocked.bin": {
       "bytes": 523710,
       "sha256": "59064a2a2fcf1fd0613763d1cdbed6a4e749e158194fd489cdfc4fa6d1acd718"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG2.distance.f64le": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG2.distance.f64le": {
       "bytes": 4189680,
       "sha256": "f0a43ca143aaff90d5d8c1303efbf62c84e4fd0596561aa5d7491f361e6f8df0"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG2.supported.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG2.supported.bin": {
       "bytes": 523710,
       "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG3.blocked.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG3.blocked.bin": {
       "bytes": 523710,
       "sha256": "bbe750b7585826fc42e71dbccf20856140f077402e67ecb13dfe32957ef62522"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG3.distance.f64le": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG3.distance.f64le": {
       "bytes": 4189680,
       "sha256": "5fd6b836260da4551a13f9f114cdc3c945667fac12e493cda84b74e669f79fbc"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG3.supported.bin": {
+    "exports/sight-qa/merged-static-lazy-current-world/grids/OG3.supported.bin": {
       "bytes": 523710,
       "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/indices.u32le": {
+    "exports/sight-qa/merged-static-lazy-current-world/indices.u32le": {
       "bytes": 3758988,
       "sha256": "bd4209d21ec6577f293baaa39e372044d222329d1c0e0777c5e53cfb1d12cd96"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/EG.json": {
+    "exports/sight-qa/merged-static-lazy-current-world/levels/EG.json": {
       "bytes": 16978189,
       "sha256": "6011ef6c1b4d9ccdc606e2a14380b86f2f73a5fb7bd8a1ade37b39206ba5138b"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/KG.json": {
+    "exports/sight-qa/merged-static-lazy-current-world/levels/KG.json": {
       "bytes": 2029297,
       "sha256": "f36f69172d9ab2968d5061c87437f0afea2165cb80c1ccb70ae23eacf0c681be"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/OG1.json": {
+    "exports/sight-qa/merged-static-lazy-current-world/levels/OG1.json": {
       "bytes": 7149278,
       "sha256": "b4c61b217a24dad7b42b650bfb93f8c250f64f5e3151b484469fcce6760aefda"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/OG2.json": {
+    "exports/sight-qa/merged-static-lazy-current-world/levels/OG2.json": {
       "bytes": 5568391,
       "sha256": "e99544b19c4ff951a7f2de67b4ddc39d547297092a9714a9992ecb4c7f2cea2b"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/OG3.json": {
+    "exports/sight-qa/merged-static-lazy-current-world/levels/OG3.json": {
       "bytes": 8904978,
       "sha256": "3e83d8288f8b556c8b9f865ee3969a102a57da029c22294f4c52ca3868a1228b"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/positions.f32le": {
+    "exports/sight-qa/merged-static-lazy-current-world/positions.f32le": {
       "bytes": 4491696,
       "sha256": "a4c9410ea5fbade6e3db921e23431b938b2daa4e00d7a01db56d350851b5b5ac"
     },
-    "exports/visitor-lift-qa/visitor-lift-v3/cache/state.json": {
-      "bytes": 7962456,
-      "sha256": "8ff34435c5ed864b28411f82ef28910632c0887a76536acdbacb3fe18d6c33b2"
+    "exports/sight-qa/merged-static-lazy-current-world/state.json": {
+      "bytes": 7963719,
+      "sha256": "668ecb3b50639db5b2c898216d9a3847bcc7dc43a678d614b8e2321de30fd696"
     },
     "model/building-fleet-browser-python.shared.json": {
       "bytes": 10317,
       "sha256": "8669e653e69e0356d03f15b67ecb8cf1815757588a98303d77079b2169a4bc3d"
     },
     "model/building-fleet-browser.shared.json": {
-      "bytes": 1468,
-      "sha256": "2419f7cc7ebb536fc1bb36f01bc2007d9f54ffb14a0d9864c64ce66799e81a93"
+      "bytes": 1393,
+      "sha256": "a5761353e36a52ece5e21cb5b76cdffa0d503877bb18bdd28bef8eff2adf1159"
     },
     "model/building-fleet-demo.schema.json": {
       "bytes": 22257,
@@ -319,8 +319,8 @@
       "sha256": "ecba64eaf097c6c0def52f85dfd6236dbf2b83b247f0e43cf4f526a5f82cf540"
     },
     "model/building-fleet-patrol.shared.json": {
-      "bytes": 2138,
-      "sha256": "0071c4ece4148b610628640ec8da0779e5f8835972a028a166a23c1200bae914"
+      "bytes": 2145,
+      "sha256": "4e9248994cc74004e0ea0540c4483c9f7be4ef47e1b213d3283f2cc5bc7bc024"
     },
     "model/building-fleet-runtime-cache.schema.json": {
       "bytes": 1887,
@@ -403,16 +403,16 @@
       "sha256": "789e9fe919f312d81f00d47063560f1f0a309e2698f2593b6c692624a3b4a7e5"
     },
     "scripts/building_fleet_background.py": {
-      "bytes": 47268,
-      "sha256": "5c625228a77e2ff2fdc8e51f5afb0a74d85858beceb9c8d2560e4e8ef11128d9"
+      "bytes": 47221,
+      "sha256": "31e12fce95758ea66dc6c6de0d72d85e08fb5f69fc87e0f3a13d2672a65c5e48"
     },
     "scripts/building_fleet_browser_navigation.py": {
       "bytes": 8901,
       "sha256": "d0b3e42a70b799239e603d693fc925d2f7ca218f6d563e64b4ebf1926fad3531"
     },
     "scripts/building_fleet_browser_runtime.py": {
-      "bytes": 23581,
-      "sha256": "3826c6de14a2217a2928bd8d5559f433a9ee2417f30c1c958066182311d8afd5"
+      "bytes": 23862,
+      "sha256": "49ced9e8b798403e78fc2d336a02b982c1806b4af84f0d689686966c1e98e7b7"
     },
     "scripts/building_fleet_browser_transport.js": {
       "bytes": 12867,
@@ -423,16 +423,16 @@
       "sha256": "4968db4d143b407492ca1ce257f57b97187b28046afa5a9627cc8788fe33b9bd"
     },
     "scripts/building_fleet_clearance.py": {
-      "bytes": 20099,
-      "sha256": "3d04c4cae9b85fde3dabd98dc52aadac4de62787b2545bb2b96fd5f524e4cceb"
+      "bytes": 21025,
+      "sha256": "e396f6a9660d487b326f17f6a1597ddab9bfbed83e5ce5986df1e820c164267c"
     },
     "scripts/building_fleet_comm.py": {
       "bytes": 11983,
       "sha256": "05c4a46c0072e5aa26b0643c67b55870a0a6e36c95239aba8f6ac3fc6d2a8809"
     },
     "scripts/building_fleet_control.py": {
-      "bytes": 74456,
-      "sha256": "c183b1884cd41eacd86ed87708d90e11ac593ca0d35943709f2ff6a807455481"
+      "bytes": 81214,
+      "sha256": "92ccfe26bc33ae015dc37d86228299af5b46bff0d8d598be2f194967bddb7c05"
     },
     "scripts/building_fleet_departure.py": {
       "bytes": 10529,
@@ -475,28 +475,28 @@
       "sha256": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1"
     },
     "scripts/building_fleet_lift_geometry.py": {
-      "bytes": 7698,
-      "sha256": "8f8479eb7a5b52bf9925d580ee1642f39ea5b6a582918419967a556bcd90de3f"
+      "bytes": 7941,
+      "sha256": "f76c999e6d19f2bf4ae73faaf217343da25e07b75ceb6f11a3d240b1e11f4661"
     },
     "scripts/building_fleet_missions.py": {
-      "bytes": 46664,
-      "sha256": "0844ff46639fed797da546a9fd2ff04397b4ea6d529edb5d9e816966c36b6992"
+      "bytes": 50878,
+      "sha256": "852511523921a59fe64343834e8d475ed8259efde42837e8dd2a4fee21f1a4fb"
     },
     "scripts/building_fleet_model.py": {
-      "bytes": 15450,
-      "sha256": "e0c3c69f64eb9d68a87f1e1e1993c35172ef5854115268fbb7ebbf087b80a160"
+      "bytes": 16027,
+      "sha256": "c587aa3a3e2033197cabc4eba5cd55aee2a806dfa72719d187cf608e308bbf3c"
     },
     "scripts/building_fleet_motion.py": {
-      "bytes": 41085,
-      "sha256": "5b57e107acc4070f552d0cc31a365fc32f2bd71f2692f05cf6cc6b10514afe40"
+      "bytes": 43285,
+      "sha256": "aa82b616aec4de4d7d377464e47118c1b10b13da3f90bcbc9ad237c3c50ddb18"
     },
     "scripts/building_fleet_navigation.py": {
       "bytes": 31238,
       "sha256": "cf0e1ab5fc2554a7e9db755ea283e44ef7d6ec8f117208a7ab1c209a5dfef9fd"
     },
     "scripts/building_fleet_patrol.py": {
-      "bytes": 41252,
-      "sha256": "319cbecfa1cd4de097926a1fa8c3f337343c553aa626e42794e42f836ff60598"
+      "bytes": 43017,
+      "sha256": "85fe3744ff31d39f0d90ca2555b5bc498c0c5dff261d3db61b9126411af4f1a7"
     },
     "scripts/building_fleet_patrol_cache.py": {
       "bytes": 9393,
@@ -519,16 +519,16 @@
       "sha256": "ded3ddd8a2c133742d0fac9740097aaf37e8e9ad72e06f237e6093a6b7592700"
     },
     "scripts/building_fleet_runner.py": {
-      "bytes": 93249,
-      "sha256": "66d780fe2124138a18924b193c4011afd21910002bc5672d5dc137702692d24e"
+      "bytes": 94784,
+      "sha256": "26ef9578a117555865d95d719dbc5c3037ff0def661ce1e1aeaa02823749a89d"
     },
     "scripts/building_fleet_runtime_cache.py": {
-      "bytes": 48865,
-      "sha256": "e66ccde5b680e3742bc90114a56e4fab826bba8140d39621aee2a490f1a1c9bc"
+      "bytes": 50056,
+      "sha256": "846af57e5d9f4241a4f428bb689f0c5b2831e23c0281a6745ea794bca8b9eb7a"
     },
     "scripts/building_fleet_services.py": {
-      "bytes": 39283,
-      "sha256": "30fae6ac2fc0112711702bf6f0188c627651099012a717889bb6b1f74aa5d605"
+      "bytes": 39709,
+      "sha256": "c87a605a893767d9b3fd723f50b819fab30a5c54bf3ca29795ed087b87627850"
     },
     "scripts/building_fleet_sim.py": {
       "bytes": 40039,
@@ -539,8 +539,8 @@
       "sha256": "513d7f4b60a49c00048fe47eedc5465198dabe0c84573cf48b38320a19ca9b51"
     },
     "scripts/building_fleet_support.py": {
-      "bytes": 22716,
-      "sha256": "97a00d1e1cb0fc10803b13c10d5a417d481e0376aad08cf20cecf4d3d743cd9e"
+      "bytes": 23334,
+      "sha256": "e297941c3cc018aa21934dc53d73e4fc55ab6e3ce3353a90f102639b6ee3276e"
     },
     "scripts/building_fleet_zones.py": {
       "bytes": 2843,
@@ -680,299 +680,299 @@
     "browser_source": "model/building-fleet-browser.shared.json",
     "lab3003_reserved": true,
     "profile": "model/building-fleet-patrol.shared.json",
-    "static_runtime_cache": "exports/visitor-lift-qa/visitor-lift-v3/cache/cache-report.json"
+    "static_runtime_cache": "exports/sight-qa/merged-static-lazy-current-world/cache-report.json"
   },
   "python_bytecode": {
     "cache_tag": "cpython-314",
     "compiler_version": "3.14.8 (main, Sep 30 2026, 17:55:09) [Clang 21.0.0 (clang-2100.3.34.2)]",
     "format": "solidcraftbot.building-fleet-import-cache/1",
     "magic_number_hex": "2b0e0d0a",
-    "prefix": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache",
+    "prefix": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache",
     "sources": {
       "scripts/assembly_model.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc",
         "bytes": 11001,
         "sha256": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee",
         "source_sha256": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930"
       },
       "scripts/building_fleet_background.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc",
-        "bytes": 70331,
-        "sha256": "dc31ce226b284f2728861aab45653403d534ee1bfe731e980611a294669b2288",
-        "source_sha256": "5c625228a77e2ff2fdc8e51f5afb0a74d85858beceb9c8d2560e4e8ef11128d9"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc",
+        "bytes": 70137,
+        "sha256": "08e975445eb64cade3d02c0e765575a419408c31e49e9a50d00e7277762ebf07",
+        "source_sha256": "31e12fce95758ea66dc6c6de0d72d85e08fb5f69fc87e0f3a13d2672a65c5e48"
       },
       "scripts/building_fleet_browser_navigation.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc",
         "bytes": 13942,
         "sha256": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4",
         "source_sha256": "d0b3e42a70b799239e603d693fc925d2f7ca218f6d563e64b4ebf1926fad3531"
       },
       "scripts/building_fleet_browser_runtime.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc",
-        "bytes": 34441,
-        "sha256": "a50d0a1bbc577af3d02cd2645dcbb6c2cad62fbfd2bbe4f2bb15230f65ef472d",
-        "source_sha256": "3826c6de14a2217a2928bd8d5559f433a9ee2417f30c1c958066182311d8afd5"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc",
+        "bytes": 34793,
+        "sha256": "9da5fb516cb64494886c6865139f6c55bc0bb45afae2616d3da1e10b1850e8cb",
+        "source_sha256": "49ced9e8b798403e78fc2d336a02b982c1806b4af84f0d689686966c1e98e7b7"
       },
       "scripts/building_fleet_clearance.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc",
-        "bytes": 37192,
-        "sha256": "07fe9dc32beb5193e39b1a227c54450908a0f36bac239a2c98b7d89f734148fa",
-        "source_sha256": "3d04c4cae9b85fde3dabd98dc52aadac4de62787b2545bb2b96fd5f524e4cceb"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc",
+        "bytes": 37716,
+        "sha256": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0",
+        "source_sha256": "e396f6a9660d487b326f17f6a1597ddab9bfbed83e5ce5986df1e820c164267c"
       },
       "scripts/building_fleet_comm.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc",
         "bytes": 20104,
         "sha256": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8",
         "source_sha256": "05c4a46c0072e5aa26b0643c67b55870a0a6e36c95239aba8f6ac3fc6d2a8809"
       },
       "scripts/building_fleet_control.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc",
-        "bytes": 135431,
-        "sha256": "4cd9982121df1874dfc79d9a70fbe32784b5271fd8597e3b6fea199a3d151032",
-        "source_sha256": "c183b1884cd41eacd86ed87708d90e11ac593ca0d35943709f2ff6a807455481"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc",
+        "bytes": 143187,
+        "sha256": "1a4349c675941c5fac4fbb709217c314f3ff12024750e0b1f27226306f8752e7",
+        "source_sha256": "92ccfe26bc33ae015dc37d86228299af5b46bff0d8d598be2f194967bddb7c05"
       },
       "scripts/building_fleet_departure.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc",
         "bytes": 19676,
         "sha256": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320",
         "source_sha256": "2146231287ee7654f2c0d0c46c6296dbf6ecf280ab1668e2e8eca44f8d583f95"
       },
       "scripts/building_fleet_departure_guard.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc",
         "bytes": 10487,
         "sha256": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f",
         "source_sha256": "6b0ca825735617ec0594bfb1fd4b250f661e5a06f896f2b0b0ef1dfde453cc12"
       },
       "scripts/building_fleet_departure_service.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc",
         "bytes": 5175,
         "sha256": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5",
         "source_sha256": "a0831250957a930f1247b92197f82d526d052186461a5db0b4df57d5653d1b86"
       },
       "scripts/building_fleet_depot.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc",
         "bytes": 11265,
         "sha256": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64",
         "source_sha256": "f44722f14e771cac91c4aada0e1354dc395e11d8b3e76196a71680d225c5187f"
       },
       "scripts/building_fleet_dispatch.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc",
         "bytes": 8158,
         "sha256": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477",
         "source_sha256": "6e28bef2a95d766315b1595cc7b37d763f8857a06b1a89437f6d2dcd6623c4a4"
       },
       "scripts/building_fleet_floor.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc",
         "bytes": 12789,
         "sha256": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a",
         "source_sha256": "11ee922ca321d8263c933860962e10d600c3d28efad55ee8596f20cff07f40bd"
       },
       "scripts/building_fleet_geometry.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc",
         "bytes": 3989,
         "sha256": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc",
         "source_sha256": "b479436d4e4ecda1d2957e6d59528c6d21d7a2f86e6d53edb9c2850261f36c38"
       },
       "scripts/building_fleet_geometry_checks.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc",
         "bytes": 22304,
         "sha256": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3",
         "source_sha256": "70fcbb0b225307f30b1944fe1dc2927f5310ec906b7fb974cdb87af162be2f98"
       },
       "scripts/building_fleet_l01.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc",
         "bytes": 31783,
         "sha256": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954",
         "source_sha256": "fda852e8b03cb60164e401bb6a0948734df022ab2cecbaedbc7c42cb2a72613f"
       },
       "scripts/building_fleet_lift_checks.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc",
         "bytes": 37322,
         "sha256": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280",
         "source_sha256": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1"
       },
       "scripts/building_fleet_lift_geometry.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc",
-        "bytes": 10894,
-        "sha256": "1fc041f0f6f2fdae7f365e1360898f722f0912fe746c89487e8ce3a2e2e8cfd2",
-        "source_sha256": "8f8479eb7a5b52bf9925d580ee1642f39ea5b6a582918419967a556bcd90de3f"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc",
+        "bytes": 10972,
+        "sha256": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b",
+        "source_sha256": "f76c999e6d19f2bf4ae73faaf217343da25e07b75ceb6f11a3d240b1e11f4661"
       },
       "scripts/building_fleet_missions.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc",
-        "bytes": 72132,
-        "sha256": "bbac6506b90b34eca37f91133cbf6740a3d1e44373a5d2af5bdc76ffad249a35",
-        "source_sha256": "0844ff46639fed797da546a9fd2ff04397b4ea6d529edb5d9e816966c36b6992"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc",
+        "bytes": 77684,
+        "sha256": "8752d0ba7e4bffe920a7028f7619e058d2b4ebaf0ce20c473b99412269c78d66",
+        "source_sha256": "852511523921a59fe64343834e8d475ed8259efde42837e8dd2a4fee21f1a4fb"
       },
       "scripts/building_fleet_model.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc",
-        "bytes": 25775,
-        "sha256": "1bbc8d08bc9c2736664853d463516dba71ab122c0705720a027a27e05708fa39",
-        "source_sha256": "e0c3c69f64eb9d68a87f1e1e1993c35172ef5854115268fbb7ebbf087b80a160"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc",
+        "bytes": 26458,
+        "sha256": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811",
+        "source_sha256": "c587aa3a3e2033197cabc4eba5cd55aee2a806dfa72719d187cf608e308bbf3c"
       },
       "scripts/building_fleet_motion.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc",
-        "bytes": 77643,
-        "sha256": "2c063b8b8a6024cc8a7c6b286b5e5c8bf06d1d47dedda54a832859621a8c202c",
-        "source_sha256": "5b57e107acc4070f552d0cc31a365fc32f2bd71f2692f05cf6cc6b10514afe40"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc",
+        "bytes": 81858,
+        "sha256": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac",
+        "source_sha256": "aa82b616aec4de4d7d377464e47118c1b10b13da3f90bcbc9ad237c3c50ddb18"
       },
       "scripts/building_fleet_navigation.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc",
         "bytes": 64055,
         "sha256": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177",
         "source_sha256": "cf0e1ab5fc2554a7e9db755ea283e44ef7d6ec8f117208a7ab1c209a5dfef9fd"
       },
       "scripts/building_fleet_patrol.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc",
-        "bytes": 65883,
-        "sha256": "859ff5b5ecff38b67c97983611381e34cf9bfae5dd0b787a3c9185852e5565d4",
-        "source_sha256": "319cbecfa1cd4de097926a1fa8c3f337343c553aa626e42794e42f836ff60598"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc",
+        "bytes": 68230,
+        "sha256": "7da6fa149c9d63d7cd2eba246669f870cc00a801f51264c757701a4ba11d1ff3",
+        "source_sha256": "85fe3744ff31d39f0d90ca2555b5bc498c0c5dff261d3db61b9126411af4f1a7"
       },
       "scripts/building_fleet_patrol_cache.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc",
         "bytes": 14869,
         "sha256": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c",
         "source_sha256": "48d573b38b6ae1cc4f4fd1dee42fb933e39d8d8710613792cfba380e16f6e112"
       },
       "scripts/building_fleet_patrol_departure.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc",
         "bytes": 19813,
         "sha256": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59",
         "source_sha256": "0369426a833555dee1308bff995c4618f72eba102560eea1298427d74499d5ea"
       },
       "scripts/building_fleet_port_paths.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc",
         "bytes": 26483,
         "sha256": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734",
         "source_sha256": "0b8021e4ddf86efc99c20eea917cf98295e759a55e841c01cd94acabd70690f5"
       },
       "scripts/building_fleet_resources.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc",
         "bytes": 56320,
         "sha256": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4",
         "source_sha256": "d355cf234e51e7e9156e088a26419a503323281eb1e1a77cb592b1e53e128d19"
       },
       "scripts/building_fleet_routes.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc",
         "bytes": 102060,
         "sha256": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302",
         "source_sha256": "ded3ddd8a2c133742d0fac9740097aaf37e8e9ad72e06f237e6093a6b7592700"
       },
       "scripts/building_fleet_runner.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc",
-        "bytes": 166484,
-        "sha256": "a1e93da95cb7518117b6a27bfb3bda706382413ae870a9a678a39ad39bf82ea9",
-        "source_sha256": "66d780fe2124138a18924b193c4011afd21910002bc5672d5dc137702692d24e"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc",
+        "bytes": 167916,
+        "sha256": "8c5c2000b481daf7580fb735f28989ce7687de0de811b34b65fec454500e9f68",
+        "source_sha256": "26ef9578a117555865d95d719dbc5c3037ff0def661ce1e1aeaa02823749a89d"
       },
       "scripts/building_fleet_runtime_cache.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc",
-        "bytes": 91661,
-        "sha256": "24f5c2d22bd68e1861333e5b989b12201d7298cfb11e0eb822633885d6626994",
-        "source_sha256": "e66ccde5b680e3742bc90114a56e4fab826bba8140d39621aee2a490f1a1c9bc"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc",
+        "bytes": 93906,
+        "sha256": "2c41ad8cbacf90fa48532458c08945ba62e3cdc5b9193f5ec41d035d1234d9a4",
+        "source_sha256": "846af57e5d9f4241a4f428bb689f0c5b2831e23c0281a6745ea794bca8b9eb7a"
       },
       "scripts/building_fleet_services.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc",
-        "bytes": 63783,
-        "sha256": "7ec112d434f9fa4f8d5bd8de8ab9963ed7b830bf3e9f678d237d928b2bcd946e",
-        "source_sha256": "30fae6ac2fc0112711702bf6f0188c627651099012a717889bb6b1f74aa5d605"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc",
+        "bytes": 64336,
+        "sha256": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0",
+        "source_sha256": "c87a605a893767d9b3fd723f50b819fab30a5c54bf3ca29795ed087b87627850"
       },
       "scripts/building_fleet_sim.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc",
         "bytes": 73123,
         "sha256": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2",
         "source_sha256": "3f75c96edef7b5d5304ecee5da6d2b91a3f2c52a3b12782ad0af8842f3987fdd"
       },
       "scripts/building_fleet_starter.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc",
         "bytes": 19249,
         "sha256": "382d4fd8e3624541e899036be1e0cbb64927ccb7dcc47e288b40e25ffe9ac1da",
         "source_sha256": "513d7f4b60a49c00048fe47eedc5465198dabe0c84573cf48b38320a19ca9b51"
       },
       "scripts/building_fleet_support.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc",
-        "bytes": 47029,
-        "sha256": "964e665406612b781f80ed245a81817e60a7deab69372642b5be5f8702157590",
-        "source_sha256": "97a00d1e1cb0fc10803b13c10d5a417d481e0376aad08cf20cecf4d3d743cd9e"
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc",
+        "bytes": 47862,
+        "sha256": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac",
+        "source_sha256": "e297941c3cc018aa21934dc53d73e4fc55ab6e3ce3353a90f102639b6ee3276e"
       },
       "scripts/building_fleet_zones.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc",
         "bytes": 5703,
         "sha256": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b",
         "source_sha256": "6f3cf3a078c5ce701ea9e8aad32c5cb02d4a3b011b53053cbbabc26d0b1cd8e9"
       },
       "scripts/building_stack.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc",
         "bytes": 80029,
         "sha256": "512f8b2119b5dc87d1b793c9c433c54c020064d95a8796817c78d6799cb23dfb",
         "source_sha256": "95a9fb51f335097d902225fe561902eba709bd84b8c68aaff2e15aed1e0aacb6"
       },
       "scripts/cf01_unload_path.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc",
         "bytes": 15578,
         "sha256": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e",
         "source_sha256": "9ea588a5fc65a931a5397bcb83691854a463619ac51e4b8a1d4ea268ef64d9cb"
       },
       "scripts/l01_independent_fleet.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc",
         "bytes": 50953,
         "sha256": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94",
         "source_sha256": "506c879f99348e1f47413cf3c5eb432eca089bb011725407896b7e730989f743"
       },
       "scripts/l01_local_traffic.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc",
         "bytes": 32800,
         "sha256": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0",
         "source_sha256": "6a230145175b6f82cf2b0230bdeab74af5eb998c33b4af713223c83f2987f6bc"
       },
       "scripts/l01_opposing_traffic.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc",
         "bytes": 48558,
         "sha256": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d",
         "source_sha256": "8fe27b56a6b50a9300565e47b23f1d7ca9dcbc1422831a3ad3e2d6db04baf85a"
       },
       "scripts/relative_floorplan.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc",
         "bytes": 50847,
         "sha256": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d",
         "source_sha256": "169b646c800e47d3723a28ef9c517fbe082fead7df495e0d326f55ceda2d521b"
       },
       "scripts/robot_spec.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc",
         "bytes": 31849,
         "sha256": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd",
         "source_sha256": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0"
       },
       "scripts/sample_motion.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc",
         "bytes": 42738,
         "sha256": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76",
         "source_sha256": "c73cae1df6d21db1d59be177ef4c3db3d3e9790eb45cef66dea114f911fa2673"
       },
       "scripts/sample_transport_model.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc",
         "bytes": 17722,
         "sha256": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33",
         "source_sha256": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c"
       },
       "scripts/tr01_camera_model.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc",
         "bytes": 19202,
         "sha256": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec",
         "source_sha256": "81d3e490a0e566380da823cd2d98b3ed29db80b96405976b5daeb2114cf781b3"
       },
       "scripts/tr01_floor_motion.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc",
         "bytes": 27744,
         "sha256": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21",
         "source_sha256": "282fe65f4a8d4c27a5845021c65b1c68a7c6422ee5cd982218e0ae316c621304"
       },
       "scripts/tr01_workcell.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc",
         "bytes": 33354,
         "sha256": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9",
         "source_sha256": "96aaddc54185fed89cc9edea8690d49d18aa63bfb0f0bf0fc1571fc338f37c89"
       },
       "scripts/walkthrough_world.py": {
-        "artifact": "exports/visitor-lift-qa/visitor-lift-v3/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc",
+        "artifact": "exports/building-fleet/sight-combined-publication-aligned/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc",
         "bytes": 7929,
         "sha256": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c",
         "source_sha256": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd"
@@ -1080,7 +1080,6 @@
   "root_dir": "/project",
   "runtime": {
     "delivery": "same_origin_pinned_core",
-    "depot_departures": "checked_private_starter_with_reserved_successor",
     "engine": "pyodide",
     "execution": "module_web_worker",
     "loader_module_url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs",
@@ -1098,118 +1097,118 @@
   },
   "static_cache_verification": {
     "files": {
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/cache-report.json": {
-        "bytes": 435319,
-        "sha256": "ba5aab996731d2570ba3600097bf0ff245a60bb994c32eaa29bc1552f7789afc"
+      "exports/sight-qa/merged-static-lazy-current-world/cache-report.json": {
+        "bytes": 435524,
+        "sha256": "1f0883cbae0f672c73b3bc2edb278e1a0f90c97923f7decee2bf874699b28019"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/EG.blocked.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/EG.blocked.bin": {
         "bytes": 523710,
         "sha256": "bf3c253e83a07431c6336db6c758dd585fc6b707e30540216d71c221f8eaca44"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/EG.distance.f64le": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/EG.distance.f64le": {
         "bytes": 4189680,
         "sha256": "a312cbf4a68b6683c9e040ba439fb4c36a2fa01311f46ddf765db1e0147105d2"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/EG.supported.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/EG.supported.bin": {
         "bytes": 523710,
         "sha256": "a60abcfe587b222241c2a91b144f29ce8c1fcb6f5490b445f530d70028c7e326"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/KG.blocked.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/KG.blocked.bin": {
         "bytes": 523710,
         "sha256": "09362dad4d6f904b786b0f5837e7a766be0005481060ef44c6d1c10f51d44ab5"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/KG.distance.f64le": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/KG.distance.f64le": {
         "bytes": 4189680,
         "sha256": "3cf3bae73f68ab71e8de8bc6378282208902da0e4033875faa99ef34faf4374e"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/KG.supported.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/KG.supported.bin": {
         "bytes": 523710,
         "sha256": "b260a7fc082d4355ce082d8ea403645345df6f6cf443f85c092287133b4524d6"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG1.blocked.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG1.blocked.bin": {
         "bytes": 523710,
         "sha256": "50bb704e66ecf0b51579e3f48997adb8a596204c5276eed649c9ac19cacc5b4e"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG1.distance.f64le": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG1.distance.f64le": {
         "bytes": 4189680,
         "sha256": "288d2557f606254f63160e947dee6c1151f333ece10a75a9a69917ccc7e17b98"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG1.supported.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG1.supported.bin": {
         "bytes": 523710,
         "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG2.blocked.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG2.blocked.bin": {
         "bytes": 523710,
         "sha256": "59064a2a2fcf1fd0613763d1cdbed6a4e749e158194fd489cdfc4fa6d1acd718"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG2.distance.f64le": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG2.distance.f64le": {
         "bytes": 4189680,
         "sha256": "f0a43ca143aaff90d5d8c1303efbf62c84e4fd0596561aa5d7491f361e6f8df0"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG2.supported.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG2.supported.bin": {
         "bytes": 523710,
         "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG3.blocked.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG3.blocked.bin": {
         "bytes": 523710,
         "sha256": "bbe750b7585826fc42e71dbccf20856140f077402e67ecb13dfe32957ef62522"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG3.distance.f64le": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG3.distance.f64le": {
         "bytes": 4189680,
         "sha256": "5fd6b836260da4551a13f9f114cdc3c945667fac12e493cda84b74e669f79fbc"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/grids/OG3.supported.bin": {
+      "exports/sight-qa/merged-static-lazy-current-world/grids/OG3.supported.bin": {
         "bytes": 523710,
         "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/indices.u32le": {
+      "exports/sight-qa/merged-static-lazy-current-world/indices.u32le": {
         "bytes": 3758988,
         "sha256": "bd4209d21ec6577f293baaa39e372044d222329d1c0e0777c5e53cfb1d12cd96"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/EG.json": {
+      "exports/sight-qa/merged-static-lazy-current-world/levels/EG.json": {
         "bytes": 16978189,
         "sha256": "6011ef6c1b4d9ccdc606e2a14380b86f2f73a5fb7bd8a1ade37b39206ba5138b"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/KG.json": {
+      "exports/sight-qa/merged-static-lazy-current-world/levels/KG.json": {
         "bytes": 2029297,
         "sha256": "f36f69172d9ab2968d5061c87437f0afea2165cb80c1ccb70ae23eacf0c681be"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/OG1.json": {
+      "exports/sight-qa/merged-static-lazy-current-world/levels/OG1.json": {
         "bytes": 7149278,
         "sha256": "b4c61b217a24dad7b42b650bfb93f8c250f64f5e3151b484469fcce6760aefda"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/OG2.json": {
+      "exports/sight-qa/merged-static-lazy-current-world/levels/OG2.json": {
         "bytes": 5568391,
         "sha256": "e99544b19c4ff951a7f2de67b4ddc39d547297092a9714a9992ecb4c7f2cea2b"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/levels/OG3.json": {
+      "exports/sight-qa/merged-static-lazy-current-world/levels/OG3.json": {
         "bytes": 8904978,
         "sha256": "3e83d8288f8b556c8b9f865ee3969a102a57da029c22294f4c52ca3868a1228b"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/positions.f32le": {
+      "exports/sight-qa/merged-static-lazy-current-world/positions.f32le": {
         "bytes": 4491696,
         "sha256": "a4c9410ea5fbade6e3db921e23431b938b2daa4e00d7a01db56d350851b5b5ac"
       },
-      "exports/visitor-lift-qa/visitor-lift-v3/cache/state.json": {
-        "bytes": 7962456,
-        "sha256": "8ff34435c5ed864b28411f82ef28910632c0887a76536acdbacb3fe18d6c33b2"
+      "exports/sight-qa/merged-static-lazy-current-world/state.json": {
+        "bytes": 7963719,
+        "sha256": "668ecb3b50639db5b2c898216d9a3847bcc7dc43a678d614b8e2321de30fd696"
       }
     },
     "format": "solidcraftbot.building-fleet-static-cache-verification/1",
     "module_files_sha256": {
       "scripts/building_fleet_browser_navigation.py": "d0b3e42a70b799239e603d693fc925d2f7ca218f6d563e64b4ebf1926fad3531",
-      "scripts/building_fleet_clearance.py": "3d04c4cae9b85fde3dabd98dc52aadac4de62787b2545bb2b96fd5f524e4cceb",
-      "scripts/building_fleet_control.py": "c183b1884cd41eacd86ed87708d90e11ac593ca0d35943709f2ff6a807455481",
+      "scripts/building_fleet_clearance.py": "e396f6a9660d487b326f17f6a1597ddab9bfbed83e5ce5986df1e820c164267c",
+      "scripts/building_fleet_control.py": "92ccfe26bc33ae015dc37d86228299af5b46bff0d8d598be2f194967bddb7c05",
       "scripts/building_fleet_floor.py": "11ee922ca321d8263c933860962e10d600c3d28efad55ee8596f20cff07f40bd",
       "scripts/building_fleet_geometry.py": "b479436d4e4ecda1d2957e6d59528c6d21d7a2f86e6d53edb9c2850261f36c38",
       "scripts/building_fleet_lift_checks.py": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1",
-      "scripts/building_fleet_missions.py": "0844ff46639fed797da546a9fd2ff04397b4ea6d529edb5d9e816966c36b6992",
-      "scripts/building_fleet_model.py": "e0c3c69f64eb9d68a87f1e1e1993c35172ef5854115268fbb7ebbf087b80a160",
-      "scripts/building_fleet_motion.py": "5b57e107acc4070f552d0cc31a365fc32f2bd71f2692f05cf6cc6b10514afe40",
+      "scripts/building_fleet_missions.py": "852511523921a59fe64343834e8d475ed8259efde42837e8dd2a4fee21f1a4fb",
+      "scripts/building_fleet_model.py": "c587aa3a3e2033197cabc4eba5cd55aee2a806dfa72719d187cf608e308bbf3c",
+      "scripts/building_fleet_motion.py": "aa82b616aec4de4d7d377464e47118c1b10b13da3f90bcbc9ad237c3c50ddb18",
       "scripts/building_fleet_navigation.py": "cf0e1ab5fc2554a7e9db755ea283e44ef7d6ec8f117208a7ab1c209a5dfef9fd",
       "scripts/building_fleet_port_paths.py": "0b8021e4ddf86efc99c20eea917cf98295e759a55e841c01cd94acabd70690f5",
       "scripts/building_fleet_routes.py": "ded3ddd8a2c133742d0fac9740097aaf37e8e9ad72e06f237e6093a6b7592700",
-      "scripts/building_fleet_runner.py": "66d780fe2124138a18924b193c4011afd21910002bc5672d5dc137702692d24e",
+      "scripts/building_fleet_runner.py": "26ef9578a117555865d95d719dbc5c3037ff0def661ce1e1aeaa02823749a89d",
       "scripts/building_fleet_sim.py": "3f75c96edef7b5d5304ecee5da6d2b91a3f2c52a3b12782ad0af8842f3987fdd",
       "scripts/building_fleet_zones.py": "6f3cf3a078c5ce701ea9e8aad32c5cb02d4a3b011b53053cbbabc26d0b1cd8e9"
     },
@@ -1261,9 +1260,9 @@
       "scripts/building_fleet_zones.py:source_regions": "808f57820e9e11b39df71642fa2d651444aa83dd8b5ef04cb58a4ad72790e7b8"
     },
     "report": {
-      "bytes": 435319,
-      "path": "exports/visitor-lift-qa/visitor-lift-v3/cache/cache-report.json",
-      "sha256": "ba5aab996731d2570ba3600097bf0ff245a60bb994c32eaa29bc1552f7789afc"
+      "bytes": 435524,
+      "path": "exports/sight-qa/merged-static-lazy-current-world/cache-report.json",
+      "sha256": "1f0883cbae0f672c73b3bc2edb278e1a0f90c97923f7decee2bf874699b28019"
     },
     "runtime_source_files_sha256": {
       "model/building-fleet-demo.schema.json": "556453e0c9aee1af97c29038da4f1f91cf4c8119e333f88709e765d5336e99e2",
@@ -1278,7 +1277,7 @@
       "model/tr01-awareness-camera.shared.json": "ccd729bbb881de0b2d626ec0e76cf7a91516b8fc6d16d38a69ba5b1f2e835a45",
       "model/tr01-l01.motion.json": "50603aee67e13a9a42522a7615e7ab053ff43d1fbaf02c66e8e54a31fa4e9f44",
       "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
-      "scripts/building_fleet_model.py": "e0c3c69f64eb9d68a87f1e1e1993c35172ef5854115268fbb7ebbf087b80a160",
+      "scripts/building_fleet_model.py": "c587aa3a3e2033197cabc4eba5cd55aee2a806dfa72719d187cf608e308bbf3c",
       "scripts/cf01_unload_path.py": "9ea588a5fc65a931a5397bcb83691854a463619ac51e4b8a1d4ea268ef64d9cb",
       "scripts/l01_independent_fleet.py": "506c879f99348e1f47413cf3c5eb432eca089bb011725407896b7e730989f743",
       "scripts/l01_local_traffic.py": "6a230145175b6f82cf2b0230bdeab74af5eb998c33b4af713223c83f2987f6bc",
