@@ -1071,9 +1071,11 @@ class Controller(local.LocalController):
     def _stationary_corner_returns(self, beams, captured):
         """Recognize a persistently fixed corner outside the full own-path hull."""
         piece = min(len(self.path.pieces)-1, bisect.bisect_right(self.path.ends, self.y))
-        if len(self.path.pieces[piece]['controls']) <= 2:
-            # The extra registration covers the resampled silhouette while
-            # steering. Keep the existing courtesy on straight approaches.
+        # On straight pieces the path progress is physical distance. The
+        # front already covers the turn entrance before the centre gets there.
+        front_at_turn = (piece+1 < len(self.path.pieces) and len(self.path.pieces[piece+1]['controls']) > 2
+                         and self.path.ends[piece]-self.y <= self.half_length)
+        if len(self.path.pieces[piece]['controls']) <= 2 and not front_at_turn:
             self._corner_scans = []
             return set()
         tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']

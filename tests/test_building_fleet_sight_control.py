@@ -104,11 +104,22 @@ class SightControlTests(unittest.TestCase):
         competitor = (first[0]-.04, first[1], [first[2][0]+10., first[2][1]+10.])
         self.assertFalse(car._stationary_corner_returns([competitor, *rays], 11.8))
         self.assertFalse(car._stationary_corner_returns(scan(11.9), 11.9))
+        # A straight approach keeps its original courtesy until the physical
+        # nose reaches the bend. This also covers the last 9.314 mm in the depot.
+        car.path = motion.LaneShiftPath([[14000., 15325.], [13610., 15325.],
+                                        [13085., 15907.813256], [11356.756757, 15907.813256]])
+        car.y = car.path.ends[0]-car.half_length-.01
+        for tick in range(120, 147):
+            self.assertFalse(car._stationary_corner_returns(scan(tick/10), tick/10))
+        car.y = car.path.ends[0]-9.314
+        for tick in range(147, 174):
+            result = car._stationary_corner_returns(scan(tick/10), tick/10)
+        self.assertTrue(result)
         # Crossing either supporting plane along a path through the observed
         # body keeps the courtesy even after stationary history is complete.
         car.path = motion.Path([[13625., 15325.], [14000., 17000.], [14626.567212, 18039.612282]], 100.)
         car.y = (car.path.ends[0] + car.path.ends[1])/2
-        for tick in range(120, 150):
+        for tick in range(174, 203):
             self.assertFalse(car._stationary_corner_returns(scan(tick/10), tick/10))
 
     def test_sight_restart_before_a_bend_joins_a_nonzero_acceleration_knot(self):
