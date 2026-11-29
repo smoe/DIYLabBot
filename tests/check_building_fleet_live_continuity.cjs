@@ -269,6 +269,11 @@ async function run() {
     const expectedIds = Array.from({length:expectedCount},(_,i)=>'BF'+String(i+1).padStart(2,'0'));
     const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json',
         '.wasm':'application/wasm','.zip':'application/zip','.gz':'application/gzip'};
+    // Chromium may evict large walkthroughs from its inspector response cache.
+    // Serve the exact buffer whose digest is bound to the build receipt.
+    const html = fs.readFileSync(path.join(root, 'index.html'));
+    const htmlDigest = digest(html);
+    assert.equal(htmlDigest, build.files['index.html'].sha256);
     const server = http.createServer((req, res) => {
         const url = new URL(req.url, 'http://localhost');
         if (url.pathname === '/favicon.ico') return res.writeHead(204).end();
@@ -276,6 +281,11 @@ async function run() {
         if (!Object.hasOwn(build.files,name)) return res.writeHead(404).end();
         res.setHeader('Content-Type', mime[path.extname(name)] ?? 'application/octet-stream');
         res.setHeader('Content-Length',build.files[name].bytes);
+        if (name === 'index.html') {
+            res.setHeader('Cache-Control', 'no-store');
+            res.setHeader('X-Content-SHA256', htmlDigest);
+            return res.end(html);
+        }
         res.setHeader('Cache-Control','public,max-age=600');
         fs.createReadStream(path.join(root,name)).pipe(res);
     });
@@ -299,7 +309,10 @@ async function run() {
         page.on('requestfailed', req => receipt.errors.push(req.url()+' '+req.failure()?.errorText));
         await page.addInitScript(observe,checkConcurrency);
         const response = await page.goto(origin);
-        assert.equal(digest(await response.body()),receipt.html_sha256);
+        assert(response.ok());
+        assert.equal(response.url(), origin + '/');
+        assert.equal(response.headers()['x-content-sha256'], receipt.html_sha256);
+        assert.equal(Number(response.headers()['content-length']), html.length);
         const started = Date.now();
         let sampled = 0, home, overlap;
         const departed = new Set();
