@@ -287,11 +287,13 @@ abgeleitet. Laufrichtung, Stufenaufteilung, Metallquerschnitte und Anschlussdeta
 sind vorläufige Darstellungsannahmen. Sie sind keine nachgewiesene reale Flucht-
 oder Wartungsroute. Eine Kelleranbindung der Außentreppe wird nicht angelegt.
 
-Die Zugänge des inneren Treppenhauses bleiben als Wandöffnungen erhalten.
-`open_passages` in [model/building-doors.shared.json](../model/building-doors.shared.json)
-bindet die Öffnungen `DK013` im KG, `D0_020` an Raum 20 im EG und `D3_028`
-im 1. bis 3. OG. Dort entfallen Türblätter, Beschläge und Bedienobjekte.
-Die Durchgangsmaße entsprechen den bisherigen Modellannahmen.
+Die lange Seitenwand des inneren Treppenhauses entfällt auf allen fünf
+Geschossen. Die Gebäudekomposition führt `W080` von EG bis 3. OG sowie die
+drei zugehörigen Teilstücke im KG als offene Begrenzung. Der frühere
+Kellerdurchgang `DK013` geht in dieser offenen Seite auf. Die Durchgänge
+`D0_020` im EG und `D3_028` im 1. bis 3. OG bleiben Öffnungen ohne Türblatt.
+Die benachbarte Flurtür `D3_021_018` hat in den drei Obergeschossen ein
+Glasblatt. Vom Foyer aus liegt ihr Anschlag rechts.
 
 ### Gemeinsames Geländer für Atrium und inneres Treppenhaus
 

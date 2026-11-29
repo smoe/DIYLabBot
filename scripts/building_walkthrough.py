@@ -204,30 +204,51 @@ def building_camera(anchor, plan, scale, z, eye_height):
 def stair_entry_stops(building, parameters, interface, settings, navigation):
     """Place a camera on the approach side of each inner stair passage."""
     stair_areas = {row['area'] for row in interface['circulation']['stairs']}
-    labels = {row['id']: row['label'] for row in interface['levels']}
+    level_rows = {row['id']: row for row in interface['levels']}
     scale = parameters['display_scale']
     clearance = navigation['camera_radius_mm'] + navigation['contact_margin_mm']
     setback = parameters['display_thickness'] / 2 + 2 * clearance
+
+    def entry(level, plan, wall, point, tangent, anchor):
+        areas = [row['id'] for row in plan['areas'] if row['id'] in stair_areas
+                 and any(edge['wall'] == wall for edge in row['boundary'])]
+        if not areas:
+            return None
+        normal, _ = inward(plan, areas, [coordinate / scale for coordinate in point], tangent)
+        eye_xy = [coordinate - direction * setback for coordinate, direction in zip(point, normal)]
+        require(any(floor.point_membership([v / scale for v in eye_xy], floor.outline(plan, row['id'])) == 1
+                    for row in plan['areas'] if row['id'] not in stair_areas and row['kind'] != 'void'),
+                'Stair entrance camera must stand on the approach side')
+        eye_z = level_rows[level]['z_mm'] + settings['eye_height_mm']
+        return {'id': 'stairs_' + level.lower(), 'label': 'Treppenhaus · ' + level_rows[level]['label'],
+                'scene': 'building', 'level_id': level, 'eye_mm': eye_xy + [eye_z],
+                'target_mm': point + [eye_z], 'anchor': anchor}
+
+    # In the basement the open side itself is the entry, so use its longest
+    # source segment instead of the removed doorway.
+    level = 'KG'
+    plan = stack.level_plan(building, level)
+    segments = stack.stair_open_side_walls(building, level)
+    if segments:
+        wall = max(segments, key=lambda item: math.dist(*wall_endpoints(plan, item)))
+        a, b = wall_endpoints(plan, wall)
+        length = math.dist(a, b)
+        point = [(start + end) * scale / 2 for start, end in zip(a, b)]
+        tangent = [(end - start) / length for start, end in zip(a, b)]
+        stop = entry(level, plan, wall, point, tangent, {'kind': 'stair_open_side', 'wall': wall})
+        require(stop is not None, 'Open basement stair side must belong to the stairwell')
+        yield stop
+
     for passage in interface['exterior']['open_passages']:
         level = passage['level_id']
         plan = stack.level_plan(building, level)
         opening = next(row for row in plan['openings'] if row['id'] == passage['opening_id'])
-        areas = [row['id'] for row in plan['areas'] if row['id'] in stair_areas
-                 and any(edge['wall'] == opening['wall'] for edge in row['boundary'])]
-        if not areas:
-            continue
-        x, y, z = passage['center_mm']
+        x, y, _ = passage['center_mm']
         nx, ny = passage['normal_xy']
-        normal, _ = inward(plan, areas, [x / scale, y / scale], [ny, -nx])
-        eye_xy = [coordinate - direction * setback for coordinate, direction in zip((x, y), normal)]
-        require(any(floor.point_membership([v / scale for v in eye_xy], floor.outline(plan, row['id'])) == 1
-                    for row in plan['areas'] if row['id'] not in stair_areas and row['kind'] != 'void'),
-                'Stair entrance camera must stand on the approach side')
-        eye_z = z + settings['eye_height_mm']
-        yield {'id': 'stairs_' + level.lower(), 'label': 'Treppenhaus · ' + labels[level],
-               'scene': 'building', 'level_id': level, 'eye_mm': eye_xy + [eye_z],
-               'target_mm': [x, y, eye_z],
-               'anchor': {'kind': 'stair_passage', 'opening': opening['id']}}
+        stop = entry(level, plan, opening['wall'], [x, y], [ny, -nx],
+                     {'kind': 'stair_passage', 'opening': opening['id']})
+        if stop is not None:
+            yield stop
 
 
 def seminar_window_objects(profile, seminar, expanded):

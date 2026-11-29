@@ -1030,6 +1030,21 @@
                     "type": "string",
                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
                     "description": "Optional source boundary wall closing the unused flight side on the topmost served storey; requires guard_profile_ref."
+                  },
+                  "open_side": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["upper_wall", "ground_wall", "basement_walls"],
+                    "properties": {
+                      "upper_wall": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+                      "ground_wall": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+                      "basement_walls": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"}
+                      }
+                    }
                   }
                 }
               }

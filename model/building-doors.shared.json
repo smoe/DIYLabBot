@@ -52,13 +52,10 @@
     "Owner confirms round viewing windows for laboratories and doctoral writing rooms, excluding secretariat, owner office and kitchens",
     "Owner instructs using larger rooms at drawing-top/bottom and ignoring the few EG/OG3 exceptions",
     "Owner confirms heavy steel doors throughout KG; mass and protection ratings remain unknown",
-    "Owner correction 2026-11-28: the inner stairwell entries are open passages on all storeys"
+    "Owner correction 2026-11-28: the inner stairwell entries are open passages on all storeys",
+    "Owner correction 2026-11-29: the adjacent foyer-to-corridor door is glass and hinges on the opposite jamb"
   ],
   "open_passages": [
-    {
-      "opening_id": "DK013",
-      "levels": ["KG"]
-    },
     {
       "opening_id": "D0_020",
       "levels": ["EG"]
@@ -69,6 +66,30 @@
     }
   ],
   "opening_overrides": [
+    {
+      "level_id": "OG1",
+      "opening_id": "D3_021_018",
+      "type": "plain",
+      "material": "glass",
+      "pose": {
+        "approach_from": "C3_018",
+        "hinge_side": "right",
+        "opens_into": "C3_018"
+      },
+      "basis": "Owner correction 2026-11-29: the door next to the internal stair is full glass and hinges on the opposite jamb. The existing swing into the foyer is retained."
+    },
+    {
+      "level_id": "OG2",
+      "opening_id": "D3_021_018",
+      "type": "plain",
+      "material": "glass",
+      "pose": {
+        "approach_from": "C3_018",
+        "hinge_side": "right",
+        "opens_into": "C3_018"
+      },
+      "basis": "Owner correction 2026-11-29: the door next to the internal stair is full glass and hinges on the opposite jamb. The existing swing into the foyer is retained."
+    },
     {
       "level_id": "OG3",
       "opening_id": "D3_002_001",
@@ -123,6 +144,18 @@
         "opens_into": "R3_008B"
       },
       "basis": "Owner photo and clarification 2026-11-18: only the room doors of 3.008 open away from the aisle toward the window. North hinge jamb is a presentation assumption that keeps the open leaf away from the kitchenette appliances."
+    },
+    {
+      "level_id": "OG3",
+      "opening_id": "D3_021_018",
+      "type": "plain",
+      "material": "glass",
+      "pose": {
+        "approach_from": "C3_018",
+        "hinge_side": "right",
+        "opens_into": "C3_018"
+      },
+      "basis": "Owner correction 2026-11-29: the door next to the internal stair is full glass and hinges on the opposite jamb. The existing swing into the foyer is retained."
     }
   ],
   "laboratory_corridor_rule": {

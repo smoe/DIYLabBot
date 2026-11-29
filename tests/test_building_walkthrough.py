@@ -23,7 +23,7 @@ class WalkthroughTests(unittest.TestCase):
         cls.plan = stack.templates(cls.building)[0]
 
     def test_all_requested_places_have_finite_interior_viewpoints(self):
-        stops = {stop['id']: stop for stop in self.program['stops'] if stop['anchor']['kind'] != 'stair_passage'}
+        stops = {stop['id']: stop for stop in self.program['stops'] if stop['anchor']['kind'] not in {'stair_passage', 'stair_open_side'}}
         self.assertEqual(set(stops), {'phd', 'lab', 'microscopy', 'kitchen3008', 'kitchen', 'atrium', 'seating', 'seminar'})
         for stop in stops.values():
             self.assertTrue(all(math.isfinite(v) for v in stop['eye_mm']+stop['target_mm']))
@@ -47,20 +47,28 @@ class WalkthroughTests(unittest.TestCase):
         target = [value/self.parameters['display_scale'] for value in stops['seating']['target_mm'][:2]]
         self.assertEqual(floor.point_membership(target, floor.outline(self.plan, 'NorthCore')), 1)
 
-    def test_stair_stops_face_the_open_passages_from_outside(self):
-        stops = {stop['level_id']: stop for stop in self.program['stops'] if stop['anchor']['kind'] == 'stair_passage'}
+    def test_stair_stops_face_the_entrances_from_outside(self):
+        stops = {stop['level_id']: stop for stop in self.program['stops']
+                 if stop['anchor']['kind'] in {'stair_passage', 'stair_open_side'}}
         passages = {row['level_id']: row for row in self.program['open_passages']}
         self.assertEqual(set(stops), {'KG', 'EG', 'OG1', 'OG2', 'OG3'})
+        self.assertEqual(set(passages), set(stops) - {'KG'})
+        heights = {row['id']: row['z_mm'] for row in self.program['levels']}
         scale = self.parameters['display_scale']
         for level, stop in stops.items():
             with self.subTest(level=level):
-                passage = passages[level]
                 plan = stack.level_plan(self.building, level)
                 polygon = floor.outline(plan, 'R3_028')
                 x, y, z = stop['target_mm']
-                self.assertEqual(stop['anchor']['opening'], passage['opening_id'])
-                self.assertEqual([x, y], passage['center_mm'][:2])
-                self.assertAlmostEqual(z, passage['center_mm'][2] + self.source['settings']['eye_height_mm'])
+                if level == 'KG':
+                    self.assertEqual(stop['anchor'], {'kind': 'stair_open_side', 'wall': 'KW061'})
+                    a, b = walkthrough.wall_endpoints(plan, stop['anchor']['wall'])
+                    self.assertEqual([x, y], [(start + end) * scale / 2 for start, end in zip(a, b)])
+                else:
+                    passage = passages[level]
+                    self.assertEqual(stop['anchor']['opening'], passage['opening_id'])
+                    self.assertEqual([x, y], passage['center_mm'][:2])
+                self.assertAlmostEqual(z, heights[level] + self.source['settings']['eye_height_mm'])
                 ex, ey, ez = stop['eye_mm']
                 self.assertEqual(ez, z)
                 self.assertEqual(floor.point_membership([ex / scale, ey / scale], polygon), -1)

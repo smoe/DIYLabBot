@@ -49,8 +49,18 @@ def validate_source(source):
     require(type(stairs['wall_margin_factor']) in (int, float) and math.isfinite(stairs['wall_margin_factor']) and stairs['wall_margin_factor'] >= .5, 'Preserve at least half the presentation wall thickness')
     require(len(stairs['instances']) == 1, 'Exactly one separate right-hand continuous staircase is requested')
     for item in stairs['instances']:
-        exact(item, 'id area entry_opening'+(' top_guard_wall' if 'top_guard_wall' in item else ''), 'stair instance')
-        require(all(isinstance(name, str) and re.fullmatch('[A-Za-z][A-Za-z0-9_]*', name) for name in item.values()), 'Stable ASCII stair references required')
+        optional = {'top_guard_wall', 'open_side'} & item.keys()
+        exact(item, ' '.join(['id', 'area', 'entry_opening', *sorted(optional)]), 'stair instance')
+        require(all(isinstance(name, str) and re.fullmatch('[A-Za-z][A-Za-z0-9_]*', name)
+                    for key, name in item.items() if key != 'open_side'), 'Stable ASCII stair references required')
+        if 'open_side' in item:
+            side = item['open_side']
+            exact(side, 'upper_wall ground_wall basement_walls', 'open stair side')
+            basement = side['basement_walls']
+            require(isinstance(basement, list) and basement, 'Explicit basement stair-side segments required')
+            require(all(isinstance(name, str) and re.fullmatch('[A-Za-z][A-Za-z0-9_]*', name)
+                        for name in [side['upper_wall'], side['ground_wall'], *basement])
+                    and len(set(basement)) == len(basement), 'Unique source stair-side wall references required')
         require('top_guard_wall' not in item or 'guard_profile_ref' in stairs,
                 'A top guard wall requires the referenced guard profile')
     external = source['external_stair']
@@ -480,8 +490,9 @@ def compile(source, plan, p, levels, ground_plan=None, ground_support_area=None,
     external = {'id': ext_component, 'component_id': ext_component, 'classification': 'external_metal', 'area': ext['area'], 'entry_opening': ext['entry_opening'], 'body_ids': ext_ids, 'landing_body_ids': metal_landings,
                 'interior_rectangle_mm': rectangle(x0, y0, x1, y1), 'connectors': ext_connectors, 'served_extent': {'from_level': 'EG', 'to_level': 'ROOF'}, 'planned_connectors': [],
                 'access_floor_area': access_area, 'ground_exit': {'area': ext['ground_area'], 'neighbor_area': ext['ground_exit_neighbor'], 'alignment': 'schematic_source_anchored_not_measured'}, 'metal_dimensions_mm': {key: ext[key] for key in ('tread_thickness_mm', 'stringer_depth_mm', 'stringer_width_mm', 'landing_thickness_mm')}}
+    open_sides = {item['open_side']['upper_wall'] for item in source['stairs']['instances'] if 'open_side' in item}
     for lower, upper in zip(levels, levels[1:]):
-        for wall_id in sorted(boundary_ids):
+        for wall_id in sorted(boundary_ids - open_sides):
             wall = walls[wall_id]
             if wall['kind'] != 'wall': continue
             a, b = wall_points(wall_id); dx, dy = b[0]-a[0], b[1]-a[1]; length = math.hypot(dx, dy); nx, ny = -dy/length*thickness/2, dx/length*thickness/2

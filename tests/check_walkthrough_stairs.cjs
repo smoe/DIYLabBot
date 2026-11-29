@@ -134,7 +134,6 @@ function walk(waypoints, options = {}, step = .08) {
 const interiorLevels = ['KG', 'EG', 'OG1', 'OG2', 'OG3'];
 const internal = route('concept_continuous_stair', interiorLevels,
   level => groupsById.get(`${level}__Area_R3_028`));
-const basement = {level: 'KG', opening: 'DK013'};
 const ground = {level: 'EG', opening: 'D0_020'};
 const upper = interiorLevels.slice(2).map(level => ({level, opening: 'D3_028'}));
 const cameraClearance = (nav.camera_radius_mm + nav.contact_margin_mm) / 1000;
@@ -186,9 +185,42 @@ function stairPassage({level, opening}, landingPoint) {
   return {inside, outside};
 }
 
+for (const level of interiorLevels) {
+  const walls = level === 'KG' ? ['KW061', 'KW066', 'KW069'] : ['W080'];
+  for (const wall of walls) {
+    const body = `${level}__Wall_${wall}`;
+    assert(!groupsById.has(body), `${body}: the native stair side is open.`);
+  }
+  const bridge = `WallBridge_${level}_W080`;
+  assert(!groupsById.has(bridge), `${bridge}: no inter-storey bridge closes the open side.`);
+}
+
+function basementOpenSide(landingPoint) {
+  assert(!(program.open_passages || []).some(row => row.opening_id === 'DK013'),
+    'The open basement side no longer has a doorway.');
+  const stop = program.stops.find(row => row.id === 'stairs_kg');
+  assert.deepEqual(stop?.anchor, {kind: 'stair_open_side', wall: 'KW061'});
+  const outside = stop.eye_mm.map(value => value / 1000);
+  outside[2] -= eyeHeight;
+  const center = stop.target_mm.map(value => value / 1000);
+  center[2] -= eyeHeight;
+  near(center[2], floorHeights.KG, 'Open side lies at the basement floor');
+  near(outside[2], center[2], 'Basement camera starts at floor walking height');
+  const setback = Math.hypot(outside[0] - center[0], outside[1] - center[1]);
+  assert(setback > cameraClearance, 'The basement viewpoint starts outside the open boundary.');
+  const normal = [0, 1].map(axis => (center[axis] - outside[axis]) / setback);
+  const offset = normal.reduce((sum, value, axis) => sum + value * (landingPoint[axis] - center[axis]), 0);
+  assert(offset > cameraClearance, 'The lower landing lies inside and clear of the open boundary.');
+  const inside = center.map((value, axis) => axis < 2 ? value + offset * normal[axis] : value);
+  for (const point of [outside, center, inside]) {
+    assertFloorSupport(point, `KG open stair side at ${point}`);
+  }
+  return {outside, inside};
+}
+
 const [wellX, , basementHeight] = internal[0];
 const underReturn = [wellX, internal[2][1], basementHeight];
-const lowerEntry = stairPassage(basement, underReturn);
+const lowerEntry = basementOpenSide(underReturn);
 internal.unshift(lowerEntry.outside, lowerEntry.inside, underReturn);
 
 for (const record of [ground, ...upper]) {
@@ -267,4 +299,18 @@ for (const state of ['open', 'closed']) {
   assertDoorPickable(firstFireDoor, fireEntry[0], state);
 }
 
-console.log('Native walkthrough stairs: all five open interior passages and EG–roof fire stairs in both directions.');
+for (const level of ['OG1', 'OG2', 'OG3']) {
+  const id = `${level}.D3_021_018.Door`;
+  const door = program.objects.find(object => object.id === id);
+  assert.equal(door?.material, 'glass', `${id}: expected a glass door in the foyer.`);
+  const leaf = groupsById.get(door.moving_body_ids[0]);
+  assert(leaf.opacity > 0 && leaf.opacity < 1, `${id}: native glass leaf is translucent.`);
+  const middle = [0, 1, 2].map(axis => center(low(leaf, axis), high(leaf, axis)));
+  const closed = roomDoorPose([id], 'closed').transformsForBody(leaf.id)[0];
+  const closedMiddle = middle.map((_, axis) => closed[12 + axis]
+    + middle.reduce((sum, value, i) => sum + value * closed[axis + i * 4], 0));
+  assert(door.joint.origin_mm[0] / 1000 > closedMiddle[0], `${id}: hinge is on the greater-X jamb.`);
+  assert(middle[1] < closedMiddle[1], `${id}: the leaf opens toward the foyer.`);
+}
+
+console.log('Native walkthrough stairs: open basement side, four interior passages, glass foyer doors and EG–roof exterior stairs.');
