@@ -150,6 +150,8 @@ def patrol_policy(profile):
     startup = policy.get('startup')
     expected = {'termination': 'explicit_stop', 'startup': startup, 'targets': '/missions/targets',
                 'selection': 'oldest_received_visit'}
+    if 'traffic_policy' in policy:
+        expected['traffic_policy'] = 'local_sight'
     if 'corner_timing' in policy:
         expected['corner_timing'] = 'variable_progress'
     for name in ('ground_boarding', 'ground_boarding_alternate', 'basement_alighting'):

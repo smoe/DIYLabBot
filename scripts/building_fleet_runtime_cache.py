@@ -359,6 +359,29 @@ def _restore_catalog(data,nav):
     return c
 
 
+def _separated_home_slots(homes, count):
+    """Select existing parking lanes before dispatch; this is a placement heuristic."""
+    bounds = {}
+    for key, home in homes.items():
+        points = (home['arrival_xy_mm'], home['pose_mm_rad'][:2], home['departure_xy_mm'])
+        bounds[key] = [(min(axis), max(axis)) for axis in zip(*points)]
+
+    def lane_gap(first, second):
+        # The XY boxes include the whole arrival and departure straights. For
+        # angled lanes their separation is a conservative selection metric.
+        gaps = [max(0., a_min - b_max, b_min - a_max)
+                for (a_min, a_max), (b_min, b_max) in zip(bounds[first], bounds[second])]
+        return math.hypot(*gaps)
+
+    available = sorted(homes)
+    selected = [available.pop(0)]
+    while len(selected) < count:
+        next_slot = max(available, key=lambda slot: min(lane_gap(slot, used) for used in selected))
+        available.remove(next_slot)
+        selected.append(next_slot)
+    return selected
+
+
 def bind_active_fleet(prepared, source, profile):
     """Bind fresh live state to a subset of the unchanged static home map.
 
@@ -380,7 +403,10 @@ def bind_active_fleet(prepared, source, profile):
         and state['home_confirmation'] is None for state in planner.states.values()),
         'Select live occupants before any assignment, observation or execution')
     active_nav = copy.copy(nav)
-    active_nav.homes = {identity: copy.deepcopy(nav.homes[identity]) for identity in identities}
+    slots = (_separated_home_slots(nav.homes, len(identities))
+             if profile['patrol'].get('traffic_policy') == 'local_sight' else identities)
+    active_nav.homes = {identity: copy.deepcopy(nav.homes[slot])
+                        for identity, slot in zip(identities, slots)}
     graph = copy.copy(prepared['graph'])
     graph.navigation = active_nav
     catalog = copy.copy(prepared['catalog'])

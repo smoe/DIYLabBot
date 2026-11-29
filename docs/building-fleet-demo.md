@@ -8,6 +8,69 @@ Gerätenetzwerk- oder Hardwareausführung. Ein normaler Rundgang aktiviert keine
 Die aktive Browserfassung und der lokale Dienst verwenden denselben Motor;
 die frühere zeitlich begrenzte Teilvorschau bleibt ein historischer Prüfstand.
 
+## Fahren auf Sicht
+
+Das Patrouillenprofil wählt mit `patrol.traffic_policy = local_sight` die
+Fahrweise für die lokale Simulation und den Browser. BF01 bis BF06 dürfen
+gleichzeitig aus dem Depot ausfahren, denselben Raum nutzen und denselben Flur
+befahren. Jedes Fahrzeug entscheidet aus der eigenen Bahn, seiner Fahrbewegung
+und seinem zeitverzögerten 360°-Scan. Andere Fahrzeuge erscheinen als anonyme
+Oberflächen. Auch ein Transporter am Heimplatz kann jederzeit anfahren und
+bleibt deshalb für seine Nachbarn ein Hindernis.
+
+Beim Start wählt die aktive Sechserflotte sechs der 20 geprüften Heimplätze.
+Sie verteilt die Fahrzeuge anhand der gesamten Ein- und Ausfahrgeraden.
+Das lässt beim Anfahren Platz für die Messunsicherheit. Jedes Fahrzeug
+behält seinen zugewiesenen Platz auch für die Rückkehr. Die statische
+Depotprüfung hält die Fahrbahnen von den übrigen zugewiesenen Parkflächen frei.
+
+Zwischen den modellierten Fahrzeughüllen gelten **85 mm Mindestabstand**
+(75 mm aus dem Verkehrsprofil plus 10 mm Ortungstoleranz). Bei Fahrt können
+deutlich größere Abstände nötig sein. Der Regler berücksichtigt die
+Annäherung während der Reaktionszeit und muss den nächsten Fahrtabschnitt
+einschließlich der anschließenden Bremsung mit dem vorliegenden Scan abdecken.
+Ein fehlender oder veralteter Scan sperrt das Anfahren. Die unabhängige
+Weltprüfung kontrolliert den Abstand der bewegten Fahrzeughüllen über das
+gesamte ausgeführte Zeitintervall.
+
+Bei Querverkehr vergleicht der Regler anonyme Oberflächen in aufeinanderfolgenden
+Scans im eigenen Ortsbezug. Er berücksichtigt Annäherungen von beiden Seiten
+und gewährt einem von rechts kommenden Fahrzeug früher Vorfahrt. Nach einem
+Halt benötigt er erneut freie Sicht und einen geprüften Bremsweg. Zum
+Wiederanfahren kann er an einem früheren Punkt der eigenen Sollbahn
+anschließen, auch wenn das Fahrzeug dort beschleunigt. Am Anschluss müssen
+Position, Geschwindigkeit und Beschleunigung übereinstimmen. Für die gesamte
+neu berechnete Bewegung gelten die bisherigen Grenzen.
+
+Für den Geschosswechsel werden weiterhin konkrete Start- und Zielbuchten,
+Kabinenplätze, die vollständige Türöffnung und die freie Schwelle geprüft.
+Eine geschlossene Fahrwegtür, ein tatsächlich belegter Weg oder eine fehlende
+Boden- oder Kurvenprüfung können die Fahrt anhalten. Die Routenplanung
+garantiert keine Ausweichmöglichkeit bei einer Begegnung in einer einspurigen
+Engstelle. Sicht, Ortung und Bremsverhalten sind synthetische Modellannahmen.
+
+Die Reglerfälle stehen in [den Sichtfahrttests](../tests/test_building_fleet_sight_control.py),
+die Abgrenzung zu Buchten und Aufzug in [den Verkehrstests](../tests/test_building_fleet_sight_traffic.py).
+Der [WebGL-Prüfer](../tests/check_building_fleet_live_continuity.cjs) bietet dafür
+`sight-departures`. Er startet eine neue Sitzung und prüft die Abfahrt aller
+sechs Fahrzeuge, zeitlich überlappende Bewegungen auf derselben Etage und die
+zugehörigen Bremsbelege aus dem WASM-Worker. Mindestens zwei Fahrzeuge müssen
+auch über ihre ursprünglich geprüfte Ausfahrgerade hinausfahren.
+
+Im synthetischen Gebäudetest fuhren alle sechs Transporter im selben 400-ms-Schritt
+an unterschiedlichen Stellen im EG. Über 22 Modellsekunden und 55 geprüfte
+Intervalle betrug die Abstandsuntergrenze zwischen Fahrzeugen 223,4 mm. Im
+separaten WebGL-Lauf fuhren alle sechs aus ihren Stellplätzen. Nach 59,2
+Modellsekunden waren BF01 und BF03 über ihre erste geprüfte Gerade hinaus.
+BF02, BF04, BF05 und BF06 warteten zu diesem Zeitpunkt am gemeinsamen
+Ausgang auf ausreichend freien Bremsweg. Für die gesamte Sitzung war keine
+Fahrwegreservierung nötig.
+
+Der Kreuzungstest verwendet zwei je zwölf Meter lange, rechtwinklig zueinander
+verlaufende Fahrwege. Beide Fahrzeuge erreichten ihr Ziel nach 37,15
+beziehungsweise 58,60 Modellsekunden. Die konservative Abstandsuntergrenze
+lag in dieser Begegnung bei 4,39 m.
+
 ## Aktive Browserfassung
 
 `model/building-fleet-browser.shared.json` beschreibt den zusätzlichen
@@ -275,7 +338,7 @@ die Drehung. Der lokale Regler durchfuhr sie mit freien synthetischen Scans in
 Die Tabelle umfasst auch die späteren geplanten Bögen. Die Dauer einer
 tatsächlich abgefahrenen Mission hängt von Scans, Ressourcen und Freigaben ab.
 
-BF06 kann jetzt als Inhaber der gemeinsamen Depotressource auf den ersten
+Im früheren Profil mit exklusiver Flurfreigabe konnte BF06 als Inhaber der gemeinsamen Depotressource auf den ersten
 3,039 m der ursprünglichen Route losfahren. Dieser vorab geprüfte Abschnitt
 enthält den Bogen und die anschließende Bremsgerade. Die Übernahme der
 vollständigen Route erfolgt auf der Geraden bei übereinstimmender Position,
@@ -680,8 +743,8 @@ Flottenlauf.
 aktiven Testmodus. Die Browserfassung und der optionale lokale Python-Dienst
 sind getrennte Laufzeitadapter für denselben Motor. Das Patrouillenprofil
 setzt `vehicle_count` auf sechs. Beide Adapter verwenden dieselben
-Modellquellen, Fahrgrenzen, anonymen Scans,
-50-ms-Weiterfahr-/Bremsnachweise, Bodenprüfungen und Aufzugdienste.
+Modellquellen, Fahrgrenzen, anonymen Scans, schrittweisen Weiterfahr- und
+Bremsnachweise, Bodenprüfungen und Aufzugdienste.
 Die sechs Fahrzeugkennungen nutzen die vorhandenen geprüften Heimplätze.
 Die übrigen Plätze sind frei von simulierten Fahrzeugen. Ältere aktive Profile
 ohne `vehicle_count` starten die gesamte ursprüngliche Flotte.
@@ -703,7 +766,10 @@ vorhandenen BF01-Ziele und ihre Verbindungswege, keine Behauptung einer
 lückenlosen Sichtabdeckung aller Gebäudeflächen. K0_013, Treppenkern,
 Bench-Schutzbereiche und andere ausgeschlossene Zugänge bleiben gesperrt.
 
-Die beiden EG-Depots teilen sich eine Flurfreigabe. Die Räume R0_004
+### Frühere Patrouille mit exklusiver Flurfreigabe
+
+Die folgenden Abfahrtsnachweise beziehen sich auf das frühere Freigabemodell.
+In diesem Modell teilen sich die beiden EG-Depots eine Flurfreigabe. Die Räume R0_004
 und R0_013 gehören zur selben exklusiven Ressource
 `EG.resource.0e0d9d15541065e1`. Ein nachvollzogener Abschluss ihrer
 199 Aliase umfasst zehn Verbindungen aus Raum- und Türnachbarschaft, 187
@@ -743,6 +809,8 @@ BF04 und BF06 in 34 aufeinanderfolgenden 50-ms-Schritten gleichzeitig.
 Die unabhängige Intervallprüfung ergab mindestens 85,046 mm Fahrzeugabstand.
 BF04 hielt nach 115,321 mm innerhalb seiner geprüften Geraden an. Dieser Lauf
 erfasste die Abfahrt bis zum ersten Wartepunkt von BF04.
+
+### Transportaufträge
 
 „Transport anfordern“ erzeugt einen priorisierten **leeren Testauftrag** aus
 Testabholung und Testabgabe an zwei vorhandenen Raumzielen. Geeignete
@@ -799,10 +867,8 @@ werden nicht umgepinnt. Der Aufbaubericht, die empfangenen Request-Kennungen
 und die eigenen Controllerbelege bleiben im ignorierten Ausgabeordner.
 Mit `--initial-request <Datei.json>` lässt sich ein ausdrücklich benannter
 leerer Testauftrag vor Beginn der Patrouille über denselben Eingang vormerken.
-Die Datei wird dabei als Laufzeiteingabe gebunden. Eine Abfahrt vom eigenen
-Heimplatz bereitet ihre Kurve erst nach Zusage des schon vorhandenen
-Depot-Durchgangstokens vor; wartende Fahrzeuge benötigen diese teure
-Vorbereitung noch nicht. Die Tokenreihenfolge wird nicht umgeschrieben.
+Die Datei wird dabei als Laufzeiteingabe gebunden. Bei Sichtfahrt kann die
+Kurvenvorbereitung beginnen, sobald das Fahrzeug seinen Auftrag empfangen hat.
 
 Für diese Ergänzung bestehen 36 gezielte Python-Tests und die gemeinsamen
 JavaScript-Grenz-/Darstellungsprüfungen. Eine getrennte Browserprüfung mit

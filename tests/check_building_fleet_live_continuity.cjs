@@ -1,5 +1,5 @@
 // Measure a fresh live browser session. Serve the exact bundle with an untouched worker.
-// Usage: node check_building_fleet_live_continuity.cjs <build-dir> <new-report.json> <playwright> <chrome> [wall-seconds] [first-continuation|verified-extensions|verified-goal|concurrent-departures] [expected-vehicle-count]
+// Usage: node check_building_fleet_live_continuity.cjs <build-dir> <new-report.json> <playwright> <chrome> [wall-seconds] [first-continuation|verified-extensions|verified-goal|concurrent-departures|sight-departures] [expected-vehicle-count]
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -50,7 +50,7 @@ function observe(checkConcurrency) {
                 const curves = new Map((w?.trajectories ?? []).map(t => [
                     t.vehicle_id, motionRecord(t, w.start_s, w.end_s)]));
                 audit.snapshots.push({wall, model: s.model_time_s, step: s.integration_step_s,
-                    window: w ? [w.start_s, w.end_s] : null, preparation: s.background_preparation,
+                    traffic_policy: s.traffic_policy, window: w ? [w.start_s, w.end_s] : null, preparation: s.background_preparation,
                     worker_timing: s.worker_timing, cameras: s.camera_frames.length,
                     vehicles: s.states.map(row => ({...row, pva: curves.get(row.id)}))});
             });
@@ -65,8 +65,9 @@ function observe(checkConcurrency) {
     requestAnimationFrame(frame);
 }
 
-function concurrentDeparture(snapshot, home) {
-    if (!snapshot.window || snapshot.step !== .05 || snapshot.window[1] !== snapshot.model) return null;
+function concurrentDeparture(snapshot, home, sight = false) {
+    if (!snapshot.window || snapshot.window[1] !== snapshot.model) return null;
+    if (sight ? snapshot.traffic_policy !== 'local_sight' || ![.05, .1, .4].includes(snapshot.step) : snapshot.step !== .05) return null;
     const start = +(snapshot.model-snapshot.step).toFixed(3), end = snapshot.model;
     if (start < snapshot.window[0]-1e-9) return null;
     const candidates = [];
@@ -80,6 +81,7 @@ function concurrentDeparture(snapshot, home) {
     }
     for (let i=0; i<candidates.length; i++) for (const b of candidates.slice(i+1)) {
         const a = candidates[i];
+        if (sight && (a.v.level_id !== b.v.level_id || a.v.attached_cabin || b.v.attached_cabin)) continue;
         for (const [t0,t1] of a.intervals) for (const [u0,u1] of b.intervals) {
             const overlap = [Math.max(t0,u0,start),Math.min(t1,u1,end)];
             if (overlap[1]-overlap[0] <= 1e-8) continue;
@@ -100,7 +102,7 @@ function concurrentDeparture(snapshot, home) {
 
 function verifyConcurrentDeparture(witness) {
     assert(witness,'Need two vehicles with overlapping executed XY motion within one completed step');
-    const [start,end] = witness.step_model_s, [leader,staged] = [...witness.vehicles]
+    const [leader,staged] = [...witness.vehicles]
         .sort((a,b) => Number(a.private_departure_horizon_mm!==null)-Number(b.private_departure_horizon_mm!==null));
     assert.notEqual(leader.id,staged.id);
     assert.equal(leader.private_departure_horizon_mm,null);
@@ -111,15 +113,23 @@ function verifyConcurrentDeparture(witness) {
     assert(leader.held_resource && staged.requested_resource === leader.held_resource);
     assert.equal(leader.resource_holder,leader.id);
     assert.equal(staged.resource_holder,leader.id);
+    verifyStopReceipts(witness);
+}
+
+function verifyStopReceipts(witness) {
+    const [start,end] = witness.step_model_s;
     for (const v of witness.vehicles) {
-        const stop = v.executed_step_stop;
-        assert(stop && stop.start_s === start && stop.end_s === end,'Need both executed same-step stop receipts');
-        assert(Number.isFinite(stop.captured_s) && stop.captured_s>=0 && stop.captured_s<=start+1e-9,
-            'Stop receipt must name its own observed scan');
-        assert(Number.isFinite(v.progress_mm) && Number.isFinite(v.horizon_mm) && stop.horizon_mm === v.horizon_mm);
-        assert(Number.isFinite(stop.stop_progress_mm) && stop.stop_progress_mm>=v.progress_mm-1e-5 &&
-            stop.stop_progress_mm<=v.horizon_mm+1e-5, 'Entire recorded stop must fit the checked horizon');
+        verifyStepStop(v.executed_step_stop,start,end,v.progress_mm,v.horizon_mm);
     }
+}
+
+function verifyStepStop(stop,start,end,progress,horizon) {
+    assert(stop && stop.start_s === start && stop.end_s === end,'Need the executed same-step stop receipt');
+    assert(Number.isFinite(stop.captured_s) && stop.captured_s>=0 && stop.captured_s<=start+1e-9,
+        'Stop receipt must name its own observed scan');
+    assert(Number.isFinite(progress) && Number.isFinite(horizon) && stop.horizon_mm === horizon);
+    assert(Number.isFinite(stop.stop_progress_mm) && stop.stop_progress_mm>=progress-1e-5 &&
+        stop.stop_progress_mm<=horizon+1e-5, 'Entire recorded stop must fit the checked horizon');
 }
 
 function horizonChanges(snapshots) {
@@ -240,7 +250,8 @@ async function run() {
     const root = path.resolve(directory), output = path.resolve(reportPath), seconds = Number(duration);
     assert(seconds > 0 && Number.isFinite(seconds));
     const checkIntervals = finish === 'verified-extensions' || finish === 'verified-goal';
-    const checkConcurrency = finish === 'concurrent-departures';
+    const sight = finish === 'sight-departures';
+    const checkConcurrency = sight || finish === 'concurrent-departures';
     const tracePath = output+'.trace.json.gz';
     assert(!fs.existsSync(output) && !fs.existsSync(tracePath), 'Supply new evidence paths');
     const build = JSON.parse(fs.readFileSync(path.join(root,'browser-build-report.json')));
@@ -291,6 +302,8 @@ async function run() {
         assert.equal(digest(await response.body()),receipt.html_sha256);
         const started = Date.now();
         let sampled = 0, home, overlap;
+        const departed = new Set();
+        const starterHorizon = new Map(), continued = new Set();
         for (;;) {
             const status = await page.evaluate(() => {
                 const states = window.__continuity.snapshots, s = states.at(-1);
@@ -307,18 +320,26 @@ async function run() {
                     planner_ready:s?.worker_timing?.planner_ready_wall_ms, errors:window.__continuity.errors};
             });
             if (status.errors.length) break;
-            if (checkConcurrency && !overlap) {
+            if (checkConcurrency && (!overlap || sight)) {
                 const recent = await page.evaluate(from => window.__continuity.snapshots.slice(from),sampled);
                 sampled += recent.length;
                 for (const s of recent) {
                     home ??= new Map(s.vehicles.map(v => [v.id,v.pose_xyz_mm]));
-                    overlap = concurrentDeparture(s,home);
-                    if (overlap) break;
+                    overlap ??= concurrentDeparture(s,home,sight);
+                    if (sight) {
+                        for (const v of s.vehicles) {
+                            const [x,y] = home.get(v.id);
+                            if (Math.hypot(v.pose_xyz_mm[0]-x, v.pose_xyz_mm[1]-y) >= 1) departed.add(v.id);
+                            if (Number.isFinite(v.own_route_horizon_mm) && !starterHorizon.has(v.id))
+                                starterHorizon.set(v.id,v.own_route_horizon_mm);
+                            if (v.progress_mm > starterHorizon.get(v.id) + 1) continued.add(v.id);
+                        }
+                    }
                 }
             }
             console.log(JSON.stringify(status));
             const joined = status.preparation?.continuations > 0;
-            const completed = overlap || (finish === 'first-continuation' && joined) ||
+            const completed = (overlap && (!sight || departed.size === expectedCount && continued.size >= 2)) || (finish === 'first-continuation' && joined) ||
                 (checkIntervals && joined && status.past_first_horizon && status.observed_extensions >= 3 &&
                     (finish !== 'verified-goal' || status.full_horizon));
             if (status.wall >= seconds || (completed && status.wall >= 55)) break;
@@ -358,12 +379,33 @@ async function run() {
             if (checkConcurrency) {
                 assert(audit.snapshots[0].model===0, 'Need observed initial home positions');
                 assert.equal(home?.size,expectedCount);
-                const witness = audit.snapshots.map(s => concurrentDeparture(s,home)).find(Boolean);
+                const witness = audit.snapshots.map(s => concurrentDeparture(s,home,sight)).find(Boolean);
                 receipt.concurrent_departures = witness;
-                verifyConcurrentDeparture(witness);
+                if (sight) {
+                    assert(witness, 'Two vehicles must translate on the same floor during the same executed step');
+                    assert.deepEqual([...receipt.summary.moved].sort(),expectedIds,'Every active vehicle must leave its own home');
+                    receipt.beyond_starter = [...continued].sort();
+                    assert(continued.size >= 2,'At least two vehicles must drive beyond their initial checked departure segments');
+                    verifyStopReceipts(witness);
+                    for (const s of audit.snapshots) {
+                        assert.equal(s.traffic_policy, 'local_sight');
+                        const start = +(s.model-s.step).toFixed(3);
+                        for (const v of s.vehicles) {
+                            assert.equal(v.held_resource, null, v.id);
+                            assert.equal(v.requested_resource, null, v.id);
+                            assert.equal(v.queue_position, null, v.id);
+                            if (v.pva?.translating.some(([a,b]) => a<s.model && b>start+1e-8))
+                                verifyStepStop(v.executed_step_stop,start,s.model,v.progress_mm,v.own_route_horizon_mm);
+                        }
+                    }
+                } else verifyConcurrentDeparture(witness);
                 for (const s of audit.snapshots) if (s.preparation) {
-                    assert.equal(s.preparation.stale,0,'Unexpected stale route receipt');
-                    assert.equal(s.preparation.rejected,0,'Unexpected rejected route receipt');
+                    // During sight driving a local stop can invalidate a prospective
+                    // connector. Every executed step still needs its own witness.
+                    if (!sight) {
+                        assert.equal(s.preparation.stale,0,'Unexpected stale route receipt');
+                        assert.equal(s.preparation.rejected,0,'Unexpected rejected route receipt');
+                    }
                     assert.deepEqual(s.preparation.failures,{});
                 }
             }

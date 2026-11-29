@@ -131,7 +131,9 @@ def _configuration(config):
         raise ValueError('Browser profile differs from its leading pinned source')
     profile = model.read_json(paths['profile'])
     source = model.load(model.resolve_pin(profile['sources']['fleet']))
-    model.patrol_policy(profile)
+    policy = model.patrol_policy(profile)
+    if policy.get('traffic_policy') == 'local_sight' and 'depot_departures' in browser['runtime']:
+        raise ValueError('Sight driving is incompatible with exclusive depot departures')
     if (profile.get('format') != 'solidcraftbot.building-fleet-patrol/1' or
             profile.get('recruitment') != {'selection': 'lowest_feasible_route_eta',
                 'diversion': 'observed_stationary_boundary',
@@ -431,6 +433,7 @@ def boot_planner(config_json, progress_callback=None):
     prepared = bind_active_fleet(prepared, source, profile)
     _planner_context = {**prepared, 'source': model.patrol_source(source, profile),
         'variable_corner_speed': 'corner_timing' in profile['patrol'],
+        'sight_driving': profile['patrol'].get('traffic_policy') == 'local_sight',
         'source_binding': hashlib.sha256(_json(config).encode()).hexdigest()}
     return _json({'status': 'ready', 'vehicle_count': len(prepared['nav'].homes)})
 

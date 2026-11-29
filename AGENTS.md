@@ -276,6 +276,12 @@ Prüfungen aller jeweils bewegten Gruppen, auch bei durchgehend offenem Deckel.
 
 ## BF01: separate synthetische Gebäudeflotte
 
+Im aktiven Profil `local_sight` dürfen Transporter auf demselben Fahrweg
+gleichzeitig fahren. Flure, Räume und Depotausfahrten erhalten keine exklusive
+Fahrfreigabe. Für Fahrt und Bremsung nur die eigene Bahn, eigene Zustände und
+anonyme Scanbeobachtungen verwenden. Geparkte Transporter bleiben bewegliche
+Hindernisse. Den Hüllabstand unabhängig über den ausgeführten Schritt prüfen.
+
 Geschossübergreifende Missionen erst nach atomarer Zusage von Start- und
 Zielbucht unter ihrer unveränderlichen Missionskennung ausgeben. Höchstens
 einen Folgebuchungswechsel nach bestätigtem Kabinenparken aus der bereits

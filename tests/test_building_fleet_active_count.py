@@ -11,8 +11,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import building_fleet_browser_runtime as browser
 import building_fleet_model as model
+from building_fleet_missions import MissionPlanner
 from building_fleet_patrol import PatrolWorldRunner
-from building_fleet_runtime_cache import bind_active_fleet
+from building_fleet_runtime_cache import _separated_home_slots, bind_active_fleet
 from building_fleet_services import cabin_lanes
 import run_building_fleet_patrol as local
 
@@ -68,6 +69,7 @@ class ActiveFleetTests(unittest.TestCase):
     def untimed_profile(self):
         profile = copy.deepcopy(self.profile)
         profile.pop('timing')
+        profile['patrol'].pop('traffic_policy', None)
         for route in ('ground_boarding', 'ground_boarding_alternate', 'foyer_wait_approach', 'basement_alighting',
                       'basement_departure', 'basement_return'):
             profile['patrol'].pop(route, None)
@@ -104,8 +106,11 @@ class ActiveFleetTests(unittest.TestCase):
         expected = set(model.active_vehicle_ids(self.source, self.profile))
         self.assertEqual(set(active['nav'].homes), expected)
         self.assertEqual(set(active['planner'].states), expected)
-        for identity in expected:
-            self.assertEqual(json.dumps(active['nav'].homes[identity]), json.dumps(before[identity]))
+        occupied = list(active['nav'].homes.values())
+        source_slots = {json.dumps(slot) for slot in before.values()}
+        self.assertEqual(len({json.dumps(slot) for slot in occupied}), len(expected))
+        self.assertTrue(all(json.dumps(slot) in source_slots for slot in occupied))
+        self.assertGreater(len({slot['area'] for slot in occupied}), 1)
         self.assertEqual(original['nav'].homes, before)
         self.assertEqual(len(original['planner'].states), 20)
         self.assertIs(active['nav'].config, self.source)
@@ -119,6 +124,40 @@ class ActiveFleetTests(unittest.TestCase):
         self.assertIs(active['geometry_checks'].nav, active['nav'])
         active['nav'].homes['BF01']['pose_mm_rad'][0] = -1
         self.assertEqual(original['nav'].homes, before)
+
+    def test_sight_home_selection_separates_complete_lanes_and_breaks_ties_stably(self):
+        # The most distant parking centre lies behind the first departure;
+        # the parallel lanes to the left and right leave more usable space.
+        homes = {key: {'arrival_xy_mm': [x, y - 2000.], 'pose_mm_rad': [x, y, math.pi / 2],
+                       'departure_xy_mm': [x, y + 2000.]}
+                 for key, x, y in [('A', 0., 0.), ('B', 0., 3000.),
+                                   ('C', 1500., 0.), ('D', -1500., 0.)]}
+        self.assertEqual(_separated_home_slots(homes, 2), ['A', 'C'])
+        self.assertEqual(_separated_home_slots(dict(reversed(homes.items())), 2), ['A', 'C'])
+
+    def test_sight_start_and_confirmed_return_reference_the_same_checked_slot(self):
+        active = bind_active_fleet(prepared_map(self.source), self.source, self.profile)
+        homes = active['nav'].homes
+        planner = MissionPlanner.__new__(MissionPlanner)
+        planner.__dict__.update(vars(active['planner']))
+        for identity, home in homes.items():
+            own = {'vehicle_id': identity, 'home': True, 'level': home['level'],
+                   'pose_mm_rad': list(home['pose_mm_rad'])}
+            self.assertTrue(planner._home_observed(own))
+            mission = {'mission_id': 'return-' + identity, 'vehicle_id': identity,
+                       'assigned_s': 0., 'goal': {'kind': 'home', **home}}
+            self.assertTrue(planner.receive_assignment(identity, mission))
+            other = next(slot for slot in homes.values() if slot != home)
+            self.assertFalse(planner._home_observed({**own, 'pose_mm_rad': other['pose_mm_rad']}))
+            with self.assertRaisesRegex(ValueError, 'own source home'):
+                planner.receive_assignment(identity, {**mission, 'mission_id': 'wrong-' + identity,
+                    'goal': {'kind': 'home', **other}})
+
+    def test_legacy_reduced_profile_preserves_original_identity_to_home_mapping(self):
+        original = prepared_map(self.source)
+        active = bind_active_fleet(original, self.source, self.untimed_profile())
+        for identity, home in active['nav'].homes.items():
+            self.assertEqual(home, original['nav'].homes[identity])
 
     def test_explicit_and_legacy_twenty_use_original_context_without_new_assumptions(self):
         original = prepared_map(self.source)
@@ -156,17 +195,18 @@ class ActiveFleetTests(unittest.TestCase):
                 self.assertEqual(set(engine.vehicles), expected)
                 self.assertEqual(set(engine.truth()), expected)
                 self.assertEqual(set(engine.dispatcher.homes), expected)
-                self.assertEqual(set(engine.depot_maps), expected)
+                self.assertEqual(set(engine.depot_maps), set() if engine.sight_driving else expected)
                 self.assertEqual(set(engine.planner.states), expected)
                 self.assertEqual(set(engine.geometry_checker.nav.homes), expected)
                 self.assertEqual(len(prepared['nav'].homes), 20)
-                home_map = engine.depot_maps['BF01']
-                home_map.set_own_grant({'status': 'granted', 'resource': 'A'})
+                if not engine.sight_driving:
+                    engine.depot_maps['BF01'].set_own_grant({'status': 'granted', 'resource': 'A'})
+                matches = engine.static_return('EG', identity='BF01')
                 # An inactive source slot is available space, not a known
                 # occupied surface that may hide an anonymous return.
                 origin = prepared['nav'].homes['BF01']['pose_mm_rad']
                 at = prepared['nav'].homes['BF07']['pose_mm_rad'][0] - 256.
-                self.assertEqual(home_map.matches(origin, [0., at - origin[0]]), count == 20)
+                self.assertEqual(matches(origin, [0., at - origin[0]]), count == 20)
                 # No mission or native geometry is mocked as qualified. The
                 # actual scanner, observation latency, radio and camera scenes
                 # still run, while assignments are held outside this fixture.
@@ -209,6 +249,7 @@ class ActiveFleetTests(unittest.TestCase):
                 patch('building_fleet_runtime_cache.restore', return_value=prepared):
             ready = json.loads(browser.boot_planner(json.dumps(config)))
         self.assertEqual(ready, {'status': 'ready', 'vehicle_count': 6})
+        self.assertIs(browser._planner_context['sight_driving'], True)
         self.assertEqual(set(browser._planner_context['nav'].homes),
                          set(model.active_vehicle_ids(self.source, self.profile)))
         self.assertEqual(len(prepared['nav'].homes), 20)

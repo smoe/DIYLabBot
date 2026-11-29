@@ -300,7 +300,7 @@ def prepare_route(request,context,*,phase_complete=None):
         from building_fleet_runner import WorldRunner
         door_context=SimpleNamespace(nav=nav,route_door_ids=set())
         doors=WorldRunner.door_markers(door_context,action['level'],path)
-        spans=context['catalog'].spans(action['level'],path)
+        spans=[] if context.get('sight_driving') else context['catalog'].spans(action['level'],path)
         mark('spans_and_door_markers')
         return _checked_result(request,program=program,nominal_proof=driver.nominal_clock_proof,
             **values,program_sha256=program_sha,resource_spans=spans,
@@ -464,18 +464,21 @@ class BackgroundPreparation:
             end=path.evaluate(horizon)[0]
         proposed_horizon=horizon
         short=Path([start[:2],end[:2]],action['corner_trim_mm'])
-        spans=e.catalog.spans(row['level'],short)
-        own=[s for s in spans if s['resource']==held and s['start_progress_mm']<=1e-6 and s['end_progress_mm']>0]
-        if not own:return
-        horizon=min(horizon,own[0]['end_progress_mm'])
-        if horizon<=1e-5:return
-        if horizon!=proposed_horizon:
-            start=path.evaluate(0)[0];end=path.evaluate(horizon)[0]
-            short=Path([start[:2],end[:2]],action['corner_trim_mm'])
+        sight_driving=getattr(e,'sight_driving',False)
+        spans=[]
+        if not sight_driving:
             spans=e.catalog.spans(row['level'],short)
+            own=[s for s in spans if s['resource']==held and s['start_progress_mm']<=1e-6 and s['end_progress_mm']>0]
+            if not own:return
+            horizon=min(horizon,own[0]['end_progress_mm'])
+            if horizon<=1e-5:return
+            if horizon!=proposed_horizon:
+                start=path.evaluate(0)[0];end=path.evaluate(horizon)[0]
+                short=Path([start[:2],end[:2]],action['corner_trim_mm'])
+                spans=e.catalog.spans(row['level'],short)
         phase='rolling_straight_starter'
         home=e.nav.homes.get(identity)
-        if (release is None and home and home['level']==row['level'] and not action['reverse']
+        if (not sight_driving and release is None and home and home['level']==row['level'] and not action['reverse']
                 and path.position(0)[:2]==home['pose_mm_rad'][:2]
                 and not (departures and departures.staged(identity))):
             extension=_owned_departure_bend(path,e.catalog,row['level'],held)

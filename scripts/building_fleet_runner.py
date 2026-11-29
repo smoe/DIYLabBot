@@ -239,7 +239,8 @@ class RouteGraph:
 
 class EvidenceWriter:
     """Deterministic own-input evidence outside the browser payload."""
-    def __init__(self,output_dir):
+    def __init__(self,output_dir,*,sight_driving=False):
+        self.sight_driving=sight_driving
         self.directory=FilePath(output_dir);self.directory.mkdir(parents=True,exist_ok=True)
         self.path=self.directory/'own-controller-observations.jsonl.gz'
         if self.path.exists():raise FileExistsError(self.path)
@@ -263,7 +264,9 @@ class EvidenceWriter:
         return key
     def close(self):
         if not self.closed:self.stream.close();self.raw.close();self.closed=True
-        return {'format':'solidcraftbot.building-fleet-own-input-evidence/2',
+        format_id=('solidcraftbot.building-fleet-sight-own-input-evidence/1' if self.sight_driving
+                   else 'solidcraftbot.building-fleet-own-input-evidence/2')
+        return {'format':format_id,
                 'path':str(self.path.resolve().relative_to(model.ROOT)),
                 'sha256':model.digest(self.path),'counts':copy.deepcopy(self.counts),
                 'scope':'Actual own anonymous scans, captured own localization, selected stops and complete next-step continuation/stop clocks; no peer pose or ID in controller inputs'}
@@ -359,6 +362,12 @@ class ResourceGate:
     """Own progress requests, bounded stopping before an ungranted region."""
     def __init__(self,engine,vehicle,controller,level,*,prepared_spans=None):
         self.engine=engine;self.vehicle=vehicle;self.driver=controller
+        if getattr(engine,'sight_driving',False):
+            # Worker results can still describe canonical regions. Entering them
+            # needs no traffic lease; the driver must certify each prefix and stop.
+            controller.drive_on_sight=True
+            self.spans=[]
+            return
         self.spans=engine.catalog.spans(level,controller.path)if prepared_spans is None else copy.deepcopy(prepared_spans)
         if any(set(s)!={'resource','start_progress_mm','end_progress_mm'}or
                s['resource']not in engine.catalog.resources or
@@ -369,6 +378,8 @@ class ResourceGate:
 
     def permit(self,now):
         e=self.engine;driver=self.driver;identity=self.vehicle
+        if getattr(e,'sight_driving',False):
+            return True
         departures=getattr(e,'departures',None)
         if departures is not None and departures.staged(identity):
             return departures.permits(identity,driver)
@@ -405,12 +416,13 @@ class ResourceGate:
 class WorldRunner:
     """One deterministic simultaneous world; vehicle inputs stay own-only."""
     variable_corner_speed = False
+    sight_driving = False
 
     def __init__(self,source,navigation,graph,catalog,planner,*,progress=None,geometry_checker=None,output_dir=None,
                  scan_geometry=None,zone_regions=None,scan_indices=None):
         self.source=source;self.nav=navigation;self.graph=graph;self.catalog=catalog;self.planner=planner;self.progress=progress
         if not callable(geometry_checker):raise ValueError('Canonical source-gated floor/clearance checker required')
-        self.geometry_checker=geometry_checker;self.evidence=EvidenceWriter(output_dir)if output_dir is not None else None
+        self.geometry_checker=geometry_checker;self.evidence=EvidenceWriter(output_dir,sight_driving=self.sight_driving)if output_dir is not None else None
         self.dt=.05;self.now=0.;self.wall_start=time.monotonic();self.sensor=model.resolved_sensor(source)
         from building_fleet_zones import source_regions
         self.zone_regions=({level:source_regions(navigation,level)for level in navigation.level_z}
@@ -428,7 +440,7 @@ class WorldRunner:
         depot_level=source['depot']['level']
         self.depot_polygons={(depot_level,area):copy.deepcopy(navigation.polygons[depot_level][area])for area in source['depot']['areas']}
         self.depot_aliases={key:catalog.canonical[catalog.room_alias[key]]for key in self.depot_polygons}
-        self.depot_maps={identity:FixedHomeMap(identity,navigation.homes,navigation.envelope,self.depot_aliases,
+        self.depot_maps={} if self.sight_driving else {identity:FixedHomeMap(identity,navigation.homes,navigation.envelope,self.depot_aliases,
             self.sensor['range_error_mm']+source['geometry']['localization_tolerance_mm'])for identity in navigation.homes}
         self.depot_checks=[];self.depot_invariant_checks=0
         self.dispatcher=Dispatcher(source,navigation.homes)
@@ -1036,7 +1048,8 @@ class WorldRunner:
                     'area':self.area(identity),'mode':row['phase'],'speed_mm_s':speed},self.now)
             scan=self.latest_scans.get(identity)
             first_received_scan=(getattr(self,'_first_perception_on_scan',False)and row['capture_seq']==0)
-            if scan is not None and(perception_due or first_received_scan):
+            if (scan is not None and (perception_due or first_received_scan)
+                    and (not self.sight_driving or scan['captured_s']!=row.get('last_camera_capture_s'))):
                 captured=self.capture_history[identity].get(scan['captured_s'])
                 if captured is None:raise RuntimeError('Original own capture localization missing')
                 points=scan['returns_local_mm'];nearest=min(points,key=lambda p:math.hypot(*p),default=None)
@@ -1047,6 +1060,7 @@ class WorldRunner:
                     'level':captured['level'],'scan':{'return_count':len(points),
                     'nearest_mm':math.hypot(*nearest)if nearest is not None else None,
                     'bearing_rad':math.atan2(nearest[0],nearest[1])if nearest is not None else None},'camera_ref':reference},self.now)
+                if self.sight_driving:row['last_camera_capture_s']=scan['captured_s']
             # Captures retained by camera_ref have already been copied. Only
             # the short anonymous-scan delivery history is needed here.
             for at in list(self.capture_history[identity]):
@@ -1114,6 +1128,25 @@ class WorldRunner:
             else:previous['points'].extend(points[1:])
         else:episodes.append({**metadata,'start_s':start,'end_s':end,'points':points})
 
+    def movement_permitted(self, identity, now):
+        """Check passage policy and the physical gates on this vehicle's route."""
+        row=self.vehicles[identity]
+        if not row['gate'].permit(now):
+            return False
+        action=row['action']
+        phase=action.get('lift_phase')
+        if not phase or (phase['kind']!='boarding' and not row['aboard']):
+            # An alighting vehicle continues on its ground route after the
+            # observed body-clear marker releases its cabin slot.
+            return True
+        grant=self.lift.own_grant(identity)
+        if not grant.get('boarding_ready' if phase['kind']=='boarding' else 'exit_ready',False):
+            return False
+        from building_fleet_lift_checks import gate_at
+        values=self.lift_values()
+        gate_at(self.nav.mesh,action['port_id'],SimpleNamespace(values=lambda at:values),now)
+        return True
+
     def advance_world(self,end):
         if getattr(self,'_background_preparation',None)is not None:self._background_preparation.before_tick()
         start=self.now;previous=self.truth();drivers={i:r['driver']for i,r in self.vehicles.items()};lift_before=self.lift_snapshot()
@@ -1124,20 +1157,10 @@ class WorldRunner:
         self.check_depot_invariant()
         for identity,driver in drivers.items():
             if driver is None:continue
-            permit=self.vehicles[identity]['gate'].permit(start)
+            permit=self.movement_permitted(identity,start)
             own_resource=self.resources.own_grants(identity)
-            self.depot_maps[identity].set_own_grant(own_resource)
-            action=self.vehicles[identity]['action']
-            if action.get('lift_phase'):
-                phase=action['lift_phase']['kind'];grant=self.lift.own_grant(identity)
-                # Body-clear alighting continues on its own route after the
-                # slot has actually been released by the marker.
-                permit=permit and(grant.get('boarding_ready',False)if phase=='boarding'else
-                    grant.get('exit_ready',False)or not self.vehicles[identity]['aboard'])
-                if permit and(phase=='boarding'or self.vehicles[identity]['aboard']):
-                    from building_fleet_lift_checks import gate_at
-                    values=self.lift_values();timeline=SimpleNamespace(values=lambda at:values)
-                    gate_at(self.nav.mesh,action['port_id'],timeline,start)
+            if not self.sight_driving:
+                self.depot_maps[identity].set_own_grant(own_resource)
             own_state={'progress_mm':driver.y,'velocity_mm_s':driver.v,'acceleration_mm_s2':driver.a}
             self.decision[identity]=driver.decide(start,self.latest_scans.get(identity),
                 grant_permits=bool(permit),step_end_s=end)

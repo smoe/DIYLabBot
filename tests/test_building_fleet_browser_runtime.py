@@ -350,6 +350,18 @@ class BrowserConfigurationTests(unittest.TestCase):
                 self.assertEqual(paths['static_runtime_cache'], cache)
                 reserved_paths, _, _, _ = adapter._configuration({**config, 'lab3003_reserved': True})
                 self.assertEqual(reserved_paths, paths)
+                # A source-pinned private depot service cannot be combined with local sight.
+                profile_path = paths['profile']
+                profile = adapter.model.read_json(profile_path)
+                profile['patrol']['traffic_policy'] = 'local_sight'
+                profile_path.write_text(json.dumps(profile))
+                profile_sha = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+                pins[config['profile']] = browser['sources']['patrol']['sha256'] = profile_sha
+                browser['runtime']['depot_departures'] = 'checked_private_starter_with_reserved_successor'
+                path.write_text(json.dumps(browser))
+                pins[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+                with self.assertRaisesRegex(ValueError, 'incompatible with exclusive depot'):
+                    adapter._configuration(config)
                 cache.write_text('{"fixture":"changed"}')
                 with self.assertRaisesRegex(ValueError, 'Changed'):
                     adapter._configuration(config)

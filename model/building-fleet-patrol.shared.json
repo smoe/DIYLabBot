@@ -19,6 +19,7 @@
     "startup": "own_received_camera_frame",
     "targets": "/missions/targets",
     "selection": "oldest_received_visit",
+    "traffic_policy": "local_sight",
     "corner_timing": "variable_progress",
     "ground_boarding": {
       "waiting_slot": 0,

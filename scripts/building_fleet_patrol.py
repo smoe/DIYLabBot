@@ -215,11 +215,17 @@ class PatrolWorldRunner(WorldRunner):
 
     def enable_private_departures(self):
         from building_fleet_patrol_departure import PatrolDepartures
+        if self.sight_driving:
+            raise ValueError('Exclusive private departure tickets are incompatible with sight driving')
         if self.departures is not None:
             raise RuntimeError('Private departure service already initialized')
         self.departures = PatrolDepartures(self)
 
     def check_depot_invariant(self):
+        if self.sight_driving:
+            if self.depot_maps or self.resources.holds or self.resources.requests:
+                raise RuntimeError('Sight driving cannot use conditional home surfaces or exclusive passage grants')
+            return
         if self.departures is None:
             return super().check_depot_invariant()
         self.depot_invariant_checks += self.departures.audit()
@@ -249,6 +255,7 @@ class PatrolWorldRunner(WorldRunner):
                 profile.get('recruitment', {}).get('pickup_delivery') != 'empty_inspection_visits'):
             raise ValueError('Explicit continuous empty-patrol profile required')
         self.profile = copy.deepcopy(profile)
+        self.sight_driving = profile['patrol'].get('traffic_policy') == 'local_sight'
         self.variable_corner_speed = profile['patrol'].get('corner_timing') == 'variable_progress'
         from building_fleet_runtime_cache import bind_active_fleet
         prepared = {'nav': nav, 'graph': graph, 'catalog': catalog, 'planner': planner}
@@ -286,6 +293,11 @@ class PatrolWorldRunner(WorldRunner):
         self._startup_ready = False
         self._startup_seen_frames = set()
         self._first_perception_on_scan = self._startup_policy() == 'own_received_camera_frame'
+
+    def program(self, complete=True):
+        if self.sight_driving:
+            raise ValueError('The archived fleet program checker requires exclusive passage evidence')
+        return super().program(complete=complete)
 
     def _startup_policy(self):
         return getattr(self,'profile',{}).get('patrol',{}).get('startup','first_received_camera_frames')
@@ -458,8 +470,8 @@ class PatrolWorldRunner(WorldRunner):
             return
         state = self.planner.states[identity]
         queued = any(mission['mission_id'] not in state['completed'] for mission in state['queue'])
-        if (not row.get('done', False) and row['driver'] is None and not row['aboard'] and
-                not row['mission_pending'] and queued and self.own(identity)['home']):
+        if (not self.sight_driving and not row.get('done', False) and row['driver'] is None and
+                not row['aboard'] and not row['mission_pending'] and queued and self.own(identity)['home']):
             home = self.nav.homes[identity]
             resource = self.depot_aliases[home['level'], home['area']]
             grant = self.resources.request(identity, resource, self.now)
@@ -502,7 +514,7 @@ class PatrolWorldRunner(WorldRunner):
                              hold_reason=hold_reason, hold_condition=condition, held_resource=held,
                              requested_resource=requested, resource_holder=self.resources.owners.get(requested or held),
                              queue_position=self.resources.queues[requested].index(identity)+1 if request else None)
-                if self.departures is not None and driver is not None:
+                if (self.sight_driving or self.departures is not None) and driver is not None:
                     # Retained only when the last executed step consumed this exact stop witness.
                     fallback=getattr(driver,'_fallback',None)
                     if fallback and fallback['start_s']==self._last_control_start_s and driver.now==self.now:
@@ -739,6 +751,7 @@ class PatrolWorldRunner(WorldRunner):
             eta_basis += ', plus turning costs from source yaw limits'
         return {'format': SNAPSHOT_FORMAT, 'session_id': self.session_id,
                 'vehicle_count': len(self.vehicles),
+                'traffic_policy': 'local_sight' if self.sight_driving else 'exclusive_passages',
                 'model_time_s': self.now, 'paused': self.paused,
                 'startup_ready': self._startup_ready,
                 'startup_phase': ('active' if self._startup_ready else 'independent_vehicle_startup'

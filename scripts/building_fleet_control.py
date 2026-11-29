@@ -221,6 +221,7 @@ class Controller(local.LocalController):
     export/clearance check rejects the build instead of relaxing a limit.
     """
     _supports_partial_horizon=False
+    drive_on_sight = False
 
     def __init__(self, path, source, zone_caps=(), own_start_s=0, radius_mm=None,
                  static_return=None, motion_program=None, prepared_nominal=None,
@@ -771,6 +772,106 @@ class Controller(local.LocalController):
                 pending.extend([(a,mid,depth+1),(mid,b,depth+1)])
         return True
 
+    def _hit_uncertainty(self, measured_range):
+        """Angular error grows with the possible distance to this measured hit."""
+        settings = self.settings
+        far = min(settings['range_mm'], measured_range + settings['range_error_mm'])
+        return (settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
+                + far * math.sin(math.radians(settings['angular_step_deg'])))
+
+    def _crossing_gap(self, points, captured, own, travel):
+        """Yield to transverse approaches using registered anonymous surface returns."""
+        # Split neighbouring beams at gaps between surfaces. Angular order is
+        # circular, so the group across the zero-bearing seam is joined last.
+        join_distance = self.settings['range_error_mm'] * 2
+        step = math.radians(self.settings['angular_step_deg'])
+        clusters = []
+        def neighbours(a, b):
+            reach = min(a[1], b[1]) * math.sin(step) * 2 + join_distance
+            return math.dist(a[2], b[2]) <= reach
+        for beam in sorted(points):
+            if not clusters or not neighbours(clusters[-1][-1], beam):
+                clusters.append([])
+            clusters[-1].append(beam)
+        if len(clusters) > 1 and neighbours(clusters[-1][-1], clusters[0][0]):
+            clusters[0].extend(clusters.pop())
+        centres = []
+        for cluster in clusters:
+            xy = [beam[2] for beam in cluster]
+            centres.append(tuple((min(axis) + max(axis)) / 2 for axis in zip(*xy)))
+
+        history = getattr(self, '_crossing_scans', [])
+        if history and (captured < history[-1][0] or
+                        captured == history[-1][0] and centres != history[-1][1]):
+            return 0.
+        if not history or captured > history[-1][0]:
+            # Keep enough local observations to distinguish a parked neighbour
+            # from a gradually approaching one. Never let a stale scan bridge a
+            # perception outage or count a replay as a second observation.
+            if history and captured - history[-1][0] > self.settings['stale_after_s']:
+                history.clear()
+            history.append((captured, centres, set()))
+            while len(history) > 1 and captured - history[1][0] >= self.settings['clear_observation_s']:
+                history.pop(0)
+            self._crossing_scans = history
+        c, s = math.cos(travel), math.sin(travel)
+        def relative(xy):
+            dx, dy = xy[0] - own[0], xy[1] - own[1]
+            return dx*c + dy*s, -dx*s + dy*c
+
+        gap = math.inf
+        for cluster, centre in zip(clusters, centres):
+            ahead, lateral = relative(centre)
+            if ahead < -self.half_length - self.radius:
+                continue
+            # Nearby stationary neighbours and traffic parallel to our tangent
+            # need no crossing courtesy. A changed silhouette, multiple plausible
+            # matches, or missing history must still be treated as a possible
+            # approach. Longitudinal obstacles always retain the normal path check.
+            tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
+            previous = centre
+            last_time = captured
+            yielding = centre in history[-1][2]
+            for at, older_centres, previous_yields in reversed(history[:-1]):
+                reach = self.settings['maximum_obstacle_closing_speed_mm_s'] * (last_time-at) + 2*tolerance
+                # Identical registered observations are common when both
+                # vehicles are stopped. Resolve that exact correspondence even
+                # if other fragments lie within the possible travel radius.
+                exact = [point for point in older_centres if point == previous]
+                candidates = exact or [point for point in older_centres if math.dist(point, previous) <= reach]
+                if len(candidates) != 1:
+                    previous = None
+                    break
+                if last_time == captured:
+                    yielding = yielding or candidates[0] in previous_yields
+                previous = candidates[0]
+                last_time = at
+            if previous is not None and captured-last_time >= self.settings['period_s']-1e-9:
+                _, previous_lateral = relative(previous)
+                approach = abs(previous_lateral) - abs(lateral)
+                if lateral * previous_lateral > 0:
+                    if lateral < 0 and ahead > 0 and (approach > tolerance or
+                            yielding and approach >= -tolerance):
+                        # Keep the courtesy while the right-hand silhouette is
+                        # stationary after an observed approach. This lets the
+                        # other driver finish instead of both restarting together.
+                        history[-1][2].add(centre)
+                    elif approach <= tolerance:
+                        continue
+            # Both sides need a stopping budget. For the right-hand approach
+            # start yielding earlier, on the projected longitudinal distance.
+            # The distance to the actual surface bounds the hard response on
+            # either side, regardless of the other vehicle's behaviour.
+            for _, measured_range, point in cluster:
+                x, y = relative(point)
+                distance = math.hypot(max(0., abs(x) - self.half_length),
+                                      max(0., abs(y) - self.half_width))
+                if lateral < 0 and ahead > 0:
+                    distance = min(distance, max(abs(y) - self.half_width,
+                                                 x - self.half_length, 0.))
+                gap = min(gap, distance - self._hit_uncertainty(measured_range))
+        return gap
+
     def _observed_gap(self,scan,now):
         if scan is None:return 0.,'scan_missing_or_stale'
         if type(scan)is not dict or set(scan)!={'captured_s','returns_local_mm'}:raise ValueError('Only anonymous timestamped local scans are accepted')
@@ -789,9 +890,14 @@ class Controller(local.LocalController):
         inflation=self.settings['range_error_mm']+self.settings['range_mm']*math.sin(math.radians(self.settings['angular_step_deg']))+self.source['geometry']['localization_tolerance_mm']
         visible_gap=self.settings['range_mm']-self.radius-inflation
         gap=visible_gap;own=self.pose();travel=self.path.evaluate(self.y)[0][2];tc,ts=math.cos(travel),math.sin(travel)
+        crossing_points = [] if self.drive_on_sight else None
         for side,forward in scan['returns_local_mm']:
             if self.static_return and self.static_return(pose,[side,forward]):continue
             point=[pose[0]+c*forward-s*side,pose[1]+s*forward+c*side]
+            if crossing_points is not None:
+                measured_range = math.hypot(side, forward)
+                crossing_points.append((math.atan2(side, forward), measured_range, point))
+                inflation = self._hit_uncertainty(measured_range)
             lateral,along=self.project_ahead(point,self.settings['range_mm']+self.radius,
                 self.radius+self.settings['clearance_mm']+inflation)
             piece=min(len(self.path.pieces)-1,bisect.bisect_right(self.path.ends,along))
@@ -820,6 +926,10 @@ class Controller(local.LocalController):
             if (ahead>=-roundoff and math.nextafter(body_distance,-math.inf)<=
                     self.settings['clearance_mm']+inflation+roundoff):
                 gap=min(gap,ahead-self.half_length-inflation)
+        if crossing_points is not None:
+            crossing = self._crossing_gap(crossing_points, scan['captured_s'], own, travel)
+            if crossing < gap:
+                return crossing, 'crossing_approach'
         return gap,'perception_range_budget'if gap==visible_gap else'local_obstacle'
 
     def _visible_gap(self):
@@ -984,13 +1094,18 @@ class Controller(local.LocalController):
         # Rejoin a future own nominal phase with matching position, velocity
         # and acceleration. This also permits recovery from inside a corner;
         # it does not request a reversing path or invent a new endpoint stop.
-        candidates=[p for p in self.nominal_clock.points if p[F[0]][0]>self.y+5 and p[F[1]][0]>1e-6 and abs(p[F[2]][0])<1e-8]
+        # On sight, rejoin the next feasible nominal knot from rest, including
+        # its acceleration. An entire bend can precede the next cruise knot.
+        launch_cap = self._zone_cap_at(self.y) if self.drive_on_sight else self.zone_velocity_cap
+        candidates=[p for p in self.nominal_clock.points if p[F[0]][0]>self.y+5 and p[F[1]][0]>1e-6
+                    and (self.drive_on_sight or abs(p[F[2]][0])<1e-8)]
         for target in candidates:
             distance=target[F[0]][0]-self.y;speed=target[F[1]][0]
-            duration=max(.02,distance/self.zone_velocity_cap)
+            target_acceleration = target[F[2]][0] if self.drive_on_sight else 0.
+            duration=max(.02,distance/launch_cap)
             for _ in range(18):
                 duration=math.ceil(duration*1000)/1000
-                ramp=floor.motion.Curve([local.point(0,0,0,0),local.point(duration,distance,speed,0)])
+                ramp=floor.motion.Curve([local.point(0,0,0,0),local.point(duration,distance,speed,target_acceleration)])
                 raw=floor.motion.bounds(ramp)
                 if raw[F[1]]['min'][0]>=-1e-8 and all(raw[f]['max_abs'][0]<=self.limits[k]*(1+1e-6)for f,k in zip(F[1:],('velocity','acceleration','jerk'))):
                     check=self._quantized_clock(ramp,self.y);valid,bounds=self._admissible(check,self.y)

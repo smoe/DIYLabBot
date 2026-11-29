@@ -63,6 +63,41 @@ class BackgroundTests(unittest.TestCase):
         self.assertEqual(result['fence'],request['fence'])
         self.assertNotIn('peer',repr(request))
 
+    def test_sight_worker_checks_nominal_geometry_without_ground_resource_spans(self):
+        context, checked = self.source_context()
+        context['sight_driving'] = True
+        with patch.object(context['catalog'], 'spans', side_effect=AssertionError('ground lease')):
+            result = background.prepare_route(self.request(), context)
+        self.assertEqual(result['resource_spans'], [])
+        self.assertTrue(result['receipt']['geometry']['passed'])
+        self.assertEqual(len(checked), 1)
+
+    def test_sight_starter_checks_first_straight_without_a_corridor_lease(self):
+        context, checked = self.source_context()
+        request = self.request()
+        action = request['action']
+        action['points_mm'] = [[0,0], [1000,0], [1000,1200]]
+        path = Path(action['points_mm'], action['corner_trim_mm'])
+        context['nav'].homes = {}
+        engine = SimpleNamespace(sight_driving=True, vehicles={'BF01': {
+            'level':'EG', 'pose_mm_rad':request['own_pose_mm_rad']}},
+            now=0., resources=SimpleNamespace(holds={}), door_markers=lambda *_:[],
+            nav=context['nav'], source=context['source'], geometry_checker=context['geometry_checks'],
+            static_return=lambda *args:None, prior_localization=lambda _identity:None)
+        manager = background.BackgroundPreparation(engine, request['source_binding'])
+        with patch.object(manager, '_install') as install:
+            manager._starter('BF01', action, path, request['zone_caps'], request)
+            driver = install.call_args.args[2]
+            self.assertEqual(driver.certified_horizon_mm, path.ends[0])
+            self.assertEqual(install.call_args.kwargs['prepared_spans'], [])
+            self.assertEqual(len(checked), 1)
+            self.assertLess(driver.certified_horizon_mm, path.length)
+            install.reset_mock()
+            engine.geometry_checker = lambda *args: {'passed':False, 'reason':'no floor'}
+            with self.assertRaisesRegex(RuntimeError, 'no floor'):
+                manager._starter('BF01', action, path, request['zone_caps'], request)
+            install.assert_not_called()
+
     def test_wrong_source_and_mutated_action_fail_before_planning(self):
         context,checked=self.source_context();request=self.request();request['source_binding']='b'*64
         with self.assertRaises(ValueError):background.prepare_route(request,context)

@@ -318,6 +318,11 @@ async function mount(bridge,payload){
    else if(finite(state.private_departure_horizon_mm))status=state.hold_condition==='observed_corridor_handover'?'Wartet im eigenen Depot auf die Flurfreigabe':'Geprüfte Parallelausfahrt im eigenen Depot';
    else if(state.queue_position)status='Warteschlange · Platz '+state.queue_position+(state.resource_holder?' · belegt durch '+state.resource_holder:'');
    else if(state.hold_reason==='await_checked_continuation')status='Wartet auf geprüfte Weiterfahrt';
+   else if(snapshot.traffic_policy==='local_sight' && ['braking','waiting'].includes(state.controller_mode)){
+    if(state.controller_reason==='crossing_approach')status='Vorfahrt gewähren · Querverkehr im Scan';
+    else if(state.controller_reason==='local_obstacle')status='Sichtfahrt · Abstand zum Hindernis halten';
+    else if(state.controller_reason==='scan_missing_or_stale')status='Sichtfahrt · wartet auf aktuellen Scan';
+   }
    for(const value of [state.id,locations.get(state.id)+' · '+status,state.job_id??state.mission_id??'Patrouille']){
     const cell=document.createElement('td');cell.textContent=value;row.append(cell);
    }
