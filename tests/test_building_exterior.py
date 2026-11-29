@@ -98,7 +98,8 @@ class ExteriorTests(unittest.TestCase):
             elif body['id'] in {'EG__DoorLeaf_D0_013','EG__DoorLeaf_D0_013_Exterior'}:
                 self.assertEqual(body['appearance'],{'color':'#172530','opacity':1})
                 self.assertEqual(body['role'],'concept_open_blue_black_steel_room_door')
-            elif body['id']=='OG3__DoorLeaf_D3_002_001':
+            elif body['id'] in {'OG1__DoorLeaf_D3_021_018', 'OG2__DoorLeaf_D3_021_018',
+                               'OG3__DoorLeaf_D3_021_018', 'OG3__DoorLeaf_D3_002_001'}:
                 self.assertEqual(body['role'],'concept_open_glass_room_door')
                 self.assertEqual(body['appearance'],{'color':'#A7CDD8','opacity':.3})
             else:
