@@ -26,6 +26,16 @@ def room_circulation(profile):
     return None
 
 
+def depot_passing_opening(profile):
+    """Select exactly one source opening for a checked two-way depot approach."""
+    opening = profile.get('ground_depot_passing_opening')
+    if 'ground_depot_passing_opening' in profile and (
+            profile['patrol'].get('traffic_policy') != 'local_sight' or type(opening) is not str
+            or not re.fullmatch(r'D0_[A-Za-z0-9_]+', opening)):
+        raise ValueError('Invalid sight-driving depot opening')
+    return opening
+
+
 def right_hand_road(navigation, route):
     """Choose the rightmost connected swept lane on the existing public route.
 
@@ -259,7 +269,113 @@ def _lift_lobby_lanes(nav, level, points, public_interior, boundaries, events):
     return new, mapping
 
 
-def selected_roads(navigation, level, points, zones, marks, caps, routes, cache):
+def _depot_door_lanes(nav, level, points, boundaries, events, opening):
+    """Fit opposite lanes through the selected complete depot door crossing."""
+    from building_fleet_routes import segment_in_polygon
+    from building_fleet_sim import point_segment_distance
+
+    identity = list(range(len(points)))
+    if not opening:
+        return points, identity
+    gate = next((g for g in nav.portals[level] if g.get('opening') == opening), None)
+    if not gate or gate['kind'] != 'door' or None in gate['approach_areas']:
+        raise ValueError('The selected depot door needs two known approach areas')
+    sides = gate['approach_areas']
+    depots = nav.config['depot']['areas']
+    if len(set(sides)) != 2 or sum(area in depots for area in sides) != 1:
+        raise ValueError('The selected door must connect one depot to its approach')
+    centre = gate['centre_mm']
+    normal = gate['normal']
+    right = [normal[1], -normal[0]]
+    width = gate['opening_width_mm']
+    body_width = nav.envelope['width_mm']
+    offset = (width - body_width) / 2 - nav.reserve - nav.config['geometry']['localization_tolerance_mm']
+    if 2 * offset - body_width < nav.reserve:
+        return points, identity
+    # Keep the straight envelope clear of the open door leaf on the depot side.
+    approach = max(math.dist(gate['approach_mm'][0], centre), 2 * (nav.radius + nav.reserve))
+    reaches = [max(approach, width + 2 * nav.radius) if area in depots else approach for area in sides]
+
+    def ordinate(point, axis):
+        return sum((coord - start) * component for coord, start, component in zip(point, centre, axis))
+
+    def owners(point):
+        # A source zone cut can lie exactly on the common wall of both areas.
+        return {area for area, polygon in nav.polygons[level].items()
+                if point_in_polygon(point, polygon) or any(
+                    point_segment_distance(point, a, b) <= 1e-7 for a, b in zip(polygon, polygon[1:] + polygon[:1]))}
+
+    stations = [ordinate(p, normal) for p in points]
+    cross = [ordinate(p, right) for p in points]
+    def near(i):
+        return -reaches[0] <= stations[i] <= reaches[1] and abs(cross[i]) < width / 2 + 1.25 * approach
+
+    out, mapping, consumed = [], [], 0
+    for k, (a, b) in enumerate(zip(stations, stations[1:])):
+        if k < consumed or a * b > 0 or abs(b - a) < 1e-7:
+            continue
+        if abs(cross[k] + a / (a - b) * (cross[k+1] - cross[k])) > width / 2:
+            continue
+        before, after = k, k + 1
+        while before > consumed and near(before):
+            before -= 1
+        while after < len(points)-1 and near(after):
+            after += 1
+        indices = range(before + 1, after)
+        forward = b > a
+        if not indices or stations[before] * stations[after] >= 0 or events.intersection(indices):
+            continue
+        sign = 1 if forward else -1
+        def lane(s):
+            return [o + s*n + sign*offset*r for o, n, r in zip(centre, normal, right)]
+
+        cuts = [stations[i] for i in indices if i in boundaries]
+        if (cuts != sorted(cuts, reverse=not forward) or
+                any(abs(q-p) < 1e-7 for p,q in zip(cuts,cuts[1:])) or
+                any(owners(points[i]) != owners(lane(stations[i])) for i in indices if i in boundaries)):
+            continue
+        knots = sorted({-reaches[0], reaches[1], *cuts}, reverse=not forward)
+        strip = [lane(s) for s in knots]
+        if any(nav._straight_hits(level, p, q) for p, q in zip(strip, strip[1:])):
+            continue
+        approaches = []
+        for (p, q), area in zip(((points[before], strip[0]), (strip[-1], points[after])),
+                                sides if forward else reversed(sides)):
+            polygon = nav.polygons[level][area]
+            if not point_in_polygon(p, polygon) or not point_in_polygon(q, polygon):
+                break
+            if segment_in_polygon(p, q, polygon) and not nav._straight_hits(level, p, q):
+                approaches.append([])
+                continue
+            try:
+                link = nav._area_route(level, area, p, q)
+            except ValueError:
+                break
+            if (not link or link[0] != p or link[-1] != q or any(
+                    not segment_in_polygon(x, y, polygon) or nav._straight_hits(level, x, y)
+                    for x, y in zip(link, link[1:]))):
+                break
+            approaches.append(link[1:-1])
+        if len(approaches) != 2:
+            continue
+        for i in range(consumed, before+1):
+            mapping.append(len(out))
+            out.append(points[i])
+        out.extend(approaches[0])
+        base = len(out)
+        mapping.extend(base + min(range(len(knots)), key=lambda j: abs(knots[j] - stations[i]))
+                       for i in indices)
+        out.extend(strip)
+        out.extend(approaches[1])
+        consumed = after
+    if not consumed:
+        return points, identity
+    mapping.extend(range(len(out), len(out) + len(points) - consumed))
+    out.extend(points[consumed:])
+    return out, mapping
+
+
+def selected_roads(navigation, level, points, zones, marks, caps, routes, cache, depot_opening=None):
     """Refine only complete public subpaths of the selected mission candidate."""
     starts = {}
     for route in routes:
@@ -324,6 +440,12 @@ def selected_roads(navigation, level, points, zones, marks, caps, routes, cache)
             mapping.append(len(kept)-1)
         refined = kept
         indices = [mapping[i] for i in indices]
+
+    if depot_opening:
+        boundaries = {indices[z[k]] for z in zones for k in ('start_index', 'end_index')}
+        events = {indices[m['point_index']] for m in [*marks, *(caps or [])]}
+        refined, door_indices = _depot_door_lanes(navigation, level, refined, boundaries, events, depot_opening)
+        indices = [door_indices[i] for i in indices]
 
     zones = [{**zone, 'start_index': indices[zone['start_index']],
               'end_index': indices[zone['end_index']]} for zone in zones]

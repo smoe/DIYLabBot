@@ -132,8 +132,9 @@ def _configuration(config):
     profile = model.read_json(paths['profile'])
     source = model.load(model.resolve_pin(profile['sources']['fleet']))
     policy = model.patrol_policy(profile)
-    from building_fleet_sight_roads import room_circulation
+    from building_fleet_sight_roads import room_circulation, depot_passing_opening
     room_circulation(profile)
+    depot_passing_opening(profile)
     if policy.get('traffic_policy') == 'local_sight' and 'depot_departures' in browser['runtime']:
         raise ValueError('Sight driving is incompatible with exclusive depot departures')
     if (profile.get('format') != 'solidcraftbot.building-fleet-patrol/1' or

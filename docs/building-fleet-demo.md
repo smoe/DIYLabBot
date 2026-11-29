@@ -37,6 +37,24 @@ führt das Patrouillenprofil die Einfahrt über 0.002 und die Ausfahrt über
 übernommen. Auch diese Fahrt benötigt die Prüfungen der tatsächlichen Kurve,
 der Bodenunterstützung und des Abstands.
 
+Die 1.169,95 mm breite Depottür D0_013 zwischen R0_013 und dem Südflur
+können zwei Fahrzeuge gleichzeitig passieren. Das Patrouillenprofil wählt
+diese Öffnung ausdrücklich aus. Die Spurachsen liegen jeweils 283,98 mm
+rechts der Mitte in Fahrtrichtung. Bei paralleler Ausrichtung verbleiben
+155,95 mm zwischen den Fahrzeughüllen. Auf der Depotseite reicht die gerade
+Spur über das offene Türblatt hinaus. Der Planer prüft beide Zufahrten und
+kann belegte Parkflächen innerhalb der jeweiligen Raumkontur umfahren.
+Türereignisse, Besuchsziele und Geschwindigkeitszonen bleiben an die
+ursprünglichen Türöffnungen, Orte und Raumgrenzen gebunden.
+
+Im lokalen Begegnungstest fuhren BF02 und BF06 von der beobachteten
+Wartesituation auf ihren eigenen Missionskurven durch die Depottür. BF06
+erreichte den Prüfpunkt im Depot nach 30,0 Modellsekunden, BF02 den im
+Südflur nach 41,2 Modellsekunden. Die unabhängige zeitdurchgängige
+Hüllenprüfung ergab mindestens 87,74 mm Abstand. Die fünf geänderten
+Missionskurven bestanden die statische Hüllen- und Bodenprüfung über
+3.487 Intervalle. Beide Nachweise gelten für den synthetischen Modellstand.
+
 Zwischen den modellierten Fahrzeughüllen gelten **85 mm Mindestabstand**
 (75 mm aus dem Verkehrsprofil plus 10 mm Ortungstoleranz). Bei Fahrt können
 deutlich größere Abstände nötig sein. Der Regler berücksichtigt die

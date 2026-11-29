@@ -40,6 +40,9 @@ def load_profile(path=PROFILE):
             'network_video_implemented': False, 'full_mission_coverage_verified': False,
             'native_full_program_verified': False, 'independent_export_verified': False,
             'hardware_or_real_safety_qualified': False}}
+    if 'ground_depot_passing_opening' in value:
+        from building_fleet_sight_roads import depot_passing_opening
+        expected['ground_depot_passing_opening'] = depot_passing_opening(value)
     if 'ground_room_circulation' in value:
         from building_fleet_sight_roads import room_circulation
         expected['ground_room_circulation'] = room_circulation(value)

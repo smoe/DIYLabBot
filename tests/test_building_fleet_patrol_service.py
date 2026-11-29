@@ -30,8 +30,10 @@ class PatrolServiceTests(unittest.TestCase):
         self.assertFalse(value['qualification']['native_full_program_verified'])
         self.assertEqual(value['patrol']['termination'], 'explicit_stop')
         self.assertEqual(value['patrol']['corner_timing'], 'variable_progress')
+        self.assertEqual(value['ground_depot_passing_opening'], 'D0_013')
         self.assertEqual(value['patrol']['traffic_policy'], 'local_sight')
         legacy = copy.deepcopy(value)
+        del legacy['ground_depot_passing_opening']
         del legacy['ground_room_circulation']
         del legacy['patrol']['traffic_policy']
         del legacy['patrol']['corner_timing']
@@ -40,10 +42,12 @@ class PatrolServiceTests(unittest.TestCase):
 
     def test_profile_rejects_stale_pin_or_unsupported_policy(self):
         value = live.load_profile()
-        for mutation in ('source', 'policy', 'corner_timing', 'traffic_policy'):
+        for mutation in ('source', 'policy', 'corner_timing', 'traffic_policy', 'ground_depot_passing_opening'):
             changed = copy.deepcopy(value)
             if mutation == 'source':
                 changed['sources']['fleet']['sha256'] = '0' * 64
+            elif mutation == 'ground_depot_passing_opening':
+                changed[mutation] = '*'
             elif mutation == 'policy':
                 changed['recruitment']['diversion'] = 'teleport'
             else:

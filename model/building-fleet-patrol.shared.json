@@ -56,6 +56,7 @@
       "bypassed_waypoints": 3
     }
   },
+  "ground_depot_passing_opening": "D0_013",
   "ground_room_circulation": {
     "rooms": ["R0_001", "R0_002", "R0_003"],
     "entry_room": "R0_002",

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from building_fleet_motion import action_path
-from building_fleet_sight_roads import right_hand_road, selected_roads, circulation_route, _lift_lobby_lanes
+from building_fleet_sight_roads import right_hand_road, selected_roads, circulation_route, _lift_lobby_lanes, _depot_door_lanes
 from building_fleet_sim import footprint, polygon_distance
 
 
@@ -155,6 +155,61 @@ class SightRoadTest(unittest.TestCase):
         nav.polygons['EG']['front'] = [[0.,-2000.],[3200.,-2000.],[3200.,0.],[0.,0.]]
         self.assertEqual(refine(same_end)[0],same_end)
         self.assertEqual(refine(inbound,[1])[0], inbound)
+
+    def test_two_depot_door_lanes_keep_goals_and_the_shared_zone_boundary(self):
+        nav, gate, points = self.depot_crossing()
+        timed = [{'start_index': 0, 'end_index': 2, 'velocity_mm_s': 300.}]
+        goal = {'point_index': 4, 'event': 'inspection_completed'}
+        curves = []
+        for sequence in (points, list(reversed(points))):
+            selected, zones, events, caps = selected_roads(
+                nav, 'EG', sequence, timed, [goal], [], [], {}, gate['opening'])
+            cut = selected[zones[0]['end_index']]
+            curves.append((cut, math.atan2(sequence[-1][1]-sequence[0][1], 0.)))
+            self.assertEqual(cut[1], 0.)
+            self.assertEqual(zones[0]['velocity_mm_s'], timed[0]['velocity_mm_s'])
+            self.assertEqual(selected[events[0]['point_index']], sequence[-1])
+            self.assertEqual((selected[0], selected[-1]), (sequence[0], sequence[-1]))
+        separation = polygon_distance(*[footprint({'pose_mm': [*point, heading],
+                        'footprint_mm': [512., 412.]}) for point, heading in curves])
+        self.assertGreater(separation, nav.reserve)
+        for centre, _ in curves:
+            self.assertGreaterEqual(gate['opening_width_mm']/2 - abs(centre[0]) - 206., nav.reserve)
+
+    @staticmethod
+    def depot_crossing():
+        gate = {'kind': 'door', 'opening': 'D0_013', 'centre_mm': [0., 0.],
+                'normal': [0., -1.], 'approach_areas': ['depot', 'hall'],
+                'approach_mm': [[0., 700.], [0., -700.]], 'opening_width_mm': 1170.}
+        points = [[0., 3200.], [150., 1100.], [100., 0.], [100., -400.], [0., -2400.]]
+        nav = SimpleNamespace(envelope=StraightHall.envelope, radius=StraightHall.radius, reserve=85.,
+            config={**StraightHall.config, 'depot': {'areas': ['depot']}},
+            portals={'EG': [gate]}, polygons={'EG': {
+                'depot': [[-3000., 0.], [3000., 0.], [3000., 4000.], [-3000., 4000.]],
+                'hall': [[-3000., -3500.], [3000., -3500.], [3000., 0.], [-3000., 0.]]}},
+            _straight_hits=lambda *args: [])
+        return nav, gate, points
+
+    def test_narrow_blocked_or_anchored_depot_opening_keeps_its_original_route(self):
+        nav, gate, points = self.depot_crossing()
+        def refine(boundaries=(), events=()):
+            return _depot_door_lanes(nav, 'EG', points, set(boundaries), set(events), gate['opening'])[0]
+        self.assertNotEqual(refine([2]), points)
+        self.assertEqual(refine(events=[1]), points)
+        gate['opening_width_mm'] = 1000.
+        self.assertEqual(refine(), points)
+        gate['opening_width_mm'] = 1170.
+        nav._straight_hits = lambda *args: ['door_leaf']
+        self.assertEqual(refine(), points)
+        nav._straight_hits = lambda level, a, b: ['occupied_home'] if a == points[0] else []
+        def blocked(*args):
+            raise ValueError('No connected route in the depot')
+        nav._area_route = blocked
+        self.assertEqual(refine(), points)
+        nav._straight_hits = lambda *args: []
+        nav.polygons['EG']['other'] = [[-300., 900.], [-270., 900.], [-270., 1200.], [-300., 1200.]]
+        self.assertEqual(refine(boundaries=[1]), points)
+        self.assertEqual(_depot_door_lanes(nav, 'EG', points, set(), set(), None)[0], points)
 
     def test_connected_single_file_doors_form_a_one_way_room_circuit(self):
         level = 'EG'
