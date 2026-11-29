@@ -57,6 +57,22 @@ erreichten BF06 und BF02 dieselben Prüfpunkte nach 36,6 und 43,2 s mit
 mindestens 91,72 mm Abstand. Die fünf geänderten Missionskurven bestanden
 die statische Hüllen- und Bodenprüfung über 3.487 Intervalle. Beide Nachweise gelten für den synthetischen Modellstand.
 
+Vom Stellplatz 6 in R0_013 fädelt die Ausfahrt hinter dem geöffneten
+Türblatt in die vorhandene Ausgangsspur ein. Die Lage des Bogens ergibt
+sich aus der Türbreite, der Fahrzeughülle und der Abstandsreserve.
+Im örtlichen Dreifahrzeugversuch starteten BF02, BF03 und BF05 an ihren
+im Rundgang bei 1.243,6 Modellsekunden beobachteten Positionen und
+entschieden alle 100 ms anhand ihrer eigenen Scans. BF02 und BF03
+passierten einander nach 36,6 s. Die vollständigen Ausfahrten von BF02
+und BF05 folgten nach 40,6 und 161,8 s. BF03 erreichte seinen Stellplatz.
+Der zeitdurchgängige Hüllenabstand betrug mindestens 87,50 mm. Mit dem
+bisherigen Anschluss blieb BF05 im 650-s-Vergleich im Depot. Die native
+Boden- und Hüllenprüfung deckte 747 Intervalle der geänderten BF05-Kurve
+ab und ergab mindestens 85,15 mm Abstand zur Umgebung. Dieser lokale
+Vergleich verwendet neue Scanverläufe ab den beobachteten Posen. Er prüft
+die Begegnung im Modell. Die vollständigen Zielbesuche aller Fahrzeuge im
+Browser werden separat erfasst.
+
 Zwischen den modellierten Fahrzeughüllen gelten **85 mm Mindestabstand**
 (75 mm aus dem Verkehrsprofil plus 10 mm Ortungstoleranz). Bei Fahrt können
 deutlich größere Abstände nötig sein. Der Regler berücksichtigt die

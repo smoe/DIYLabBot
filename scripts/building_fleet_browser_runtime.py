@@ -134,7 +134,10 @@ def _configuration(config):
     policy = model.patrol_policy(profile)
     from building_fleet_patrol import booked_landing_observers
     booked_landing_observers(profile)
-    from building_fleet_sight_roads import room_circulation, depot_passing_opening, bay_departure_lane
+    from building_fleet_sight_roads import (
+        bay_departure_lane, depot_approach_policy, depot_passing_opening, room_circulation)
+    if 'ground_depot_approaches' in profile:
+        depot_approach_policy(profile, source['depot'])
     bay_departure_lane(profile)
     room_circulation(profile)
     depot_passing_opening(profile)

@@ -446,6 +446,8 @@ def bind_active_fleet(prepared, source, profile):
         active_planner.circulation_cache = {}
         active_planner.ground_room_circulation = profile.get('ground_room_circulation')
         active_planner.depot_passing_opening = profile.get('ground_depot_passing_opening')
+        from building_fleet_sight_roads import depot_approach_policy
+        active_planner.depot_approaches = depot_approach_policy(profile, source['depot'])
     active_planner.nav, active_planner.graph = active_nav, graph
     active_planner.states = {identity: copy.deepcopy(planner.states[identity]) for identity in identities}
     if planner.port_paths is not None:

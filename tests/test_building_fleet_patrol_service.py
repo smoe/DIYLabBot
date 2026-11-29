@@ -35,6 +35,7 @@ class PatrolServiceTests(unittest.TestCase):
         self.assertEqual(value['patrol']['traffic_policy'], 'local_sight')
         legacy = copy.deepcopy(value)
         del legacy['ground_depot_passing_opening']
+        del legacy['ground_depot_approaches']
         del legacy['booked_landing_observers']
         del legacy['bay_departure_lane']
         del legacy['ground_room_circulation']
@@ -66,6 +67,28 @@ class PatrolServiceTests(unittest.TestCase):
                     return_value={**profile, 'booked_landing_observers': invalid}):
                 with self.assertRaises(ValueError):
                     live.load_profile()
+
+    def test_departure_approach_binds_only_a_source_slot_at_the_selected_door(self):
+        from building_fleet_sight_roads import depot_approach_policy
+        profile = live.load_profile()
+        depot = live.model.load()['depot']
+        selected = profile['ground_depot_approaches']
+        self.assertEqual(depot_approach_policy(profile, depot),
+                         {'opening': 'D0_013', 'depot_area': 'R0_013', 'inner_approach_slot': 6})
+        for invalid in (None, {**selected, 'depot_area': 'R0_001'}, {**selected, 'opening': 'D0_999'},
+                        {**selected, 'outer_approach_slot': 17},
+                        *({**selected, 'inner_approach_slot': slot} for slot in (True, -1, 6., depot['slots']))):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                depot_approach_policy({**profile, 'ground_depot_approaches': invalid}, depot)
+        with self.assertRaises(ValueError):
+            depot_approach_policy({**profile, 'vehicle_count': 20}, depot)
+        del profile['ground_depot_passing_opening']
+        with self.assertRaises(ValueError):
+            depot_approach_policy(profile, depot)
+        profile['ground_depot_passing_opening'] = 'D0_013'
+        del profile['patrol']['traffic_policy']
+        with self.assertRaises(ValueError):
+            depot_approach_policy(profile, depot)
 
     def test_duplicate_request_does_not_enqueue_twice(self):
         first = self.app.request(self.job)

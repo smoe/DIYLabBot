@@ -46,6 +46,8 @@ def load_profile(path=PROFILE):
     if 'ground_depot_passing_opening' in value:
         from building_fleet_sight_roads import depot_passing_opening
         expected['ground_depot_passing_opening'] = depot_passing_opening(value)
+    if 'ground_depot_approaches' in value:
+        expected['ground_depot_approaches'] = value['ground_depot_approaches']
     if 'booked_landing_observers' in value:
         from building_fleet_patrol import booked_landing_observers
         expected['booked_landing_observers'] = booked_landing_observers(value)
@@ -58,7 +60,10 @@ def load_profile(path=PROFILE):
         expected['timing'] = model.patrol_timing(value)
     if value != expected:
         raise ValueError('Unsupported or stale patrol source; review its explicit policy and fleet pin')
-    model.resolve_pin(value['sources']['fleet'])
+    fleet_path = model.resolve_pin(value['sources']['fleet'])
+    if 'ground_depot_approaches' in value:
+        from building_fleet_sight_roads import depot_approach_policy
+        depot_approach_policy(value, model.read_json(fleet_path)['depot'])
     return value
 
 

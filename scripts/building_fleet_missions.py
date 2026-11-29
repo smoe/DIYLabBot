@@ -559,7 +559,8 @@ class MissionPlanner:
             if sight_roads:
                 points, zones, marks, caps = selected_roads(
                     self.nav, level, points, zones, marks, caps, routes.values(), self.sight_road_cache,
-                    getattr(self, 'depot_passing_opening', None))
+                    getattr(self, 'depot_passing_opening', None), getattr(self, 'depot_approaches', None),
+                    terminal, self.trim_mm)
             return self._drive(vehicle, level, points, zones, marks, terminal, lift_phase=lift_phase,
                                initial_yaw=own['pose_mm_rad'][2], corner_trim_caps=caps)
 

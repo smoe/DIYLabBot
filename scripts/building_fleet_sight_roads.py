@@ -36,6 +36,28 @@ def depot_passing_opening(profile):
     return opening
 
 
+def depot_approach_policy(profile, depot=None):
+    """Bind optional source parking slots to the selected two-way depot opening."""
+    if 'ground_depot_approaches' not in profile:
+        return None
+    approach = profile['ground_depot_approaches']
+    opening = depot_passing_opening(profile)
+    if (not opening or not isinstance(approach, dict)
+            or set(approach) != {'depot_area', 'inner_approach_slot'}
+            or type(approach['depot_area']) is not str
+            or not re.fullmatch(r'R0_[A-Za-z0-9]+', approach['depot_area'])):
+        raise ValueError('Invalid source depot approach or missing sight-driving opening')
+    slot = approach['inner_approach_slot']
+    if type(slot) is not int or slot < 0:
+        raise ValueError('Depot approach needs a nonnegative source slot number')
+    if depot is not None:
+        if profile.get('vehicle_count', depot['slots']) == depot['slots']:
+            raise ValueError('The full reference fleet retains its original depot routes')
+        if approach['depot_area'] not in depot['areas'] or slot >= depot['slots']:
+            raise ValueError('Selected approach lies outside the source depot or its slot range')
+    return {'opening': opening, **approach}
+
+
 def bay_departure_lane(profile):
     """An optional map-bound departure from a single waiting bay."""
     if 'bay_departure_lane' not in profile:
@@ -353,6 +375,16 @@ def _lift_lobby_lanes(nav, level, points, public_interior, boundaries, events):
     return new, mapping
 
 
+def _depot_lane_dimensions(nav, gate):
+    """Use the same aperture, localization reserve and straight door leads for both joins."""
+    width, body_width = gate['opening_width_mm'], nav.envelope['width_mm']
+    offset = (width - body_width) / 2 - nav.reserve - nav.config['geometry']['localization_tolerance_mm']
+    if 2 * offset - body_width < nav.reserve:
+        return None
+    reach = max(math.dist(gate['approach_mm'][0], gate['centre_mm']), 2 * (nav.radius + nav.reserve))
+    return offset, reach, max(reach, width + 2 * nav.radius)
+
+
 def _depot_door_lanes(nav, level, points, boundaries, events, opening):
     """Fit opposite lanes through the selected complete depot door crossing."""
     from building_fleet_routes import segment_in_polygon
@@ -372,13 +404,11 @@ def _depot_door_lanes(nav, level, points, boundaries, events, opening):
     normal = gate['normal']
     right = [normal[1], -normal[0]]
     width = gate['opening_width_mm']
-    body_width = nav.envelope['width_mm']
-    offset = (width - body_width) / 2 - nav.reserve - nav.config['geometry']['localization_tolerance_mm']
-    if 2 * offset - body_width < nav.reserve:
+    dimensions = _depot_lane_dimensions(nav, gate)
+    if dimensions is None:
         return points, identity
-    # Keep the straight envelope clear of the open door leaf on the depot side.
-    approach = max(math.dist(gate['approach_mm'][0], centre), 2 * (nav.radius + nav.reserve))
-    reaches = [max(approach, width + 2 * nav.radius) if area in depots else approach for area in sides]
+    offset, approach, depot_reach = dimensions
+    reaches = [depot_reach if area in depots else approach for area in sides]
 
     def ordinate(point, axis):
         return sum((coord - start) * component for coord, start, component in zip(point, centre, axis))
@@ -459,7 +489,78 @@ def _depot_door_lanes(nav, level, points, boundaries, events, opening):
     return out, mapping
 
 
-def selected_roads(navigation, level, points, zones, marks, caps, routes, cache, depot_opening=None):
+def refine_depot_approach(nav, level, points, boundaries, events, policy, terminal, corner_trim_mm):
+    """Refine only the outbound split lane of the selected source home bay."""
+    from building_fleet_routes import segment_in_polygon
+
+    original = points, list(range(len(points)))
+    if not policy or level != nav.config['depot']['level'] or not points or not terminal:
+        return original
+    depot = policy['depot_area']
+    home = next((h for h in nav.homes.values() if h['level'] == level and h['area'] == depot
+                 and math.dist(h['pose_mm_rad'][:2], points[0]) <= 1e-6), None)
+    if not home or terminal.get('level') != level:
+        return original
+    if home['slot'] != policy['inner_approach_slot'] or terminal.get('kind') != 'capacity_home':
+        return original
+    gate = next((g for g in nav.portals[level] if g.get('opening') == policy['opening']
+                 and g['kind'] == 'door' and depot in g['approach_areas']), None)
+    if gate is None:
+        return original
+    sides = gate['approach_areas']
+    direction = 1 if sides[0] == depot else -1
+    normal = [direction*v for v in gate['normal']]
+    right = [normal[1], -normal[0]]
+    centre = gate['centre_mm']
+    dimensions = _depot_lane_dimensions(nav, gate)
+    if dimensions is None:
+        return original
+    offset, reach, depot_reach = dimensions
+
+    def world(station, lateral):
+        return [p + station*n + lateral*r for p,n,r in zip(centre, normal, right)]
+
+    def projected(point, axis):
+        return sum((q-p)*v for p,q,v in zip(centre, point, axis))
+
+    margin = nav.radius + nav.reserve
+    inside, outside = world(-depot_reach, offset), world(reach, offset)
+    entry = next((i for i,p in enumerate(points) if math.dist(p, inside) <= 1e-6), None)
+    if entry is None or entry == 0:
+        return original
+    exit_index = next((i for i in range(entry+1,len(points)) if math.dist(points[i], outside) <= 1e-6), None)
+    if exit_index is None:
+        return original
+    strip = points[entry:exit_index+1]
+    stations = [projected(p, normal) for p in strip]
+    if (any(abs(projected(p, right)-offset) > 1e-6 for p in strip)
+            or any(a >= b for a,b in zip(stations,stations[1:]))):
+        return original
+    if entry in boundaries or entry in events:
+        raise ValueError('The inner depot approach cannot replace a protected source cut')
+    prev, common = points[entry-1:entry+1]
+    lead = max(2*margin, 4*corner_trim_mm + nav.navigation_margin_mm)
+    length = math.dist(prev, common)
+    if lead >= length:
+        raise ValueError('Insufficient incoming straight for the selected depot approach')
+    # Keep the first bend and its complete trim exactly as before.
+    retained = [a + (b-a)*lead/length for a,b in zip(prev,common)]
+    depth = gate['opening_width_mm'] + margin + nav.navigation_margin_mm
+    transverse = projected(common, right)
+    tangent, join = world(-depth,transverse-2*margin), world(-depth,transverse)
+    if -depth >= stations[1]:
+        raise ValueError('The inner depot approach would reorder its next source cut')
+    polygon = nav.polygons[level][depot]
+    proposal = [prev, retained, tangent, join, points[entry+1]]
+    if any(not segment_in_polygon(a,b,polygon) or nav._straight_hits(level,a,b)
+           for a,b in zip(proposal,proposal[1:])):
+        raise ValueError('The inner depot approach lacks an unobstructed source sweep')
+    mapping = [i if i < entry else i+2 for i in range(len(points))]
+    return points[:entry] + proposal[1:-1] + points[entry+1:], mapping
+
+
+def selected_roads(navigation, level, points, zones, marks, caps, routes, cache, depot_opening=None,
+                   depot_approaches=None, terminal=None, corner_trim_mm=None):
     """Refine only complete public subpaths of the selected mission candidate."""
     starts = {}
     for route in routes:
@@ -530,6 +631,12 @@ def selected_roads(navigation, level, points, zones, marks, caps, routes, cache,
         events = {indices[m['point_index']] for m in [*marks, *(caps or [])]}
         refined, door_indices = _depot_door_lanes(navigation, level, refined, boundaries, events, depot_opening)
         indices = [door_indices[i] for i in indices]
+        if depot_approaches:
+            boundaries = {door_indices[i] for i in boundaries}
+            events = {door_indices[i] for i in events}
+            refined, approach_indices = refine_depot_approach(
+                navigation, level, refined, boundaries, events, depot_approaches, terminal, corner_trim_mm)
+            indices = [approach_indices[i] for i in indices]
 
     zones = [{**zone, 'start_index': indices[zone['start_index']],
               'end_index': indices[zone['end_index']]} for zone in zones]

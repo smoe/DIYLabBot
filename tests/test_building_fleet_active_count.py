@@ -72,6 +72,7 @@ class ActiveFleetTests(unittest.TestCase):
         profile.pop('bay_departure_lane', None)
         profile.pop('ground_room_circulation', None)
         profile.pop('ground_depot_passing_opening', None)
+        profile.pop('ground_depot_approaches', None)
         profile.pop('booked_landing_observers', None)
         profile['patrol'].pop('traffic_policy', None)
         for route in ('ground_boarding', 'ground_boarding_alternate', 'foyer_wait_approach', 'basement_alighting',
@@ -124,6 +125,8 @@ class ActiveFleetTests(unittest.TestCase):
         self.assertIs(active['graph'].navigation, active['nav'])
         self.assertIs(active['catalog'].nav, active['nav'])
         self.assertIs(active['planner'].nav, active['nav'])
+        self.assertEqual(active['planner'].depot_approaches, {
+            'depot_area': 'R0_013', 'inner_approach_slot': 6, 'opening': 'D0_013'})
         self.assertIs(active['planner'].port_paths.nav, active['nav'])
         self.assertIs(active['geometry_checks'].nav, active['nav'])
         active['nav'].homes['BF01']['pose_mm_rad'][0] = -1
