@@ -50,6 +50,8 @@ class DepotApproachTests(unittest.TestCase):
             nx, ny = self.gate['normal']
             return [x+station*nx+side*ny, y+station*ny-side*nx]
 
+        self.in_door_frame = world
+
         def rectangle(start, end):
             return [world(start, -7500.), world(end, -7500.),
                     world(end, 7500.), world(start, 7500.)]
@@ -172,6 +174,71 @@ class DepotApproachTests(unittest.TestCase):
         self.nav._straight_hits = lambda level, start, end: ['parked_home_envelope']
         with self.assertRaises(ValueError):
             self.refine()
+
+    def outer(self, **options):
+        # Isolate the public turn from the optional source-bay-specific inner approach.
+        return self.refine(policy={**self.policy, 'inner_approach_slot': 0,
+                                   'outer_circulation_area': 'C0_South'}, **options)
+
+    def test_outbound_turn_preserves_inspection_return_and_lift_wait_routes(self):
+        corner = 7
+        home = self.nav.homes['arbitrary-vehicle-alias']
+        lift_points = [[15400., 24000.], [15400., 22929.227206705316], [11275., 22475.],
+                       [10975., 22025.], *self.outbound[3:4], *self.outbound[5:7],
+                       [10723.22838789809, 18694.82598441981], [11960.993973600835, 18260.066825501563],
+                       [13775., 16725.]]
+        for points, slot, terminal in [(self.points, 6, self.terminal),
+                (lift_points, 17, {'kind': 'lift_wait', 'slot': 1, 'level': 'EG', 'mission_id': 'mission-2'})]:
+            with self.subTest(slot=slot, terminal=terminal['kind']):
+                home.update(slot=slot, pose_mm_rad=[*points[0], -math.pi/2])
+                original = copy.deepcopy(points)
+                zones = {1, 5, 6}
+                markers = {8} if terminal['kind'] == 'capacity_home' else set()
+                refined, mapping = self.outer(points=points, boundaries=zones, events=markers, terminal=terminal)
+                self.assertEqual(points, original)
+                self.assertEqual(mapping, list(range(len(original))))
+                self.assertEqual(refined[:corner], original[:corner])
+                self.assertEqual(refined[corner+1:], original[corner+1:])
+                delta = [p-q for p,q in zip(refined[corner], original[corner])]
+                nx, ny = self.gate['normal']
+                self.assertGreater(delta[0]*nx + delta[1]*ny, self.nav.reserve)
+                self.assertAlmostEqual(delta[0]*ny - delta[1]*nx, 0.)
+
+    def test_outer_turn_skips_the_incoming_strip_and_an_unrelated_bend(self):
+        points = self.inbound
+        self.assertEqual(self.outer(points=points, boundaries={1}, events=set()),
+                         (points, list(range(len(points)))))
+        other_direction = copy.deepcopy(self.points)
+        # The road continues to the opposite side of the outbound door strip.
+        other_direction[8] = self.in_door_frame(1800., 1500.)
+        self.assertEqual(self.outer(points=other_direction),
+                         (other_direction, list(range(len(other_direction)))))
+
+    def test_outer_turn_rejects_moving_an_event_or_zone_at_the_bend(self):
+        for key in ('events', 'boundaries'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.outer(**{key: getattr(self, key) | {7}})
+
+    def test_outer_turn_stays_in_the_connected_corridor_cross_section(self):
+        # At the bend's transverse coordinate the second polygon has another
+        # wide region beyond a notch. There is too little room before the notch.
+        for section in [[(0, -4000), (1920, -4000), (1920, 3000), (0, 3000)],
+                        [(0, -4000), (4100, -4000), (4100, 3000), (2500, 3000),
+                         (2500, -800), (1920, -800), (1920, 3000), (0, 3000)]]:
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                self.nav.polygons['EG']['C0_South'] = [self.in_door_frame(s, t) for s, t in section]
+                self.outer()
+
+    def test_outer_turn_checks_both_approach_sweeps(self):
+        for blocked in ('before', 'after'):
+            with self.subTest(blocked=blocked), self.assertRaises(ValueError):
+                def occupied(level, a, b):
+                    if (blocked == 'before' and a == self.points[6]) or (blocked == 'after' and b == self.points[8]):
+                        return ['occupied_surface']
+                    return []
+                self.nav._straight_hits = occupied
+                self.outer()
+
 
 
 if __name__ == '__main__':

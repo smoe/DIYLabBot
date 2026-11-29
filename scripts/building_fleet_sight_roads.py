@@ -37,24 +37,32 @@ def depot_passing_opening(profile):
 
 
 def depot_approach_policy(profile, depot=None):
-    """Bind optional source parking slots to the selected two-way depot opening."""
+    """Bind an inner parking slot and optional outer corridor to the two-way depot door."""
     if 'ground_depot_approaches' not in profile:
         return None
     approach = profile['ground_depot_approaches']
     opening = depot_passing_opening(profile)
-    if (not opening or not isinstance(approach, dict)
-            or set(approach) != {'depot_area', 'inner_approach_slot'}
+    options = {'inner_approach_slot', 'outer_circulation_area'}
+    if (not opening or not isinstance(approach, dict) or 'depot_area' not in approach
+            or options.isdisjoint(approach) or approach.keys() - (options | {'depot_area'})
             or type(approach['depot_area']) is not str
             or not re.fullmatch(r'R0_[A-Za-z0-9]+', approach['depot_area'])):
         raise ValueError('Invalid source depot approach or missing sight-driving opening')
-    slot = approach['inner_approach_slot']
-    if type(slot) is not int or slot < 0:
-        raise ValueError('Depot approach needs a nonnegative source slot number')
+    if 'outer_circulation_area' in approach:
+        outer = approach['outer_circulation_area']
+        if type(outer) is not str or not re.fullmatch(r'C0_[A-Za-z0-9]+', outer) or outer == approach['depot_area']:
+            raise ValueError('The outer approach needs a distinct ground-floor corridor')
+    if 'inner_approach_slot' in approach:
+        slot = approach['inner_approach_slot']
+        if type(slot) is not int or slot < 0:
+            raise ValueError('Depot approach needs a nonnegative source slot number')
+        if depot is not None and slot >= depot['slots']:
+            raise ValueError('Selected approach lies outside the source slot range')
     if depot is not None:
         if profile.get('vehicle_count', depot['slots']) == depot['slots']:
             raise ValueError('The full reference fleet retains its original depot routes')
-        if approach['depot_area'] not in depot['areas'] or slot >= depot['slots']:
-            raise ValueError('Selected approach lies outside the source depot or its slot range')
+        if approach['depot_area'] not in depot['areas']:
+            raise ValueError('Selected approach lies outside the source depot')
     return {'opening': opening, **approach}
 
 
@@ -489,6 +497,52 @@ def _depot_door_lanes(nav, level, points, boundaries, events, opening):
     return out, mapping
 
 
+def _depot_outer_turn(nav, level, points, strip_end, protected, axis, xy, corridor):
+    """Use the connected outer side of the hallway bend beyond the split door."""
+    from building_fleet_routes import segment_in_polygon
+
+    corner = strip_end + 1
+    if corner + 1 >= len(points):
+        return points
+    before, turn, after = points[strip_end:corner+2]
+    local = [axis(p) for p in (before, turn, after)]
+    (entry, side), (depth, across), (_, next_across) = local
+    if not (depth > entry and next_across < across < side):
+        return points
+    if not all(point_in_polygon(p, corridor) for p in (before, turn, after)):
+        raise ValueError('The selected depot turn must stay inside the adjacent hallway')
+    if corner in protected:
+        raise ValueError('The depot hallway turn cannot replace a protected event or zone cut')
+    edges = [axis(p) for p in corridor]
+    crossings = [s + (end-s) * (across-t) / (other-t)
+                 for (s,t),(end,other) in zip(edges,edges[1:]+edges[:1])
+                 if min(t,other) < across <= max(t,other)]
+    outer = min((s for s in crossings if s > depth), default=None)
+    if outer is None:
+        raise ValueError('The depot hallway turn has no connected outer wall')
+
+    def clear(station):
+        p = xy(station, across)
+        return all(segment_in_polygon(a,b,corridor) and not nav._straight_hits(level,a,b)
+                   for a,b in ((before,p),(p,after)))
+    margin = nav.navigation_margin_mm
+    lo, hi = depth, outer - nav.radius - nav.reserve - margin
+    if not clear(lo):
+        raise ValueError('No checked pair of straight approaches to the depot hallway turn')
+    while hi-lo > margin:
+        middle = (lo + hi)/2
+        if clear(middle):
+            lo = middle
+        else:
+            hi = middle
+    # Leave room for the turning corners of the complete chassis. Full C2,
+    # occupied homes, static mesh and floor checks follow on the actual curve.
+    proposed = lo - (nav.radius - nav.envelope['width_mm']/2) - margin
+    if proposed <= depth or not clear(proposed):
+        raise ValueError('The connected depot hallway has no usable wider turn')
+    return points[:corner] + [xy(proposed, across)] + points[corner+1:]
+
+
 def refine_depot_approach(nav, level, points, boundaries, events, policy, terminal, corner_trim_mm):
     """Refine only the outbound split lane of the selected source home bay."""
     from building_fleet_routes import segment_in_polygon
@@ -501,7 +555,9 @@ def refine_depot_approach(nav, level, points, boundaries, events, policy, termin
                  and math.dist(h['pose_mm_rad'][:2], points[0]) <= 1e-6), None)
     if not home or terminal.get('level') != level:
         return original
-    if home['slot'] != policy['inner_approach_slot'] or terminal.get('kind') != 'capacity_home':
+    inner = home['slot'] == policy.get('inner_approach_slot') and terminal.get('kind') == 'capacity_home'
+    hall = policy.get('outer_circulation_area')
+    if not inner and hall is None:
         return original
     gate = next((g for g in nav.portals[level] if g.get('opening') == policy['opening']
                  and g['kind'] == 'door' and depot in g['approach_areas']), None)
@@ -536,6 +592,15 @@ def refine_depot_approach(nav, level, points, boundaries, events, policy, termin
     if (any(abs(projected(p, right)-offset) > 1e-6 for p in strip)
             or any(a >= b for a,b in zip(stations,stations[1:]))):
         return original
+    if hall is not None:
+        if set(sides) != {depot, hall} or hall not in nav.polygons[level]:
+            raise ValueError('The outer depot approach requires the adjacent source hallway')
+        def axes(p):
+            return projected(p, normal), projected(p, right)
+        points = _depot_outer_turn(nav, level, points, exit_index, boundaries | events,
+                                   axes, world, nav.polygons[level][hall])
+    if not inner:
+        return points, original[1]
     if entry in boundaries or entry in events:
         raise ValueError('The inner depot approach cannot replace a protected source cut')
     prev, common = points[entry-1:entry+1]

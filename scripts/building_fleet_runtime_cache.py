@@ -422,10 +422,15 @@ def bind_active_fleet(prepared, source, profile):
              'The active fleet needs the complete source-matched reference home map')
     from building_fleet_sight_roads import depot_approach_policy
     approach = depot_approach_policy(profile, source['depot'])
-    if approach is not None:
+    if approach and 'inner_approach_slot' in approach:
         matches = sum(home['level'] == source['depot']['level'] and home['area'] == approach['depot_area']
                       and home['slot'] == approach['inner_approach_slot'] for home in nav.homes.values())
         _require(matches == 1, 'Depot approach must identify one local slot in the full reference home map')
+    if approach and 'outer_circulation_area' in approach:
+        sides = {approach['depot_area'], approach['outer_circulation_area']}
+        gates = [g for g in nav.portals[source['depot']['level']] if g.get('opening') == approach['opening']]
+        _require(len(gates) == 1 and gates[0]['kind'] == 'door' and set(gates[0]['approach_areas']) == sides,
+                 'Outer depot approach must reference the actual corridor on the other side of the door')
     if len(identities) == len(expected):
         return prepared
     _require(set(planner.states) == expected and all(

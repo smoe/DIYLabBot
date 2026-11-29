@@ -62,7 +62,9 @@
     "inspection_area": "K0_012", "wall_body": "KG__Wall_KW072"
   },
   "ground_depot_passing_opening": "D0_013",
-  "ground_depot_approaches": {"depot_area": "R0_013", "inner_approach_slot": 6},
+  "ground_depot_approaches": {
+    "depot_area": "R0_013", "inner_approach_slot": 6, "outer_circulation_area": "C0_South"
+  },
   "ground_room_circulation": {
     "rooms": ["R0_001", "R0_002", "R0_003"],
     "entry_room": "R0_002",
