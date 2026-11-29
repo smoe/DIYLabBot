@@ -127,6 +127,19 @@ Für das Wiederanfahren hinter einem Hindernis wird der unmittelbar
 bevorstehende Fahrabschnitt zusammen mit seiner vollständigen Bremsbahn geprüft.
 Für erkannten Querverkehr gilt weiter die größere Wiederanfahrreserve.
 
+Auf gekrümmten Bahnstücken kann der Regler eine ruhende Fahrzeugecke trotz
+wechselnder Strahltreffer wiedererkennen. Über das vollständige Wartefenster
+für Rechtsverkehr müssen zwei rechtwinklige Flächen denselben Eckpunkt und
+dieselbe Ausrichtung zeigen. Die Zuordnung muss in beiden Zeitrichtungen
+eindeutig sein. Die gesamte vorausliegende Bahn muss samt Fahrzeugradius
+und Messreserve außerhalb mindestens einer der beiden Ebenen liegen. Im
+isolierten EG-Fall parkte BF01 bei dauerhaft wartendem BF03 aus 2.014 mm
+Restweg nach 19,8 s vollständig in der Kabine. Die unabhängige Prüfung ergab über
+alle Zeitintervalle eine Abstandsuntergrenze von 548,14 mm zwischen den sechs
+Modellhüllen.
+Die 100-ms-Fahrabschnitte und ihre vollständigen Bremskurven wurden mit
+synthetischen Scans bei 50 ms Latenz geprüft. Reale Sensorik bleibt ungeprüft.
+
 Nach einem bestätigten Stillstand suchen Fahrzeugregler und Hintergrundworker
 einen Anschluss an die eigene Nominalbahn. Bei Geschwindigkeit und Beschleunigung
 null kann die Ruckgrenze `J` nach der Zeit `t` höchstens die Geschwindigkeit

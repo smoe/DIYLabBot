@@ -75,6 +75,52 @@ def _unchanged_left_face(first, second, tolerance):
                for along, side in ends[0])
 
 
+def _box_distance(a, b):
+    return math.hypot(max(0., a[0]-b[2], b[0]-a[2]), max(0., a[1]-b[3], b[1]-a[3]))
+
+
+
+@lru_cache(maxsize=512)
+def _registered_corner(points, diameter, tolerance):
+    """Fit both faces of a finite right-angle corner to contiguous ordered returns."""
+    if len(points) < 6:
+        return None
+    epsilon = 4096 * math.ulp(max(1., *(abs(v) for point in points for v in point)))
+    first, second, last, previous = points[0], points[1], points[-1], points[-2]
+    def towards(a, b):
+        length = math.dist(a, b)
+        if length <= epsilon:
+            return None
+        return ((b[0]-a[0])/length, (b[1]-a[1])/length)
+    u, v = towards(first, second), towards(last, previous)
+    if u is None or v is None or abs(u[0]*v[0] + u[1]*v[1]) > epsilon/max(1., tolerance):
+        return None
+    def cross(x, y):
+        return x[0]*y[1] - x[1]*y[0]
+    delta = (last[0]-first[0], last[1]-first[1])
+    determinant = cross(u, v)
+    h, k = cross(delta, v)/determinant, cross(delta, u)/determinant
+    if min(h, k) < 4*tolerance or math.hypot(h, k) > diameter+epsilon:
+        return None
+    corner = (first[0]+h*u[0], first[1]+h*u[1])
+    first_face, second_face = [], []
+    for x, y in points:
+        d = (corner[0]-x, corner[1]-y)
+        before, after = d[0]*u[0] + d[1]*u[1], d[0]*v[0] + d[1]*v[1]
+        if not second_face and abs(cross(d, u)) <= epsilon and before >= -epsilon:
+            first_face.append(before)
+        elif abs(cross(d, v)) <= epsilon and after >= -epsilon:
+            second_face.append(after)
+        else:
+            return None
+    if min(len(first_face), len(second_face)) < 2 or min(h-min(first_face), k-min(second_face)) < 4*tolerance:
+        return None
+    if any(a < b-epsilon for a, b in zip(first_face, first_face[1:])) or any(
+            a > b+epsilon for a, b in zip(second_face, second_face[1:])):
+        return None
+    return corner, u, v, epsilon
+
+
 def rejoin_targets(points, origin, horizon, *, allow_rest_join):
     """Return forward nominal knots eligible for a checked C2 connector."""
     minimum = origin if allow_rest_join else origin + 5.
@@ -953,9 +999,6 @@ class Controller(local.LocalController):
             low, high = min(across), max(across)
             nearest = low if low > 0 else min(high, 0.)
             return min(along), max(along), nearest
-        def box_distance(a, b):
-            return math.hypot(max(0., a[0]-b[2], b[0]-a[2]), max(0., a[1]-b[3], b[1]-a[3]))
-
         parallel, approaching, stationary = set(), set(), set()
         tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
         for cluster, surface in zip(clusters, surfaces):
@@ -970,7 +1013,7 @@ class Controller(local.LocalController):
             unchanged = len(surface[1]) >= 3
             for at, older, earlier_passes, earlier_still in reversed(history[:-1]):
                 reach = self.settings['maximum_obstacle_closing_speed_mm_s'] * (last_time-at) + 2*tolerance
-                candidates = [row for row in older if box_distance(row[0], previous[0]) <= reach]
+                candidates = [row for row in older if _box_distance(row[0], previous[0]) <= reach]
                 if len(candidates) != 1:
                     established = unchanged = False
                     break
@@ -1025,6 +1068,82 @@ class Controller(local.LocalController):
                 parallel.update(surface[1])
         return parallel, approaching, stationary
 
+    def _stationary_corner_returns(self, beams, captured):
+        """Recognize a persistently fixed corner outside the full own-path hull."""
+        piece = min(len(self.path.pieces)-1, bisect.bisect_right(self.path.ends, self.y))
+        if len(self.path.pieces[piece]['controls']) <= 2:
+            # The extra registration covers the resampled silhouette while
+            # steering. Keep the existing courtesy on straight approaches.
+            self._corner_scans = []
+            return set()
+        tolerance = self.settings['range_error_mm'] + self.source['geometry']['localization_tolerance_mm']
+        diameter = 2*self.radius
+        step = math.radians(self.settings['angular_step_deg'])
+        def contiguous(a, b):
+            return (b[0]-a[0]) % math.tau <= step+1e-9 and math.dist(a[2], b[2]) <= diameter
+        groups = []
+        for ray in beams:
+            if not groups or not contiguous(groups[-1][-1], ray):
+                groups.append([])
+            groups[-1].append(ray)
+        if len(groups) > 1 and contiguous(groups[-1][-1], groups[0][0]):
+            groups[0] = groups.pop() + groups[0]
+        observations = []
+        for group in groups:
+            points = tuple(tuple(ray[2]) for ray in group)
+            xs, ys = zip(*points)
+            bounds = (min(xs), min(ys), max(xs), max(ys))
+            observations.append((bounds, _registered_corner(points, diameter, tolerance), points))
+        history = getattr(self, '_corner_scans', [])
+        if history and (captured < history[-1][0] or
+                captured == history[-1][0] and observations != history[-1][1]):
+            self._corner_scans = []
+            return set()
+        if not history or captured > history[-1][0]:
+            if history and captured - history[-1][0] > self.settings['stale_after_s']:
+                history.clear()
+            history.append((captured, observations))
+            self._corner_scans = history
+        # Require the full observation and restart window of right-hand traffic.
+        window = (2*self.settings['clear_observation_s'] + 2*control_step_s(self.source) +
+                  self.settings['period_s'] + self.settings['latency_s'])
+        while len(history) > 1 and captured-history[1][0] >= window:
+            history.pop(0)
+        stationary = set()
+        if captured-history[0][0] < window-1e-9:
+            return stationary
+        for box, witness, points in observations:
+            if witness is None:
+                continue
+            corner, u, v, epsilon = witness
+            previous_box, previous_time, newer = box, captured, observations
+            for at, older in reversed(history[:-1]):
+                reach = self.settings['maximum_obstacle_closing_speed_mm_s']*(previous_time-at) + 2*tolerance
+                matches = [row for row in older if _box_distance(row[0], previous_box) <= reach]
+                if (len(matches) != 1 or matches[0][1] is None or
+                        sum(_box_distance(row[0], matches[0][0]) <= reach for row in newer) != 1):
+                    break
+                old_corner, old_u, old_v, error = matches[0][1]
+                limit = max(epsilon, error)
+                if (math.dist(corner, old_corner) > limit or
+                        diameter*max(math.dist(u, old_u), math.dist(v, old_v)) > limit):
+                    break
+                previous_box, previous_time, newer = matches[0][0], at, older
+            else:
+                # The entire observed material lies behind both supporting
+                # planes. Keep our circumscribed body and scan error outside
+                # at least one plane over every upcoming Bezier piece in view.
+                reserve = (self.radius + self.settings['clearance_mm'] + epsilon +
+                           max(self._hit_uncertainty(ray[1]) for ray in beams))
+                horizon = self.y + self.settings['range_mm'] + self.radius
+                controls = [p for j, piece in enumerate(self.path.pieces)
+                            if self.path.ends[j] >= self.y and (not j or self.path.ends[j-1] <= horizon)
+                            for p in piece['controls']]
+                if controls and any(all((p[0]-corner[0])*normal[0] + (p[1]-corner[1])*normal[1] > reserve
+                                        for p in controls) for normal in (u, v)):
+                    stationary.update(points)
+        return stationary
+
     def _crossing_gap(self, points, captured, own, travel):
         """Yield to transverse approaches using registered anonymous surface returns."""
         beams = sorted(points)
@@ -1061,6 +1180,7 @@ class Controller(local.LocalController):
             return behind > uncertainty and max(behind, side_gap) > self.settings['clearance_mm'] + uncertainty
 
         parallel_returns, inward_returns, stationary_returns = self._parallel_returns(beams, captured, own, travel)
+        stationary_returns.update(self._stationary_corner_returns(beams, captured))
         gap = math.inf
         for cluster, centre in zip(clusters, centres):
             ahead, lateral = relative(centre)

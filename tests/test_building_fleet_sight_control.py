@@ -37,6 +37,80 @@ class SightControlTests(unittest.TestCase):
         car.record_times, car.recorded = [0.], [{'pose_mm_rad': [0., 0., 0.]}]
         return car
 
+    def test_resampled_corner_requires_two_fresh_fixed_faces_and_an_unconflicted_path(self):
+        from run_building_fleet_patrol import load_profile
+        car = self.stationary_observer()
+        car.source = model.patrol_source(self.source, load_profile())
+        car.settings = model.resolved_sensor(car.source)
+        car.path = motion.LaneShiftPath([[13625., 15325.], [13610., 15325.],
+                                        [13085., 15907.813256], [11356.756757, 15907.813256]])
+        car.y = 253.889186
+        world = sim.SensorWorld(car.settings, {'EG': []})
+        template = {'level': 'EG', 'z_mm': 0., 'floor_z_mm': 0., 'aboard': False,
+                    'radius_mm': car.radius, 'footprint_mm': [2*car.half_length, 2*car.half_width]}
+        # Actual opposing body and successive source lane-shift sightlines in the EG foyer.
+        def scan(at, *, dx=0., yaw_change=0., raw_only=False):
+            own = [13371.110814-8*at, 15559.532015+15*at, 1.97008438-.003*at]
+            peer = [14626.567212+dx, 18039.612282, -.744285886+yaw_change]
+            raw = world.scan('driver', {k: {**template, 'pose_mm': p} for k, p in
+                                      [('driver', own), ('peer', peer)]}, at, {'level': 'KG', 'doors_open': False})
+            if raw_only:
+                return own, raw
+            co, si = math.cos(own[2]), math.sin(own[2])
+            return sorted((math.atan2(side, forward), math.hypot(side, forward),
+                           [own[0]+co*forward-si*side, own[1]+si*forward+co*side])
+                          for side, forward in raw['returns_local_mm'])
+        observer = self.stationary_observer()
+        observer.source, observer.settings = car.source, car.settings
+        observer.path, observer.y = car.path, car.y
+        observer.goal = observer.path.length
+        for tick in range(31):
+            at = tick/10
+            pose, raw = scan(at, raw_only=True)
+            observer.own_pose_at = lambda _: pose
+            observer.pose = lambda: pose
+            _, reason = observer._observed_gap(raw, at+car.settings['latency_s'])
+            if tick == 0 or tick >= 24:
+                self.assertEqual(reason, 'crossing_approach' if not tick else 'perception_range_budget')
+        returned = set()
+        for tick in range(26):
+            at = tick/10
+            rays = scan(at)
+            returned = car._stationary_corner_returns(rays, at)
+            if at <= 1.5:
+                self.assertFalse(returned)
+        self.assertEqual(returned, {tuple(ray[2]) for ray in rays})
+        # Changing a sub-millimetre position or rotating around the body's centre
+        # invalidates the entire stationary observation on the very next scan.
+        self.assertFalse(car._stationary_corner_returns(scan(2.6, dx=-.001), 2.6))
+        self.assertFalse(car._stationary_corner_returns(scan(2.7, yaw_change=.0001), 2.7))
+        self.assertFalse(car._stationary_corner_returns(scan(3.5), 3.5))
+        for tick in range(36, 62):
+            car._stationary_corner_returns(scan(tick/10), tick/10)
+        rays = scan(6.2)
+        self.assertTrue(car._stationary_corner_returns(rays, 6.2))
+        # A duplicate with conflicting evidence, missing observations, an isolated
+        # return, and a flat face cannot independently establish a stationary corner.
+        self.assertFalse(car._stationary_corner_returns(rays[:1], 6.2))
+        self.assertFalse(car._stationary_corner_returns(rays, 6.3))
+        for tick in range(64, 91):
+            self.assertFalse(car._stationary_corner_returns(scan(tick/10)[-8:], tick/10))
+        for tick in range(91, 118):
+            car._stationary_corner_returns(scan(tick/10), tick/10)
+        # A different anonymous group at a physically reachable position leaves
+        # the next observation ambiguous, even if its corner happens to match.
+        rays = scan(11.8)
+        first = rays[0]
+        competitor = (first[0]-.04, first[1], [first[2][0]+10., first[2][1]+10.])
+        self.assertFalse(car._stationary_corner_returns([competitor, *rays], 11.8))
+        self.assertFalse(car._stationary_corner_returns(scan(11.9), 11.9))
+        # Crossing either supporting plane along a path through the observed
+        # body keeps the courtesy even after stationary history is complete.
+        car.path = motion.Path([[13625., 15325.], [14000., 17000.], [14626.567212, 18039.612282]], 100.)
+        car.y = (car.path.ends[0] + car.path.ends[1])/2
+        for tick in range(120, 150):
+            self.assertFalse(car._stationary_corner_returns(scan(tick/10), tick/10))
+
     def test_sight_restart_before_a_bend_joins_a_nonzero_acceleration_knot(self):
         path = motion.Path([[0, 0], [1070, 0], [325, 725], [160, 2000]], 250)
         zones = [(0, 300), (1700, 1100)]
