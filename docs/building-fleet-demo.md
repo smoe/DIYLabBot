@@ -47,13 +47,15 @@ kann belegte Parkflächen innerhalb der jeweiligen Raumkontur umfahren.
 Türereignisse, Besuchsziele und Geschwindigkeitszonen bleiben an die
 ursprünglichen Türöffnungen, Orte und Raumgrenzen gebunden.
 
-Im lokalen Begegnungstest fuhren BF02 und BF06 von der beobachteten
-Wartesituation auf ihren eigenen Missionskurven durch die Depottür. BF06
+Im lokalen Begegnungstest entschieden BF02 und BF06 alle 400 ms anhand
+ihrer eigenen verzögerten Scans. Von der beobachteten Wartesituation aus
+fuhren sie auf ihren Missionskurven durch die Depottür. BF06
 erreichte den Prüfpunkt im Depot nach 30,0 Modellsekunden, BF02 den im
 Südflur nach 41,2 Modellsekunden. Die unabhängige zeitdurchgängige
-Hüllenprüfung ergab mindestens 87,74 mm Abstand. Die fünf geänderten
-Missionskurven bestanden die statische Hüllen- und Bodenprüfung über
-3.487 Intervalle. Beide Nachweise gelten für den synthetischen Modellstand.
+Hüllenprüfung ergab mindestens 87,74 mm Abstand. Bei 100-ms-Entscheidungen
+erreichten BF06 und BF02 dieselben Prüfpunkte nach 36,6 und 43,2 s mit
+mindestens 91,72 mm Abstand. Die fünf geänderten Missionskurven bestanden
+die statische Hüllen- und Bodenprüfung über 3.487 Intervalle. Beide Nachweise gelten für den synthetischen Modellstand.
 
 Zwischen den modellierten Fahrzeughüllen gelten **85 mm Mindestabstand**
 (75 mm aus dem Verkehrsprofil plus 10 mm Ortungstoleranz). Bei Fahrt können
@@ -215,6 +217,37 @@ Ankunftsbestätigung vor.
 BF02, BF04 und BF06 standen zu diesem Zeitpunkt jeweils 821 mm entlang der
 eigenen Ausfahrbahn am gemeldeten Hindernis. Die beiden Kelleraufträge und
 vier EG-Aufträge bleiben anhand ihrer ursprünglichen Missionskennungen prüfbar.
+
+#### Beobachtete Zielankünfte mit der Depottür D0_013
+
+Im lokalen WebGL-Lauf vom 29. November 2026 mit Modellstand `134d0bb`
+erreichten fünf der sechs Fahrzeuge ihr erstes quittiertes Inspektionsziel
+außerhalb des Depots. Die Tabelle gibt die Modellzeit der jeweiligen
+`inspection_completed`-Meldung an. Der Leitstand empfing alle fünf Meldungen
+mit passender Fahrzeug-, Missions- und Raumkennung.
+
+| Fahrzeug | Auftrag | Ziel | Ankunft in Modellsekunden |
+| --- | --- | --- | ---: |
+| BF01 | `mission-1` | KG · `K0_009` | 411,9 |
+| BF02 | `mission-2` | KG · `K0_012` | offen |
+| BF03 | `mission-3` | EG · `R0_002` | 324,6 |
+| BF04 | `mission-4` | EG · `R0_001` | 447,7 |
+| BF05 | `mission-5` | EG · `R0_003` | 733,2 |
+| BF06 | `mission-6` | EG · `R0_014A` | 401,8 |
+
+BF02 blieb auf der Zufahrt zur Aufzugwartebucht im EG stehen. Zwischen den
+Stichproben bei 1.658,8 und 2.168,8 Modellsekunden blieb sein gemeldeter
+Bahnfortschritt bei 12.531,16 mm. Bis zur Wartebucht fehlten entlang der
+geplanten Bahn 2.404,62 mm. Der Regler meldete `crossing_approach`.
+Nach diesem Stillstand wurde die Sitzung bewusst beendet. Die Ankunft von
+BF02 in `K0_012` blieb offen, der Zielankunftstest endete mit `passed: false`.
+
+Für die gefahrenen Abschnitte meldete die Intervallprüfung über 20.794
+Intervalle mindestens 85,05 mm zwischen Fahrzeugen und 85,00 mm zur
+statischen Geometrie bei 85 mm gefordertem Mindestabstand. Die Werte gelten
+für diese synthetische Sitzung. Der lokale Prüfbericht liegt unter
+`exports/qa/fleet-destinations/depot-port.json` (SHA-256
+`1dc5b922d75cf699aadbd81fff89d7b24a43fc778522c1e32b97d3cbcab7fecd`).
 
 ## Aktive Browserfassung
 
