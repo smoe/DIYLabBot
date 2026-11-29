@@ -59,19 +59,37 @@ die statische Hüllen- und Bodenprüfung über 3.487 Intervalle. Beide Nachweise
 
 Vom Stellplatz 6 in R0_013 fädelt die Ausfahrt hinter dem geöffneten
 Türblatt in die vorhandene Ausgangsspur ein. Die Lage des Bogens ergibt
-sich aus der Türbreite, der Fahrzeughülle und der Abstandsreserve.
-Im örtlichen Dreifahrzeugversuch starteten BF02, BF03 und BF05 an ihren
-im Rundgang bei 1.243,6 Modellsekunden beobachteten Positionen und
-entschieden alle 100 ms anhand ihrer eigenen Scans. BF02 und BF03
-passierten einander nach 36,6 s. Die vollständigen Ausfahrten von BF02
-und BF05 folgten nach 40,6 und 161,8 s. BF03 erreichte seinen Stellplatz.
-Der zeitdurchgängige Hüllenabstand betrug mindestens 87,50 mm. Mit dem
-bisherigen Anschluss blieb BF05 im 650-s-Vergleich im Depot. Die native
-Boden- und Hüllenprüfung deckte 747 Intervalle der geänderten BF05-Kurve
-ab und ergab mindestens 85,15 mm Abstand zur Umgebung. Dieser lokale
-Vergleich verwendet neue Scanverläufe ab den beobachteten Posen. Er prüft
-die Begegnung im Modell. Die vollständigen Zielbesuche aller Fahrzeuge im
-Browser werden separat erfasst.
+sich aus der Türbreite, der Fahrzeughülle und der Abstandsreserve. Der
+native Vergleich des Innenanschlusses startet den regulären Regler für BF02,
+BF03 und BF05 an den bei 1.243,6 Modellsekunden beobachteten Positionen.
+Mit 100-ms-Entscheidungen und eigenen Scans verlassen BF02 und BF05 das Depot
+nach 40,6 und 156,4 s vollständig. BF03 ruht nach 157,9 s am eigenen
+Stellplatz. Der zeitdurchgängige Hüllenabstand beträgt mindestens 87,50 mm.
+Beim früheren Innenanschluss fährt BF02 nach 195,8 s vollständig aus. BF05
+steht am Ende des 288-s-Vergleichs seit 90 s innerhalb des Depots.
+
+Im Südflur `C0_South` nutzen ausfahrende Fahrzeuge die äußere Kurve, wenn
+ihr Weg an dieser Tür in die passende Richtung abbiegt. Der reguläre
+Dreifahrzeugversuch beginnt an den bei 1.601,2 Modellsekunden beobachteten
+Positionen mit BF02s eigener gebuchter Aufzugbucht. BF02 und BF05 sind
+nach 3,7 und 48,5 s vollständig draußen, BF06 nach 78,7 s vollständig
+im Depot. Mit der früheren Außenkurve beendet im selben 80-s-Fenster keines
+der drei Fahrzeuge die jeweilige Türquerung. Über die 787 Intervalle der
+geänderten Fahrt beträgt die bestätigte Untergrenze 85,27 mm
+zwischen Fahrzeugen und 85 mm zur Umgebung. Die fünf EG-Ausfahrten mit
+ihren ursprünglichen Zielen bestehen die native Boden- und Hüllenprüfung in
+3.499 Intervallen bei einzeln aktivierter Außenkurve und 3.405 Intervallen
+mit beiden Anschlüssen. Davon entfallen 847 beziehungsweise 753 auf BF05.
+
+Beide Begegnungsversuche setzen die Teilnehmer an den beobachteten Posen
+in Ruhe ein und beginnen mit frischen Scans. Der native Prüfer verwendet die
+ursprünglichen Baumodelle und Missionsaufträge. Mit einem lokal aufgebauten
+statischen Flottencache lässt sich der Innenversuch über
+`python3 tests/check_building_fleet_depot_passing.py --cache <cache-report.json>`
+wiederholen. `--outer` prüft die äußere Begegnung. Für den jeweiligen Vergleich
+mit der früheren Ausfahrt zusätzlich `--reference` angeben.
+Die vollständigen Zielbesuche der sechs Fahrzeuge im Browser und die
+reale Fahrsicherheit haben separate Prüfgrenzen.
 
 Zwischen den modellierten Fahrzeughüllen gelten **85 mm Mindestabstand**
 (75 mm aus dem Verkehrsprofil plus 10 mm Ortungstoleranz). Bei Fahrt können
