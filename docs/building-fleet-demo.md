@@ -65,6 +65,17 @@ Geschwindigkeit am Zielstützpunkt. Der Worker prüft die erzeugte Verbindung
 auf Bodenunterstützung und Hüllabstand und erhält die folgenden Stützpunkte
 der geprüften Sollbahn.
 
+Im EG führt der Durchgangsverkehr im Aufzugsvorraum `C0_016` auf zwei
+Richtungsstreifen an den reservierten Wartebuchten vorbei. Ihre Lage ergibt
+sich aus den beiden offenen Raumgrenzen, den Buchten und der Fahrzeughülle.
+Die Kurven zum Ein- und Ausfädeln liegen in den angrenzenden offenen Flächen.
+Eine Fahrt zur eigenen Aufzugbucht oder zu einem Abzweig folgt ihrer
+zugewiesenen Zufahrt. Für die drei vollständigen EG-Durchfahrten in dieser
+Aufstellung ergab der Vergleich der gegenläufigen Fahrzeughüllen im Bereich
+des Vorraums mindestens 220,3 mm Abstand. Der Mindestabstand im laufenden
+Modell beträgt weiterhin 85 mm. Die tatsächlichen Begegnungen im Flur und an
+den Türen werden für jedes gefahrene Zeitintervall gesondert geprüft.
+
 Für den Geschosswechsel werden weiterhin konkrete Start- und Zielbuchten,
 Kabinenplätze, die vollständige Türöffnung und die freie Schwelle geprüft.
 Eine geschlossene Fahrwegtür, ein tatsächlich belegter Weg oder eine fehlende

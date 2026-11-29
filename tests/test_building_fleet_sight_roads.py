@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from building_fleet_motion import action_path
-from building_fleet_sight_roads import right_hand_road, selected_roads, circulation_route
+from building_fleet_sight_roads import right_hand_road, selected_roads, circulation_route, _lift_lobby_lanes
 from building_fleet_sim import footprint, polygon_distance
 
 
@@ -104,6 +104,42 @@ class SightRoadTest(unittest.TestCase):
         self.assertEqual(selected([crossing, marked])[0], points)
         nav._straight_hits = lambda level, start, end: start == points[2] and end == points[4]
         self.assertEqual(selected([crossing])[0], points)
+
+    def test_complete_lift_lobby_crossings_use_separate_lanes(self):
+        polygon = [[0., 0.], [3200., 0.], [3200., 3000.], [0., 3000.]]
+        gates = [
+            {'kind': 'open_boundary', 'areas': ['front', 'lobby'], 'centre_mm': [1600., 0.],
+             'normal': [0., 1.], 'opening_width_mm': 3200.},
+            {'kind': 'open_boundary', 'areas': ['lobby', 'rear'], 'centre_mm': [1600., 3000.],
+             'normal': [0., -1.], 'opening_width_mm': 3200.}]
+        bay = [[120., 1200.], [620., 1200.], [620., 1500.], [120., 1500.]]
+        nav = SimpleNamespace(
+            envelope=StraightHall.envelope, reserve=85., radius=StraightHall.radius,
+            config=StraightHall.config, waiting_bay_polygons={'EG': [bay]},
+            polygons={'EG': {'lobby': polygon}}, portals={'EG': gates},
+            _straight_hits=lambda *args: [])
+        inbound = [[1300., -1600.], [1200., -20.], [900., 1300.],
+                   [1600., 1650.], [1050., 2900.], [1600., 4500.]]
+        def refine(points, zones=(), markers=()):
+            return _lift_lobby_lanes(nav,'EG',points,set(range(1,len(points)-1)),set(zones),set(markers))
+        outward, out_map = refine(inbound,[1])
+        back, back_map = refine(list(reversed(inbound)),[len(inbound)-2])
+        self.assertEqual(outward[out_map[1]][1], inbound[1][1])
+        self.assertEqual(back[back_map[-2]][1], inbound[1][1])
+        self.assertEqual((outward[0],outward[-1]),(inbound[0],inbound[-1]))
+        self.assertEqual((back[0],back[-1]),(inbound[-1],inbound[0]))
+        # The bridges extend beyond both ends. On the entire straight crossing,
+        # the transverse distance between the two physical sides is constant.
+        lane1 = outward[out_map[1]][0]
+        lane2 = back[back_map[-2]][0]
+        self.assertGreater(lane1-lane2-nav.envelope['width_mm'], nav.reserve)
+        self.assertEqual(refine(inbound,[1],[2])[0],inbound)
+        halt = inbound[:3]
+        self.assertEqual(refine(halt)[0],halt)  # Own waiting place inside the lobby.
+        same_end = [inbound[0], *inbound[1:4], [2000., -1300.]]
+        self.assertEqual(refine(same_end)[0],same_end)
+        nav._straight_hits = lambda *args: ['reserved_bay']
+        self.assertEqual(refine(inbound,[1])[0], inbound)
 
     def test_connected_single_file_doors_form_a_one_way_room_circuit(self):
         level = 'EG'

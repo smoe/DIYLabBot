@@ -143,6 +143,105 @@ def right_hand_road(navigation, route):
     return {'points_mm': retained, 'zone_segments': zones, 'source_indices': original_indices}
 
 
+def _lift_lobby_lanes(nav, level, points, public_interior, boundaries, events):
+    """Keep through traffic in opposite lanes past the reserved lift bays."""
+    identity = list(range(len(points)))
+    bays = getattr(nav, 'waiting_bay_polygons', {}).get(level, ())
+    if not bays:
+        return points, identity
+    # Find the actual lobby containing every waiting bay. Only a complete
+    # crossing between its two open ends can enter this traffic arrangement.
+    layouts = [area for area, polygon in nav.polygons[level].items()
+               if all(point_in_polygon(point, polygon) for bay in bays for point in bay)]
+    if len(layouts) != 1:
+        return points, identity
+    area = layouts[0]
+    gates = [g for g in nav.portals[level] if area in g['areas']]
+    if len(gates) != 2 or any(g['kind'] != 'open_boundary' for g in gates):
+        return points, identity
+    origin, end = (g['centre_mm'] for g in gates)
+    length = math.dist(origin, end)
+    if not length:
+        return points, identity
+    direction = [(b - a) / length for a, b in zip(origin, end)]
+    right = [direction[1], -direction[0]]
+    if any(abs(sum(x*y for x, y in zip(g['normal'], direction))) < 1 - 1e-6 for g in gates):
+        return points, identity
+
+    def ordinate(point, axis):
+        return sum((coord - start) * component for coord, start, component in zip(point, origin, axis))
+
+    half = min(g['opening_width_mm'] for g in gates) / 2
+    occupied = [ordinate(p, right) for bay in bays for p in bay]
+    sides = [(-half, min(occupied)), (max(occupied), half)]
+    low, high = max(sides, key=lambda span: span[1] - span[0])
+    centre_margin = (math.hypot(nav.envelope['length_mm'] / 2 + nav.reserve, nav.envelope['width_mm'] / 2 + nav.reserve)
+                     + nav.config['geometry']['localization_tolerance_mm'] + getattr(nav, 'navigation_margin_mm', 0))
+    separation = max(2 * nav.radius, nav.envelope['width_mm'] + 2 * nav.reserve)
+    if high - low <= 2 * centre_margin + separation:
+        return points, identity
+    centre = (low + high) / 2
+    left_lane, right_lane = centre - separation / 2, centre + separation / 2
+
+    def lane_point(along, cross):
+        return [coord + along * d + cross * r for coord, d, r in zip(origin, direction, right)]
+
+    polygon = nav.polygons[level][area]
+    stations = [ordinate(point, direction) for point in points]
+    inside = {i for i in public_interior if point_in_polygon(points[i], polygon)}
+    replacements = {}
+    halo = centre_margin
+    for first in sorted(i for i in inside if i - 1 not in inside):
+        last = first
+        while last + 1 in inside:
+            last += 1
+        a, b = stations[first - 1], stations[last + 1]
+        if not (a <= 1e-6 and b >= length - 1e-6 or b <= 1e-6 and a >= length - 1e-6):
+            continue
+        while first - 1 in public_interior and -halo < stations[first - 1] < length + halo:
+            first -= 1
+        while last + 1 in public_interior and -halo < stations[last + 1] < length + halo:
+            last += 1
+        indices = range(first, last + 1)
+        if events.intersection(indices) or any(start <= first <= replacement[0] for start, replacement in replacements.items()):
+            continue
+        # Reproject a zone boundary at its exact transverse station. Preserve
+        # its original source area(s), order and speed restriction. Functional
+        # anchors (including lift allocations and inspections) stay immutable.
+        cross = right_lane if a < b else left_lane
+        zone_indices = [i for i in indices if i in boundaries]
+        zone_stations = [stations[i] for i in zone_indices]
+        ordered = sorted(zone_stations, reverse=a > b)
+        if zone_stations != ordered or any(abs(y - x) < 1e-6 for x, y in zip(ordered, ordered[1:])):
+            continue
+        changed_area = any(point_in_polygon(points[i], poly) != point_in_polygon(lane_point(stations[i], cross), poly)
+                      for i in zone_indices for poly in nav.polygons[level].values())
+        if changed_area:
+            continue
+        lane_stations = sorted({-halo, length + halo, *zone_stations}, reverse=a > b)
+        lane = [lane_point(v, cross) for v in lane_stations]
+        edges = [points[first - 1], *lane, points[last + 1]]
+        if any(nav._straight_hits(level, x, y) for x, y in zip(edges, edges[1:])):
+            continue
+        index_map = [min(range(len(lane)), key=lambda j: abs(lane_stations[j] - stations[i])) for i in indices]
+        replacements[first] = last, lane, index_map
+    if not replacements:
+        return points, identity
+    new, mapping = [], []
+    i = 0
+    while i < len(points):
+        if i not in replacements:
+            new.append(points[i])
+            mapping.append(len(new) - 1)
+            i += 1
+            continue
+        last, lane, indices = replacements[i]
+        mapping.extend(len(new) + k for k in indices)
+        new.extend(lane)
+        i = last + 1
+    return new, mapping
+
+
 def selected_roads(navigation, level, points, zones, marks, caps, routes, cache):
     """Refine only complete public subpaths of the selected mission candidate."""
     starts = {}
@@ -183,8 +282,15 @@ def selected_roads(navigation, level, points, zones, marks, caps, routes, cache)
     # Retain the exact zone cut and every functional/trim anchor. Only drop
     # an unmarked public vertex if its replacement sweep clears the building.
     boundaries = {indices[z[key]] for z in zones for key in ('start_index', 'end_index')}
-    anchors = boundaries | {indices[m['point_index']] for m in [*marks, *(caps or [])]}
+    event_indices = {indices[m['point_index']] for m in [*marks, *(caps or [])]}
+    anchors = boundaries | event_indices
     tolerance = navigation.config['geometry']['localization_tolerance_mm']
+    refined, lobby_indices = _lift_lobby_lanes(
+        navigation, level, refined, public_interior, boundaries, event_indices)
+    public_interior = {lobby_indices[i] for i in public_interior}
+    anchors = {lobby_indices[i] for i in anchors}
+    boundaries = {lobby_indices[i] for i in boundaries}
+    indices = [lobby_indices[i] for i in indices]
     removed = set()
     for i in sorted(public_interior - anchors):
         if i-1 in removed:
