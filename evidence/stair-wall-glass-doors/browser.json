@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "html_sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa",
+  "checker_sha256": "ac6ee2ae76826696f69395665f9355af5482898426aa56d91f8309a90391277b",
+  "errors": [],
+  "checks": {
+    "glass_doors": [
+      "OG1.D3_021_018.Door",
+      "OG2.D3_021_018.Door",
+      "OG3.D3_021_018.Door"
+    ],
+    "basement_open_side": true,
+    "tr01_playing": true
+  }
+}
