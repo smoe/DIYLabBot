@@ -249,6 +249,15 @@ für diese synthetische Sitzung. Der lokale Prüfbericht liegt unter
 `exports/qa/fleet-destinations/depot-port.json` (SHA-256
 `1dc5b922d75cf699aadbd81fff89d7b24a43fc778522c1e32b97d3cbcab7fecd`).
 
+Der Stillstand war im leeren EG mit geschlossener Schachttür reproduzierbar.
+Ein um 50 mm versetzter Warteplatz ergab im 100-ms-Regler dieselben 1.620
+Entscheidungen wie der ursprüngliche Platz. Auf einer alternativen Fahrt
+über den Nordzugang erreichte BF02 allein dieselbe gebuchte Bucht in
+163,6 Modellsekunden ab Depottür. Im Begegnungstest mit BF03 und BF06
+erreichte in 270 Modellsekunden keines der drei Fahrzeuge sein Abschnittsziel.
+Diese isolierten Versuche erklären die Grenzen der erprobten Anfahrten.
+Die fehlende sechste Raumquittung ist weiterhin im gemeinsamen Rundgang zu prüfen.
+
 ## Aktive Browserfassung
 
 `model/building-fleet-browser.shared.json` beschreibt den zusätzlichen
