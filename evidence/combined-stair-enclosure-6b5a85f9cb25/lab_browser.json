@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "html_sha256": "bf23996897c2ce0e706aa986bbece8e9b996fa6c690ed40a0bd043c860d1fb9c",
+  "renderer": "webgl2",
+  "handoffs": [
+    {
+      "id": "B2_Tube01",
+      "native_body_id": "Lab3003_TR01_B2_Tube01",
+      "carried_s": 57.788000000000004,
+      "supported_s": 82.28800000000001,
+      "lowering_s": 93.10400000000001,
+      "seated_s": 94.57600000000001,
+      "measured_lowering_mm": 8.155395975633876
+    },
+    {
+      "id": "B2_Tube07",
+      "native_body_id": "Lab3003_TR01_B2_Tube07",
+      "carried_s": 160.064,
+      "supported_s": 184.904,
+      "lowering_s": 195.72,
+      "seated_s": 197.192,
+      "measured_lowering_mm": 8.215124878430096
+    }
+  ],
+  "returned": [
+    {
+      "id": "B2_Tube07",
+      "native_body_id": "Lab3003_TR01_B2_Tube07",
+      "lifted_s": 260.524,
+      "carried_s": 296.604,
+      "cassette_s": 310.976,
+      "measured_rise_mm": 8.25776331661306
+    },
+    {
+      "id": "B2_Tube01",
+      "native_body_id": "Lab3003_TR01_B2_Tube01",
+      "lifted_s": 363.136,
+      "carried_s": 398.88,
+      "cassette_s": 412.908,
+      "measured_rise_mm": 8.162564173292175
+    }
+  ],
+  "lap": {
+    "pivot_s": 701.216,
+    "docked_s": 733.3480000000001,
+    "pose_mm_rad": [
+      930,
+      5615,
+      7.853981633974483
+    ]
+  },
+  "open_lid_indices": [
+    {
+      "phase": "open_indexing",
+      "tube_id": "B2_Tube07",
+      "start_s": 94.79143174784355,
+      "end_s": 122.91643174784355,
+      "lid_deg": 105,
+      "rotation_deg": -180
+    },
+    {
+      "phase": "return_open_indexing",
+      "tube_id": "B2_Tube01",
+      "start_s": 333.3150863383125,
+      "end_s": 361.4400863383125,
+      "lid_deg": 105,
+      "rotation_deg": 180
+    }
+  ],
+  "spin_s": 219.348,
+  "confirmed_stillstand_s": 225.5,
+  "console_errors": []
+}

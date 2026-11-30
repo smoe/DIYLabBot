@@ -1,0 +1,1053 @@
+{
+  "bounded_browser_evidence": {
+    "archive_sha256": "c046941bb4bc33d7f6ebca2c3bf77bf531d9e46afeedcea95d8b2ea9d5bde0bb",
+    "build_report_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+    "dynamic_clearance": {
+      "coverage": {
+        "checks": {
+          "executed PVA": 2483,
+          "sampled rendered state": 3354,
+          "worker state": 1698
+        },
+        "fleet_model_time_s": [
+          0.0,
+          112.4
+        ],
+        "lab_tr01_model_time_s": [
+          0.0,
+          733.3480000000001
+        ],
+        "occupied_levels": {
+          "BF01": [
+            "EG"
+          ],
+          "BF02": [
+            "EG"
+          ],
+          "BF03": [
+            "EG"
+          ],
+          "BF04": [
+            "EG"
+          ],
+          "BF05": [
+            "EG"
+          ],
+          "BF06": [
+            "EG"
+          ]
+        },
+        "session_id": "8b29ec5dcc9a4fa198b03a7d1dd88621",
+        "station_model_time_s": [
+          0.0,
+          455.481518086156
+        ],
+        "worker_null_windows": 1,
+        "worker_observations": 283
+      },
+      "inputs": {
+        "browser_report_sha256": "0a640e426443b503b35fd706b3ec4ff6a64a922fe9ae2c9c38e165a9f3d83fdb",
+        "build_report_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+        "checker_sha256": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
+        "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+        "motion_trace_sha256": "c01e3b6c8fcf5e6c68fe7d69f324ad139d19f848b6f7f81cb10a8c0d2d7aa5b4",
+        "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+      },
+      "minimum_separation": {
+        "ArmC and carried tubes": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 12297.261041523125,
+          "source": "worker state"
+        },
+        "CF01 and supported tubes": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 13278.907891214125,
+          "source": "worker state"
+        },
+        "covered TR01 and cassette": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 11883.8,
+          "source": "worker state"
+        }
+      },
+      "report": {
+        "bytes": 4285,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/dynamic-clearance.json",
+        "sha256": "06f571b14e0db270a5f6309f6ad33e493e6a466cf61090bc99737d4904a83b63"
+      },
+      "scope": "Rendered model geometry for one complete, source-bound live browser session. Independent clocks: all audited fleet intervals against every modeled pose of each lab mechanism. Local lab-only contact/collision evidence remains separate. No claims about physical tolerances, hardware, personnel protection, loads, other sessions, or complete fleet mission coverage."
+    },
+    "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+    "initial_destinations": {
+      "background_preparation_at_end": {
+        "failures": {
+          "BF04": "Background native curve support/clearance rejected: midpoint_mesh_or_exclusion_clearance"
+        },
+        "pending": 0,
+        "requests": []
+      },
+      "interval_clearance": {
+        "intervals": 28575,
+        "lower_bounds_mm": {
+          "vehicle_static": 85,
+          "vehicle_vehicle": 86.08105145720616
+        },
+        "oriented_fallbacks": 38975,
+        "polynomial_refinement_intervals": 1269,
+        "required_mm": 85,
+        "scope": "Disc broad phase with explicit angular-bound native-rectangle fallback; cabin/door native BRep proofs required separately"
+      },
+      "observed_landing_use": [
+        {
+          "first": {
+            "booking_id": "booking-2",
+            "captured_s": 604.65,
+            "confirmed_s": 604.7,
+            "matched_returns": 1,
+            "mission_id": "mission-2",
+            "port_id": "LiftPort_EG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 605.1
+          },
+          "last": {
+            "booking_id": "booking-2",
+            "captured_s": 733.05,
+            "confirmed_s": 733.1,
+            "matched_returns": 111,
+            "mission_id": "mission-2",
+            "port_id": "LiftPort_EG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 733.5
+          },
+          "snapshots": 322,
+          "vehicle": "BF02"
+        },
+        {
+          "first": {
+            "booking_id": "booking-5",
+            "captured_s": 2759.85,
+            "confirmed_s": 2759.9,
+            "matched_returns": 57,
+            "mission_id": "mission-9",
+            "port_id": "LiftPort_KG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 2760.2999999999997
+          },
+          "last": {
+            "booking_id": "booking-5",
+            "captured_s": 2812.25,
+            "confirmed_s": 2812.3,
+            "matched_returns": 9,
+            "mission_id": "mission-9",
+            "port_id": "LiftPort_KG_inward",
+            "slot": 1,
+            "state": "closed",
+            "valid_until_s": 2812.7
+          },
+          "snapshots": 131,
+          "vehicle": "BF02"
+        }
+      ],
+      "report": {
+        "bytes": 15117,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/first-destinations.json",
+        "sha256": "cdee4127eb44ac1c49a71b961ec57a2e527ec2200c309086f2ded21703708f10"
+      },
+      "scope": "First acknowledged inspection outside the depot for each vehicle in this synthetic session.",
+      "targets": {
+        "BF01": {
+          "acknowledged_s": 1.4436683726869304,
+          "area": "K0_009",
+          "completion_received_s": 416.43841038833784,
+          "level": "KG",
+          "mission_id": "mission-1",
+          "reached_s": 416.3
+        },
+        "BF02": {
+          "acknowledged_s": 1.4105871412480682,
+          "area": "K0_012",
+          "completion_received_s": 2944.399090735647,
+          "level": "KG",
+          "mission_id": "mission-2",
+          "reached_s": 2944.3
+        },
+        "BF03": {
+          "acknowledged_s": 1.2729271685575472,
+          "area": "R0_002",
+          "completion_received_s": 336.1273568420384,
+          "level": "EG",
+          "mission_id": "mission-3",
+          "reached_s": 336
+        },
+        "BF04": {
+          "acknowledged_s": 1.4304219806074965,
+          "area": "R0_001",
+          "completion_received_s": 468.24788500528297,
+          "level": "EG",
+          "mission_id": "mission-4",
+          "reached_s": 468.1
+        },
+        "BF05": {
+          "acknowledged_s": 1.2513859904705211,
+          "area": "R0_003",
+          "completion_received_s": 2043.988977326472,
+          "level": "EG",
+          "mission_id": "mission-5",
+          "reached_s": 2043.9
+        },
+        "BF06": {
+          "acknowledged_s": 1.3697343723448567,
+          "area": "R0_014A",
+          "completion_received_s": 449.6035934905786,
+          "level": "EG",
+          "mission_id": "mission-6",
+          "reached_s": 449.5
+        }
+      }
+    },
+    "laboratory_and_fleet": {
+      "inputs": {
+        "build_report_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+        "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+        "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+      },
+      "motion_trace": {
+        "bytes": 265432,
+        "encoding": "gzip",
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/motion-trace.jsonl.gz",
+        "sha256": "81b33c887d0bd385f8b02eb9eaf92191ba36f7ca98f2e125c6009b2b36263957",
+        "uncompressed": {
+          "bytes": 4814200,
+          "sha256": "c01e3b6c8fcf5e6c68fe7d69f324ad139d19f848b6f7f81cb10a8c0d2d7aa5b4"
+        }
+      },
+      "report": {
+        "bytes": 31175,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/webgl.json",
+        "sha256": "0a640e426443b503b35fd706b3ec4ff6a64a922fe9ae2c9c38e165a9f3d83fdb"
+      },
+      "scope": "One local synthetic WebGL2 co-playback session with an autonomous WASM fleet, measured with native browser timing. Motion is not evaluated for collision, hardware or safety by this browser check.",
+      "worker_model_s": 112.4
+    },
+    "operable_doors": {
+      "active_lab_doors": [
+        "Lab3003.Fridge01.OuterDoor",
+        "OG3.D3_003A.Door",
+        "OG3.D3_003B.Door"
+      ],
+      "cold_storage_initially_closed": [
+        "Kitchen1008.Fridge.Door",
+        "Kitchen3008.Fridge.Door",
+        "Lab3003.Freezer01.Drawer01",
+        "Lab3003.Freezer01.Drawer02",
+        "Lab3003.Freezer01.Drawer03",
+        "Lab3003.Freezer01.Drawer04",
+        "Lab3003.Freezer01.Drawer05",
+        "Lab3003.Freezer01.Drawer06",
+        "Lab3003.Freezer01.OuterDoor",
+        "Lab3003.Fridge01.OuterDoor"
+      ],
+      "html_sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866",
+      "lift_leaves_in_model": 16,
+      "manual_doors_opened_and_closed": 571,
+      "native_hinged_leaves": 561,
+      "release_checker_sha256": "fc914f54236237efe51a682bbda6e8eefd396a758403a45e0885b895c34eca92",
+      "report": {
+        "bytes": 36322,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/doors.json",
+        "sha256": "e07b3ff92a86f38d11b37469256ea6faee1b49e5109fadf551539a769fc61b10"
+      },
+      "room_door_count": 133,
+      "scope": "Public browser inputs during the running laboratory demonstration, manual command cycles, and synthetic default poses. Lift leaves are counted separately."
+    },
+    "passed": true,
+    "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+    "separate_cpython_session": {
+      "acknowledged_assignments": {
+        "BF01": {
+          "area": "K0_009",
+          "assignment_received_s": 1.4436683726869304,
+          "completion_received_s": 349.91749051745313,
+          "level": "KG",
+          "mission_id": "mission-1"
+        },
+        "BF02": {
+          "area": "K0_012",
+          "assignment_received_s": 1.4105871412480682,
+          "completion_received_s": null,
+          "level": "KG",
+          "mission_id": "mission-2"
+        },
+        "BF03": {
+          "area": "R0_002",
+          "assignment_received_s": 1.2729271685575472,
+          "completion_received_s": 249.6450902772811,
+          "level": "EG",
+          "mission_id": "mission-3"
+        },
+        "BF04": {
+          "area": "R0_001",
+          "assignment_received_s": 1.4304219806074965,
+          "completion_received_s": 372.64210208334407,
+          "level": "EG",
+          "mission_id": "mission-4"
+        },
+        "BF05": {
+          "area": "R0_003",
+          "assignment_received_s": 1.2513859904705211,
+          "completion_received_s": null,
+          "level": "EG",
+          "mission_id": "mission-5"
+        },
+        "BF06": {
+          "area": "R0_014A",
+          "assignment_received_s": 1.3697343723448567,
+          "completion_received_s": 316.8411203997932,
+          "level": "EG",
+          "mission_id": "mission-6"
+        }
+      },
+      "audit": {
+        "intervals": 14301,
+        "lower_bounds_mm": {
+          "vehicle_static": 85.0,
+          "vehicle_vehicle": 86.02347612610292
+        },
+        "oriented_fallbacks": 13229,
+        "polynomial_refinement_intervals": 1030,
+        "scope": "Disc broad phase with explicit angular-bound native-rectangle fallback; cabin/door native BRep proofs required separately"
+      },
+      "checker": {
+        "bytes": 7405,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/native-six.py",
+        "sha256": "bcd40c7641074224771528aa9e233466b2c2ca9e38601d79bfbcd8ca96ac5602"
+      },
+      "depot_exit_count": 6,
+      "depot_exit_ids": [
+        "BF01",
+        "BF02",
+        "BF03",
+        "BF04",
+        "BF05",
+        "BF06"
+      ],
+      "initial_destination_count": 6,
+      "minimum_separation_mm": 85,
+      "missing_completion_count": 2,
+      "missing_completion_ids": [
+        "BF02",
+        "BF05"
+      ],
+      "model_s": 1500.0,
+      "model_time_limit_s": 1500.0,
+      "observed_process_exit_code": 2,
+      "passed": false,
+      "process_exit": {
+        "bytes": 552,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/native-exit.json",
+        "sha256": "1ffed34dc53afef37dcdadfae430719001f1fafd7373c8d0c33d9b2be17d2bf5"
+      },
+      "received_completion_count": 4,
+      "received_completion_ids": [
+        "BF01",
+        "BF03",
+        "BF04",
+        "BF06"
+      ],
+      "report": {
+        "bytes": 7714,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/native-first-destinations.json",
+        "sha256": "74432cf772adafa44cb492d0fcd7d7251a5a521ce479ccae41effd48e2d045f0"
+      },
+      "role": "Supplementary CPython session with independent preparation scheduling",
+      "scope": "CPython original sealed release, authentic geometry results accepted on the next model tick; synthetic motion, no browser/real sensors",
+      "source": {
+        "archive_sha256": "c046941bb4bc33d7f6ebca2c3bf77bf531d9e46afeedcea95d8b2ea9d5bde0bb",
+        "browser_build_sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a",
+        "checker_sha256": "bcd40c7641074224771528aa9e233466b2c2ca9e38601d79bfbcd8ca96ac5602",
+        "interpreter": "3.13.12 (main, Feb  3 2026, 17:53:27) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "launcher_sha256": "52fc8074357c0dfe1394cb8863d8b88e0551378321605a54287b8a395b9645bd",
+        "log_sha256": "7a2914f43461bb6b63c8f8353ca7784123678448b28c7891eef1997fa270bfbb",
+        "native_inputs_sha256": "9fdd241f76ab5fcd71b583d286126a7bcd9eb2d6595e365240693945ab0add87",
+        "profile_sha256": "0ee3fcadabca327ae3e6564df5e2649063b0996303f38cf16fc229990f2f1810",
+        "runtime_manifest_sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e",
+        "source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89"
+      },
+      "status": "incomplete_at_model_time_limit"
+    },
+    "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+  },
+  "files": {
+    "building_fleet_browser_transport.js": {
+      "bytes": 12867,
+      "sha256": "7e5bccc85e41a896a3c11f27f5eabf7267383205b044d691ab22acf5dddd65f9"
+    },
+    "building_fleet_browser_worker.mjs": {
+      "bytes": 32669,
+      "sha256": "4968db4d143b407492ca1ce257f57b97187b28046afa5a9627cc8788fe33b9bd"
+    },
+    "geometry/bd4feafceb8f376c-753df713bfa1/KG.json.gz": {
+      "bytes": 586746,
+      "sha256": "93bf92b386c64462f2597f589bc57e49fec436acdf17086cd2f7cf5472fc67a7"
+    },
+    "geometry/bd4feafceb8f376c-753df713bfa1/OG1.json.gz": {
+      "bytes": 843075,
+      "sha256": "a0905c72f530ee6ad1df39bf395c2a7307fa4c1740057e6f054647620d325e30"
+    },
+    "geometry/bd4feafceb8f376c-753df713bfa1/OG2.json.gz": {
+      "bytes": 757954,
+      "sha256": "a9795d748bc6387807ae12ac0cb2b83f4a6f827bb15cf3168e538a0847281804"
+    },
+    "geometry/bd4feafceb8f376c-753df713bfa1/OG3.json.gz": {
+      "bytes": 9542278,
+      "sha256": "b0483d4c33fddc4b80f1a02ace71cf88a1d8b77cc6b4fa08a20ff19f65f2d0d3"
+    },
+    "geometry/bd4feafceb8f376c-753df713bfa1/geometry.js": {
+      "bytes": 10820,
+      "sha256": "753df713bfa1c7f0bbf3c74084270cac34b15be2ea98eab249f785116d48f226"
+    },
+    "geometry/bd4feafceb8f376c-753df713bfa1/worker.mjs": {
+      "bytes": 2376,
+      "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096"
+    },
+    "index.html": {
+      "bytes": 10261975,
+      "sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866"
+    },
+    "python/314.0.8-8669e653e69e0356/BZIP2-LICENSE": {
+      "bytes": 1901,
+      "sha256": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204"
+    },
+    "python/314.0.8-8669e653e69e0356/COMPILER-RT-LICENSE": {
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    "python/314.0.8-8669e653e69e0356/CPYTHON-LICENSE": {
+      "bytes": 13804,
+      "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+    },
+    "python/314.0.8-8669e653e69e0356/EMSCRIPTEN-LICENSE": {
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "python/314.0.8-8669e653e69e0356/HIWIRE-LICENSE": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "python/314.0.8-8669e653e69e0356/LIBCXX-LICENSE": {
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    "python/314.0.8-8669e653e69e0356/LIBCXXABI-LICENSE": {
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    "python/314.0.8-8669e653e69e0356/LIBFFI-LICENSE": {
+      "bytes": 1132,
+      "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388"
+    },
+    "python/314.0.8-8669e653e69e0356/LIBLZMA-NOTICE": {
+      "bytes": 2774,
+      "sha256": "c4f8e14fafe458d84808a4cd8b69f94673ebe2bf8fc992291629a69ac12218f8"
+    },
+    "python/314.0.8-8669e653e69e0356/LZ4-NOTICE": {
+      "bytes": 10269,
+      "sha256": "ac1eaa04b68d792d962d5946504ee5141ef58a9df86a0dfcf0ffa63d08634e46"
+    },
+    "python/314.0.8-8669e653e69e0356/MUSL-COPYRIGHT": {
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "python/314.0.8-8669e653e69e0356/NOTICE": {
+      "bytes": 2081,
+      "sha256": "0aa9e602a8ebde7d3f032accf2e7c308cde2972058d753c70561b2b16a53de8b"
+    },
+    "python/314.0.8-8669e653e69e0356/PYODIDE-LICENSE": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "python/314.0.8-8669e653e69e0356/ZLIB-LICENSE": {
+      "bytes": 1002,
+      "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+    },
+    "python/314.0.8-8669e653e69e0356/ZSTD-LICENSE": {
+      "bytes": 1549,
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+    },
+    "python/314.0.8-8669e653e69e0356/pyodide-lock.json": {
+      "bytes": 119077,
+      "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+    },
+    "python/314.0.8-8669e653e69e0356/pyodide.asm.mjs": {
+      "bytes": 1250259,
+      "sha256": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972"
+    },
+    "python/314.0.8-8669e653e69e0356/pyodide.asm.wasm": {
+      "bytes": 9597892,
+      "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+    },
+    "python/314.0.8-8669e653e69e0356/pyodide.mjs": {
+      "bytes": 17758,
+      "sha256": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70"
+    },
+    "python/314.0.8-8669e653e69e0356/python_stdlib.zip": {
+      "bytes": 2545550,
+      "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+    },
+    "runtime-manifest.json": {
+      "bytes": 81019,
+      "sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e"
+    },
+    "runtime.zip": {
+      "bytes": 9442259,
+      "sha256": "c046941bb4bc33d7f6ebca2c3bf77bf531d9e46afeedcea95d8b2ea9d5bde0bb"
+    }
+  },
+  "format": "solidcraftbot.building-fleet-browser-pages/1",
+  "geometry_source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89",
+  "html": {
+    "bytes": 10261975,
+    "sha256": "78dcbc4f8cba0fe2d215e1c7388289eecb4848bebab7721838604c9c62cb6866"
+  },
+  "provenance": {
+    "current_release": {
+      "build_report": {
+        "bytes": 56900,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/build.json",
+        "sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a"
+      },
+      "compressed_geometry_files": {
+        "geometry/bd4feafceb8f376c-753df713bfa1/KG.json.gz": {
+          "bytes": 586746,
+          "sha256": "93bf92b386c64462f2597f589bc57e49fec436acdf17086cd2f7cf5472fc67a7"
+        },
+        "geometry/bd4feafceb8f376c-753df713bfa1/OG1.json.gz": {
+          "bytes": 843075,
+          "sha256": "a0905c72f530ee6ad1df39bf395c2a7307fa4c1740057e6f054647620d325e30"
+        },
+        "geometry/bd4feafceb8f376c-753df713bfa1/OG2.json.gz": {
+          "bytes": 757954,
+          "sha256": "a9795d748bc6387807ae12ac0cb2b83f4a6f827bb15cf3168e538a0847281804"
+        },
+        "geometry/bd4feafceb8f376c-753df713bfa1/OG3.json.gz": {
+          "bytes": 9542278,
+          "sha256": "b0483d4c33fddc4b80f1a02ace71cf88a1d8b77cc6b4fa08a20ff19f65f2d0d3"
+        }
+      },
+      "geometry_source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89",
+      "native_builds": {
+        "building": {
+          "native_sha256": "e79639544155e8df3a7b789e86ca6ae5235ca95c800a012d710662229ef75089",
+          "report": "exports/generated/building-stack-fb0ea52b72ce-r2/build-report.json",
+          "report_sha256": "59a387ce0a5ea8a2ae99c141bdcd53faa9e52bf06303620c6d5e2d998e88bc5a",
+          "revision": "building-stack-fb0ea52b72ce-r2",
+          "source_sha256": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2"
+        },
+        "lab": {
+          "native_sha256": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
+          "report": "exports/generated/lab-layout-l01-b59b4cca61a1/build-report.json",
+          "report_sha256": "a86ce0acc4aa2beeb02db8919422023ee4cf54bc482d91705c1ac4c95780b91a",
+          "revision": "lab-layout-l01-b59b4cca61a1",
+          "source_sha256": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d"
+        }
+      },
+      "native_world_report": {
+        "bytes": 20560,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/world-build.json",
+        "sha256": "f0ffab61a7c6202433a6bafd4b56bdb564f85a61c5ee342972d2b8b9fd2b30a3"
+      },
+      "report": {
+        "bytes": 16342,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/release.json",
+        "sha256": "6707273ee47d27d7394bd4e9b66a38fbccd1761aa0a232037a90aedbea0e7840"
+      },
+      "source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89",
+      "source_tree": "b6e59d3dbfd09cd5535f5eec1c524b69ce37fa85"
+    },
+    "previous_release": {
+      "manifest": {
+        "bytes": 77831,
+        "path": "../evidence/fleet-destinations-acb88dd81ec2/previous-bf01-manifest.json",
+        "sha256": "89f8002a0c350fa52418f8fa6672e17d586bc9fede878d18a48e231919209309"
+      },
+      "pages_commit": "2de74fd6772ef25d9d7f09b19c407a889626b7f2"
+    }
+  },
+  "qualification": {
+    "empty_vehicles": true,
+    "full_mission_coverage_verified": false,
+    "hardware_or_real_safety_qualified": false,
+    "independent_export_verified": false,
+    "native_full_program_verified": false,
+    "network_video_implemented": false,
+    "simulation_only": true
+  },
+  "recording_fallback": false,
+  "root_walkthrough": {
+    "html": {
+      "bytes": 53798017,
+      "sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa"
+    },
+    "source_commit": "04edd3a6a323425f84c1924bbd5a2c1d736f30ce",
+    "source_tree": "4c67be49e720d065d88928ac42f6dfa6ad0860ef",
+    "url": "https://smoe.github.io/DIYLabBot/"
+  },
+  "runtime": {
+    "delivery": "same_origin_pinned_core",
+    "engine": "pyodide",
+    "execution": "module_web_worker",
+    "loader_module_url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs",
+    "pacing": "source_step_with_bounded_deadline_recovery",
+    "route_preparation": "background_worker_with_checked_rolling_prefix",
+    "static_geometry": "source_bound_lossless_runtime_cache",
+    "static_route_witnesses": "original_pinned_metadata_for_bit_identical_geometry",
+    "version": "314.0.8"
+  },
+  "runtime_manifest": {
+    "bytes": 81019,
+    "path": "runtime-manifest.json",
+    "sha256": "68bacb1104519bbb534c9a2a92651ef2840fc7888f35e9b271474f1a5f364b8e"
+  },
+  "scope": "Original engine sources and source-bound static geometry/cache inputs only; a new independent live world starts per page, without prior mission, snapshot, action journal or recording fallback. Compact derivations retain their build-only native provenance separately.",
+  "session": {
+    "recording_fallback": false,
+    "scope": "independent_live_session_per_page",
+    "start": "new_patrol_world"
+  },
+  "source_commit": "acb88dd81ec28cc2bbb5e265cb13ef46f8f08f89",
+  "source_files_sha256": {
+    "cad/generated/building-stack-fb0ea52b72ce-r2/overview.FCStd": "e79639544155e8df3a7b789e86ca6ae5235ca95c800a012d710662229ef75089",
+    "cad/generated/lab-layout-l01-b59b4cca61a1/LabLayout_L01.FCStd": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
+    "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/housing.step": "c4647277cb390352caaa65af7ae58e8514a5b019e28c1328cea91d52ca240875",
+    "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/interface-check-fit-v1.json": "ef1791a5fa2f3fbcf528d4999a86dcc1fff78b4dae98f130bfd5976c1e987da9",
+    "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/output.step": "646750d7ad56022c0f5a4302f1e47d2490769e20d71d015cb4d6891e999aad0e",
+    "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/housing.step": "ad027f57a786f3fe02a6434d4143ceda4e9d0614e2a7e3d4955d3a411542c874",
+    "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/interface-check-fit-v1.json": "824b875f1462a6aa93bc5e9ce9afc366e95318c222ef15fdd94bd1aa3b7bb28c",
+    "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/output.step": "384dffdf06a9eba535709ffcdfb32d2e58ae514d585929647012d19d6c20bd5f",
+    "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/housing.step": "e89f69f3687852d05a600b3827916aa577233dff95b01574633819322f27f3ef",
+    "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/interface-check-fit-v1.json": "564bcc859e8df9b2c6a33dd399007c9d5701ee78109a3afb34c9ef393ce31c67",
+    "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/output.step": "0cfb142e92638955ffb11cc617e4393840a291bb8875eee16f01a77ea9936c11",
+    "cad/vendor/myactuator/component-library.json": "d5768ba366a09d8aaa2ca487a069eb4206cba13492bd3787867cfcc50bb82efa",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": "ca65f04cc7271b610cf705b178e261a18648a5142bedec4e83d34828ad24fbe7",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": "3dc33cb3241057cdc800e0ab737f5162065b761d6d2c2af7b71b49ebb0c7f49d",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": "50ce50ab8859088f0faaec6eca888838c5b3a7a0280d8a948e3cdc67c43a4042",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lab3003.cpython-314.pyc": "b2d44523c76c86eca681216189d97b8b51e00f2e42a9316afe95ab192b43667c",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": "009fc3b4ed57b7485c741880c6b5f614b12c02da9e99d68d833d691134ef85ff",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": "7055eee30d8bed11873fc1ab772d7d943d808ff341addcc28d0a23176c9798a5",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_progressive_presentation.cpython-314.pyc": "b96c9ad62f10598a45f1e3a55b0b7750fd78c3529a3d2daa3809967b339cf75c",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": "efb9b014143f2e5f70be534253d162a47dcfec204e27f5a2c205dabe133fdd80",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": "cba608fce62b707911270bf6563533fd7e336ac924a7afd1402574b158ee882c",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_sight_roads.cpython-314.pyc": "f03c36d948d72ff1d0929ac2cdeee0280b5bf921bf5b69047fdd69d0f8c39c9c",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": "bea679292cf8b150dbe7e4d460dee11aacf15e629eed0897628f03f2101ff90e",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": "c573fe9ffe61b31b103e16865c533fdd5e2af73390d33324269b9cedd4c40ebc",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9",
+    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c",
+    "exports/building-fleet/stair-wall-native-current/native-world/native-mesh.json": "9525152a02fdc254d6de0cc55d238c87bb3e2a987b206a035d30750fe5578d2c",
+    "exports/building-fleet/stair-wall-native-current/native-world/world-build-report.json": "f0ffab61a7c6202433a6bafd4b56bdb564f85a61c5ee342972d2b8b9fd2b30a3",
+    "exports/building-fleet/stair-wall-native-current/native-world/world-manifest.json": "ce97192aabba69b8276f9192d43f24164f8369028a1f67b98bd5adb4543369fa",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/cache-report.json": "0986dd1c6f811cd99ac9b318a332cd10715d427b7399d68953bd7e9905773e44",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.blocked.bin": "12490aa6451371342462a092c4cd7d9866ca8e846fb277ebdb07dcb51f427c81",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.distance.f64le": "00fb1efead52f0f9ce4e5144022f801a660d2cc8e4df037607dcc890d63015d3",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.supported.bin": "a60abcfe587b222241c2a91b144f29ce8c1fcb6f5490b445f530d70028c7e326",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.blocked.bin": "ea4823045ea6d5e7a26e58a964819c4aadfec3148ab15279173625966f578908",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.distance.f64le": "3910b8283a2409fd61e7be1ee2c63aa23d1ea0a222c7c096ff24def02a0c01ae",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.supported.bin": "b260a7fc082d4355ce082d8ea403645345df6f6cf443f85c092287133b4524d6",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.blocked.bin": "1d986c7cacf777753f39d9ad8dc1c4d2af4f1c6aea04fbcc1a905e7ce4c590fe",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.distance.f64le": "fa44c7f584f96bb2abc38628bcff92e409de0703549efbb320d1833c088acaee",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.supported.bin": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.blocked.bin": "37dfdbdaef2229bffc059ab5dd9d974ae5771e2d60ac9b22269902fd25487adf",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.distance.f64le": "30fd7fa44c66e16d847f887deefae55996d9965e8120fb95dc97a9625b7d752d",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.supported.bin": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.blocked.bin": "04024b47b539c9b02eb747b56352c05db9f15c2355e09b57705cc9bb662eb902",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.distance.f64le": "5621bbe1f5405b0923a5d7e98efd2b9e2103ea6e8ce78744dc64d148e4256d15",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.supported.bin": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/indices.u32le": "95664e38a151f51a007090873e659945a26bc11fceb6a85a3ca9da7c0716be67",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/EG.json": "7fd0eeee38faaa265df96f6cfcea45ef06d812a2f3994ff7ca5648193b564c32",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/KG.json": "36f3a8a161db02bdec1e5c60206a3e2ab9b00dabd784708802938599b20837ea",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG1.json": "159b835e11cea8b1b5fbe327b61641212271d26b675e584ce8826bac29212571",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG2.json": "746db88f5219ad0e69109a01d22163ecb43224850b768336d560fc5162b4cafa",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG3.json": "3373d2858a755a9f1925220bdc644c31844cf7b14e740003f759f78fd10ea425",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/positions.f32le": "e3d95077fb0153ba278e668bbee9f28d6f8e2999d2a7adde773d6a38c9453a77",
+    "exports/building-fleet/stair-wall-native-current/static-lazy/state.json": "9c2918c32143b767f3738c68065d0c0024c048fad50628ceeae6102a98c4e6c6",
+    "exports/generated/building-stack-fb0ea52b72ce-r2/build-report.json": "59a387ce0a5ea8a2ae99c141bdcd53faa9e52bf06303620c6d5e2d998e88bc5a",
+    "exports/generated/building-stack-fb0ea52b72ce-r2/overview.case.json": "0ed03990554fdcf367f36455a3e6baca62e81cf2c2903f1ee0f55ce9ade31826",
+    "exports/generated/building-stack-fb0ea52b72ce-r2/overview.freecad.json": "605c79ce0fa4c2164cd9529983b1a77f60d26c6c5f193f37721f9950e8c32896",
+    "exports/generated/lab-layout-l01-b59b4cca61a1/build-report.json": "a86ce0acc4aa2beeb02db8919422023ee4cf54bc482d91705c1ac4c95780b91a",
+    "exports/generated/lab-layout-l01-b59b4cca61a1/layout-validation.json": "49bb9312243b98a83732ba52c661f042a556b62f39dfb89a6ffc09962f3eca71",
+    "exports/qa/fleet-lab3003/native-vehicle-mesh.json": "11322d9a04f7f6831993d8a2c8b07457b105b3f43b5b9a9aca63818b1eb6e7e1",
+    "exports/qa/fleet-lab3003/python-core/BZIP2-LICENSE": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204",
+    "exports/qa/fleet-lab3003/python-core/COMPILER-RT-LICENSE": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+    "exports/qa/fleet-lab3003/python-core/CPYTHON-LICENSE": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+    "exports/qa/fleet-lab3003/python-core/EMSCRIPTEN-LICENSE": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+    "exports/qa/fleet-lab3003/python-core/HIWIRE-LICENSE": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "exports/qa/fleet-lab3003/python-core/LIBCXX-LICENSE": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+    "exports/qa/fleet-lab3003/python-core/LIBCXXABI-LICENSE": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+    "exports/qa/fleet-lab3003/python-core/LIBFFI-LICENSE": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388",
+    "exports/qa/fleet-lab3003/python-core/LIBLZMA-NOTICE": "c4f8e14fafe458d84808a4cd8b69f94673ebe2bf8fc992291629a69ac12218f8",
+    "exports/qa/fleet-lab3003/python-core/LZ4-NOTICE": "ac1eaa04b68d792d962d5946504ee5141ef58a9df86a0dfcf0ffa63d08634e46",
+    "exports/qa/fleet-lab3003/python-core/MUSL-COPYRIGHT": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+    "exports/qa/fleet-lab3003/python-core/NOTICE": "0aa9e602a8ebde7d3f032accf2e7c308cde2972058d753c70561b2b16a53de8b",
+    "exports/qa/fleet-lab3003/python-core/PYODIDE-LICENSE": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+    "exports/qa/fleet-lab3003/python-core/ZLIB-LICENSE": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+    "exports/qa/fleet-lab3003/python-core/ZSTD-LICENSE": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+    "exports/qa/fleet-lab3003/python-core/pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+    "exports/qa/fleet-lab3003/python-core/pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+    "exports/qa/fleet-lab3003/python-core/pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+    "exports/qa/fleet-lab3003/python-core/pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+    "exports/qa/fleet-lab3003/python-core/python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
+    "exports/qa/lab3003-transfer-stair-wall-current/index.html": "0417d1518e819af4d65f22c3f0135f3dbfaf8db191f98ed536b6dc2ef4dc5efb",
+    "exports/qa/lab3003-transfer-stair-wall-current/preview-report.json": "c7d8ca9d85dcbaf209d57826d77abeb13445598afe5215297644013e3e6be9eb",
+    "exports/qa/lab3003-transfer-stair-wall-current/transfer-browser-check.json": "f501f072ea247b1c6a1841354e45b2d41ba3023e57a9a350222992cac058d993",
+    "model/assembly-reference.schema.json": "aa87f3af2dabbaf2b22de6e0774df2dc7fb2988358c536b60975990c73a9ccb3",
+    "model/atrium-seating.schema.json": "56fc758e9f2faf2c3a590793b5c4bd961fc21fc5617856d41841b083781c0810",
+    "model/basement-kg.shared.json": "90ffead72e02600b083cba0fbbc1fa5951691e133158ae0c4cc0123d7321d0c4",
+    "model/basic-laboratory-furnishings.schema.json": "53ceb1b080578437a0ce336069b6c419b7e40c31472f2c38e059c4e0935fccda",
+    "model/building-alignment.schema.json": "d2e9bcd2496cff0dc81e7385c343c24fb7ffd6a883ea838ad671c635eb1c985e",
+    "model/building-doors.schema.json": "83130f79d4649cab9d448ed8c271296b0e9b0a96aa8ee26794677db5b67246b3",
+    "model/building-doors.shared.json": "e4514455284bfcc65e36b45cad47135448d84515164efc987fa9e6bed1eab3aa",
+    "model/building-exterior.schema.json": "7c1aa6c0f1ebc87574c0330687bdad7711a1d9d98ccdbaa3c13c87740adda804",
+    "model/building-fleet-browser-python.shared.json": "8669e653e69e0356d03f15b67ecb8cf1815757588a98303d77079b2169a4bc3d",
+    "model/building-fleet-browser.shared.json": "8c73bd3a7b0799be23918e23b26686ab61ad4a4f803b98761f00637e128b2e34",
+    "model/building-fleet-demo.schema.json": "556453e0c9aee1af97c29038da4f1f91cf4c8119e333f88709e765d5336e99e2",
+    "model/building-fleet-demo.shared.json": "ae4f96cd581074000262873154c6406395f227cbe38dede56dafaf28c3091afb",
+    "model/building-fleet-l01-route.shared.json": "65f3d70a8df4892be21b7f98891ecdf96002e2e7b32391e1aeb1f3549cf26cc4",
+    "model/building-fleet-patrol.shared.json": "0ee3fcadabca327ae3e6564df5e2649063b0996303f38cf16fc229990f2f1810",
+    "model/building-fleet-runtime-cache.schema.json": "3a455bdee2b62fd76fc1ac03b77583562d53bee4bffa9b035a0ac0c46eb025be",
+    "model/building-furnishings.schema.json": "89ad72ee8f733a0dfa4316428eade6237f07d941fbd1895f90feedd8e2d0f775",
+    "model/building-laboratories.schema.json": "dd6b5cf912f15ca20981401521aad7a1c11d54f2737a922234ca550a79c6a862",
+    "model/building-microscopy.schema.json": "e8ed15fb14e7412d68f9993f5fde91abcf7be510abe040f952761d8bb5f3dea9",
+    "model/building-stack.schema.json": "8b89f153553507b22999a44ce63dac34e3d37983f121c6250129372a42b643d8",
+    "model/building-stack.shared.json": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2",
+    "model/building-walkthrough.schema.json": "413825e4623787bfe71f3ed6d7a18d215d950248e8d0899a73e409057c63c31d",
+    "model/building-walkthrough.shared.json": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99",
+    "model/camera.schema.json": "06d24aaa7e32249e8c8a127a461e5b4ada0ee14ec3541ece67066634228b7eda",
+    "model/centrifuge-cf01.protocol.json": "6284a2c20853b5b75db28a1350518fd75c132e6b4070aff06b5326149caef17c",
+    "model/centrifuge-cf01.robot-pickup.shared.json": "21825a23adf44f3968f701efa0e948b4470d18cf8207d18654608496b7b3459f",
+    "model/centrifuge-cf01.shared.json": "6aa27ed610ec202999dc7e28abaf894d7145675a0f429de9cf8870d0eefc367d",
+    "model/cf01-empty-seat-handoff.protocol.json": "6de148b20e3bc8cd6d2bf184f9284d41104112c60a9db9d1b06f7fa65b0293ff",
+    "model/cf01-open-lid-index.protocol.json": "2a641623fb7ce54d40fab455c0b4e1edb2d95307ea583a52f1ecaa92e4a3cda6",
+    "model/cf01-open-lid-index.schema.json": "0022c4ce4ff170b991a4d61fda1f068e29184e94b72f06aeb8e264d7e3ce3fb3",
+    "model/cf01-rack-batch.protocol.json": "ffb14bd8baa92218db13fa70a78d39b35b42bd20edc2b36591d5db7d5c8fdcd6",
+    "model/cf01-unload-demo.motion.json": "90cd075800834c30c2471b1cbac67167f46db43d7aa6de4ff8ad00ff84b728c3",
+    "model/doors/room-doors.catalog.json": "f912c7ff4fb2936009a83854f12ddabec79c2eb0d46c7ea09de8be015d7378ec",
+    "model/environments/l01.geometry.json": "d0c89afd843f352570cac4cb88cadb0eb41bba4048bfd95435139e2284bdf608",
+    "model/environments/synthetic-unbounded.json": "d490eb52e978d6153daf3f5e3286781485967ed71f12323f69a05e595cc6e604",
+    "model/equipment/cf01-workspace.json": "1830fc72810fae68d81e7fdce827bc3aa3cfa1bc10e34c16ddb8599c0544339f",
+    "model/equipment/foyer-monitor-wall.json": "6bb93e0469d4d69b4ff3968f694e04b23e6935c4d2055416ea0b5a674c57dc31",
+    "model/equipment/kitchen-3008.json": "33d8cf485422c9e855ee5c8d47a445efcf37d531b04e902f5ab390fb685fe113",
+    "model/equipment/microscopy-3007.json": "59e0f172e09c7b4452be4827cb60d96fb33d5b186acf25268389e050c5e98bb2",
+    "model/floor-f03.shared.json": "a430fc8e917f0ee98f30f8a6fa8f8ff0f7f49868d915e771620c6c91d7a877c2",
+    "model/foyer-camera-wall.schema.json": "b5c391bc2f1014974f7bd5e7fef2ef111f317933d74e4a5f01a75bd087bd4d38",
+    "model/foyer-camera-wall.shared.json": "cb2184ac7a78ac4f5c93423b4d667f4428f814a599132f91a9893a9e256a90cb",
+    "model/foyer-monitor-wall.schema.json": "3b7a25c8a667d92236facd17fe3142b141ec164b60b2206bddea028b8f303d61",
+    "model/furnishings.schema.json": "9778d5fffc38c81b5aec191cbf5a9260c6e200751f686ea0d8bc060569a31376",
+    "model/furnishings/basic-laboratory.shared.json": "fa5fa071721229ff88de7ca1b1bf68395ed1bd77ab4943412f54894278181796",
+    "model/furnishings/building-laboratories.json": "7848f1bdf5d1176646543984cf1d00491d3663eafb2ad475f270b8a38a35e33a",
+    "model/furnishings/building-social.json": "53b2d85d46da4b8c50ebfe1d6ce1f2b7bc235b1201c428d042fb30714ae25ec1",
+    "model/furnishings/cf01-reference-bench.json": "f4f2980d7714938162501ad1f8fd617628ebe5afb790be17afa9c745832379a9",
+    "model/furnishings/kitchen-3008.json": "c3294f590196b4820f4bd3d5a0a695b5dc2f9bd8de0bf9b1d8cda7e3f7dbadb2",
+    "model/furnishings/l01.furnishings.json": "955ecac17cbbdeef3b40abf65a8f33b3c46985589ed9425710e1ccd439f0d4ed",
+    "model/furnishings/microscopy-3007.json": "372396c92e02ac226cf6822dfceed46c0801d4d33c622c99c6d4806d63f39026",
+    "model/furnishings/seminar-eg10.json": "91f84368bf9fba27aaf1eca1f31d4502fc98dd5690674607af9e1c2fb9b3823f",
+    "model/furniture-articulations.schema.json": "05e373c4d1a1996fddc6659e0fac81ec75009c22576ae742e3a7e01ea7824d8d",
+    "model/furniture-catalog.schema.json": "fd63aa8e6c6318f780a6e5dac87c1b6418a2e982b4f5b1e6f4f067b1ff0327ed",
+    "model/furniture/kitchenette.catalog.json": "984da3f305f3d21c67839634271f0a1166b7545763181d19eacf90cb6de5c7d7",
+    "model/furniture/laboratory.catalog.json": "17734a5b9579040ca49b908a61b268bb03af6b48702a8f4408fa460bbf324e9e",
+    "model/furniture/reference-bench.catalog.json": "5d2a2fa24921e47f1a314aa728481e24e3b3a9086a432fa76331046544a445e7",
+    "model/furniture/social.articulations.json": "ece5818078ba3c4228aee91a56919b4ced7bddd25fdf58ea336868f0b993da46",
+    "model/furniture/social.catalog.json": "1acd1184d238d1011a8bccd948811cc0706c42915907b07aed187553cc7b1440",
+    "model/ground-floor-eg.shared.json": "9342bc0e1cfa6a556e71bf6af924f71c28d992334d9c875106a4b46339c9ff12",
+    "model/ground-floor.schema.json": "a2db54854d57039805f595dd43c760175040af5396949d05504366e47ad12124",
+    "model/guided-tube-rack.shared.json": "46506f9fc20c070a223297d6a80ad08de39bba47f278b62ddc4d77bff009857e",
+    "model/ice-maker-im01.schema.json": "1d59a0455d1e1a80d131d34cf8473c38aa0bb60040b57f2bb58219cc9277fd63",
+    "model/ice-maker-im01.shared.json": "e2b6bbbef43439449d971f643ac189ff26fd98954bc6f0c6b40e5f21ad2f6f99",
+    "model/kitchenette.schema.json": "7cc0e99113241351096349042c8bd3991ca38085881cf5c7794dacf024af1abb",
+    "model/l01-local-traffic.demo.json": "fa6aa501fd0857fcf5ecca250cc565ade752af71a042e940db0fc4295e4fe111",
+    "model/lab-equipment.schema.json": "f76c820e1dad5f11aae62c7ed3e390e1a009cecc15506cab7fe24d084bc668c8",
+    "model/lab-equipment.shared.json": "e4797cf7c34c28053d39264c2312d343722b55a8bf664552da68c3f1b120a728",
+    "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d",
+    "model/lab-layout.schema.json": "6adecc29e87690f9a01b152002920e0d0530174cc9e7df93d25af66f7b38f002",
+    "model/lab-room-l01.shared.json": "8827f0e318a49c68cbcde3ae06a2b7f799ec8e008994b9d09245e8207b974cea",
+    "model/lab3003-armc-variant.shared.json": "f44259cfed9cf50512f2a881e66f87deeca80f688dc7728ac2f221ba60620845",
+    "model/lab3003-cf01-arm-route.motion.json": "b2a77e8639fa8f24b25f66d658fc7be704b082289928af68c91e997a5d21c52b",
+    "model/lab3003-cf01-cycle.shared.json": "539526277d10c455f3ec70098a753338d4095d510d3f18fd84eee0d08b4bfdcb",
+    "model/lab3003-tr01-return-lap.motion.json": "cab10d4c32b0d7088821f2183a8b8245a087ff87438b2c4d190ff2ff83b30cb5",
+    "model/microscope-mi01.schema.json": "048c83064a28d33677a71417d53f5a55ca5c79d2fdf143efab5fe05be602de6c",
+    "model/microscope-mi01.shared.json": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc",
+    "model/nanodrop-concept.shared.json": "4919cfacf4cd1fb365a7017b98ad914f448b39b3806d73342acc809b2dfb7c02",
+    "model/qubit-4-concept.shared.json": "f41063a1a0998b46cbea55cf683cd2af7bf931323d0dc0a606bf8c68059f5e71",
+    "model/relative-floorplan.schema.json": "f591e71ccf8e06e5a297c37986a20b63a14f9ec76aa046f839129e9cf6d1c9cf",
+    "model/robot.json": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd",
+    "model/room-composition.schema.json": "67753cb2a3eb4ca1de6fc6171f7137293c1a36fabfdef00724e65c4624f20f2d",
+    "model/room-door-catalog.schema.json": "9a6a69c7ab0109305c3b5ef316033df3a6b6a4433db74397a09ed02dee11da77",
+    "model/room-geometry.schema.json": "085e6cea72e8c0f4080cac279eff01544a1479c642d9a80051ab38197a5520f4",
+    "model/sample-transport-tr01.shared.json": "4785a40b8bad5aece8ea7c9e99042e3f6d0e5403cc42facad95aa8665a0ecb5a",
+    "model/seminar-room.schema.json": "a7f885404c6fa8d6362a1fa5455bb8bc4db31d7f3d74db7d56cc1dd1756485d5",
+    "model/social-furniture-catalog.schema.json": "27b3e71962d0c8dbb87742ccefd258cb7c577caecbb86c882a3e8983f117ab6f",
+    "model/synthetic-cf01-workspace.shared.json": "a0c536182479acb786d9a4800e31455336f14140ae2aff9a881e8eceb7fd465a",
+    "model/tapestation.shared.json": "50c933005136799da51735620445babfae4e2d24f51f163c9982bda6ae0b3bf6",
+    "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
+    "model/tr01-awareness-camera.schema.json": "a90a329ff4e71b5fe6c1b79433b145a8066ff3eb8ff015f82be25a8783257100",
+    "model/tr01-awareness-camera.shared.json": "ccd729bbb881de0b2d626ec0e76cf7a91516b8fc6d16d38a69ba5b1f2e835a45",
+    "model/tr01-l01-workcell.protocol.json": "4115f649f0ce542eecf4f710b357925e72bd029fc1c2ac5a80e5c49b74925c03",
+    "model/tr01-l01.motion.json": "50603aee67e13a9a42522a7615e7ab053ff43d1fbaf02c66e8e54a31fa4e9f44",
+    "model/walkthrough-robot-commands.json": "284be8867ecc24ef395c0150f4ec2a0f645dc151ffe22613f447ae1f400f60d2",
+    "model/x2-mounting-interface.json": "54b48a8e8efd3787cb1e6a8a0ff08f1a5bc82bb8f3c863e576187d1e93e9513b",
+    "model/x4-mounting-interface.json": "d9e1b6d9e5fe080cf011549f6c1bbd8cbe587943d90ce07e1a1ccc7fce451b6c",
+    "model/x6-mounting-interface.json": "3dc0e27922ddf841e8c0ca3e91c27494d721c6231e9e68500409bfa0f70aecc0",
+    "ros2_ws/src/solidcraftbot_ros/solidcraftbot_ros/__init__.py": "b6dd8e2ffe4d74f70ec1dce3cc11cad501fa2ace55fdc74a303cd98f198a6db2",
+    "ros2_ws/src/solidcraftbot_ros/solidcraftbot_ros/motion.py": "06dfe55366b49dceead90b44e961125ed41fb07850fc59303e6259878400b226",
+    "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
+    "scripts/atrium_seating.py": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0",
+    "scripts/basic_laboratories.py": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1",
+    "scripts/build_building_fleet_browser.py": "0460257b1f4aced6c1c433c3e253c993bdad7cb5c5c96941484cc83ee9b7ba85",
+    "scripts/build_building_fleet_demo.py": "2c83b8eb62750e2d878938d0c587b0d8ce355bffec286c46a6c432ba68e80ed0",
+    "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
+    "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
+    "scripts/build_building_walkthrough.py": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6",
+    "scripts/build_centrifuge_freecad.py": "edc82feb1c97512dfa1d9e86f377e94c2e2d4528ce7d3696810279e395a8881e",
+    "scripts/build_extraction_kit_station.py": "9f47b1d904189b0dd83b4d3f20799b408cec449fb632a7318d18ba81cb004c88",
+    "scripts/build_instrument_concepts.py": "46e3ef6684dd50fcd8fd6616f5533f79b97a8680cf7c7f0967dca5f45ee2d407",
+    "scripts/build_lab3003_armc_variant_freecad.py": "e4e3b3680ee4d71ad2f646b8cea042ee3f3ffb072cd76eb117cab59858b0b456",
+    "scripts/build_lab3003_cf01_arm_program.py": "ea592b45efc1703dbf590f29418592453e8562a35a110d75ed2d4ef1ccbc2e95",
+    "scripts/build_lab3003_tr01_walkthrough.py": "ccb4485d6f48264514fb110aec628111c45847648b5b5b6e082d7bcdf17fd44e",
+    "scripts/build_lab_equipment_freecad.py": "6288919f44a95ec41cfa90e84cfc602d58044e58305834e0431c16c7179aa10c",
+    "scripts/build_lab_layout.py": "643e7d3ecd969c89ae6e010e49b650a17a36175a414a1e4fe38584b788bb1197",
+    "scripts/build_lab_layout_freecad.py": "a1e6aa9137f54572605c2cb3fd4e75d1b824b325d2af70c3f4e4c9e91e76ef22",
+    "scripts/build_lab_room_freecad.py": "54f2b42692375f511bf82e638f6c3d2c6e080db60a5ae313256ed1422ff67849",
+    "scripts/build_neutral_freecad.py": "bfdba375dc4374c9cbcfaae9cc121250ad08c18dace4a82d640d4f39f1a1851f",
+    "scripts/build_relative_floorplan.py": "cce0ac02a9fa1606f8cc040b8fecb93085a4b2609b0632791058fbd02ef36c57",
+    "scripts/build_sample_transport_freecad.py": "b3d6e8099b0c6b7d94765f1b1f41819238fa9c54e662d070a71df039aa67586d",
+    "scripts/build_synthetic_lab_scene_freecad.py": "b3e644da1e40e12260649197741eec5a11e1cd9c8c0d66a7783745ff4135645c",
+    "scripts/build_tip_collector_freecad.py": "f3d3191604ab175406a0799fbd17a92406176c2aee8e7d55a23826552f15f7a1",
+    "scripts/build_tr01_workcell_freecad.py": "954061cf396a6ae53b88960faf7ff9221786ca7c1c32fe1aa79e2607a27b951f",
+    "scripts/build_tube_carrier.py": "20f8bc8a22f361e6280fe9f15c2a393d6d2dc52bde9382994334671b0c9a9b8a",
+    "scripts/build_tube_carrier_freecad.py": "fffd4f03542716c7bb269a79a8b5b8b11aef41e2274c504606f39c1dbcf25f20",
+    "scripts/building_alignment.py": "1b6a776639b1f14c6c9df31258a426010f3bc1b12cbb9ed77a9d32154edf358f",
+    "scripts/building_circulation.py": "29c5fc8bdb2d2f5c8c8c9cea51dc95e4cc93f028cf331754676b8c869720669c",
+    "scripts/building_doors.py": "1109e117565a4f982c32811798143ad0012afd6a2fe78e62d102c41bbb6b7099",
+    "scripts/building_exterior.py": "789e9fe919f312d81f00d47063560f1f0a309e2698f2593b6c692624a3b4a7e5",
+    "scripts/building_fleet_background.py": "a92ce89a21eb7d92c846983d90a3e2d77916bfc0ba64801a85218e099a135e0c",
+    "scripts/building_fleet_browser_navigation.py": "d0b3e42a70b799239e603d693fc925d2f7ca218f6d563e64b4ebf1926fad3531",
+    "scripts/building_fleet_browser_runtime.py": "5620802c4b9a8513374c1612c80894f720b2685a781f71c0b42cc41f5e9fcfa6",
+    "scripts/building_fleet_browser_transport.js": "7e5bccc85e41a896a3c11f27f5eabf7267383205b044d691ab22acf5dddd65f9",
+    "scripts/building_fleet_browser_worker.mjs": "4968db4d143b407492ca1ce257f57b97187b28046afa5a9627cc8788fe33b9bd",
+    "scripts/building_fleet_clearance.py": "e396f6a9660d487b326f17f6a1597ddab9bfbed83e5ce5986df1e820c164267c",
+    "scripts/building_fleet_comm.py": "05c4a46c0072e5aa26b0643c67b55870a0a6e36c95239aba8f6ac3fc6d2a8809",
+    "scripts/building_fleet_control.py": "6c4993eca45b2651655f2ae23a5455847a839bc3a87bbb57fa8b19dd1846122f",
+    "scripts/building_fleet_departure.py": "2146231287ee7654f2c0d0c46c6296dbf6ecf280ab1668e2e8eca44f8d583f95",
+    "scripts/building_fleet_departure_guard.py": "6b0ca825735617ec0594bfb1fd4b250f661e5a06f896f2b0b0ef1dfde453cc12",
+    "scripts/building_fleet_departure_service.py": "a0831250957a930f1247b92197f82d526d052186461a5db0b4df57d5653d1b86",
+    "scripts/building_fleet_depot.py": "f44722f14e771cac91c4aada0e1354dc395e11d8b3e76196a71680d225c5187f",
+    "scripts/building_fleet_dispatch.py": "6e28bef2a95d766315b1595cc7b37d763f8857a06b1a89437f6d2dcd6623c4a4",
+    "scripts/building_fleet_floor.py": "11ee922ca321d8263c933860962e10d600c3d28efad55ee8596f20cff07f40bd",
+    "scripts/building_fleet_geometry.py": "b479436d4e4ecda1d2957e6d59528c6d21d7a2f86e6d53edb9c2850261f36c38",
+    "scripts/building_fleet_geometry_checks.py": "70fcbb0b225307f30b1944fe1dc2927f5310ec906b7fb974cdb87af162be2f98",
+    "scripts/building_fleet_l01.py": "fda852e8b03cb60164e401bb6a0948734df022ab2cecbaedbc7c42cb2a72613f",
+    "scripts/building_fleet_lab3003.py": "25f5b1c9dfd2a389d3f10b59414b2d6e12fb87e520fe52dd86b413feca86af12",
+    "scripts/building_fleet_lift_checks.py": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1",
+    "scripts/building_fleet_lift_geometry.py": "f76c999e6d19f2bf4ae73faaf217343da25e07b75ceb6f11a3d240b1e11f4661",
+    "scripts/building_fleet_live_view.js": "bcf829a28eeae056e2de538c7f224dad803c806d3462e882b064ad0a7b23ceba",
+    "scripts/building_fleet_missions.py": "2bdaaf32e19787de9093a696456666c31a72eaf869b35ff81a88cfabd1a92230",
+    "scripts/building_fleet_model.py": "c587aa3a3e2033197cabc4eba5cd55aee2a806dfa72719d187cf608e308bbf3c",
+    "scripts/building_fleet_motion.py": "aa82b616aec4de4d7d377464e47118c1b10b13da3f90bcbc9ad237c3c50ddb18",
+    "scripts/building_fleet_navigation.py": "cf0e1ab5fc2554a7e9db755ea283e44ef7d6ec8f117208a7ab1c209a5dfef9fd",
+    "scripts/building_fleet_patrol.py": "2ac6d4976a01242618d668d576e8ff6606e2d6048b079b8319ae2be86aa3d02b",
+    "scripts/building_fleet_patrol_cache.py": "48d573b38b6ae1cc4f4fd1dee42fb933e39d8d8710613792cfba380e16f6e112",
+    "scripts/building_fleet_patrol_departure.py": "0369426a833555dee1308bff995c4618f72eba102560eea1298427d74499d5ea",
+    "scripts/building_fleet_port_paths.py": "0b8021e4ddf86efc99c20eea917cf98295e759a55e841c01cd94acabd70690f5",
+    "scripts/building_fleet_progressive_presentation.py": "bd17fe59ce0412f7697da778d896906c1146f6c1e20769be8dbd9858d0c0e7a6",
+    "scripts/building_fleet_resources.py": "d355cf234e51e7e9156e088a26419a503323281eb1e1a77cb592b1e53e128d19",
+    "scripts/building_fleet_routes.py": "ded3ddd8a2c133742d0fac9740097aaf37e8e9ad72e06f237e6093a6b7592700",
+    "scripts/building_fleet_runner.py": "5c3c91f258a0c5b2cbe3b7784ce88f8a06d52375136687b51a55504dde24c774",
+    "scripts/building_fleet_runtime_cache.py": "874f7bcea17828b94b1c75b7dc652e24029639b63db2c11d7f9c1bd3b0e84108",
+    "scripts/building_fleet_services.py": "c87a605a893767d9b3fd723f50b819fab30a5c54bf3ca29795ed087b87627850",
+    "scripts/building_fleet_sight_roads.py": "6113ea2381b3f9116ec33c21c1760e441fc1b33477617cba5fa716715f4c3058",
+    "scripts/building_fleet_sim.py": "3f75c96edef7b5d5304ecee5da6d2b91a3f2c52a3b12782ad0af8842f3987fdd",
+    "scripts/building_fleet_starter.py": "b0e4e02a54cd9d9c33e05cbb874d2dbca24f9c21375c89976fbb71c800130111",
+    "scripts/building_fleet_support.py": "e297941c3cc018aa21934dc53d73e4fc55ab6e3ce3353a90f102639b6ee3276e",
+    "scripts/building_fleet_view.js": "77dcf7ded5c7e49702a780bb3e82d1c5ab53582a8a92a94140e6ff6712333034",
+    "scripts/building_fleet_zones.py": "6f3cf3a078c5ce701ea9e8aad32c5cb02d4a3b011b53053cbbabc26d0b1cd8e9",
+    "scripts/building_furnishings.py": "edc841bc2c1910f212109f3f4ff7e7ce8e03d8ee221be8c959471d5e086c88ed",
+    "scripts/building_guards.py": "297b418ad939086e9130aaa0604a4153e41adb5e79e04f3efbc53812200f3d28",
+    "scripts/building_ice_maker.py": "e3558c309b898ad96eb43e83951e45c0f66d332a93abaadf650e0dc48a90ed67",
+    "scripts/building_kitchenette.py": "8b289280ac599f3ec90047a4484cab24b346cee7aaf4b297c6c3128679ca39b0",
+    "scripts/building_laboratories.py": "a5ab0b224ee4e7b7cfb6c91a421502c0abdcd22fe18f3e5ad6440a60f159b18c",
+    "scripts/building_microscopy.py": "d6ee3f5f872983e7037783fa78447b80265a58af661a537dd47e7bae37567258",
+    "scripts/building_roof.py": "bc49ed115de7aab0fd6720eb3e4ef5f48a1279639407a0f106056104aac17306",
+    "scripts/building_room_labels.py": "a0ddfb72c9f203e8b85f0af5588ec38c586ef8754dd210f64a12caa3a79e88ed",
+    "scripts/building_room_signs.py": "f2e0f45e8165ee02c0485aefda5bf1efb6d0d7c7f878524b4681496547223c10",
+    "scripts/building_seminar.py": "45f58e306e04066845535ce5b3a0fbe3f919d29e71f0e61bfb8ac22e6fc49112",
+    "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
+    "scripts/building_stack.py": "1588b9afbf754628a49f0c3bb1e0519f03dc704bdc21e86157dbc5792b1a98b9",
+    "scripts/building_walkthrough.py": "8c5247711cf343981f886d66df8e0adcdab1930bdb85481c4ea383ae9dd7fbce",
+    "scripts/building_walkthrough_viewer.html": "080cb0c2f2ab5e4c0d01ce288f22cbd6f569ba4160a5a1d140cc9033474d20f2",
+    "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
+    "scripts/centrifuge_control.py": "61bf739416f92f991318f371de8b557deacfe2e0d5c00f74afb15d07e8c5bb18",
+    "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
+    "scripts/centrifuge_model.py": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e",
+    "scripts/centrifuge_protocol.py": "62932cb5deeb03a8409084c47513c9c5210eb2676c18f6bc23549ed54c70ac6c",
+    "scripts/centrifuge_robot_pickup.py": "8e4f01910e9e6ecbd828486f60ab5cdf783dfecbefc3a3ae97edfcfee5da477a",
+    "scripts/cf01_empty_seat_handoff.py": "52927d254de67c62ab3f23b65d5fd6dead2fe96cb01297c266c84767e0684ae2",
+    "scripts/cf01_open_lid_index.py": "c1049b5b38e156518ef75484c25f34fa75ee145860ef2f0168300ca53106553d",
+    "scripts/cf01_rack_batch.py": "5789ae91ae4ceada2b359bc214e62dd802d2fab08a4177bbcb061f12388d9c07",
+    "scripts/cf01_unload_path.py": "9ea588a5fc65a931a5397bcb83691854a463619ac51e4b8a1d4ea268ef64d9cb",
+    "scripts/check_building_fleet_freecad.py": "59773b794f002f7e98b0a6745d8f5dafb7d4e36e1850d610880a50b072a41483",
+    "scripts/check_lab3003_cf01_seating_freecad.py": "9b3032eeab9374260233a5541d090df7cca9f1c1f54a05582278cc9b8d6df4df",
+    "scripts/check_lab3003_cf01_transfer_freecad.py": "37a4fbcc574e3c7029f5910d4ed4e36b24d1f8bacb82bec4cc240250320da18b",
+    "scripts/check_lab3003_tr01_return_lap_freecad.py": "97441ab7c8165343dbc13f88f52a0e164ac61633bbe3f77003933d8ad8d0ae4c",
+    "scripts/check_tr01_floor_motion.py": "625e15d51659e0b7c923dcfc29fad5421750fae9e2ffff80093fd1a7abcbc3c5",
+    "scripts/export_building_fleet_vehicle_freecad.py": "add637a0f11016af9420d47bd488114a0c87020b5cdb2efee1e048ff9aa21436",
+    "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
+    "scripts/extraction_kit_station.py": "fe9f36de4792972e65679b9127c29f2c3b0961ea14d32c4807f985fa97d0e203",
+    "scripts/foyer_monitor_wall.py": "ad6638d326eda0505f1296fcf67dbb5af3b7d9073d0549b7596acfdc791560c9",
+    "scripts/freecad/persist_station_view.py": "cc4ea66cc5c6b9603981138690b8bc2ce01dfee7485466528d2f6f6000380b60",
+    "scripts/freecad/persist_view.py": "12bc790781a3d8fc2c305bf248eed9d8052a2eb64df2a5ea16325ed67c3bd571",
+    "scripts/freecad/solidcraftbot_freecad.py": "d728cf2e9759e36d3052cf846c55131d20f8cb205cc2ab0bb499855200c2ea84",
+    "scripts/furniture_articulation.py": "b43b7b09a6d1f71eef62e65082bf9d8994bfc69c844770e7c7acdfb967694604",
+    "scripts/furniture_model.py": "ba37509ed2030c4c3c479eba85fe019230d269b2978a8fee45a86c880fb6b76a",
+    "scripts/ground_floor_model.py": "eeed1e78565cddb7fd5b840121340d81298b1cdfc6260eaabae09c73a6ee7e8a",
+    "scripts/ice_maker_model.py": "dac5ee90bc9c73c03310b23331a77693d445248f211c3738b1ad38935313aa95",
+    "scripts/instrument_concept.py": "8c8f0f30a164473334f7dd1e13bb1d164d9d31da26931b1b60a14bc1d5d91143",
+    "scripts/kitchenette_model.py": "ab265df45feef8e8541dd343894337e37285635c858c9a5a0dcc2d794183ede6",
+    "scripts/l01_independent_fleet.py": "506c879f99348e1f47413cf3c5eb432eca089bb011725407896b7e730989f743",
+    "scripts/l01_local_traffic.py": "6a230145175b6f82cf2b0230bdeab74af5eb998c33b4af713223c83f2987f6bc",
+    "scripts/l01_opposing_traffic.py": "8fe27b56a6b50a9300565e47b23f1d7ca9dcbc1422831a3ad3e2d6db04baf85a",
+    "scripts/lab3003_armc_variant.py": "dca84516ca59141fbe00322fca88847bfb26104021d5f3b20ae50ce05b48240b",
+    "scripts/lab3003_cf01_cycle.py": "3ac40b8d75102821691f18069d59d12440d97536d2414dd56aa9df7bb657e196",
+    "scripts/lab3003_tr01_camera.py": "dea60af25e9164df8bf0e5eac69dba9e891d914ad2368f55d041324a7572c0d6",
+    "scripts/lab3003_tr01_return_lap.py": "1c208c594a15e8af5b13feab3327a1fc30646028c437685e1cf191c5375ee437",
+    "scripts/lab_equipment.py": "fe868847435e6ca67bc41636a58732a82fc9cf6309b49c360237e95cc35fe868",
+    "scripts/lab_layout_model.py": "2a7260ef4884955e6c2a7451a5655d36ad1d32d43f6ea48c9362be6b6e8aae75",
+    "scripts/lab_room_model.py": "a8aa368a14ed149caf91256564087cf2487a32496419d76684e9b08fa05cac1e",
+    "scripts/lab_transfer_model.py": "d844bf826fce853a9e701b1b5da54b5bb81f8ef9d57f938531bdb07f5e24da7b",
+    "scripts/lift_fittings.py": "e41caa897213c4eadf6d7cad5a31e9dbce1b52fbd9a8289a92decaac445136d8",
+    "scripts/marker_label.py": "a4df191542b968cf01370fbbadf8b0ed417914f9811ee7720840d64f712e46fd",
+    "scripts/microscope_model.py": "1fd57c12c5254bf5609ad204d88f7ccc308267da09fea54a681e9ddd95be6f05",
+    "scripts/monitor_camera_registry.py": "aefee896a12abc0ee2bb555ffb969356f22afb47e944d75b8f5f868f98d4006f",
+    "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
+    "scripts/rack_slots.py": "2b48e8e2926ddbb6b42993cc7ddfa465bef97b050621e838383b71ac8982c89c",
+    "scripts/relative_floorplan.py": "169b646c800e47d3723a28ef9c517fbe082fead7df495e0d326f55ceda2d521b",
+    "scripts/robot_cameras.py": "803236969593a6b59f56cd5dfb5e8ec535715f71f843feaa1ef454a469f846bd",
+    "scripts/robot_components.py": "f6bebcb97b3246ebc15658f9aa6b4dbab074de5f84e4b6f13c75b125611b1afe",
+    "scripts/robot_services.py": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8",
+    "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
+    "scripts/room_geometry_model.py": "e15bd341defd60198e9a3fa55ea74f0f0a995ca47e9e7bd37fc988c32b9ce711",
+    "scripts/run_building_fleet.py": "69c740286157721a82000850956e1809f174a23d6012719029af16ccfd39161d",
+    "scripts/run_building_fleet_patrol.py": "69a9d301e7c8d6b5a4ffabdcc9770a863dc86c820d670d9d0d9f2aab4e9e46f2",
+    "scripts/sample_motion.py": "c73cae1df6d21db1d59be177ef4c3db3d3e9790eb45cef66dea114f911fa2673",
+    "scripts/sample_transport_model.py": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c",
+    "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
+    "scripts/servo_mounting_design.py": "73f8079989cadd02aad98b9f94553cabab073575a00ff3914e94dbb1205bef2d",
+    "scripts/synthetic_workspace.py": "35f7a05fda6313d9d4957cde58270c3a8cfcd4a6744e29ccc9871ed5991a9fe6",
+    "scripts/tapestation_model.py": "56de677f2c5fcd8ac787769fc7850fc7f1b30e9c4fa360af9fc8d58406bd32c3",
+    "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
+    "scripts/tip_collector_model.py": "ad71d7eef5f437d4c7c3b2146529e3f7e035a4b18509e32776e3397e2fc09cca",
+    "scripts/tool_paths.py": "3a0d43190e48a544cc7cff70cbeb35d17ff808fa1d76fe6c0c2116bfa49c0952",
+    "scripts/tr01_camera_model.py": "81d3e490a0e566380da823cd2d98b3ed29db80b96405976b5daeb2114cf781b3",
+    "scripts/tr01_floor_motion.py": "282fe65f4a8d4c27a5845021c65b1c68a7c6422ee5cd982218e0ae316c621304",
+    "scripts/tr01_workcell.py": "96aaddc54185fed89cc9edea8690d49d18aa63bfb0f0bf0fc1571fc338f37c89",
+    "scripts/tube_cam_model.py": "14473f88b72a50a460647a241edc1b536d5043b07bf9250c63fef68bb416fc71",
+    "scripts/tube_carrier_model.py": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69",
+    "scripts/tube_frame_model.py": "8484c39fdeb5a84963fe0ddaefe49ef357fa8c700adbf1208dadec66d96f12b7",
+    "scripts/walkthrough_elevator.py": "d92b22b1e9c1ee97116bf936d3057eb7ebf644e29e7adaee0cff246fc6bab21f",
+    "scripts/walkthrough_geometry_worker.mjs": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096",
+    "scripts/walkthrough_interaction.js": "3296cbeec87e23b368765f1a14ae1b449a2f4b54473add31a32aa17cff89661d",
+    "scripts/walkthrough_lab3003_cf01.js": "84a000894a132fcb298eee41e849afa4ba06381ce909c68e786bc0e6ea8f5523",
+    "scripts/walkthrough_mechanisms.py": "05f2ca117b7e4651b72a4387cc9c2c8a4e7fd5991dc2c7c4f2bee52f801da703",
+    "scripts/walkthrough_progressive_geometry.js": "753df713bfa1c7f0bbf3c74084270cac34b15be2ea98eab249f785116d48f226",
+    "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
+    "scripts/walkthrough_robots.py": "87afb5be2db91cc038d60356101859adbfad637fa3dd666c5fa509c7af0341e4",
+    "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097",
+    "scripts/walkthrough_world.py": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd",
+    "scripts/wall_worktops.py": "be21a91fa1be18b8f46756d07625cfb122ce51f66cb08f0c818cf92436a092e1",
+    "scripts/worktop_equipment.py": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a",
+    "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
+  },
+  "source_repository": "https://github.com/smoe/DIYLabBot",
+  "source_tree": "b6e59d3dbfd09cd5535f5eec1c524b69ce37fa85",
+  "status": "experimental_live_browser_patrol",
+  "url": "https://smoe.github.io/DIYLabBot/bf01/",
+  "vehicle_count": 6
+}

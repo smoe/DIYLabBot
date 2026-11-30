@@ -1,0 +1,337 @@
+{
+  "artifact_reference_base": "../../bf01/",
+  "checks": {
+    "dynamic_clearance": {
+      "coverage": {
+        "checks": {
+          "executed PVA": 2558,
+          "sampled rendered state": 3354,
+          "worker state": 1722
+        },
+        "fleet_model_time_s": [
+          0.0,
+          114
+        ],
+        "lab_tr01_model_time_s": [
+          0.0,
+          733.3480000000001
+        ],
+        "occupied_levels": {
+          "BF01": [
+            "EG"
+          ],
+          "BF02": [
+            "EG"
+          ],
+          "BF03": [
+            "EG"
+          ],
+          "BF04": [
+            "EG"
+          ],
+          "BF05": [
+            "EG"
+          ],
+          "BF06": [
+            "EG"
+          ]
+        },
+        "session_id": "85bc9f2529f94dba89e965e4682ce69d",
+        "station_model_time_s": [
+          0.0,
+          455.481518086156
+        ],
+        "worker_null_windows": 1,
+        "worker_observations": 287
+      },
+      "inputs": {
+        "browser_report_sha256": "b5263e3f1fc95f6f159cbf31cbc19c336bc5561285371376fe436c78572d881c",
+        "build_report_sha256": "ae5e1b5e9b40e71dfffdcacf43b44d40bdb68b1244ef9f00b49006de10ffb897",
+        "checker_sha256": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
+        "html_sha256": "fc6b0d47bfc378e774f3a3a34efabebd1722830e03d6d094e045653df71af17b",
+        "motion_trace_sha256": "663a63803dccc7742161e12bbc414578addcb9148d322747a296ff46ce7ffa6b",
+        "runtime_manifest_sha256": "9471917736247b0b5e2ef2becc077a4d2ccf5fca25e92b407392a2d499c31af1",
+        "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+      },
+      "minimum_separation": {
+        "ArmC and carried tubes": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 12297.261041523125,
+          "source": "worker state"
+        },
+        "CF01 and supported tubes": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 13278.907891214125,
+          "source": "worker state"
+        },
+        "covered TR01 and cassette": {
+          "fleet_envelope_mm": [
+            8371.309068901772,
+            3171.3090689017727,
+            -0.1,
+            9028.690931098228,
+            3828.6909310982273,
+            866.1
+          ],
+          "fleet_interval_s": [
+            0,
+            0
+          ],
+          "identity": "BF01",
+          "level_id": "EG",
+          "lower_bound_mm": 11883.8,
+          "source": "worker state"
+        }
+      },
+      "report": {
+        "bytes": 4292,
+        "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/dynamic_clearance.json",
+        "sha256": "425d8617dc7734ac652615f32897efe0d60b55dc6d578da2329f0100bed14d6e"
+      },
+      "scope": "Rendered model geometry for one complete, source-bound live browser session. Independent clocks: all audited fleet intervals against every modeled pose of each lab mechanism. Local lab-only contact/collision evidence remains separate. No claims about physical tolerances, hardware, personnel protection, loads, other sessions, or complete fleet mission coverage."
+    },
+    "html_sha256": "fc6b0d47bfc378e774f3a3a34efabebd1722830e03d6d094e045653df71af17b",
+    "laboratory_and_fleet": {
+      "motion_trace": {
+        "bytes": 285073,
+        "encoding": "gzip",
+        "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/motion.jsonl.gz",
+        "sha256": "e7ab32787000e57864c4c45465320f7ce21bfd4696700035c62ee1e1d499e23b",
+        "uncompressed": {
+          "bytes": 4936581,
+          "sha256": "663a63803dccc7742161e12bbc414578addcb9148d322747a296ff46ce7ffa6b"
+        }
+      },
+      "report": {
+        "bytes": 28416,
+        "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/co_playback.json",
+        "sha256": "b5263e3f1fc95f6f159cbf31cbc19c336bc5561285371376fe436c78572d881c"
+      },
+      "scope": "One local synthetic WebGL2 co-playback session with an autonomous WASM fleet, measured with native browser timing. Motion is not evaluated for collision, hardware or safety by this browser check.",
+      "worker_model_s": 114
+    },
+    "passed": true,
+    "qualification": {
+      "empty_vehicles": true,
+      "full_mission_coverage_verified": false,
+      "hardware_or_real_safety_qualified": false,
+      "independent_export_verified": false,
+      "native_full_program_verified": false,
+      "network_video_implemented": false,
+      "simulation_only": true
+    },
+    "runtime_cache_unit_tests": {
+      "failed": 0,
+      "passed": 6
+    },
+    "runtime_manifest_sha256": "9471917736247b0b5e2ef2becc077a4d2ccf5fca25e92b407392a2d499c31af1",
+    "scan_and_brake_requirements_unchanged": true,
+    "stairs_and_lateral_enclosure": {
+      "levels": [
+        {
+          "corridor_wall_stop": [
+            18479.779767083135,
+            17841.000542271075,
+            1600.0000000000002
+          ],
+          "free_entry": [
+            20632.27027027027,
+            16202.702702702702,
+            1600
+          ],
+          "level": "EG"
+        },
+        {
+          "corridor_wall_stop": [
+            18497.347651966713,
+            17841.000534059338,
+            5850
+          ],
+          "free_entry": [
+            20702.41027027027,
+            16202.702702702702,
+            5850
+          ],
+          "level": "OG1"
+        },
+        {
+          "corridor_wall_stop": [
+            18488.22753679868,
+            17841.00053484034,
+            10100
+          ],
+          "free_entry": [
+            20632.13027027029,
+            16202.702702702702,
+            10100
+          ],
+          "level": "OG2"
+        },
+        {
+          "corridor_wall_stop": [
+            18487.655278775863,
+            17841.000536938816,
+            14350
+          ],
+          "free_entry": [
+            20632.27027027027,
+            16202.702702702702,
+            14350
+          ],
+          "level": "OG3"
+        }
+      ],
+      "live_fleet": {
+        "after_s": 4,
+        "before_s": 1.6,
+        "vehicles": 6
+      },
+      "report": {
+        "bytes": 1199,
+        "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/stairs.json",
+        "sha256": "7fea1245864d31078d0d7dd6b215a0f0146ac15d26e02de9494a778333825260"
+      }
+    },
+    "unchanged_fleet_operation_files": [
+      "scripts/building_fleet_background.py",
+      "scripts/building_fleet_browser_navigation.py",
+      "scripts/building_fleet_browser_runtime.py",
+      "scripts/building_fleet_clearance.py",
+      "scripts/building_fleet_comm.py",
+      "scripts/building_fleet_control.py",
+      "scripts/building_fleet_departure.py",
+      "scripts/building_fleet_departure_guard.py",
+      "scripts/building_fleet_departure_service.py",
+      "scripts/building_fleet_depot.py",
+      "scripts/building_fleet_dispatch.py",
+      "scripts/building_fleet_floor.py",
+      "scripts/building_fleet_geometry.py",
+      "scripts/building_fleet_geometry_checks.py",
+      "scripts/building_fleet_l01.py",
+      "scripts/building_fleet_lab3003.py",
+      "scripts/building_fleet_lift_checks.py",
+      "scripts/building_fleet_lift_geometry.py",
+      "scripts/building_fleet_missions.py",
+      "scripts/building_fleet_model.py",
+      "scripts/building_fleet_motion.py",
+      "scripts/building_fleet_navigation.py",
+      "scripts/building_fleet_patrol.py",
+      "scripts/building_fleet_patrol_cache.py",
+      "scripts/building_fleet_patrol_departure.py",
+      "scripts/building_fleet_port_paths.py",
+      "scripts/building_fleet_progressive_presentation.py",
+      "scripts/building_fleet_resources.py",
+      "scripts/building_fleet_routes.py",
+      "scripts/building_fleet_runner.py",
+      "scripts/building_fleet_runtime_cache.py",
+      "scripts/building_fleet_services.py",
+      "scripts/building_fleet_sight_roads.py",
+      "scripts/building_fleet_sim.py",
+      "scripts/building_fleet_starter.py",
+      "scripts/building_fleet_support.py",
+      "scripts/building_fleet_zones.py"
+    ]
+  },
+  "format": "solidcraftbot.combined-stair-enclosure-release/1",
+  "html": {
+    "bytes": 10154372,
+    "sha256": "fc6b0d47bfc378e774f3a3a34efabebd1722830e03d6d094e045653df71af17b"
+  },
+  "passed": true,
+  "previous_pages_commit": "42ef99b0b1c2942518a6b158d6683ab3369d5ad5",
+  "reports": {
+    "build": {
+      "bytes": 55775,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/build.json",
+      "sha256": "ae5e1b5e9b40e71dfffdcacf43b44d40bdb68b1244ef9f00b49006de10ffb897"
+    },
+    "co_playback": {
+      "bytes": 28416,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/co_playback.json",
+      "sha256": "b5263e3f1fc95f6f159cbf31cbc19c336bc5561285371376fe436c78572d881c"
+    },
+    "dynamic_clearance": {
+      "bytes": 4292,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/dynamic_clearance.json",
+      "sha256": "425d8617dc7734ac652615f32897efe0d60b55dc6d578da2329f0100bed14d6e"
+    },
+    "lab_browser": {
+      "bytes": 1792,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/lab_browser.json",
+      "sha256": "8f23e416871d3b2113f3052bcddc49b1d518a7bbdd3f2bf1f8e6075aef4d9684"
+    },
+    "lab_composition": {
+      "bytes": 3041,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/lab_composition.json",
+      "sha256": "2421db093640fe3d238139b3844d096d901c65ec619161c83874b2400835b28e"
+    },
+    "native_build": {
+      "bytes": 13655,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/native_build.json",
+      "sha256": "daa2e41778a975dccf6cd8b771e53fca612c49492fe4dc99fc6f9c050c2c64ff"
+    },
+    "native_derivation": {
+      "bytes": 13558,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/native_derivation.json",
+      "sha256": "6960cf6a12e29f4613071fa6ffe5bee0acad32cb64984f0b6d350ffd4f5d7fbf"
+    },
+    "native_export": {
+      "bytes": 25738,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/native_export.json",
+      "sha256": "ed131474563f057148cfe7bc60cd1b5be1bb2ec62c422a764847684adfe06267"
+    },
+    "native_validation": {
+      "bytes": 5767821,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/native_validation.json",
+      "sha256": "5f4f99979f49a3538727c88b3fad8aa5b98e5a2c990bd436500547c95d6c15a8"
+    },
+    "source_delta": {
+      "bytes": 13452,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/source_delta.json",
+      "sha256": "9dcb687dcdf20477a1aedd7a041304afddaefb0268cf13ee903902df47364a81"
+    },
+    "stairs": {
+      "bytes": 1199,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/stairs.json",
+      "sha256": "7fea1245864d31078d0d7dd6b215a0f0146ac15d26e02de9494a778333825260"
+    },
+    "world": {
+      "bytes": 20728,
+      "path": "../evidence/combined-stair-enclosure-6b5a85f9cb25/world.json",
+      "sha256": "e129e38aa3e45d77094c5c7e986cabdf0cb983295d94f3ad67b150ac4d978f1f"
+    }
+  },
+  "root_html_preserved": {
+    "bytes": 53765628,
+    "sha256": "aa63ea064ba714976b1924470672eee4bc2b6e7b04c1ba0483daaef98c4f9927"
+  },
+  "scope": "Current corrected stair enclosure in both native navigation/scans and progressive visual floors. Four real keyboard entries and blocked lateral crossings while six live vehicles continue; complete lab cycle and covered TR01 lap measured in a separate exact-byte co-playback session. No new full-mission or hardware qualification.",
+  "source_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
+  "source_tree": "ebcfedf33c3f406e1d5ce9fcd3d505b19a7639a1"
+}

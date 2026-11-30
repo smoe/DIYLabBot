@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "scope": "Unchanged source-bound native lab geometry and motion, composed with corrected external stair enclosure. New WebGL check required.",
+  "html_sha256": "bf23996897c2ce0e706aa986bbece8e9b996fa6c690ed40a0bd043c860d1fb9c",
+  "arm_program_sha256": "5c72693c95fb8f74186dc3cd5a343e7b8fb0ad2ba7ad019aea2c344692aa50db",
+  "collision_report_sha256": "1c1037699ef985581822663ed344347bc1c74703ff033e9074dab0fa1518359e",
+  "pusher_geometry_report_sha256": "b2fd7eb59513de0c03ae279514530d7a9d1e74d226f389f2d613121a5f4120a7",
+  "browser_checked": false,
+  "tr01_return_lap_report_sha256": "29ddf9c13e7a8a07bb4c8a3513fbb034988cab5c4a546e098749de334058881b",
+  "stair_delta": {
+    "changed_source_pins": {
+      "model/building-walkthrough.shared.json": {
+        "before": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99",
+        "after": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a"
+      },
+      "scripts/building_walkthrough.py": {
+        "before": "8c5247711cf343981f886d66df8e0adcdab1930bdb85481c4ea383ae9dd7fbce",
+        "after": "89b515f12fdaaedcb82003c44c1a068747a0d4eeb261b1e66889b035c0f8bfab"
+      },
+      "model/building-stack.shared.json": {
+        "before": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2",
+        "after": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80"
+      },
+      "model/building-stack.schema.json": {
+        "before": "8b89f153553507b22999a44ce63dac34e3d37983f121c6250129372a42b643d8",
+        "after": "600f2f22f9ce976aed465960481218662696661d37a235bb6bb715b3571507c7"
+      },
+      "scripts/building_stack.py": {
+        "before": "1588b9afbf754628a49f0c3bb1e0519f03dc704bdc21e86157dbc5792b1a98b9",
+        "after": "bc4d16b4e428a714ea069d7ac4ef594d048ba05f765eff43cfe82574fae5ff9d"
+      },
+      "scripts/building_circulation.py": {
+        "before": "29c5fc8bdb2d2f5c8c8c9cea51dc95e4cc93f028cf331754676b8c869720669c",
+        "after": "3f056dbcf7ffcf6ba142c243c32c38d431738666001890a3850ae872de940f6c"
+      },
+      "model/building-doors.shared.json": {
+        "before": "e4514455284bfcc65e36b45cad47135448d84515164efc987fa9e6bed1eab3aa",
+        "after": "44adc65fadb5d7736ccb54ae45491d7a8ee7566ca65c81a15dd49559635bde46"
+      },
+      "model/foyer-camera-wall.shared.json": {
+        "before": "cb2184ac7a78ac4f5c93423b4d667f4428f814a599132f91a9893a9e256a90cb",
+        "after": "fb4907097bac4ee15ca409fe4182d0a2500b1280c36c44e35b978d349a7b8f47"
+      },
+      "model/building-fleet-demo.shared.json": {
+        "before": "ae4f96cd581074000262873154c6406395f227cbe38dede56dafaf28c3091afb",
+        "after": "17a4b11c708c4505459a8166b448e7ef3e415bd3843fe92075b2fb1ee64e54d8"
+      }
+    },
+    "source_delta_sha256": "9dcb687dcdf20477a1aedd7a041304afddaefb0268cf13ee903902df47364a81",
+    "previous_html_sha256": "0417d1518e819af4d65f22c3f0135f3dbfaf8db191f98ed536b6dc2ef4dc5efb",
+    "retained_native_geometry_identical": true,
+    "lab_motion_and_fixture_definitions_identical": true
+  }
+}

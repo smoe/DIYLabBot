@@ -1,314 +1,306 @@
 {
   "archive": {
-    "bytes": 9442259,
+    "bytes": 9212015,
     "path": "runtime.zip",
-    "sha256": "c046941bb4bc33d7f6ebca2c3bf77bf531d9e46afeedcea95d8b2ea9d5bde0bb"
+    "sha256": "20ad9d7a38da9a75d1a528b629cacf03c1413aeec472f6ab36a4f795607f577c"
   },
   "bootstrap_path": "scripts/building_fleet_browser_runtime.py",
   "browser_config": {
     "path": "model/building-fleet-browser.shared.json",
-    "sha256": "8c73bd3a7b0799be23918e23b26686ab61ad4a4f803b98761f00637e128b2e34"
+    "sha256": "1dd175026f73d3808656719229af777d76bfb3ca514a32f76c782a838d5955fd"
   },
   "files": {
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc": {
       "bytes": 11001,
       "sha256": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc": {
       "bytes": 69920,
       "sha256": "ca65f04cc7271b610cf705b178e261a18648a5142bedec4e83d34828ad24fbe7"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc": {
       "bytes": 13942,
       "sha256": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc": {
       "bytes": 35240,
       "sha256": "3dc33cb3241057cdc800e0ab737f5162065b761d6d2c2af7b71b49ebb0c7f49d"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc": {
       "bytes": 37716,
       "sha256": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc": {
       "bytes": 20104,
       "sha256": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc": {
       "bytes": 189057,
       "sha256": "50ce50ab8859088f0faaec6eca888838c5b3a7a0280d8a948e3cdc67c43a4042"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc": {
       "bytes": 19676,
       "sha256": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc": {
       "bytes": 10487,
       "sha256": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc": {
       "bytes": 5175,
       "sha256": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc": {
       "bytes": 11265,
       "sha256": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc": {
       "bytes": 8158,
       "sha256": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc": {
       "bytes": 12789,
       "sha256": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc": {
       "bytes": 3989,
       "sha256": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc": {
       "bytes": 22304,
       "sha256": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc": {
       "bytes": 31783,
       "sha256": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lab3003.cpython-314.pyc": {
-      "bytes": 18627,
-      "sha256": "b2d44523c76c86eca681216189d97b8b51e00f2e42a9316afe95ab192b43667c"
-    },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc": {
       "bytes": 37322,
       "sha256": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc": {
       "bytes": 10972,
       "sha256": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc": {
       "bytes": 79154,
       "sha256": "009fc3b4ed57b7485c741880c6b5f614b12c02da9e99d68d833d691134ef85ff"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc": {
       "bytes": 26458,
       "sha256": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc": {
       "bytes": 81858,
       "sha256": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc": {
       "bytes": 64055,
       "sha256": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc": {
       "bytes": 71128,
       "sha256": "7055eee30d8bed11873fc1ab772d7d943d808ff341addcc28d0a23176c9798a5"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc": {
       "bytes": 14869,
       "sha256": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc": {
       "bytes": 19813,
       "sha256": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc": {
       "bytes": 26483,
       "sha256": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_progressive_presentation.cpython-314.pyc": {
-      "bytes": 18068,
-      "sha256": "b96c9ad62f10598a45f1e3a55b0b7750fd78c3529a3d2daa3809967b339cf75c"
-    },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc": {
       "bytes": 56320,
       "sha256": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc": {
       "bytes": 102060,
       "sha256": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc": {
       "bytes": 178985,
       "sha256": "efb9b014143f2e5f70be534253d162a47dcfec204e27f5a2c205dabe133fdd80"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc": {
       "bytes": 98928,
       "sha256": "cba608fce62b707911270bf6563533fd7e336ac924a7afd1402574b158ee882c"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc": {
       "bytes": 64336,
       "sha256": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_sight_roads.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_sight_roads.cpython-314.pyc": {
       "bytes": 71560,
       "sha256": "f03c36d948d72ff1d0929ac2cdeee0280b5bf921bf5b69047fdd69d0f8c39c9c"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc": {
       "bytes": 73123,
       "sha256": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc": {
       "bytes": 19292,
       "sha256": "bea679292cf8b150dbe7e4d460dee11aacf15e629eed0897628f03f2101ff90e"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc": {
       "bytes": 47862,
       "sha256": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc": {
       "bytes": 5703,
       "sha256": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": {
-      "bytes": 86340,
-      "sha256": "c573fe9ffe61b31b103e16865c533fdd5e2af73390d33324269b9cedd4c40ebc"
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc": {
+      "bytes": 86477,
+      "sha256": "f71cd955cd3de1b425e32b0250fbfd635f9e81aeb91b4a732b8c7a04f0e32f4f"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc": {
       "bytes": 15578,
       "sha256": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc": {
       "bytes": 50953,
       "sha256": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc": {
       "bytes": 32800,
       "sha256": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc": {
       "bytes": 48558,
       "sha256": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc": {
       "bytes": 50847,
       "sha256": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc": {
       "bytes": 31849,
       "sha256": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc": {
       "bytes": 42738,
       "sha256": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc": {
       "bytes": 17722,
       "sha256": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc": {
       "bytes": 19202,
       "sha256": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc": {
       "bytes": 27744,
       "sha256": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc": {
       "bytes": 33354,
       "sha256": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9"
     },
-    "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": {
+    "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc": {
       "bytes": 7929,
       "sha256": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/cache-report.json": {
-      "bytes": 435449,
-      "sha256": "0986dd1c6f811cd99ac9b318a332cd10715d427b7399d68953bd7e9905773e44"
+    "exports/building-fleet/combined-stair-entry/static-lazy/cache-report.json": {
+      "bytes": 434380,
+      "sha256": "009865be0a51b91f9c6f65006029553488661917e298d4d65f6603feab444eb4"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.blocked.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/EG.blocked.bin": {
       "bytes": 523710,
-      "sha256": "12490aa6451371342462a092c4cd7d9866ca8e846fb277ebdb07dcb51f427c81"
+      "sha256": "af422b3721c1d435643985351224184696cfc38a588dfba8c28c32659031c68e"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.distance.f64le": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/EG.distance.f64le": {
       "bytes": 4189680,
-      "sha256": "00fb1efead52f0f9ce4e5144022f801a660d2cc8e4df037607dcc890d63015d3"
+      "sha256": "a6118893ebeeaa7862a50627e7bb75cf4873a005f017e6354907524dcee3260a"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.supported.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/EG.supported.bin": {
       "bytes": 523710,
       "sha256": "a60abcfe587b222241c2a91b144f29ce8c1fcb6f5490b445f530d70028c7e326"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.blocked.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/KG.blocked.bin": {
       "bytes": 523710,
-      "sha256": "ea4823045ea6d5e7a26e58a964819c4aadfec3148ab15279173625966f578908"
+      "sha256": "09362dad4d6f904b786b0f5837e7a766be0005481060ef44c6d1c10f51d44ab5"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.distance.f64le": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/KG.distance.f64le": {
       "bytes": 4189680,
-      "sha256": "3910b8283a2409fd61e7be1ee2c63aa23d1ea0a222c7c096ff24def02a0c01ae"
+      "sha256": "3cf3bae73f68ab71e8de8bc6378282208902da0e4033875faa99ef34faf4374e"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.supported.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/KG.supported.bin": {
       "bytes": 523710,
       "sha256": "b260a7fc082d4355ce082d8ea403645345df6f6cf443f85c092287133b4524d6"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.blocked.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG1.blocked.bin": {
       "bytes": 523710,
-      "sha256": "1d986c7cacf777753f39d9ad8dc1c4d2af4f1c6aea04fbcc1a905e7ce4c590fe"
+      "sha256": "9e06f8ec0b4ec1890ecdac155ed74586ac8665ebee1463cc2a3a3a7d2568140e"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.distance.f64le": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG1.distance.f64le": {
       "bytes": 4189680,
-      "sha256": "fa44c7f584f96bb2abc38628bcff92e409de0703549efbb320d1833c088acaee"
+      "sha256": "4d679090fafeb367c97f770789e9bb13480d19d9d9fa640b173160ee21df6a1b"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.supported.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG1.supported.bin": {
       "bytes": 523710,
       "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.blocked.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG2.blocked.bin": {
       "bytes": 523710,
-      "sha256": "37dfdbdaef2229bffc059ab5dd9d974ae5771e2d60ac9b22269902fd25487adf"
+      "sha256": "15069be10066262b39e1b476805c8e04cf8df582fd162893663103c1b6192e68"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.distance.f64le": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG2.distance.f64le": {
       "bytes": 4189680,
-      "sha256": "30fd7fa44c66e16d847f887deefae55996d9965e8120fb95dc97a9625b7d752d"
+      "sha256": "e0c64917350ef356599b6d056de9d4874f1bf71e4f10a906843ed0c4a1dfcff8"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.supported.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG2.supported.bin": {
       "bytes": 523710,
       "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.blocked.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG3.blocked.bin": {
       "bytes": 523710,
-      "sha256": "04024b47b539c9b02eb747b56352c05db9f15c2355e09b57705cc9bb662eb902"
+      "sha256": "67d956f29d405ec74f45b5eda054ea2799f56fc6c87afbb2c0b2f4031087a1aa"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.distance.f64le": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG3.distance.f64le": {
       "bytes": 4189680,
-      "sha256": "5621bbe1f5405b0923a5d7e98efd2b9e2103ea6e8ce78744dc64d148e4256d15"
+      "sha256": "4cf70b550396d933bea7ed0dba11059ef749ea09e577b74456bc60680381bc3c"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.supported.bin": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG3.supported.bin": {
       "bytes": 523710,
       "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/indices.u32le": {
-      "bytes": 3757212,
-      "sha256": "95664e38a151f51a007090873e659945a26bc11fceb6a85a3ca9da7c0716be67"
+    "exports/building-fleet/combined-stair-entry/static-lazy/indices.u32le": {
+      "bytes": 3757068,
+      "sha256": "4a3c66c1a21de8476d3d600e987a06bf7e6657ce40258f9e10df328b42a149e3"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/EG.json": {
-      "bytes": 16976902,
-      "sha256": "7fd0eeee38faaa265df96f6cfcea45ef06d812a2f3994ff7ca5648193b564c32"
+    "exports/building-fleet/combined-stair-entry/static-lazy/levels/EG.json": {
+      "bytes": 16970591,
+      "sha256": "29e15b5ff299fb9886842f0ec7a7979bd96fc92fd3743065d34ede1abc4ddc08"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/KG.json": {
-      "bytes": 2016390,
-      "sha256": "36f3a8a161db02bdec1e5c60206a3e2ab9b00dabd784708802938599b20837ea"
+    "exports/building-fleet/combined-stair-entry/static-lazy/levels/KG.json": {
+      "bytes": 2029301,
+      "sha256": "b4f5d04c2111a9167fc06e1e626fa13b4fdbe5888e4a3d32df6440da043b8d6a"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG1.json": {
-      "bytes": 7144953,
-      "sha256": "159b835e11cea8b1b5fbe327b61641212271d26b675e584ce8826bac29212571"
+    "exports/building-fleet/combined-stair-entry/static-lazy/levels/OG1.json": {
+      "bytes": 7141669,
+      "sha256": "e5deef66ceeb0b5f607dea7a76e8dac63c3135dc9e1ad4830681906d16a9bf61"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG2.json": {
-      "bytes": 5564066,
-      "sha256": "746db88f5219ad0e69109a01d22163ecb43224850b768336d560fc5162b4cafa"
+    "exports/building-fleet/combined-stair-entry/static-lazy/levels/OG2.json": {
+      "bytes": 5560780,
+      "sha256": "ee0c90103a22c8154cc41a824183f675db69cfeef0c3e6e9d8ec3d199ae0057c"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG3.json": {
-      "bytes": 8900651,
-      "sha256": "3373d2858a755a9f1925220bdc644c31844cf7b14e740003f759f78fd10ea425"
+    "exports/building-fleet/combined-stair-entry/static-lazy/levels/OG3.json": {
+      "bytes": 8903075,
+      "sha256": "2a728f89ec9405c93a3999bbd854657f2635d060fc7c8a009d8819423326a46c"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/positions.f32le": {
+    "exports/building-fleet/combined-stair-entry/static-lazy/positions.f32le": {
       "bytes": 4488240,
-      "sha256": "e3d95077fb0153ba278e668bbee9f28d6f8e2999d2a7adde773d6a38c9453a77"
+      "sha256": "e562f92d8a2616f6f3c0f423d001840c01d24378686bdd10f06f92a096abe610"
     },
-    "exports/building-fleet/stair-wall-native-current/static-lazy/state.json": {
-      "bytes": 7948652,
-      "sha256": "9c2918c32143b767f3738c68065d0c0024c048fad50628ceeae6102a98c4e6c6"
+    "exports/building-fleet/combined-stair-entry/static-lazy/state.json": {
+      "bytes": 7956872,
+      "sha256": "85b040d613bbc2cf8863cc1efceef4f5171084f991fb0732a8fb3c5ed6ec1acd"
     },
     "model/building-fleet-browser-python.shared.json": {
       "bytes": 10317,
@@ -316,7 +308,7 @@
     },
     "model/building-fleet-browser.shared.json": {
       "bytes": 1393,
-      "sha256": "8c73bd3a7b0799be23918e23b26686ab61ad4a4f803b98761f00637e128b2e34"
+      "sha256": "1dd175026f73d3808656719229af777d76bfb3ca514a32f76c782a838d5955fd"
     },
     "model/building-fleet-demo.schema.json": {
       "bytes": 22257,
@@ -324,27 +316,27 @@
     },
     "model/building-fleet-demo.shared.json": {
       "bytes": 11466,
-      "sha256": "ae4f96cd581074000262873154c6406395f227cbe38dede56dafaf28c3091afb"
+      "sha256": "17a4b11c708c4505459a8166b448e7ef3e415bd3843fe92075b2fb1ee64e54d8"
     },
     "model/building-fleet-l01-route.shared.json": {
       "bytes": 1930,
-      "sha256": "65f3d70a8df4892be21b7f98891ecdf96002e2e7b32391e1aeb1f3549cf26cc4"
+      "sha256": "426c21c9f048f567189f8535b5a52e2770101bf270b6bd72c6f88f53583a95f3"
     },
     "model/building-fleet-patrol.shared.json": {
       "bytes": 2692,
-      "sha256": "0ee3fcadabca327ae3e6564df5e2649063b0996303f38cf16fc229990f2f1810"
+      "sha256": "eaa051de10f8806650f9a91d893b74bce5e1c39f8531e6afe7631d130d2a5fde"
     },
     "model/building-fleet-runtime-cache.schema.json": {
       "bytes": 1887,
       "sha256": "3a455bdee2b62fd76fc1ac03b77583562d53bee4bffa9b035a0ac0c46eb025be"
     },
     "model/building-stack.shared.json": {
-      "bytes": 20421,
-      "sha256": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2"
+      "bytes": 20404,
+      "sha256": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80"
     },
     "model/building-walkthrough.shared.json": {
       "bytes": 12424,
-      "sha256": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99"
+      "sha256": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a"
     },
     "model/camera.schema.json": {
       "bytes": 3028,
@@ -386,14 +378,6 @@
       "bytes": 6037,
       "sha256": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930"
     },
-    "scripts/atrium_seating.py": {
-      "bytes": 21033,
-      "sha256": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0"
-    },
-    "scripts/basic_laboratories.py": {
-      "bytes": 29466,
-      "sha256": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1"
-    },
     "scripts/build_building_fleet_browser.py": {
       "bytes": 33296,
       "sha256": "0460257b1f4aced6c1c433c3e253c993bdad7cb5c5c96941484cc83ee9b7ba85"
@@ -402,25 +386,17 @@
       "bytes": 33329,
       "sha256": "2c83b8eb62750e2d878938d0c587b0d8ce355bffec286c46a6c432ba68e80ed0"
     },
-    "scripts/build_building_walkthrough.py": {
-      "bytes": 14227,
-      "sha256": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6"
-    },
     "scripts/build_extraction_kit_station.py": {
       "bytes": 20543,
       "sha256": "9f47b1d904189b0dd83b4d3f20799b408cec449fb632a7318d18ba81cb004c88"
-    },
-    "scripts/build_lab3003_tr01_walkthrough.py": {
-      "bytes": 23707,
-      "sha256": "ccb4485d6f48264514fb110aec628111c45847648b5b5b6e082d7bcdf17fd44e"
     },
     "scripts/building_alignment.py": {
       "bytes": 10975,
       "sha256": "1b6a776639b1f14c6c9df31258a426010f3bc1b12cbb9ed77a9d32154edf358f"
     },
     "scripts/building_circulation.py": {
-      "bytes": 45479,
-      "sha256": "29c5fc8bdb2d2f5c8c8c9cea51dc95e4cc93f028cf331754676b8c869720669c"
+      "bytes": 45619,
+      "sha256": "3f056dbcf7ffcf6ba142c243c32c38d431738666001890a3850ae872de940f6c"
     },
     "scripts/building_doors.py": {
       "bytes": 22287,
@@ -498,10 +474,6 @@
       "bytes": 15349,
       "sha256": "fda852e8b03cb60164e401bb6a0948734df022ab2cecbaedbc7c42cb2a72613f"
     },
-    "scripts/building_fleet_lab3003.py": {
-      "bytes": 11730,
-      "sha256": "25f5b1c9dfd2a389d3f10b59414b2d6e12fb87e520fe52dd86b413feca86af12"
-    },
     "scripts/building_fleet_lift_checks.py": {
       "bytes": 24806,
       "sha256": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1"
@@ -541,10 +513,6 @@
     "scripts/building_fleet_port_paths.py": {
       "bytes": 14045,
       "sha256": "0b8021e4ddf86efc99c20eea917cf98295e759a55e841c01cd94acabd70690f5"
-    },
-    "scripts/building_fleet_progressive_presentation.py": {
-      "bytes": 13872,
-      "sha256": "bd17fe59ce0412f7697da778d896906c1146f6c1e20769be8dbd9858d0c0e7a6"
     },
     "scripts/building_fleet_resources.py": {
       "bytes": 30363,
@@ -594,77 +562,13 @@
       "bytes": 10151,
       "sha256": "297b418ad939086e9130aaa0604a4153e41adb5e79e04f3efbc53812200f3d28"
     },
-    "scripts/building_ice_maker.py": {
-      "bytes": 6994,
-      "sha256": "e3558c309b898ad96eb43e83951e45c0f66d332a93abaadf650e0dc48a90ed67"
-    },
-    "scripts/building_kitchenette.py": {
-      "bytes": 8046,
-      "sha256": "8b289280ac599f3ec90047a4484cab24b346cee7aaf4b297c6c3128679ca39b0"
-    },
-    "scripts/building_laboratories.py": {
-      "bytes": 30712,
-      "sha256": "a5ab0b224ee4e7b7cfb6c91a421502c0abdcd22fe18f3e5ad6440a60f159b18c"
-    },
-    "scripts/building_microscopy.py": {
-      "bytes": 8618,
-      "sha256": "d6ee3f5f872983e7037783fa78447b80265a58af661a537dd47e7bae37567258"
-    },
     "scripts/building_roof.py": {
       "bytes": 25414,
       "sha256": "bc49ed115de7aab0fd6720eb3e4ef5f48a1279639407a0f106056104aac17306"
     },
-    "scripts/building_room_labels.py": {
-      "bytes": 6582,
-      "sha256": "a0ddfb72c9f203e8b85f0af5588ec38c586ef8754dd210f64a12caa3a79e88ed"
-    },
-    "scripts/building_room_signs.py": {
-      "bytes": 35092,
-      "sha256": "f2e0f45e8165ee02c0485aefda5bf1efb6d0d7c7f878524b4681496547223c10"
-    },
-    "scripts/building_seminar.py": {
-      "bytes": 25151,
-      "sha256": "45f58e306e04066845535ce5b3a0fbe3f919d29e71f0e61bfb8ac22e6fc49112"
-    },
-    "scripts/building_seminar_windows.py": {
-      "bytes": 14864,
-      "sha256": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3"
-    },
     "scripts/building_stack.py": {
-      "bytes": 47682,
-      "sha256": "1588b9afbf754628a49f0c3bb1e0519f03dc704bdc21e86157dbc5792b1a98b9"
-    },
-    "scripts/building_walkthrough.py": {
-      "bytes": 27805,
-      "sha256": "8c5247711cf343981f886d66df8e0adcdab1930bdb85481c4ea383ae9dd7fbce"
-    },
-    "scripts/centrifuge_control.py": {
-      "bytes": 21213,
-      "sha256": "61bf739416f92f991318f371de8b557deacfe2e0d5c00f74afb15d07e8c5bb18"
-    },
-    "scripts/centrifuge_mechanisms.py": {
-      "bytes": 7719,
-      "sha256": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b"
-    },
-    "scripts/centrifuge_model.py": {
-      "bytes": 22784,
-      "sha256": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e"
-    },
-    "scripts/centrifuge_protocol.py": {
-      "bytes": 8310,
-      "sha256": "62932cb5deeb03a8409084c47513c9c5210eb2676c18f6bc23549ed54c70ac6c"
-    },
-    "scripts/cf01_empty_seat_handoff.py": {
-      "bytes": 7123,
-      "sha256": "52927d254de67c62ab3f23b65d5fd6dead2fe96cb01297c266c84767e0684ae2"
-    },
-    "scripts/cf01_open_lid_index.py": {
-      "bytes": 19728,
-      "sha256": "c1049b5b38e156518ef75484c25f34fa75ee145860ef2f0168300ca53106553d"
-    },
-    "scripts/cf01_rack_batch.py": {
-      "bytes": 33454,
-      "sha256": "5789ae91ae4ceada2b359bc214e62dd802d2fab08a4177bbcb061f12388d9c07"
+      "bytes": 47980,
+      "sha256": "bc4d16b4e428a714ea069d7ac4ef594d048ba05f765eff43cfe82574fae5ff9d"
     },
     "scripts/cf01_unload_path.py": {
       "bytes": 6857,
@@ -673,10 +577,6 @@
     "scripts/check_building_fleet_freecad.py": {
       "bytes": 38291,
       "sha256": "59773b794f002f7e98b0a6745d8f5dafb7d4e36e1850d610880a50b072a41483"
-    },
-    "scripts/check_tr01_floor_motion.py": {
-      "bytes": 10207,
-      "sha256": "625e15d51659e0b7c923dcfc29fad5421750fae9e2ffff80093fd1a7abcbc3c5"
     },
     "scripts/export_building_fleet_vehicle_freecad.py": {
       "bytes": 5287,
@@ -690,14 +590,6 @@
       "bytes": 28834,
       "sha256": "fe9f36de4792972e65679b9127c29f2c3b0961ea14d32c4807f985fa97d0e203"
     },
-    "scripts/foyer_monitor_wall.py": {
-      "bytes": 12536,
-      "sha256": "ad6638d326eda0505f1296fcf67dbb5af3b7d9073d0549b7596acfdc791560c9"
-    },
-    "scripts/furniture_articulation.py": {
-      "bytes": 18912,
-      "sha256": "b43b7b09a6d1f71eef62e65082bf9d8994bfc69c844770e7c7acdfb967694604"
-    },
     "scripts/furniture_model.py": {
       "bytes": 22968,
       "sha256": "ba37509ed2030c4c3c479eba85fe019230d269b2978a8fee45a86c880fb6b76a"
@@ -705,14 +597,6 @@
     "scripts/ground_floor_model.py": {
       "bytes": 3665,
       "sha256": "eeed1e78565cddb7fd5b840121340d81298b1cdfc6260eaabae09c73a6ee7e8a"
-    },
-    "scripts/ice_maker_model.py": {
-      "bytes": 8840,
-      "sha256": "dac5ee90bc9c73c03310b23331a77693d445248f211c3738b1ad38935313aa95"
-    },
-    "scripts/kitchenette_model.py": {
-      "bytes": 8579,
-      "sha256": "ab265df45feef8e8541dd343894337e37285635c858c9a5a0dcc2d794183ede6"
     },
     "scripts/l01_independent_fleet.py": {
       "bytes": 21615,
@@ -726,18 +610,6 @@
       "bytes": 18782,
       "sha256": "8fe27b56a6b50a9300565e47b23f1d7ca9dcbc1422831a3ad3e2d6db04baf85a"
     },
-    "scripts/lab3003_cf01_cycle.py": {
-      "bytes": 28174,
-      "sha256": "3ac40b8d75102821691f18069d59d12440d97536d2414dd56aa9df7bb657e196"
-    },
-    "scripts/lab3003_tr01_camera.py": {
-      "bytes": 5464,
-      "sha256": "dea60af25e9164df8bf0e5eac69dba9e891d914ad2368f55d041324a7572c0d6"
-    },
-    "scripts/lab_equipment.py": {
-      "bytes": 28585,
-      "sha256": "fe868847435e6ca67bc41636a58732a82fc9cf6309b49c360237e95cc35fe868"
-    },
     "scripts/lab_layout_model.py": {
       "bytes": 12414,
       "sha256": "2a7260ef4884955e6c2a7451a5655d36ad1d32d43f6ea48c9362be6b6e8aae75"
@@ -750,37 +622,9 @@
       "bytes": 18471,
       "sha256": "e41caa897213c4eadf6d7cad5a31e9dbce1b52fbd9a8289a92decaac445136d8"
     },
-    "scripts/marker_label.py": {
-      "bytes": 8427,
-      "sha256": "a4df191542b968cf01370fbbadf8b0ed417914f9811ee7720840d64f712e46fd"
-    },
-    "scripts/microscope_model.py": {
-      "bytes": 12214,
-      "sha256": "1fd57c12c5254bf5609ad204d88f7ccc308267da09fea54a681e9ddd95be6f05"
-    },
-    "scripts/monitor_camera_registry.py": {
-      "bytes": 19292,
-      "sha256": "aefee896a12abc0ee2bb555ffb969356f22afb47e944d75b8f5f868f98d4006f"
-    },
-    "scripts/rack_slots.py": {
-      "bytes": 517,
-      "sha256": "2b48e8e2926ddbb6b42993cc7ddfa465bef97b050621e838383b71ac8982c89c"
-    },
     "scripts/relative_floorplan.py": {
       "bytes": 24099,
       "sha256": "169b646c800e47d3723a28ef9c517fbe082fead7df495e0d326f55ceda2d521b"
-    },
-    "scripts/robot_cameras.py": {
-      "bytes": 7587,
-      "sha256": "803236969593a6b59f56cd5dfb5e8ec535715f71f843feaa1ef454a469f846bd"
-    },
-    "scripts/robot_components.py": {
-      "bytes": 13494,
-      "sha256": "f6bebcb97b3246ebc15658f9aa6b4dbab074de5f84e4b6f13c75b125611b1afe"
-    },
-    "scripts/robot_services.py": {
-      "bytes": 9386,
-      "sha256": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8"
     },
     "scripts/robot_spec.py": {
       "bytes": 16636,
@@ -806,14 +650,6 @@
       "bytes": 9760,
       "sha256": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c"
     },
-    "scripts/servo_mounting_design.py": {
-      "bytes": 6540,
-      "sha256": "73f8079989cadd02aad98b9f94553cabab073575a00ff3914e94dbb1205bef2d"
-    },
-    "scripts/synthetic_workspace.py": {
-      "bytes": 5667,
-      "sha256": "35f7a05fda6313d9d4957cde58270c3a8cfcd4a6744e29ccc9871ed5991a9fe6"
-    },
     "scripts/tool_paths.py": {
       "bytes": 5771,
       "sha256": "3a0d43190e48a544cc7cff70cbeb35d17ff808fa1d76fe6c0c2116bfa49c0952"
@@ -830,29 +666,9 @@
       "bytes": 14391,
       "sha256": "96aaddc54185fed89cc9edea8690d49d18aa63bfb0f0bf0fc1571fc338f37c89"
     },
-    "scripts/tube_cam_model.py": {
-      "bytes": 27072,
-      "sha256": "14473f88b72a50a460647a241edc1b536d5043b07bf9250c63fef68bb416fc71"
-    },
     "scripts/tube_carrier_model.py": {
       "bytes": 17251,
       "sha256": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69"
-    },
-    "scripts/tube_frame_model.py": {
-      "bytes": 13006,
-      "sha256": "8484c39fdeb5a84963fe0ddaefe49ef357fa8c700adbf1208dadec66d96f12b7"
-    },
-    "scripts/walkthrough_elevator.py": {
-      "bytes": 6941,
-      "sha256": "d92b22b1e9c1ee97116bf936d3057eb7ebf644e29e7adaee0cff246fc6bab21f"
-    },
-    "scripts/walkthrough_mechanisms.py": {
-      "bytes": 12251,
-      "sha256": "05f2ca117b7e4651b72a4387cc9c2c8a4e7fd5991dc2c7c4f2bee52f801da703"
-    },
-    "scripts/walkthrough_robots.py": {
-      "bytes": 6229,
-      "sha256": "87afb5be2db91cc038d60356101859adbfad637fa3dd666c5fa509c7af0341e4"
     },
     "scripts/walkthrough_world.py": {
       "bytes": 4248,
@@ -865,10 +681,6 @@
     "scripts/worktop_equipment.py": {
       "bytes": 2323,
       "sha256": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a"
-    },
-    "scripts/x6_mounting_design.py": {
-      "bytes": 4016,
-      "sha256": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
     }
   },
   "format": "solidcraftbot.building-fleet-browser-bundle/2",
@@ -876,317 +688,305 @@
     "browser_source": "model/building-fleet-browser.shared.json",
     "lab3003_reserved": true,
     "profile": "model/building-fleet-patrol.shared.json",
-    "static_runtime_cache": "exports/building-fleet/stair-wall-native-current/static-lazy/cache-report.json"
+    "static_runtime_cache": "exports/building-fleet/combined-stair-entry/static-lazy/cache-report.json"
   },
   "python_bytecode": {
     "cache_tag": "cpython-314",
     "compiler_version": "3.14.8 (main, Sep 30 2026, 17:55:09) [Clang 21.0.0 (clang-2100.3.34.2)]",
     "format": "solidcraftbot.building-fleet-import-cache/1",
     "magic_number_hex": "2b0e0d0a",
-    "prefix": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache",
+    "prefix": "exports/building-fleet/combined-stair-entry/bundle-python-cache",
     "sources": {
       "scripts/assembly_model.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/assembly_model.cpython-314.pyc",
         "bytes": 11001,
         "sha256": "d1d0e99ab15d7a0772ae11aff008eecfcb9536a59d8678e4c592c1d81de1c4ee",
         "source_sha256": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930"
       },
       "scripts/building_fleet_background.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_background.cpython-314.pyc",
         "bytes": 69920,
         "sha256": "ca65f04cc7271b610cf705b178e261a18648a5142bedec4e83d34828ad24fbe7",
         "source_sha256": "a92ce89a21eb7d92c846983d90a3e2d77916bfc0ba64801a85218e099a135e0c"
       },
       "scripts/building_fleet_browser_navigation.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_browser_navigation.cpython-314.pyc",
         "bytes": 13942,
         "sha256": "4748395c44caad16e1d6136ded7f1f09a399760fea30a5ff0ab88c4d129111a4",
         "source_sha256": "d0b3e42a70b799239e603d693fc925d2f7ca218f6d563e64b4ebf1926fad3531"
       },
       "scripts/building_fleet_browser_runtime.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_browser_runtime.cpython-314.pyc",
         "bytes": 35240,
         "sha256": "3dc33cb3241057cdc800e0ab737f5162065b761d6d2c2af7b71b49ebb0c7f49d",
         "source_sha256": "5620802c4b9a8513374c1612c80894f720b2685a781f71c0b42cc41f5e9fcfa6"
       },
       "scripts/building_fleet_clearance.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_clearance.cpython-314.pyc",
         "bytes": 37716,
         "sha256": "caea95c2a0f515b2f75518ad62a41c7ae87bd54cf2deadeb17f8b853acbdc8a0",
         "source_sha256": "e396f6a9660d487b326f17f6a1597ddab9bfbed83e5ce5986df1e820c164267c"
       },
       "scripts/building_fleet_comm.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_comm.cpython-314.pyc",
         "bytes": 20104,
         "sha256": "f869efeb83bd31eed1e72d8dc543992c9a25438b2ec51f2eaeda4439c841dcf8",
         "source_sha256": "05c4a46c0072e5aa26b0643c67b55870a0a6e36c95239aba8f6ac3fc6d2a8809"
       },
       "scripts/building_fleet_control.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_control.cpython-314.pyc",
         "bytes": 189057,
         "sha256": "50ce50ab8859088f0faaec6eca888838c5b3a7a0280d8a948e3cdc67c43a4042",
         "source_sha256": "6c4993eca45b2651655f2ae23a5455847a839bc3a87bbb57fa8b19dd1846122f"
       },
       "scripts/building_fleet_departure.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_departure.cpython-314.pyc",
         "bytes": 19676,
         "sha256": "244892963498929e9b3e7cfd719f992c3d63e15d8f94c00c1485b0f91343a320",
         "source_sha256": "2146231287ee7654f2c0d0c46c6296dbf6ecf280ab1668e2e8eca44f8d583f95"
       },
       "scripts/building_fleet_departure_guard.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_departure_guard.cpython-314.pyc",
         "bytes": 10487,
         "sha256": "b9de169ccbee6500b3247bf1bf4372f2dfcdf396c4d1d975cf0b1ae61d8b0d2f",
         "source_sha256": "6b0ca825735617ec0594bfb1fd4b250f661e5a06f896f2b0b0ef1dfde453cc12"
       },
       "scripts/building_fleet_departure_service.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_departure_service.cpython-314.pyc",
         "bytes": 5175,
         "sha256": "5f5159bd5250486d989b9168c45f7871a6ecc3ab926617337f97566bfd263fd5",
         "source_sha256": "a0831250957a930f1247b92197f82d526d052186461a5db0b4df57d5653d1b86"
       },
       "scripts/building_fleet_depot.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_depot.cpython-314.pyc",
         "bytes": 11265,
         "sha256": "b7ce106d57fc3c94a05266e5c83152df6ffc569487dbcc59a51e5f1ecbfd1b64",
         "source_sha256": "f44722f14e771cac91c4aada0e1354dc395e11d8b3e76196a71680d225c5187f"
       },
       "scripts/building_fleet_dispatch.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_dispatch.cpython-314.pyc",
         "bytes": 8158,
         "sha256": "8b8a4495a02aa3e2d6a176535f876b7018ae73440b9a0db9b168d0e06f48c477",
         "source_sha256": "6e28bef2a95d766315b1595cc7b37d763f8857a06b1a89437f6d2dcd6623c4a4"
       },
       "scripts/building_fleet_floor.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_floor.cpython-314.pyc",
         "bytes": 12789,
         "sha256": "ec9e7c204f9612e7942a618d3cbbd5f9047a16019b83c1a2f0ec995660e7135a",
         "source_sha256": "11ee922ca321d8263c933860962e10d600c3d28efad55ee8596f20cff07f40bd"
       },
       "scripts/building_fleet_geometry.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_geometry.cpython-314.pyc",
         "bytes": 3989,
         "sha256": "b6aa33f8f94e59969f334d903b351254a9419a20681cba427e34ec235fd4e7cc",
         "source_sha256": "b479436d4e4ecda1d2957e6d59528c6d21d7a2f86e6d53edb9c2850261f36c38"
       },
       "scripts/building_fleet_geometry_checks.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_geometry_checks.cpython-314.pyc",
         "bytes": 22304,
         "sha256": "67dd1e316c9e5b65cb1e01d287a81bd2ed2b63c72b950a390e4b51c234fdcaf3",
         "source_sha256": "70fcbb0b225307f30b1944fe1dc2927f5310ec906b7fb974cdb87af162be2f98"
       },
       "scripts/building_fleet_l01.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_l01.cpython-314.pyc",
         "bytes": 31783,
         "sha256": "baf639ce17ffe5ccdc9ee8cd4b741f92907ac742e3bc3237f3ff5cae1bd9d954",
         "source_sha256": "fda852e8b03cb60164e401bb6a0948734df022ab2cecbaedbc7c42cb2a72613f"
       },
-      "scripts/building_fleet_lab3003.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lab3003.cpython-314.pyc",
-        "bytes": 18627,
-        "sha256": "b2d44523c76c86eca681216189d97b8b51e00f2e42a9316afe95ab192b43667c",
-        "source_sha256": "25f5b1c9dfd2a389d3f10b59414b2d6e12fb87e520fe52dd86b413feca86af12"
-      },
       "scripts/building_fleet_lift_checks.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_lift_checks.cpython-314.pyc",
         "bytes": 37322,
         "sha256": "cbf8837e8b9475498241983f2f5320e92ae3bbf42ecd7cf9cb846649281c1280",
         "source_sha256": "bf486ea9f9030820eb67c97aa341f2ba0a27d4ab93c839313bd117247206aff1"
       },
       "scripts/building_fleet_lift_geometry.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_lift_geometry.cpython-314.pyc",
         "bytes": 10972,
         "sha256": "ee00366d071dec2c3ca74629e5a8cdf043fb0e8a4827bb194daf4b899fe3423b",
         "source_sha256": "f76c999e6d19f2bf4ae73faaf217343da25e07b75ceb6f11a3d240b1e11f4661"
       },
       "scripts/building_fleet_missions.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_missions.cpython-314.pyc",
         "bytes": 79154,
         "sha256": "009fc3b4ed57b7485c741880c6b5f614b12c02da9e99d68d833d691134ef85ff",
         "source_sha256": "2bdaaf32e19787de9093a696456666c31a72eaf869b35ff81a88cfabd1a92230"
       },
       "scripts/building_fleet_model.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_model.cpython-314.pyc",
         "bytes": 26458,
         "sha256": "ac317452d5b10bfd0c887b2df4c057b72e0275f9830dbf168d4a02ef2f07b811",
         "source_sha256": "c587aa3a3e2033197cabc4eba5cd55aee2a806dfa72719d187cf608e308bbf3c"
       },
       "scripts/building_fleet_motion.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_motion.cpython-314.pyc",
         "bytes": 81858,
         "sha256": "b43981d1726d8990d29c632e9562d62a477a61983d93d6f3db9bd3677dbdd6ac",
         "source_sha256": "aa82b616aec4de4d7d377464e47118c1b10b13da3f90bcbc9ad237c3c50ddb18"
       },
       "scripts/building_fleet_navigation.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_navigation.cpython-314.pyc",
         "bytes": 64055,
         "sha256": "36b24fe5a8367c21b4339890dabc340b7b22be9ed1450b257018a849038cb177",
         "source_sha256": "cf0e1ab5fc2554a7e9db755ea283e44ef7d6ec8f117208a7ab1c209a5dfef9fd"
       },
       "scripts/building_fleet_patrol.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_patrol.cpython-314.pyc",
         "bytes": 71128,
         "sha256": "7055eee30d8bed11873fc1ab772d7d943d808ff341addcc28d0a23176c9798a5",
         "source_sha256": "2ac6d4976a01242618d668d576e8ff6606e2d6048b079b8319ae2be86aa3d02b"
       },
       "scripts/building_fleet_patrol_cache.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_patrol_cache.cpython-314.pyc",
         "bytes": 14869,
         "sha256": "6dbf2560f1fed7ff2f8ca5bc2f4538f9218a6fc02c530ab1b9fad01d4fe02f2c",
         "source_sha256": "48d573b38b6ae1cc4f4fd1dee42fb933e39d8d8710613792cfba380e16f6e112"
       },
       "scripts/building_fleet_patrol_departure.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_patrol_departure.cpython-314.pyc",
         "bytes": 19813,
         "sha256": "4f20509f5cab824093414294e4636a84117a388119afa9f339966b88d16dbe59",
         "source_sha256": "0369426a833555dee1308bff995c4618f72eba102560eea1298427d74499d5ea"
       },
       "scripts/building_fleet_port_paths.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_port_paths.cpython-314.pyc",
         "bytes": 26483,
         "sha256": "5f4d72ca6d038bfcd1422afb8073c7f9605e8c3cae184b249c09a2e8612da734",
         "source_sha256": "0b8021e4ddf86efc99c20eea917cf98295e759a55e841c01cd94acabd70690f5"
       },
-      "scripts/building_fleet_progressive_presentation.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_progressive_presentation.cpython-314.pyc",
-        "bytes": 18068,
-        "sha256": "b96c9ad62f10598a45f1e3a55b0b7750fd78c3529a3d2daa3809967b339cf75c",
-        "source_sha256": "bd17fe59ce0412f7697da778d896906c1146f6c1e20769be8dbd9858d0c0e7a6"
-      },
       "scripts/building_fleet_resources.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_resources.cpython-314.pyc",
         "bytes": 56320,
         "sha256": "95e2239168da66a3ebfa4b387cf0e8c0dca199c2abf01cb2c4ded7e4f48e7cd4",
         "source_sha256": "d355cf234e51e7e9156e088a26419a503323281eb1e1a77cb592b1e53e128d19"
       },
       "scripts/building_fleet_routes.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_routes.cpython-314.pyc",
         "bytes": 102060,
         "sha256": "32ad0e0d4dfbe76ed04d6c4cb583252bd5b8198e4af95a6968e461254ad78302",
         "source_sha256": "ded3ddd8a2c133742d0fac9740097aaf37e8e9ad72e06f237e6093a6b7592700"
       },
       "scripts/building_fleet_runner.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_runner.cpython-314.pyc",
         "bytes": 178985,
         "sha256": "efb9b014143f2e5f70be534253d162a47dcfec204e27f5a2c205dabe133fdd80",
         "source_sha256": "5c3c91f258a0c5b2cbe3b7784ce88f8a06d52375136687b51a55504dde24c774"
       },
       "scripts/building_fleet_runtime_cache.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_runtime_cache.cpython-314.pyc",
         "bytes": 98928,
         "sha256": "cba608fce62b707911270bf6563533fd7e336ac924a7afd1402574b158ee882c",
         "source_sha256": "874f7bcea17828b94b1c75b7dc652e24029639b63db2c11d7f9c1bd3b0e84108"
       },
       "scripts/building_fleet_services.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_services.cpython-314.pyc",
         "bytes": 64336,
         "sha256": "28864dd6734d2bd635950839bab32c1b88dc3b7d5e8a2e68c7dc0ecf725703e0",
         "source_sha256": "c87a605a893767d9b3fd723f50b819fab30a5c54bf3ca29795ed087b87627850"
       },
       "scripts/building_fleet_sight_roads.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_sight_roads.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_sight_roads.cpython-314.pyc",
         "bytes": 71560,
         "sha256": "f03c36d948d72ff1d0929ac2cdeee0280b5bf921bf5b69047fdd69d0f8c39c9c",
         "source_sha256": "6113ea2381b3f9116ec33c21c1760e441fc1b33477617cba5fa716715f4c3058"
       },
       "scripts/building_fleet_sim.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_sim.cpython-314.pyc",
         "bytes": 73123,
         "sha256": "60d8bd48ce21b9e452504f3133c95030f51540dfce53800066001549e47f62f2",
         "source_sha256": "3f75c96edef7b5d5304ecee5da6d2b91a3f2c52a3b12782ad0af8842f3987fdd"
       },
       "scripts/building_fleet_starter.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_starter.cpython-314.pyc",
         "bytes": 19292,
         "sha256": "bea679292cf8b150dbe7e4d460dee11aacf15e629eed0897628f03f2101ff90e",
         "source_sha256": "b0e4e02a54cd9d9c33e05cbb874d2dbca24f9c21375c89976fbb71c800130111"
       },
       "scripts/building_fleet_support.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_support.cpython-314.pyc",
         "bytes": 47862,
         "sha256": "720da395b1a6cc5f70ba58d5b3a9a991a07e16c9c2efc26d2eced98b84d0b2ac",
         "source_sha256": "e297941c3cc018aa21934dc53d73e4fc55ab6e3ce3353a90f102639b6ee3276e"
       },
       "scripts/building_fleet_zones.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_fleet_zones.cpython-314.pyc",
         "bytes": 5703,
         "sha256": "1953ce8a8ab6294918e917cab62928bbf231a5fc719db6bb7644665acb8f404b",
         "source_sha256": "6f3cf3a078c5ce701ea9e8aad32c5cb02d4a3b011b53053cbbabc26d0b1cd8e9"
       },
       "scripts/building_stack.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc",
-        "bytes": 86340,
-        "sha256": "c573fe9ffe61b31b103e16865c533fdd5e2af73390d33324269b9cedd4c40ebc",
-        "source_sha256": "1588b9afbf754628a49f0c3bb1e0519f03dc704bdc21e86157dbc5792b1a98b9"
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/building_stack.cpython-314.pyc",
+        "bytes": 86477,
+        "sha256": "f71cd955cd3de1b425e32b0250fbfd635f9e81aeb91b4a732b8c7a04f0e32f4f",
+        "source_sha256": "bc4d16b4e428a714ea069d7ac4ef594d048ba05f765eff43cfe82574fae5ff9d"
       },
       "scripts/cf01_unload_path.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/cf01_unload_path.cpython-314.pyc",
         "bytes": 15578,
         "sha256": "b5b6025b7e329e9e2a475221a4b25b5b7c6589741794781abe30d03ce81e819e",
         "source_sha256": "9ea588a5fc65a931a5397bcb83691854a463619ac51e4b8a1d4ea268ef64d9cb"
       },
       "scripts/l01_independent_fleet.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/l01_independent_fleet.cpython-314.pyc",
         "bytes": 50953,
         "sha256": "c056bd8b169c063c50fe7efdb3073692f981a6004fdd5dd2b200264816392c94",
         "source_sha256": "506c879f99348e1f47413cf3c5eb432eca089bb011725407896b7e730989f743"
       },
       "scripts/l01_local_traffic.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/l01_local_traffic.cpython-314.pyc",
         "bytes": 32800,
         "sha256": "baaa8559924044866ca75b42814a7d73aa7d899406ebfce61ff6e2f184fba1d0",
         "source_sha256": "6a230145175b6f82cf2b0230bdeab74af5eb998c33b4af713223c83f2987f6bc"
       },
       "scripts/l01_opposing_traffic.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/l01_opposing_traffic.cpython-314.pyc",
         "bytes": 48558,
         "sha256": "d701c48b78a39458303f686affdb45411ab6596b148b98c4fadc1b124147e32d",
         "source_sha256": "8fe27b56a6b50a9300565e47b23f1d7ca9dcbc1422831a3ad3e2d6db04baf85a"
       },
       "scripts/relative_floorplan.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/relative_floorplan.cpython-314.pyc",
         "bytes": 50847,
         "sha256": "fe8f45b204eee3fbfa1776f17aa94579910958f53bade8d3274110371d29ea2d",
         "source_sha256": "169b646c800e47d3723a28ef9c517fbe082fead7df495e0d326f55ceda2d521b"
       },
       "scripts/robot_spec.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/robot_spec.cpython-314.pyc",
         "bytes": 31849,
         "sha256": "3f3669cd98d50ac5eaa22c4da07f72e13195c8b4efc122351c56932354192afd",
         "source_sha256": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0"
       },
       "scripts/sample_motion.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/sample_motion.cpython-314.pyc",
         "bytes": 42738,
         "sha256": "74fe76c16bf483f5c9eb702c31eab28ebfffc4e0efbd2afe556f63f769db5a76",
         "source_sha256": "c73cae1df6d21db1d59be177ef4c3db3d3e9790eb45cef66dea114f911fa2673"
       },
       "scripts/sample_transport_model.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/sample_transport_model.cpython-314.pyc",
         "bytes": 17722,
         "sha256": "7a8ef34ffccc487577dcdc52ba9cfefd9ecd87b88081398f8500f11ac24dbe33",
         "source_sha256": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c"
       },
       "scripts/tr01_camera_model.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/tr01_camera_model.cpython-314.pyc",
         "bytes": 19202,
         "sha256": "460cd75488694c100a376c0f299a7e4db27f0c4d3234b08ec51f415b3ac9a6ec",
         "source_sha256": "81d3e490a0e566380da823cd2d98b3ed29db80b96405976b5daeb2114cf781b3"
       },
       "scripts/tr01_floor_motion.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/tr01_floor_motion.cpython-314.pyc",
         "bytes": 27744,
         "sha256": "6ce1bbf11415e0d998c25451eb53d50a8c033f417f096adb7ac9f8cbbb4aff21",
         "source_sha256": "282fe65f4a8d4c27a5845021c65b1c68a7c6422ee5cd982218e0ae316c621304"
       },
       "scripts/tr01_workcell.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/tr01_workcell.cpython-314.pyc",
         "bytes": 33354,
         "sha256": "2b1af04e6ccd14a8b4ad7c0780157d71189d0bbd45f1da574e9e51fed9ddb7d9",
         "source_sha256": "96aaddc54185fed89cc9edea8690d49d18aa63bfb0f0bf0fc1571fc338f37c89"
       },
       "scripts/walkthrough_world.py": {
-        "artifact": "exports/building-fleet/kg-route-optin-acb88dd81ec2/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc",
+        "artifact": "exports/building-fleet/combined-stair-entry/bundle-python-cache/project/scripts/walkthrough_world.cpython-314.pyc",
         "bytes": 7929,
         "sha256": "8fc482bfa5a624031eb1f2e96416200531bcf3b4b6589512b04b951a44cf929c",
         "source_sha256": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd"
@@ -1311,101 +1111,101 @@
   },
   "static_cache_verification": {
     "files": {
-      "exports/building-fleet/stair-wall-native-current/static-lazy/cache-report.json": {
-        "bytes": 435449,
-        "sha256": "0986dd1c6f811cd99ac9b318a332cd10715d427b7399d68953bd7e9905773e44"
+      "exports/building-fleet/combined-stair-entry/static-lazy/cache-report.json": {
+        "bytes": 434380,
+        "sha256": "009865be0a51b91f9c6f65006029553488661917e298d4d65f6603feab444eb4"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.blocked.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/EG.blocked.bin": {
         "bytes": 523710,
-        "sha256": "12490aa6451371342462a092c4cd7d9866ca8e846fb277ebdb07dcb51f427c81"
+        "sha256": "af422b3721c1d435643985351224184696cfc38a588dfba8c28c32659031c68e"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.distance.f64le": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/EG.distance.f64le": {
         "bytes": 4189680,
-        "sha256": "00fb1efead52f0f9ce4e5144022f801a660d2cc8e4df037607dcc890d63015d3"
+        "sha256": "a6118893ebeeaa7862a50627e7bb75cf4873a005f017e6354907524dcee3260a"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/EG.supported.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/EG.supported.bin": {
         "bytes": 523710,
         "sha256": "a60abcfe587b222241c2a91b144f29ce8c1fcb6f5490b445f530d70028c7e326"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.blocked.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/KG.blocked.bin": {
         "bytes": 523710,
-        "sha256": "ea4823045ea6d5e7a26e58a964819c4aadfec3148ab15279173625966f578908"
+        "sha256": "09362dad4d6f904b786b0f5837e7a766be0005481060ef44c6d1c10f51d44ab5"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.distance.f64le": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/KG.distance.f64le": {
         "bytes": 4189680,
-        "sha256": "3910b8283a2409fd61e7be1ee2c63aa23d1ea0a222c7c096ff24def02a0c01ae"
+        "sha256": "3cf3bae73f68ab71e8de8bc6378282208902da0e4033875faa99ef34faf4374e"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/KG.supported.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/KG.supported.bin": {
         "bytes": 523710,
         "sha256": "b260a7fc082d4355ce082d8ea403645345df6f6cf443f85c092287133b4524d6"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.blocked.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG1.blocked.bin": {
         "bytes": 523710,
-        "sha256": "1d986c7cacf777753f39d9ad8dc1c4d2af4f1c6aea04fbcc1a905e7ce4c590fe"
+        "sha256": "9e06f8ec0b4ec1890ecdac155ed74586ac8665ebee1463cc2a3a3a7d2568140e"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.distance.f64le": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG1.distance.f64le": {
         "bytes": 4189680,
-        "sha256": "fa44c7f584f96bb2abc38628bcff92e409de0703549efbb320d1833c088acaee"
+        "sha256": "4d679090fafeb367c97f770789e9bb13480d19d9d9fa640b173160ee21df6a1b"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG1.supported.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG1.supported.bin": {
         "bytes": 523710,
         "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.blocked.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG2.blocked.bin": {
         "bytes": 523710,
-        "sha256": "37dfdbdaef2229bffc059ab5dd9d974ae5771e2d60ac9b22269902fd25487adf"
+        "sha256": "15069be10066262b39e1b476805c8e04cf8df582fd162893663103c1b6192e68"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.distance.f64le": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG2.distance.f64le": {
         "bytes": 4189680,
-        "sha256": "30fd7fa44c66e16d847f887deefae55996d9965e8120fb95dc97a9625b7d752d"
+        "sha256": "e0c64917350ef356599b6d056de9d4874f1bf71e4f10a906843ed0c4a1dfcff8"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG2.supported.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG2.supported.bin": {
         "bytes": 523710,
         "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.blocked.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG3.blocked.bin": {
         "bytes": 523710,
-        "sha256": "04024b47b539c9b02eb747b56352c05db9f15c2355e09b57705cc9bb662eb902"
+        "sha256": "67d956f29d405ec74f45b5eda054ea2799f56fc6c87afbb2c0b2f4031087a1aa"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.distance.f64le": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG3.distance.f64le": {
         "bytes": 4189680,
-        "sha256": "5621bbe1f5405b0923a5d7e98efd2b9e2103ea6e8ce78744dc64d148e4256d15"
+        "sha256": "4cf70b550396d933bea7ed0dba11059ef749ea09e577b74456bc60680381bc3c"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/grids/OG3.supported.bin": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/grids/OG3.supported.bin": {
         "bytes": 523710,
         "sha256": "339cff5bd69b6c8b03de051cc1ba48c5018eee1596889a7e35df8a1de016b358"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/indices.u32le": {
-        "bytes": 3757212,
-        "sha256": "95664e38a151f51a007090873e659945a26bc11fceb6a85a3ca9da7c0716be67"
+      "exports/building-fleet/combined-stair-entry/static-lazy/indices.u32le": {
+        "bytes": 3757068,
+        "sha256": "4a3c66c1a21de8476d3d600e987a06bf7e6657ce40258f9e10df328b42a149e3"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/levels/EG.json": {
-        "bytes": 16976902,
-        "sha256": "7fd0eeee38faaa265df96f6cfcea45ef06d812a2f3994ff7ca5648193b564c32"
+      "exports/building-fleet/combined-stair-entry/static-lazy/levels/EG.json": {
+        "bytes": 16970591,
+        "sha256": "29e15b5ff299fb9886842f0ec7a7979bd96fc92fd3743065d34ede1abc4ddc08"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/levels/KG.json": {
-        "bytes": 2016390,
-        "sha256": "36f3a8a161db02bdec1e5c60206a3e2ab9b00dabd784708802938599b20837ea"
+      "exports/building-fleet/combined-stair-entry/static-lazy/levels/KG.json": {
+        "bytes": 2029301,
+        "sha256": "b4f5d04c2111a9167fc06e1e626fa13b4fdbe5888e4a3d32df6440da043b8d6a"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG1.json": {
-        "bytes": 7144953,
-        "sha256": "159b835e11cea8b1b5fbe327b61641212271d26b675e584ce8826bac29212571"
+      "exports/building-fleet/combined-stair-entry/static-lazy/levels/OG1.json": {
+        "bytes": 7141669,
+        "sha256": "e5deef66ceeb0b5f607dea7a76e8dac63c3135dc9e1ad4830681906d16a9bf61"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG2.json": {
-        "bytes": 5564066,
-        "sha256": "746db88f5219ad0e69109a01d22163ecb43224850b768336d560fc5162b4cafa"
+      "exports/building-fleet/combined-stair-entry/static-lazy/levels/OG2.json": {
+        "bytes": 5560780,
+        "sha256": "ee0c90103a22c8154cc41a824183f675db69cfeef0c3e6e9d8ec3d199ae0057c"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/levels/OG3.json": {
-        "bytes": 8900651,
-        "sha256": "3373d2858a755a9f1925220bdc644c31844cf7b14e740003f759f78fd10ea425"
+      "exports/building-fleet/combined-stair-entry/static-lazy/levels/OG3.json": {
+        "bytes": 8903075,
+        "sha256": "2a728f89ec9405c93a3999bbd854657f2635d060fc7c8a009d8819423326a46c"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/positions.f32le": {
+      "exports/building-fleet/combined-stair-entry/static-lazy/positions.f32le": {
         "bytes": 4488240,
-        "sha256": "e3d95077fb0153ba278e668bbee9f28d6f8e2999d2a7adde773d6a38c9453a77"
+        "sha256": "e562f92d8a2616f6f3c0f423d001840c01d24378686bdd10f06f92a096abe610"
       },
-      "exports/building-fleet/stair-wall-native-current/static-lazy/state.json": {
-        "bytes": 7948652,
-        "sha256": "9c2918c32143b767f3738c68065d0c0024c048fad50628ceeae6102a98c4e6c6"
+      "exports/building-fleet/combined-stair-entry/static-lazy/state.json": {
+        "bytes": 7956872,
+        "sha256": "85b040d613bbc2cf8863cc1efceef4f5171084f991fb0732a8fb3c5ed6ec1acd"
       }
     },
     "format": "solidcraftbot.building-fleet-static-cache-verification/1",
@@ -1474,17 +1274,17 @@
       "scripts/building_fleet_zones.py:source_regions": "808f57820e9e11b39df71642fa2d651444aa83dd8b5ef04cb58a4ad72790e7b8"
     },
     "report": {
-      "bytes": 435449,
-      "path": "exports/building-fleet/stair-wall-native-current/static-lazy/cache-report.json",
-      "sha256": "0986dd1c6f811cd99ac9b318a332cd10715d427b7399d68953bd7e9905773e44"
+      "bytes": 434380,
+      "path": "exports/building-fleet/combined-stair-entry/static-lazy/cache-report.json",
+      "sha256": "009865be0a51b91f9c6f65006029553488661917e298d4d65f6603feab444eb4"
     },
     "runtime_source_files_sha256": {
       "model/building-fleet-demo.schema.json": "556453e0c9aee1af97c29038da4f1f91cf4c8119e333f88709e765d5336e99e2",
-      "model/building-fleet-demo.shared.json": "ae4f96cd581074000262873154c6406395f227cbe38dede56dafaf28c3091afb",
-      "model/building-fleet-l01-route.shared.json": "65f3d70a8df4892be21b7f98891ecdf96002e2e7b32391e1aeb1f3549cf26cc4",
+      "model/building-fleet-demo.shared.json": "17a4b11c708c4505459a8166b448e7ef3e415bd3843fe92075b2fb1ee64e54d8",
+      "model/building-fleet-l01-route.shared.json": "426c21c9f048f567189f8535b5a52e2770101bf270b6bd72c6f88f53583a95f3",
       "model/building-fleet-runtime-cache.schema.json": "3a455bdee2b62fd76fc1ac03b77583562d53bee4bffa9b035a0ac0c46eb025be",
-      "model/building-stack.shared.json": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2",
-      "model/building-walkthrough.shared.json": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99",
+      "model/building-stack.shared.json": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80",
+      "model/building-walkthrough.shared.json": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a",
       "model/l01-local-traffic.demo.json": "fa6aa501fd0857fcf5ecca250cc565ade752af71a042e940db0fc4295e4fe111",
       "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d",
       "model/sample-transport-tr01.shared.json": "4785a40b8bad5aece8ea7c9e99042e3f6d0e5403cc42facad95aa8665a0ecb5a",

@@ -1,0 +1,1263 @@
+{
+  "format": "solidcraftbot.building-fleet-lab3003-live-webgl/1",
+  "passed": true,
+  "scope": "One local synthetic WebGL2 co-playback session with an autonomous WASM fleet, measured with native browser timing. Motion is not evaluated for collision, hardware or safety by this browser check.",
+  "inputs": {
+    "build_report_sha256": "ae5e1b5e9b40e71dfffdcacf43b44d40bdb68b1244ef9f00b49006de10ffb897",
+    "html_sha256": "fc6b0d47bfc378e774f3a3a34efabebd1722830e03d6d094e045653df71af17b",
+    "runtime_manifest_sha256": "9471917736247b0b5e2ef2becc077a4d2ccf5fca25e92b407392a2d499c31af1",
+    "test_sha256": "6d3e736354efaabf6795a293b3e39a2a8d6b19a2bd4dcd4328a48ea53242b53f"
+  },
+  "browser": {
+    "engine": "chromium",
+    "version": "158.0.8127.89",
+    "gpu": "metal",
+    "renderer": {
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    }
+  },
+  "playback": {
+    "station_model_s": 455.481518086156,
+    "station_rate": 4,
+    "lap_model_s": 733.3480000000001,
+    "lap_rate": 8,
+    "page_clock_overridden": false
+  },
+  "start": {
+    "type": "presentation",
+    "sequence": 3,
+    "wall_s": 4.043100000023842,
+    "ready": true,
+    "renderer": "webgl2",
+    "station": {
+      "time_s": 0,
+      "phase": "docked",
+      "tube_id": null,
+      "lid_deg": 0,
+      "latch_mm": [
+        0,
+        0
+      ],
+      "rotor_deg": 0,
+      "rpm": 0,
+      "seated": [],
+      "arm_clear": true,
+      "lid_locked": true,
+      "brake_held": true,
+      "cover_removed": false,
+      "pusher_mm": 0,
+      "lift_mm": 0,
+      "pusher_sample_id": null,
+      "returned": [],
+      "transport_ready": false,
+      "state": "ready",
+      "duration_s": 455.481518086156,
+      "playback_rate": 4,
+      "arm_joints_deg": [
+        -50,
+        10,
+        -101,
+        -8,
+        -87.99999999999999,
+        -35
+      ],
+      "jaw_gap_mm": 11.2,
+      "held_tube": null
+    },
+    "lap": {
+      "state": "ready",
+      "time_s": 0,
+      "duration_s": 733.3480000000001,
+      "playback_rate": 8,
+      "pose_mm_rad": [
+        930,
+        5615,
+        -1.5707963267948966
+      ],
+      "direction": "forward",
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "model_s": 0.4,
+    "display_s": 0.10000000000000003,
+    "connected": true,
+    "frozen": false,
+    "states": [
+      {
+        "id": "BF01",
+        "pose_xyz_mm": [
+          8700,
+          3500,
+          0
+        ],
+        "yaw_rad": 1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF02",
+        "pose_xyz_mm": [
+          15400,
+          24000,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF03",
+        "pose_xyz_mm": [
+          11400,
+          24000,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF04",
+        "pose_xyz_mm": [
+          13200,
+          21800,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF05",
+        "pose_xyz_mm": [
+          14700,
+          21800,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF06",
+        "pose_xyz_mm": [
+          13900,
+          24000,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      }
+    ],
+    "release": "reserved",
+    "frames": 2,
+    "stop": "camera-wall",
+    "drawn": 6,
+    "geometry": {
+      "loaded_levels": [
+        "EG"
+      ],
+      "complete": false,
+      "revision": 0,
+      "loaded_groups": 1790,
+      "loaded_indices": 217512,
+      "total_groups": 6128,
+      "error": null,
+      "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+    }
+  },
+  "arm_overlap": [
+    {
+      "type": "presentation",
+      "sequence": 205,
+      "wall_s": 70.34660000002384,
+      "ready": true,
+      "renderer": "webgl2",
+      "station": {
+        "time_s": 261.856000000004,
+        "phase": "pickup_raised",
+        "tube_id": "B2_Tube07",
+        "lid_deg": 105,
+        "latch_mm": [
+          22,
+          22
+        ],
+        "rotor_deg": 90180,
+        "rpm": 0,
+        "seated": [
+          "B2_Tube01"
+        ],
+        "arm_clear": false,
+        "lid_locked": false,
+        "brake_held": true,
+        "cover_removed": true,
+        "pusher_mm": 44,
+        "lift_mm": 16,
+        "pusher_sample_id": "B2_Tube07",
+        "returned": [],
+        "transport_ready": false,
+        "state": "playing",
+        "duration_s": 455.481518086156,
+        "playback_rate": 4,
+        "arm_joints_deg": [
+          -50.00000684212621,
+          9.99999938367597,
+          -100.99999759078798,
+          -7.999997008365299,
+          -88.000002087853,
+          -34.9999986411379
+        ],
+        "jaw_gap_mm": 22,
+        "held_tube": null
+      },
+      "lap": {
+        "state": "ready",
+        "time_s": 0,
+        "duration_s": 733.3480000000001,
+        "playback_rate": 8,
+        "pose_mm_rad": [
+          930,
+          5615,
+          -1.5707963267948966
+        ],
+        "direction": "forward",
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "model_s": 8.8,
+      "display_s": 7.842346708489033,
+      "connected": true,
+      "frozen": false,
+      "states": [
+        {
+          "id": "BF01",
+          "pose_xyz_mm": [
+            8700,
+            4320.772793294682,
+            0
+          ],
+          "yaw_rad": 1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF02",
+          "pose_xyz_mm": [
+            15400,
+            23183.438498589716,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "driving",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF03",
+          "pose_xyz_mm": [
+            11400,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF04",
+          "pose_xyz_mm": [
+            13200,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF05",
+          "pose_xyz_mm": [
+            14700,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF06",
+          "pose_xyz_mm": [
+            13900,
+            23183.438498589716,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "driving",
+          "attached_cabin": false
+        }
+      ],
+      "release": "reserved",
+      "frames": 3141,
+      "stop": "cf01-zyklus",
+      "drawn": 6,
+      "geometry": {
+        "loaded_levels": [
+          "EG",
+          "OG3",
+          "KG",
+          "OG1",
+          "OG2"
+        ],
+        "complete": true,
+        "revision": 4,
+        "loaded_groups": 6128,
+        "loaded_indices": 2942328,
+        "total_groups": 6128,
+        "error": null,
+        "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+      }
+    },
+    {
+      "type": "presentation",
+      "sequence": 209,
+      "wall_s": 70.74889999997616,
+      "ready": true,
+      "renderer": "webgl2",
+      "station": {
+        "time_s": 263.522800000004,
+        "phase": "pickup_raised",
+        "tube_id": "B2_Tube07",
+        "lid_deg": 105,
+        "latch_mm": [
+          22,
+          22
+        ],
+        "rotor_deg": 90180,
+        "rpm": 0,
+        "seated": [
+          "B2_Tube01"
+        ],
+        "arm_clear": false,
+        "lid_locked": false,
+        "brake_held": true,
+        "cover_removed": true,
+        "pusher_mm": 44,
+        "lift_mm": 16,
+        "pusher_sample_id": "B2_Tube07",
+        "returned": [],
+        "transport_ready": false,
+        "state": "playing",
+        "duration_s": 455.481518086156,
+        "playback_rate": 4,
+        "arm_joints_deg": [
+          -50.21537649737749,
+          10.059899538734971,
+          -100.9418187572719,
+          -7.8939138545383525,
+          -88.1012888609336,
+          -34.95181348788927
+        ],
+        "jaw_gap_mm": 22,
+        "held_tube": null
+      },
+      "lap": {
+        "state": "ready",
+        "time_s": 0,
+        "duration_s": 733.3480000000001,
+        "playback_rate": 8,
+        "pose_mm_rad": [
+          930,
+          5615,
+          -1.5707963267948966
+        ],
+        "direction": "forward",
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "model_s": 10,
+      "display_s": 8.259046708489024,
+      "connected": true,
+      "frozen": false,
+      "states": [
+        {
+          "id": "BF01",
+          "pose_xyz_mm": [
+            8700,
+            4320.772793294682,
+            0
+          ],
+          "yaw_rad": 1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF02",
+          "pose_xyz_mm": [
+            15400,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF03",
+          "pose_xyz_mm": [
+            11400,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF04",
+          "pose_xyz_mm": [
+            13200,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF05",
+          "pose_xyz_mm": [
+            14700,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF06",
+          "pose_xyz_mm": [
+            13900,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        }
+      ],
+      "release": "reserved",
+      "frames": 3157,
+      "stop": "cf01-zyklus",
+      "drawn": 6,
+      "geometry": {
+        "loaded_levels": [
+          "EG",
+          "OG3",
+          "KG",
+          "OG1",
+          "OG2"
+        ],
+        "complete": true,
+        "revision": 4,
+        "loaded_groups": 6128,
+        "loaded_indices": 2942328,
+        "total_groups": 6128,
+        "error": null,
+        "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+      }
+    }
+  ],
+  "lap_overlap": [
+    {
+      "type": "presentation",
+      "sequence": 464,
+      "wall_s": 120.13720000004768,
+      "ready": true,
+      "renderer": "webgl2",
+      "station": {
+        "time_s": 455.481518086156,
+        "phase": "transport_ready",
+        "tube_id": null,
+        "lid_deg": 0,
+        "latch_mm": [
+          0,
+          0
+        ],
+        "rotor_deg": 90360,
+        "rpm": 0,
+        "seated": [],
+        "arm_clear": true,
+        "lid_locked": true,
+        "brake_held": true,
+        "cover_removed": false,
+        "pusher_mm": 0,
+        "lift_mm": 0,
+        "pusher_sample_id": null,
+        "returned": [
+          "B2_Tube07",
+          "B2_Tube01"
+        ],
+        "transport_ready": true,
+        "state": "completed",
+        "duration_s": 455.481518086156,
+        "playback_rate": 4,
+        "arm_joints_deg": [
+          -50,
+          10,
+          -101,
+          -8,
+          -87.99999999999999,
+          -35
+        ],
+        "jaw_gap_mm": 11.2,
+        "held_tube": null
+      },
+      "lap": {
+        "state": "playing",
+        "time_s": 10.932800000000045,
+        "duration_s": 733.3480000000001,
+        "playback_rate": 8,
+        "pose_mm_rad": [
+          930.0002950507281,
+          5527.914213216102,
+          -1.5707232466071712
+        ],
+        "direction": "forward",
+        "matrix": [
+          1,
+          0.00007308019121410325,
+          0,
+          0,
+          -0.00007308019121410325,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0.0001346696517430246,
+          0.08618263900279999,
+          0,
+          1
+        ]
+      },
+      "model_s": 58.8,
+      "display_s": 57.640346708489034,
+      "connected": true,
+      "frozen": false,
+      "states": [
+        {
+          "id": "BF01",
+          "pose_xyz_mm": [
+            8700,
+            4320.772793294682,
+            0
+          ],
+          "yaw_rad": 1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF02",
+          "pose_xyz_mm": [
+            15400,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF03",
+          "pose_xyz_mm": [
+            11400,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF04",
+          "pose_xyz_mm": [
+            13200,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF05",
+          "pose_xyz_mm": [
+            14700,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF06",
+          "pose_xyz_mm": [
+            13900,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        }
+      ],
+      "release": "reserved",
+      "frames": 5445,
+      "stop": "tr01-runde",
+      "drawn": 6,
+      "geometry": {
+        "loaded_levels": [
+          "EG",
+          "OG3",
+          "KG",
+          "OG1",
+          "OG2"
+        ],
+        "complete": true,
+        "revision": 4,
+        "loaded_groups": 6128,
+        "loaded_indices": 2942328,
+        "total_groups": 6128,
+        "error": null,
+        "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+      }
+    },
+    {
+      "type": "presentation",
+      "sequence": 465,
+      "wall_s": 120.50410000002384,
+      "ready": true,
+      "renderer": "webgl2",
+      "station": {
+        "time_s": 455.481518086156,
+        "phase": "transport_ready",
+        "tube_id": null,
+        "lid_deg": 0,
+        "latch_mm": [
+          0,
+          0
+        ],
+        "rotor_deg": 90360,
+        "rpm": 0,
+        "seated": [],
+        "arm_clear": true,
+        "lid_locked": true,
+        "brake_held": true,
+        "cover_removed": false,
+        "pusher_mm": 0,
+        "lift_mm": 0,
+        "pusher_sample_id": null,
+        "returned": [
+          "B2_Tube07",
+          "B2_Tube01"
+        ],
+        "transport_ready": true,
+        "state": "completed",
+        "duration_s": 455.481518086156,
+        "playback_rate": 4,
+        "arm_joints_deg": [
+          -50,
+          10,
+          -101,
+          -8,
+          -87.99999999999999,
+          -35
+        ],
+        "jaw_gap_mm": 11.2,
+        "held_tube": null
+      },
+      "lap": {
+        "state": "playing",
+        "time_s": 13.999999999999991,
+        "duration_s": 733.3480000000001,
+        "playback_rate": 8,
+        "pose_mm_rad": [
+          930.0794900366624,
+          5460.834341084678,
+          -1.5678351140891582
+        ],
+        "direction": "forward",
+        "matrix": [
+          0.9999955892562866,
+          0.0029612083453685045,
+          0,
+          0,
+          -0.0029612083453685045,
+          0.9999955892562866,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0.005442124791443348,
+          0.11757802218198776,
+          0,
+          1
+        ]
+      },
+      "model_s": 59.2,
+      "display_s": 58.02374670848903,
+      "connected": true,
+      "frozen": false,
+      "states": [
+        {
+          "id": "BF01",
+          "pose_xyz_mm": [
+            8700,
+            4320.772793294682,
+            0
+          ],
+          "yaw_rad": 1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF02",
+          "pose_xyz_mm": [
+            15400,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF03",
+          "pose_xyz_mm": [
+            11400,
+            23179.225044168004,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "driving",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF04",
+          "pose_xyz_mm": [
+            13200,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF05",
+          "pose_xyz_mm": [
+            14700,
+            20979.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        },
+        {
+          "id": "BF06",
+          "pose_xyz_mm": [
+            13900,
+            23179.227206705316,
+            0
+          ],
+          "yaw_rad": -1.5707963267948966,
+          "level_id": "EG",
+          "mode": "hold",
+          "attached_cabin": false
+        }
+      ],
+      "release": "reserved",
+      "frames": 5465,
+      "stop": "tr01-runde",
+      "drawn": 6,
+      "geometry": {
+        "loaded_levels": [
+          "EG",
+          "OG3",
+          "KG",
+          "OG1",
+          "OG2"
+        ],
+        "complete": true,
+        "revision": 4,
+        "loaded_groups": 6128,
+        "loaded_indices": 2942328,
+        "total_groups": 6128,
+        "error": null,
+        "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+      }
+    }
+  ],
+  "pivot": {
+    "type": "presentation",
+    "sequence": 824,
+    "wall_s": 205.38310000002383,
+    "ready": true,
+    "renderer": "webgl2",
+    "station": {
+      "time_s": 455.481518086156,
+      "phase": "transport_ready",
+      "tube_id": null,
+      "lid_deg": 0,
+      "latch_mm": [
+        0,
+        0
+      ],
+      "rotor_deg": 90360,
+      "rpm": 0,
+      "seated": [],
+      "arm_clear": true,
+      "lid_locked": true,
+      "brake_held": true,
+      "cover_removed": false,
+      "pusher_mm": 0,
+      "lift_mm": 0,
+      "pusher_sample_id": null,
+      "returned": [
+        "B2_Tube07",
+        "B2_Tube01"
+      ],
+      "transport_ready": true,
+      "state": "completed",
+      "duration_s": 455.481518086156,
+      "playback_rate": 4,
+      "arm_joints_deg": [
+        -50,
+        10,
+        -101,
+        -8,
+        -87.99999999999999,
+        -35
+      ],
+      "jaw_gap_mm": 11.2,
+      "held_tube": null
+    },
+    "lap": {
+      "state": "playing",
+      "time_s": 692.9064000000301,
+      "duration_s": 733.3480000000001,
+      "playback_rate": 8,
+      "pose_mm_rad": [
+        1160,
+        3150,
+        4.71239926623056
+      ],
+      "direction": "pivot",
+      "matrix": [
+        1,
+        0.000010285845746693667,
+        0,
+        0,
+        -0.000010285845746693667,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.22998100519180298,
+        2.4648728370666504,
+        0,
+        1
+      ]
+    },
+    "model_s": 110.8,
+    "display_s": 110.60581482339516,
+    "connected": true,
+    "frozen": false,
+    "states": [
+      {
+        "id": "BF01",
+        "pose_xyz_mm": [
+          14117.848092479262,
+          14796.066932765543,
+          0
+        ],
+        "yaw_rad": 0.9786605691255701,
+        "level_id": "EG",
+        "mode": "driving",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF02",
+        "pose_xyz_mm": [
+          15400,
+          23179.227206705316,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF03",
+        "pose_xyz_mm": [
+          10791.756967995778,
+          21921.348593598166,
+          0
+        ],
+        "yaw_rad": -1.6353097079107615,
+        "level_id": "EG",
+        "mode": "driving",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF04",
+        "pose_xyz_mm": [
+          13182.530492399175,
+          20768.883476367955,
+          0
+        ],
+        "yaw_rad": -2.356080008124021,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF05",
+        "pose_xyz_mm": [
+          14700,
+          20979.227206705316,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF06",
+        "pose_xyz_mm": [
+          13899.884705404467,
+          23091.322621103533,
+          0
+        ],
+        "yaw_rad": -1.5772918739876407,
+        "level_id": "EG",
+        "mode": "driving",
+        "attached_cabin": false
+      }
+    ],
+    "release": "reserved",
+    "frames": 9418,
+    "stop": "tr01-runde",
+    "drawn": 6,
+    "geometry": {
+      "loaded_levels": [
+        "EG",
+        "OG3",
+        "KG",
+        "OG1",
+        "OG2"
+      ],
+      "complete": true,
+      "revision": 4,
+      "loaded_groups": 6128,
+      "loaded_indices": 2942328,
+      "total_groups": 6128,
+      "error": null,
+      "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+    }
+  },
+  "end": {
+    "type": "presentation",
+    "sequence": 848,
+    "wall_s": 210.619,
+    "ready": true,
+    "renderer": "webgl2",
+    "station": {
+      "time_s": 455.481518086156,
+      "phase": "transport_ready",
+      "tube_id": null,
+      "lid_deg": 0,
+      "latch_mm": [
+        0,
+        0
+      ],
+      "rotor_deg": 90360,
+      "rpm": 0,
+      "seated": [],
+      "arm_clear": true,
+      "lid_locked": true,
+      "brake_held": true,
+      "cover_removed": false,
+      "pusher_mm": 0,
+      "lift_mm": 0,
+      "pusher_sample_id": null,
+      "returned": [
+        "B2_Tube07",
+        "B2_Tube01"
+      ],
+      "transport_ready": true,
+      "state": "completed",
+      "duration_s": 455.481518086156,
+      "playback_rate": 4,
+      "arm_joints_deg": [
+        -50,
+        10,
+        -101,
+        -8,
+        -87.99999999999999,
+        -35
+      ],
+      "jaw_gap_mm": 11.2,
+      "held_tube": null
+    },
+    "lap": {
+      "state": "docked",
+      "time_s": 733.3480000000001,
+      "duration_s": 733.3480000000001,
+      "playback_rate": 8,
+      "pose_mm_rad": [
+        930,
+        5615,
+        7.853981633974483
+      ],
+      "direction": "forward",
+      "matrix": [
+        -1,
+        3.6739402930577075e-16,
+        0,
+        0,
+        -3.6739402930577075e-16,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        24.71675682067871,
+        3.6927027702331543,
+        0,
+        1
+      ]
+    },
+    "model_s": 113.6,
+    "display_s": 112.82638485139329,
+    "connected": true,
+    "frozen": false,
+    "states": [
+      {
+        "id": "BF01",
+        "pose_xyz_mm": [
+          14221.041515301182,
+          15007.521439498687,
+          0
+        ],
+        "yaw_rad": 1.13939710193348,
+        "level_id": "EG",
+        "mode": "driving",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF02",
+        "pose_xyz_mm": [
+          15400,
+          23179.227206705316,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF03",
+        "pose_xyz_mm": [
+          10791.658316478984,
+          21919.821551993162,
+          0
+        ],
+        "yaw_rad": -1.6353097079107615,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF04",
+        "pose_xyz_mm": [
+          13182.530492399175,
+          20768.883476367955,
+          0
+        ],
+        "yaw_rad": -2.356080008124021,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF05",
+        "pose_xyz_mm": [
+          14700,
+          20979.227206705316,
+          0
+        ],
+        "yaw_rad": -1.5707963267948966,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      },
+      {
+        "id": "BF06",
+        "pose_xyz_mm": [
+          13898.761673025929,
+          23038.723044311933,
+          0
+        ],
+        "yaw_rad": -1.6170940563395977,
+        "level_id": "EG",
+        "mode": "hold",
+        "attached_cabin": false
+      }
+    ],
+    "release": "confirmed",
+    "frames": 9635,
+    "stop": "tr01-runde",
+    "drawn": 6,
+    "geometry": {
+      "loaded_levels": [
+        "EG",
+        "OG3",
+        "KG",
+        "OG1",
+        "OG2"
+      ],
+      "complete": true,
+      "revision": 4,
+      "loaded_groups": 6128,
+      "loaded_indices": 2942328,
+      "total_groups": 6128,
+      "error": null,
+      "source_scene_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7"
+    }
+  },
+  "worker_observations": 287,
+  "worker_model_s": 114,
+  "release_command": {
+    "type": "worker_command",
+    "sequence": 844,
+    "wall_s": 210.4355,
+    "command": {
+      "type": "command",
+      "id": 1,
+      "command": {
+        "action": "lab3003_docked",
+        "reservation_id": "64e5a466c3ec4474beda64eb685bba47"
+      }
+    }
+  },
+  "release_ack": {
+    "type": "worker_ack",
+    "sequence": 847,
+    "wall_s": 210.5375,
+    "ack": {
+      "type": "command_ack",
+      "id": 1,
+      "action": "lab3003_docked",
+      "reservation_id": "64e5a466c3ec4474beda64eb685bba47",
+      "session_id": "85bc9f2529f94dba89e965e4682ce69d",
+      "lab3003_reserved": false
+    }
+  },
+  "errors": [],
+  "trace_sha256": "663a63803dccc7742161e12bbc414578addcb9148d322747a296ff46ce7ffa6b"
+}
