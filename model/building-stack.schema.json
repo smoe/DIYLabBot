@@ -1031,6 +1031,9 @@
                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
                     "description": "Optional source boundary wall closing the unused flight side on the topmost served storey; requires guard_profile_ref."
                   },
+                  "open_entry": {
+                    "$ref": "#/properties/circulation/properties/stairs/properties/instances/items/properties/open_side"
+                  },
                   "open_side": {
                     "type": "object",
                     "additionalProperties": false,

@@ -134,8 +134,9 @@ function walk(waypoints, options = {}, step = .08) {
 const interiorLevels = ['KG', 'EG', 'OG1', 'OG2', 'OG3'];
 const internal = route('concept_continuous_stair', interiorLevels,
   level => groupsById.get(`${level}__Area_R3_028`));
-const ground = {level: 'EG', opening: 'D0_020'};
-const upper = interiorLevels.slice(2).map(level => ({level, opening: 'D3_028'}));
+const basement = {level: 'KG', opening: 'DK013'};
+const ground = {level: 'EG', wall: 'W104'};
+const upper = interiorLevels.slice(2).map(level => ({level, wall: 'W104'}));
 const cameraClearance = (nav.camera_radius_mm + nav.contact_margin_mm) / 1000;
 
 function assertFloorSupport([x, y, z], label) {
@@ -188,44 +189,62 @@ function stairPassage({level, opening}, landingPoint) {
 for (const level of interiorLevels) {
   const walls = level === 'KG' ? ['KW061', 'KW066', 'KW069'] : ['W080'];
   for (const wall of walls) {
-    const body = `${level}__Wall_${wall}`;
-    assert(!groupsById.has(body), `${body}: the native stair side is open.`);
+    assert(groupsById.has(`${level}__Wall_${wall}`), `${level}/${wall}: native lateral enclosure required.`);
   }
-  const bridge = `WallBridge_${level}_W080`;
-  assert(!groupsById.has(bridge), `${bridge}: no inter-storey bridge closes the open side.`);
+  const entryWall = level === 'KG' ? 'KW074' : 'W104';
+  assert(!groupsById.has(`${level}__Wall_${entryWall}`), `${level}: the former entry partition is absent.`);
+  if (level !== 'OG3') {
+    assert(groupsById.has(`WallBridge_${level}_W080`), `${level}: lateral enclosure continues between floors.`);
+    assert(!groupsById.has(`WallBridge_${level}_W104`), `${level}: entry stays open between floors.`);
+  }
 }
 
-function basementOpenSide(landingPoint) {
-  assert(!(program.open_passages || []).some(row => row.opening_id === 'DK013'),
-    'The open basement side no longer has a doorway.');
-  const stop = program.stops.find(row => row.id === 'stairs_kg');
-  assert.deepEqual(stop?.anchor, {kind: 'stair_open_side', wall: 'KW061'});
+// Test the actual wall surfaces at each upper-storey flight. The observer
+// stands on the corridor slab beside the flight and tries to walk into it.
+for (const level of ['EG', 'OG1', 'OG2', 'OG3']) {
+  const side = groupsById.get(`${level}__Wall_W080`);
+  const x = center(low(side, 0), high(side, 0));
+  const y = high(side, 1) + cameraClearance + .15;
+  const z = floorHeights[level];
+  const eye = [x, y, z + eyeHeight];
+  const result = walker.move(eye, [0, -.6, 0], collider);
+  assert(result.eye[1] >= high(side, 1) + cameraClearance - .003,
+    `${level}: the lateral wall stops walking off the corridor.`);
+  near(result.eye[2], eye[2], `${level}: the lateral wall prevents a drop`);
+}
+
+assert(!(program.room_signs?.signs || []).some(row => row.area_id === 'R3_028'),
+  'The signs belonging to the removed entry wall are omitted.');
+
+function openEntry({level, wall}, landingPoint) {
+  const stop = program.stops.find(row => row.id === 'stairs_' + level.toLowerCase());
+  assert.deepEqual(stop?.anchor, {kind: 'stair_open_side', wall});
   const outside = stop.eye_mm.map(value => value / 1000);
   outside[2] -= eyeHeight;
   const center = stop.target_mm.map(value => value / 1000);
   center[2] -= eyeHeight;
-  near(center[2], floorHeights.KG, 'Open side lies at the basement floor');
-  near(outside[2], center[2], 'Basement camera starts at floor walking height');
+  near(center[2], floorHeights[level], 'Open entry lies at the storey floor');
+  near(outside[2], center[2], 'Camera starts at floor walking height');
   const setback = Math.hypot(outside[0] - center[0], outside[1] - center[1]);
-  assert(setback > cameraClearance, 'The basement viewpoint starts outside the open boundary.');
+  assert(setback > cameraClearance, 'The viewpoint starts outside the open entry.');
   const normal = [0, 1].map(axis => (center[axis] - outside[axis]) / setback);
   const offset = normal.reduce((sum, value, axis) => sum + value * (landingPoint[axis] - center[axis]), 0);
-  assert(offset > cameraClearance, 'The lower landing lies inside and clear of the open boundary.');
+  assert(offset > cameraClearance, 'The landing lies inside and clear of the open entry.');
   const inside = center.map((value, axis) => axis < 2 ? value + offset * normal[axis] : value);
   for (const point of [outside, center, inside]) {
-    assertFloorSupport(point, `KG open stair side at ${point}`);
+    assertFloorSupport(point, `${level} open stair entry at ${point}`);
   }
   return {outside, inside};
 }
 
 const [wellX, , basementHeight] = internal[0];
 const underReturn = [wellX, internal[2][1], basementHeight];
-const lowerEntry = basementOpenSide(underReturn);
+const lowerEntry = stairPassage(basement, underReturn);
 internal.unshift(lowerEntry.outside, lowerEntry.inside, underReturn);
 
 for (const record of [ground, ...upper]) {
   const landing = internal.find(point => point[2] === floorHeights[record.level]);
-  const entry = stairPassage(record, landing);
+  const entry = openEntry(record, landing);
   if (record.level === 'OG3') {
     internal.push(entry.inside, entry.outside);
   } else {
@@ -313,4 +332,4 @@ for (const level of ['OG1', 'OG2', 'OG3']) {
   assert(middle[1] < closedMiddle[1], `${id}: the leaf opens toward the foyer.`);
 }
 
-console.log('Native walkthrough stairs: open basement side, four interior passages, glass foyer doors and EG–roof exterior stairs.');
+console.log('Native walkthrough stairs: lateral walls block corridor drops, former entry partitions are open, glass foyer doors and EG–roof stairs work.');

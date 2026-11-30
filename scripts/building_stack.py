@@ -290,8 +290,9 @@ def compile_furnishings(spec, plan, p, levels, bases):
     return result
 
 
-def stair_open_side_walls(spec, level_id):
-    side = _spec(spec)['circulation']['stairs']['instances'][0].get('open_side')
+def stair_open_side_walls(spec, level_id, *, boundary='open_side'):
+    require(boundary in {'open_side', 'open_entry'}, 'Known stair boundary role required')
+    side = _spec(spec)['circulation']['stairs']['instances'][0].get(boundary)
     if side is None:
         return ()
     if level_id == 'KG':
@@ -300,40 +301,41 @@ def stair_open_side_walls(spec, level_id):
 
 
 def apply_stair_open_side(spec, canonical, plan, level_id):
-    names = set(stair_open_side_walls(spec, level_id))
-    if not names:
-        return plan
     stair = spec['circulation']['stairs']['instances'][0]
-    upper_wall, = stair_open_side_walls(spec, 'OG3')
-    upper = next((wall for wall in canonical['walls'] if wall['id'] == upper_wall), None)
-    require(upper is not None and upper_wall != stair.get('top_guard_wall'), 'Open side must differ from the top guard wall')
-    core = next(area for area in plan['areas'] if area['id'] == stair['area'])
-    require(names <= {edge['wall'] for edge in core['boundary']}, 'Open sides must bound the inner stair')
-    lift = next(area for area in plan['areas'] if area['id'] == spec['circulation']['elevator']['area'])
-    require(not names & {edge['wall'] for edge in lift['boundary']}, 'Open stair sides cannot expose the lift shaft')
-    a, b = (canonical['vertices'][upper[key]] for key in ('start', 'end'))
-    delta = [y-x for x, y in zip(a, b)]
-    length_sq = sum(value*value for value in delta)
     result = copy.deepcopy(plan)
-    spans = []
-    for wall in result['walls']:
-        if wall['id'] not in names:
+    for boundary in ('open_side', 'open_entry'):
+        names = set(stair_open_side_walls(spec, level_id, boundary=boundary))
+        if not names:
             continue
-        points = [result['vertices'][wall[key]] for key in ('start', 'end')]
-        offsets = [[x-origin for x, origin in zip(point, a)] for point in points]
-        require(all(abs(dx*delta[1]-dy*delta[0]) < 1e-9 for dx, dy in offsets),
-                'Open stair side must stay on the shared XY boundary')
-        spans.append(sorted(sum(x*y for x, y in zip(offset, delta))/length_sq for offset in offsets))
-        wall['kind'] = 'open_boundary'
-    end = 0.
-    for low, high in sorted(spans):
-        require(abs(low-end) < 1e-8, 'Open stair side segments must form one continuous edge')
-        end = high
-    require(abs(end-1) < 1e-8, 'Open stair side must cover the complete shared edge')
-    openings = [opening for opening in result['openings'] if opening['wall'] in names]
-    require(all(level_id == 'KG' and opening['kind'] == 'door' for opening in openings),
-            'Only a former basement stair entrance may lie on the removed side')
-    result['openings'] = [opening for opening in result['openings'] if opening['wall'] not in names]
+        upper_wall, = stair_open_side_walls(spec, 'OG3', boundary=boundary)
+        upper = next((wall for wall in canonical['walls'] if wall['id'] == upper_wall), None)
+        require(upper is not None and upper_wall != stair.get('top_guard_wall'), 'Open side must differ from the top guard wall')
+        core = next(area for area in result['areas'] if area['id'] == stair['area'])
+        require(names <= {edge['wall'] for edge in core['boundary']}, 'Open sides must bound the inner stair')
+        lift = next(area for area in result['areas'] if area['id'] == spec['circulation']['elevator']['area'])
+        require(not names & {edge['wall'] for edge in lift['boundary']}, 'Open stair sides cannot expose the lift shaft')
+        a, b = (canonical['vertices'][upper[key]] for key in ('start', 'end'))
+        delta = [y-x for x, y in zip(a, b)]
+        length_sq = sum(value*value for value in delta)
+        spans = []
+        for wall in result['walls']:
+            if wall['id'] not in names:
+                continue
+            points = [result['vertices'][wall[key]] for key in ('start', 'end')]
+            offsets = [[x-origin for x, origin in zip(point, a)] for point in points]
+            require(all(abs(dx*delta[1]-dy*delta[0]) < 1e-9 for dx, dy in offsets),
+                    'Open stair side must stay on the shared XY boundary')
+            spans.append(sorted(sum(x*y for x, y in zip(offset, delta))/length_sq for offset in offsets))
+            wall['kind'] = 'open_boundary'
+        end = 0.
+        for low, high in sorted(spans):
+            require(abs(low-end) < 1e-8, 'Open stair side segments must form one continuous edge')
+            end = high
+        require(abs(end-1) < 1e-8, 'Open stair side must cover the complete shared edge')
+        openings = [opening for opening in result['openings'] if opening['wall'] in names]
+        require(all(opening['kind'] == 'door' for opening in openings),
+                'Only former stair doors may lie on the removed boundary')
+        result['openings'] = [opening for opening in result['openings'] if opening['wall'] not in names]
     floor.validate(result)
     return result
 

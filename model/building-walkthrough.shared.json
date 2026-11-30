@@ -4,7 +4,7 @@
   "sources": {
     "building": {
       "source": "model/building-stack.shared.json",
-      "source_sha256": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2"
+      "source_sha256": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80"
     }
   },
   "seminar_film": {

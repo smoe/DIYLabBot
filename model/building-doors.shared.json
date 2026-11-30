@@ -57,12 +57,8 @@
   ],
   "open_passages": [
     {
-      "opening_id": "D0_020",
-      "levels": ["EG"]
-    },
-    {
-      "opening_id": "D3_028",
-      "levels": ["OG1", "OG2", "OG3"]
+      "opening_id": "DK013",
+      "levels": ["KG"]
     }
   ],
   "opening_overrides": [
