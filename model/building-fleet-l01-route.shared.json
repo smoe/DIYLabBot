@@ -5,11 +5,11 @@
   "sources": {
     "building": {
       "path": "model/building-stack.shared.json",
-      "sha256": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2"
+      "sha256": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80"
     },
     "walkthrough": {
       "path": "model/building-walkthrough.shared.json",
-      "sha256": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99"
+      "sha256": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a"
     },
     "motion": {
       "path": "model/tr01-l01.motion.json",

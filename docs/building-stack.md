@@ -287,13 +287,13 @@ abgeleitet. Laufrichtung, Stufenaufteilung, Metallquerschnitte und Anschlussdeta
 sind vorläufige Darstellungsannahmen. Sie sind keine nachgewiesene reale Flucht-
 oder Wartungsroute. Eine Kelleranbindung der Außentreppe wird nicht angelegt.
 
-Die lange Seitenwand des inneren Treppenhauses entfällt auf allen fünf
-Geschossen. Die Gebäudekomposition führt `W080` von EG bis 3. OG sowie die
-drei zugehörigen Teilstücke im KG als offene Begrenzung. Der frühere
-Kellerdurchgang `DK013` geht in dieser offenen Seite auf. Die Durchgänge
-`D0_020` im EG und `D3_028` im 1. bis 3. OG bleiben Öffnungen ohne Türblatt.
-Die benachbarte Flurtür `D3_021_018` hat in den drei Obergeschossen ein
-Glasblatt. Vom Foyer aus liegt ihr Anschlag rechts.
+Die seitliche Wand `W080` des inneren Treppenhauses grenzt die Treppenläufe
+zum Flur ab. Die ehemaligen Türwände `W104` entfallen von EG bis zum 3. OG.
+Die zugehörige Kellerkante `KW074` bleibt offen. Das Treppenhausschild 3.028
+und das Schild am ehemaligen EG-Zugang entfallen mit ihren Trennwänden.
+Der Keller bleibt über den offenen Durchgang `DK013` in der Seitenwand
+zugänglich. Die benachbarte Flurtür `D3_021_018` hat in den drei Obergeschossen
+ein Glasblatt. Vom Foyer aus liegt ihr Anschlag rechts.
 
 ### Gemeinsames Geländer für Atrium und inneres Treppenhaus
 

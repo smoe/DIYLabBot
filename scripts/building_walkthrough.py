@@ -224,31 +224,31 @@ def stair_entry_stops(building, parameters, interface, settings, navigation):
                 'scene': 'building', 'level_id': level, 'eye_mm': eye_xy + [eye_z],
                 'target_mm': point + [eye_z], 'anchor': anchor}
 
-    # In the basement the open side itself is the entry, so use its longest
-    # source segment instead of the removed doorway.
-    level = 'KG'
-    plan = stack.level_plan(building, level)
-    segments = stack.stair_open_side_walls(building, level)
-    if segments:
-        wall = max(segments, key=lambda item: math.dist(*wall_endpoints(plan, item)))
-        a, b = wall_endpoints(plan, wall)
-        length = math.dist(a, b)
-        point = [(start + end) * scale / 2 for start, end in zip(a, b)]
-        tangent = [(end - start) / length for start, end in zip(a, b)]
-        stop = entry(level, plan, wall, point, tangent, {'kind': 'stair_open_side', 'wall': wall})
-        require(stop is not None, 'Open basement stair side must belong to the stairwell')
-        yield stop
-
-    for passage in interface['exterior']['open_passages']:
-        level = passage['level_id']
+    for level in level_rows:
         plan = stack.level_plan(building, level)
-        opening = next(row for row in plan['openings'] if row['id'] == passage['opening_id'])
-        x, y, _ = passage['center_mm']
-        nx, ny = passage['normal_xy']
-        stop = entry(level, plan, opening['wall'], [x, y], [ny, -nx],
-                     {'kind': 'stair_passage', 'opening': opening['id']})
-        if stop is not None:
+        segments = stack.stair_open_side_walls(building, level,
+            boundary='open_side' if level == 'KG' else 'open_entry')
+        if segments:
+            wall = max(segments, key=lambda item: math.dist(*wall_endpoints(plan, item)))
+            a, b = wall_endpoints(plan, wall)
+            length = math.dist(a, b)
+            point = [(start + end) * scale / 2 for start, end in zip(a, b)]
+            tangent = [(end - start) / length for start, end in zip(a, b)]
+            stop = entry(level, plan, wall, point, tangent, {'kind': 'stair_open_side', 'wall': wall})
+            require(stop is not None, 'Open stair boundary must belong to the stairwell')
             yield stop
+            continue
+
+        for passage in interface['exterior']['open_passages']:
+            if passage['level_id'] != level:
+                continue
+            opening = next(row for row in plan['openings'] if row['id'] == passage['opening_id'])
+            x, y, _ = passage['center_mm']
+            nx, ny = passage['normal_xy']
+            stop = entry(level, plan, opening['wall'], [x, y], [ny, -nx],
+                         {'kind': 'stair_passage', 'opening': opening['id']})
+            if stop is not None:
+                yield stop
 
 
 def seminar_window_objects(profile, seminar, expanded):

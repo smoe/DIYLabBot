@@ -55,8 +55,8 @@ class DoorTests(unittest.TestCase):
         self.assertTrue(all(v['material']=='steel' and v['leaf_thickness_mm']==self.catalog['materials']['steel']['thickness_mm'] for v in basement))
         self.assertTrue(all(v['mass_kg'] is None for v in basement))
 
-    def test_internal_stairwell_passages_and_basement_open_boundary_have_no_leaves(self):
-        expected={'EG':'D0_020','OG1':'D3_028','OG2':'D3_028','OG3':'D3_028'}
+    def test_stair_entry_walls_are_open_and_the_lateral_enclosure_is_present(self):
+        expected={'KG':'DK013'}
         exterior=self.data['exterior']
         passages=exterior['open_passages']
         self.assertEqual(len(passages),len(expected))
@@ -71,6 +71,20 @@ class DoorTests(unittest.TestCase):
             self.assertNotIn(key,exterior['door_bindings'])
             leaf=passage['level_id']+'__DoorLeaf_'+passage['opening_id']
             self.assertFalse(any(body==leaf or body.startswith(leaf+'_') for body in exterior['body_ids']))
+        for level in self.data['levels']:
+            wall_ids = set(level['wall_bodies'])
+            if level['id'] == 'KG':
+                self.assertTrue({f"KG__Wall_{wall}" for wall in ('KW061','KW066','KW069')} <= wall_ids)
+                self.assertNotIn('KG__Wall_KW074', wall_ids)
+            else:
+                self.assertIn(level['id']+'__Wall_W080', wall_ids)
+                self.assertNotIn(level['id']+'__Wall_W104', wall_ids)
+        bridges = self.data['circulation']['wall_bridge_ids']
+        for level in ('KG','EG','OG1','OG2'):
+            self.assertIn(f'WallBridge_{level}_W080', bridges)
+            self.assertNotIn(f'WallBridge_{level}_W104', bridges)
+        self.assertFalse(any(sign['area_id']=='R3_028'
+                             for sign in self.data['room_signs']['signs']))
         for level in ('OG1','OG2','OG3'):
             self.assertIn(level+'__D3_017',exterior['door_leaves'])
         self.assertNotIn('KG__DK013', exterior['door_leaves'])
