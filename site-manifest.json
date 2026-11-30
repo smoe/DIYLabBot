@@ -11,15 +11,15 @@
     "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
     "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097"
   },
-  "export_revision": "stair-wall-glass-doors-pages",
+  "export_revision": "restored-stair-enclosure-pages",
   "format": "solidcraftbot.building-walkthrough-pages/1",
   "html": {
-    "bytes": 53798017,
-    "sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa"
+    "bytes": 53765628,
+    "sha256": "aa63ea064ba714976b1924470672eee4bc2b6e7b04c1ba0483daaef98c4f9927"
   },
-  "integrated_commit": "04edd3a6a323425f84c1924bbd5a2c1d736f30ce",
+  "integrated_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
   "lab_swing_sources_sha256": {
-    "model/building-walkthrough.shared.json": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99",
+    "model/building-walkthrough.shared.json": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a",
     "scripts/build_lab3003_tr01_walkthrough.py": "ccb4485d6f48264514fb110aec628111c45847648b5b5b6e082d7bcdf17fd44e",
     "scripts/building_fleet_lab3003_clearance.py": "b227651beac94f1d856698bd6f0c484fe58c1bc8db1bec1fa946581f9daa29d4",
     "scripts/check_lab3003_cf01_transfer_freecad.py": "37a4fbcc574e3c7029f5910d4ed4e36b24d1f8bacb82bec4cc240250320da18b",
@@ -41,40 +41,72 @@
     "L01 equipment is rigidly instanced into a source-derived building room variant; surveyed registration remains unqualified.",
     "The native building CAD contains laboratory furniture; equipment instancing is implemented in this browser exporter only.",
     "Native overview and laboratory references outside the stair correction describe the retained previous root scene.",
-    "The separate BF01 page retains its previous runtime and geometry evidence."
+    "The separate BF01 page retains its previous runtime and geometry evidence.",
+    "The stair correction uses a native enclosure subset and exact retained source geometry comparisons; the complete building was not rebuilt.",
+    "One existing synthetic circulation fixture test fails with the same missing opening ID on the pre-correction master. The targeted wall, schema, native and browser walking checks passed."
   ],
   "local_browser_evidence": {
-    "operable_doors": {
-      "active_lab_doors": [
-        "Lab3003.Fridge01.OuterDoor",
-        "OG3.D3_003A.Door",
-        "OG3.D3_003B.Door"
+    "stairs_and_enclosure": {
+      "html_sha256": "aa63ea064ba714976b1924470672eee4bc2b6e7b04c1ba0483daaef98c4f9927",
+      "levels": [
+        {
+          "corridor_wall_stop": [
+            18487.646034510835,
+            17841.00053503408,
+            1599.9999999999993
+          ],
+          "free_entry": [
+            20609.03027027026,
+            16202.702702702702,
+            1600
+          ],
+          "level": "EG"
+        },
+        {
+          "corridor_wall_stop": [
+            18504.522947856167,
+            17841.000534071933,
+            5850
+          ],
+          "free_entry": [
+            20608.890270270273,
+            16202.702702702702,
+            5850
+          ],
+          "level": "OG1"
+        },
+        {
+          "corridor_wall_stop": [
+            18496.495300500046,
+            17841.000534062874,
+            10100
+          ],
+          "free_entry": [
+            20609.030270270294,
+            16202.702702702702,
+            10100
+          ],
+          "level": "OG2"
+        },
+        {
+          "corridor_wall_stop": [
+            18487.727637418015,
+            17841.00053482063,
+            14350
+          ],
+          "free_entry": [
+            20608.890270270273,
+            16202.702702702702,
+            14350
+          ],
+          "level": "OG3"
+        }
       ],
-      "html_sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa",
-      "lift_leaves_in_model": 16,
-      "manual_doors_opened_and_closed": 571,
-      "native_hinged_leaves": 561,
-      "release_checker_sha256": "fc914f54236237efe51a682bbda6e8eefd396a758403a45e0885b895c34eca92",
       "report": {
-        "bytes": 37112,
-        "path": "evidence/stair-wall-glass-doors/cold-storage-browser.json",
-        "sha256": "016b715d236f422cc2b78fcb3b03d224cccd6cbe14cd1bd3fdedb807edb018b9"
-      },
-      "room_door_count": 133
-    },
-    "stairs_and_glass": {
-      "basement_open_side": true,
-      "glass_doors": [
-        "OG1.D3_021_018.Door",
-        "OG2.D3_021_018.Door",
-        "OG3.D3_021_018.Door"
-      ],
-      "report": {
-        "bytes": 400,
-        "path": "evidence/stair-wall-glass-doors/browser.json",
-        "sha256": "35048f92026dcc0a9908b948c65d132ef50a6e25332141f05d560f1c805cc6bd"
-      },
-      "tr01_playing": true
+        "bytes": 1122,
+        "path": "evidence/stair-entry-enclosure/browser.json",
+        "sha256": "5346b57216ebb4dbaca243ca192bfac76f26349e5ad0c6094821ec276a21641e"
+      }
     }
   },
   "native_baseline": {
@@ -98,11 +130,11 @@
       "source_sha256": "953a32f28782681f4caaadfaee9143b6fb0a01a7ca5e6db37a1909d3d994a247"
     }
   },
-  "previous_pages_commit": "bd613adb881eb5f53e221e165fe2569544f0d3c3",
+  "previous_pages_commit": "c6818434d9b8f85b6ed5cc16541241db459a2937",
   "previous_release": {
     "html": {
-      "bytes": 53792712,
-      "sha256": "305d6a9fcad6ed8348cdd4eb5d21f2f1582c29f426566ae70a45a8dc2857c29f"
+      "bytes": 53798017,
+      "sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa"
     },
     "local_browser_evidence": {
       "operable_doors": {
@@ -111,45 +143,40 @@
           "OG3.D3_003A.Door",
           "OG3.D3_003B.Door"
         ],
-        "cold_storage_initially_closed": [
-          "Kitchen1008.Fridge.Door",
-          "Kitchen3008.Fridge.Door",
-          "Lab3003.Freezer01.Drawer01",
-          "Lab3003.Freezer01.Drawer02",
-          "Lab3003.Freezer01.Drawer03",
-          "Lab3003.Freezer01.Drawer04",
-          "Lab3003.Freezer01.Drawer05",
-          "Lab3003.Freezer01.Drawer06",
-          "Lab3003.Freezer01.OuterDoor",
-          "Lab3003.Fridge01.OuterDoor"
-        ],
-        "html_sha256": "305d6a9fcad6ed8348cdd4eb5d21f2f1582c29f426566ae70a45a8dc2857c29f",
+        "html_sha256": "3dd3ce2d02d1cf287092687608f688f06876d719d4e26c4cb6590b93c03228aa",
         "lift_leaves_in_model": 16,
         "manual_doors_opened_and_closed": 571,
         "native_hinged_leaves": 561,
         "release_checker_sha256": "fc914f54236237efe51a682bbda6e8eefd396a758403a45e0885b895c34eca92",
         "report": {
-          "bytes": 43021,
-          "path": "evidence/operable-doors/root/doors.json",
-          "sha256": "c837207e76ff1de56c3208769fddf0a7d8acfc3ec2a0356bc0aacc1c02cef0b3"
+          "bytes": 37112,
+          "path": "evidence/stair-wall-glass-doors/cold-storage-browser.json",
+          "sha256": "016b715d236f422cc2b78fcb3b03d224cccd6cbe14cd1bd3fdedb807edb018b9"
         },
-        "room_door_count": 133,
-        "scope": "Public browser inputs during the running laboratory demonstration, manual command cycles, and synthetic default poses. Lift leaves are counted separately."
+        "room_door_count": 133
+      },
+      "stairs_and_glass": {
+        "basement_open_side": true,
+        "glass_doors": [
+          "OG1.D3_021_018.Door",
+          "OG2.D3_021_018.Door",
+          "OG3.D3_021_018.Door"
+        ],
+        "report": {
+          "bytes": 400,
+          "path": "evidence/stair-wall-glass-doors/browser.json",
+          "sha256": "35048f92026dcc0a9908b948c65d132ef50a6e25332141f05d560f1c805cc6bd"
+        },
+        "tr01_playing": true
       }
     },
     "manifest": {
-      "bytes": 49361,
-      "sha256": "d57396bc49663f1d5f89ccf6d4db28572ace4b6c97c5d4d5eec5e90472e01a50"
+      "bytes": 68909,
+      "path": "evidence/stair-entry-enclosure/previous-root-manifest.json",
+      "sha256": "6f80c37ace3650ead9596d11d65b7619c03374de62ab4299ecc06da4e651c0a7"
     },
-    "pages_commit": "bd613adb881eb5f53e221e165fe2569544f0d3c3",
-    "recomposition_evidence": {
-      "bytes": 4009,
-      "path": "evidence/operable-doors/root/build.json",
-      "sha256": "08bd5de5e9c8a58ac67e5f0caef507fcdbbd89b1b50af022eee5b149ccb90964"
-    },
-    "source_commit": "886964cadcd568ef2623d5aba1ee3c5d06c417c1",
-    "source_tree": "87be160fda870ab57c933c27e0ab0e8723519ded",
-    "validation_profile": "retained-native-root-and-tr01-with-checked-browser-door-swings"
+    "pages_commit": "c6818434d9b8f85b6ed5cc16541241db459a2937",
+    "source_commit": "04edd3a6a323425f84c1924bbd5a2c1d736f30ce"
   },
   "qualification": {
     "collision_checked": false,
@@ -157,9 +184,9 @@
     "metric_scale_known": false
   },
   "recomposition_evidence": {
-    "bytes": 33604,
-    "path": "evidence/stair-wall-glass-doors/composition.json",
-    "sha256": "6eae0f44d06173bf5f876e3cf4be8a87b99ad2025dc6aeff3424a53cfe6f06b1"
+    "bytes": 1129,
+    "path": "evidence/stair-entry-enclosure/preview.json",
+    "sha256": "ed5d96c328e63558845e1c056121484f3d8aa220ef6888ab91ebfd3d209eb791"
   },
   "related_pages": {
     "bf01": {
@@ -382,7 +409,7 @@
       "sha256": "b3f689d62a160cdd2a6ea6432c5cdba8c424036aee8e03c4acd1f6dd7eed8664"
     }
   },
-  "source_commit": "04edd3a6a323425f84c1924bbd5a2c1d736f30ce",
+  "source_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
   "source_files_sha256": {
     "cad/generated/building-stack-f6269e2a12c7/overview.FCStd": "76cab405914d53678d7313b117a9c144d60bc91eaaffaf867cec76cf632916f1",
     "cad/generated/lab-layout-l01-953a32f28782/LabLayout_L01.FCStd": "565b7b5f39ff0af15cd3bc34e11d53c1481bbd2d4fbcef019b8f9a16bd877335",
@@ -566,41 +593,84 @@
     "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "4c67be49e720d065d88928ac42f6dfa6ad0860ef",
+  "source_tree": "ebcfedf33c3f406e1d5ce9fcd3d505b19a7639a1",
   "stair_correction": {
-    "building_native_ref": {
-      "native_sha256": "e79639544155e8df3a7b789e86ca6ae5235ca95c800a012d710662229ef75089",
-      "report": "exports/generated/building-stack-fb0ea52b72ce-r2/build-report.json",
-      "report_sha256": "59a387ce0a5ea8a2ae99c141bdcd53faa9e52bf06303620c6d5e2d998e88bc5a",
-      "revision": "building-stack-fb0ea52b72ce-r2",
-      "source_sha256": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2"
+    "removed_body_ids": [
+      "EG__RoomSign_D0_020_Ink",
+      "EG__RoomSign_D0_020_Plate",
+      "EG__Wall_W104",
+      "OG1__Wall_W104",
+      "OG2__Wall_W104",
+      "OG3__RoomSign_D3_028_Ink",
+      "OG3__RoomSign_D3_028_Plate",
+      "OG3__Wall_W104",
+      "WallBridge_EG_W104",
+      "WallBridge_KG_W104",
+      "WallBridge_OG1_W104",
+      "WallBridge_OG2_W104"
+    ],
+    "reports": {
+      "browser": {
+        "bytes": 1122,
+        "path": "evidence/stair-entry-enclosure/browser.json",
+        "sha256": "5346b57216ebb4dbaca243ca192bfac76f26349e5ad0c6094821ec276a21641e"
+      },
+      "native_enclosure": {
+        "bytes": 18857,
+        "path": "evidence/stair-entry-enclosure/native_enclosure.json",
+        "sha256": "d099ad53c6d9fb8a0bd2917d87200e4bbc4fd7fb379a713ec0dc4bac47e93a88"
+      },
+      "native_source": {
+        "bytes": 7611,
+        "path": "evidence/stair-entry-enclosure/native_source.json",
+        "sha256": "1d13ad094f2cb0fe360c62b3fefee3e21bc6bc6e9ef37fd43af000a516c3a4a2"
+      },
+      "preview": {
+        "bytes": 1129,
+        "path": "evidence/stair-entry-enclosure/preview.json",
+        "sha256": "ed5d96c328e63558845e1c056121484f3d8aa220ef6888ab91ebfd3d209eb791"
+      },
+      "source_delta": {
+        "bytes": 13452,
+        "path": "evidence/stair-entry-enclosure/source_delta.json",
+        "sha256": "9dcb687dcdf20477a1aedd7a041304afddaefb0268cf13ee903902df47364a81"
+      },
+      "test_summary": {
+        "bytes": 1767,
+        "path": "evidence/stair-entry-enclosure/test_summary.json",
+        "sha256": "6a07700c3fc16f639b22d35fe352333c58c6780fab7c2903e517125210bd5b8f"
+      }
     },
-    "current_world_sources_sha256": {
-      "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/housing.step": "c4647277cb390352caaa65af7ae58e8514a5b019e28c1328cea91d52ca240875",
-      "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/interface-check-fit-v1.json": "ef1791a5fa2f3fbcf528d4999a86dcc1fff78b4dae98f130bfd5976c1e987da9",
-      "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/output.step": "646750d7ad56022c0f5a4302f1e47d2490769e20d71d015cb4d6891e999aad0e",
-      "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/housing.step": "ad027f57a786f3fe02a6434d4143ceda4e9d0614e2a7e3d4955d3a411542c874",
-      "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/interface-check-fit-v1.json": "824b875f1462a6aa93bc5e9ce9afc366e95318c222ef15fdd94bd1aa3b7bb28c",
-      "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/output.step": "384dffdf06a9eba535709ffcdfb32d2e58ae514d585929647012d19d6c20bd5f",
-      "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/housing.step": "e89f69f3687852d05a600b3827916aa577233dff95b01574633819322f27f3ef",
-      "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/interface-check-fit-v1.json": "564bcc859e8df9b2c6a33dd399007c9d5701ee78109a3afb34c9ef393ce31c67",
-      "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/output.step": "0cfb142e92638955ffb11cc617e4393840a291bb8875eee16f01a77ea9936c11",
-      "cad/vendor/myactuator/component-library.json": "d5768ba366a09d8aaa2ca487a069eb4206cba13492bd3787867cfcc50bb82efa",
+    "restored_body_ids": [
+      "EG__Wall_W080",
+      "KG__Wall_KW061",
+      "KG__Wall_KW066",
+      "KG__Wall_KW069",
+      "OG1__Wall_W080",
+      "OG2__Wall_W080",
+      "OG3__Wall_W080",
+      "WallBridge_EG_W080",
+      "WallBridge_KG_W080",
+      "WallBridge_OG1_W080",
+      "WallBridge_OG2_W080"
+    ],
+    "scope": "Restored lateral enclosure, removed former entry partitions and plaques, and current stair approaches. The restored native bodies were built and reopened separately and compared with the original checked wall solids.",
+    "source_files_sha256": {
       "model/assembly-reference.schema.json": "aa87f3af2dabbaf2b22de6e0774df2dc7fb2988358c536b60975990c73a9ccb3",
       "model/atrium-seating.schema.json": "56fc758e9f2faf2c3a590793b5c4bd961fc21fc5617856d41841b083781c0810",
       "model/basement-kg.shared.json": "90ffead72e02600b083cba0fbbc1fa5951691e133158ae0c4cc0123d7321d0c4",
       "model/basic-laboratory-furnishings.schema.json": "53ceb1b080578437a0ce336069b6c419b7e40c31472f2c38e059c4e0935fccda",
       "model/building-alignment.schema.json": "d2e9bcd2496cff0dc81e7385c343c24fb7ffd6a883ea838ad671c635eb1c985e",
       "model/building-doors.schema.json": "83130f79d4649cab9d448ed8c271296b0e9b0a96aa8ee26794677db5b67246b3",
-      "model/building-doors.shared.json": "e4514455284bfcc65e36b45cad47135448d84515164efc987fa9e6bed1eab3aa",
+      "model/building-doors.shared.json": "44adc65fadb5d7736ccb54ae45491d7a8ee7566ca65c81a15dd49559635bde46",
       "model/building-exterior.schema.json": "7c1aa6c0f1ebc87574c0330687bdad7711a1d9d98ccdbaa3c13c87740adda804",
       "model/building-furnishings.schema.json": "89ad72ee8f733a0dfa4316428eade6237f07d941fbd1895f90feedd8e2d0f775",
       "model/building-laboratories.schema.json": "dd6b5cf912f15ca20981401521aad7a1c11d54f2737a922234ca550a79c6a862",
       "model/building-microscopy.schema.json": "e8ed15fb14e7412d68f9993f5fde91abcf7be510abe040f952761d8bb5f3dea9",
-      "model/building-stack.schema.json": "8b89f153553507b22999a44ce63dac34e3d37983f121c6250129372a42b643d8",
-      "model/building-stack.shared.json": "fb0ea52b72ceb3b49148b41c53bc9e784a5fc1fe426c07e2dc72c3801e2018b2",
+      "model/building-stack.schema.json": "600f2f22f9ce976aed465960481218662696661d37a235bb6bb715b3571507c7",
+      "model/building-stack.shared.json": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80",
       "model/building-walkthrough.schema.json": "413825e4623787bfe71f3ed6d7a18d215d950248e8d0899a73e409057c63c31d",
-      "model/building-walkthrough.shared.json": "40c34f7bafa98423442c502adc7b024efd74aae506ba89945d3f5429797dfe99",
+      "model/building-walkthrough.shared.json": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a",
       "model/centrifuge-cf01.shared.json": "6aa27ed610ec202999dc7e28abaf894d7145675a0f429de9cf8870d0eefc367d",
       "model/doors/room-doors.catalog.json": "f912c7ff4fb2936009a83854f12ddabec79c2eb0d46c7ea09de8be015d7378ec",
       "model/environments/l01.geometry.json": "d0c89afd843f352570cac4cb88cadb0eb41bba4048bfd95435139e2284bdf608",
@@ -633,10 +703,8 @@
       "model/ice-maker-im01.schema.json": "1d59a0455d1e1a80d131d34cf8473c38aa0bb60040b57f2bb58219cc9277fd63",
       "model/ice-maker-im01.shared.json": "e2b6bbbef43439449d971f643ac189ff26fd98954bc6f0c6b40e5f21ad2f6f99",
       "model/kitchenette.schema.json": "7cc0e99113241351096349042c8bd3991ca38085881cf5c7794dacf024af1abb",
-      "model/lab-equipment.schema.json": "f76c820e1dad5f11aae62c7ed3e390e1a009cecc15506cab7fe24d084bc668c8",
       "model/lab-equipment.shared.json": "e4797cf7c34c28053d39264c2312d343722b55a8bf664552da68c3f1b120a728",
       "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d",
-      "model/lab-layout.schema.json": "6adecc29e87690f9a01b152002920e0d0530174cc9e7df93d25af66f7b38f002",
       "model/lab-room-l01.shared.json": "8827f0e318a49c68cbcde3ae06a2b7f799ec8e008994b9d09245e8207b974cea",
       "model/microscope-mi01.schema.json": "048c83064a28d33677a71417d53f5a55ca5c79d2fdf143efab5fe05be602de6c",
       "model/microscope-mi01.shared.json": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc",
@@ -654,31 +722,12 @@
       "model/tapestation.shared.json": "50c933005136799da51735620445babfae4e2d24f51f163c9982bda6ae0b3bf6",
       "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
       "model/walkthrough-robot-commands.json": "284be8867ecc24ef395c0150f4ec2a0f645dc151ffe22613f447ae1f400f60d2",
-      "model/x2-mounting-interface.json": "54b48a8e8efd3787cb1e6a8a0ff08f1a5bc82bb8f3c863e576187d1e93e9513b",
-      "model/x4-mounting-interface.json": "d9e1b6d9e5fe080cf011549f6c1bbd8cbe587943d90ce07e1a1ccc7fce451b6c",
-      "model/x6-mounting-interface.json": "3dc0e27922ddf841e8c0ca3e91c27494d721c6231e9e68500409bfa0f70aecc0",
       "ros2_ws/src/solidcraftbot_ros/solidcraftbot_ros/motion.py": "06dfe55366b49dceead90b44e961125ed41fb07850fc59303e6259878400b226",
       "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
       "scripts/atrium_seating.py": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0",
       "scripts/basic_laboratories.py": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1",
-      "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
-      "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
-      "scripts/build_building_walkthrough.py": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6",
-      "scripts/build_centrifuge_freecad.py": "edc82feb1c97512dfa1d9e86f377e94c2e2d4528ce7d3696810279e395a8881e",
-      "scripts/build_extraction_kit_station.py": "9f47b1d904189b0dd83b4d3f20799b408cec449fb632a7318d18ba81cb004c88",
-      "scripts/build_instrument_concepts.py": "46e3ef6684dd50fcd8fd6616f5533f79b97a8680cf7c7f0967dca5f45ee2d407",
-      "scripts/build_lab_equipment_freecad.py": "6288919f44a95ec41cfa90e84cfc602d58044e58305834e0431c16c7179aa10c",
-      "scripts/build_lab_layout.py": "643e7d3ecd969c89ae6e010e49b650a17a36175a414a1e4fe38584b788bb1197",
-      "scripts/build_lab_layout_freecad.py": "a1e6aa9137f54572605c2cb3fd4e75d1b824b325d2af70c3f4e4c9e91e76ef22",
-      "scripts/build_lab_room_freecad.py": "54f2b42692375f511bf82e638f6c3d2c6e080db60a5ae313256ed1422ff67849",
-      "scripts/build_neutral_freecad.py": "bfdba375dc4374c9cbcfaae9cc121250ad08c18dace4a82d640d4f39f1a1851f",
-      "scripts/build_relative_floorplan.py": "cce0ac02a9fa1606f8cc040b8fecb93085a4b2609b0632791058fbd02ef36c57",
-      "scripts/build_sample_transport_freecad.py": "b3d6e8099b0c6b7d94765f1b1f41819238fa9c54e662d070a71df039aa67586d",
-      "scripts/build_tip_collector_freecad.py": "f3d3191604ab175406a0799fbd17a92406176c2aee8e7d55a23826552f15f7a1",
-      "scripts/build_tube_carrier.py": "20f8bc8a22f361e6280fe9f15c2a393d6d2dc52bde9382994334671b0c9a9b8a",
-      "scripts/build_tube_carrier_freecad.py": "fffd4f03542716c7bb269a79a8b5b8b11aef41e2274c504606f39c1dbcf25f20",
       "scripts/building_alignment.py": "1b6a776639b1f14c6c9df31258a426010f3bc1b12cbb9ed77a9d32154edf358f",
-      "scripts/building_circulation.py": "29c5fc8bdb2d2f5c8c8c9cea51dc95e4cc93f028cf331754676b8c869720669c",
+      "scripts/building_circulation.py": "3f056dbcf7ffcf6ba142c243c32c38d431738666001890a3850ae872de940f6c",
       "scripts/building_doors.py": "1109e117565a4f982c32811798143ad0012afd6a2fe78e62d102c41bbb6b7099",
       "scripts/building_exterior.py": "789e9fe919f312d81f00d47063560f1f0a309e2698f2593b6c692624a3b4a7e5",
       "scripts/building_furnishings.py": "edc841bc2c1910f212109f3f4ff7e7ce8e03d8ee221be8c959471d5e086c88ed",
@@ -692,16 +741,9 @@
       "scripts/building_room_signs.py": "f2e0f45e8165ee02c0485aefda5bf1efb6d0d7c7f878524b4681496547223c10",
       "scripts/building_seminar.py": "45f58e306e04066845535ce5b3a0fbe3f919d29e71f0e61bfb8ac22e6fc49112",
       "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
-      "scripts/building_stack.py": "1588b9afbf754628a49f0c3bb1e0519f03dc704bdc21e86157dbc5792b1a98b9",
-      "scripts/building_walkthrough.py": "8c5247711cf343981f886d66df8e0adcdab1930bdb85481c4ea383ae9dd7fbce",
-      "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
-      "scripts/centrifuge_model.py": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e",
-      "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
-      "scripts/extraction_kit_station.py": "fe9f36de4792972e65679b9127c29f2c3b0961ea14d32c4807f985fa97d0e203",
+      "scripts/building_stack.py": "bc4d16b4e428a714ea069d7ac4ef594d048ba05f765eff43cfe82574fae5ff9d",
+      "scripts/building_walkthrough.py": "89b515f12fdaaedcb82003c44c1a068747a0d4eeb261b1e66889b035c0f8bfab",
       "scripts/foyer_monitor_wall.py": "ad6638d326eda0505f1296fcf67dbb5af3b7d9073d0549b7596acfdc791560c9",
-      "scripts/freecad/persist_station_view.py": "cc4ea66cc5c6b9603981138690b8bc2ce01dfee7485466528d2f6f6000380b60",
-      "scripts/freecad/persist_view.py": "12bc790781a3d8fc2c305bf248eed9d8052a2eb64df2a5ea16325ed67c3bd571",
-      "scripts/freecad/solidcraftbot_freecad.py": "d728cf2e9759e36d3052cf846c55131d20f8cb205cc2ab0bb499855200c2ea84",
       "scripts/furniture_articulation.py": "b43b7b09a6d1f71eef62e65082bf9d8994bfc69c844770e7c7acdfb967694604",
       "scripts/furniture_model.py": "ba37509ed2030c4c3c479eba85fe019230d269b2978a8fee45a86c880fb6b76a",
       "scripts/ground_floor_model.py": "eeed1e78565cddb7fd5b840121340d81298b1cdfc6260eaabae09c73a6ee7e8a",
@@ -715,19 +757,12 @@
       "scripts/marker_label.py": "a4df191542b968cf01370fbbadf8b0ed417914f9811ee7720840d64f712e46fd",
       "scripts/microscope_model.py": "1fd57c12c5254bf5609ad204d88f7ccc308267da09fea54a681e9ddd95be6f05",
       "scripts/relative_floorplan.py": "169b646c800e47d3723a28ef9c517fbe082fead7df495e0d326f55ceda2d521b",
-      "scripts/robot_cameras.py": "803236969593a6b59f56cd5dfb5e8ec535715f71f843feaa1ef454a469f846bd",
-      "scripts/robot_components.py": "f6bebcb97b3246ebc15658f9aa6b4dbab074de5f84e4b6f13c75b125611b1afe",
-      "scripts/robot_services.py": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8",
       "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
       "scripts/room_geometry_model.py": "e15bd341defd60198e9a3fa55ea74f0f0a995ca47e9e7bd37fc988c32b9ce711",
       "scripts/sample_motion.py": "c73cae1df6d21db1d59be177ef4c3db3d3e9790eb45cef66dea114f911fa2673",
       "scripts/sample_transport_model.py": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c",
-      "scripts/servo_mounting_design.py": "73f8079989cadd02aad98b9f94553cabab073575a00ff3914e94dbb1205bef2d",
       "scripts/synthetic_workspace.py": "35f7a05fda6313d9d4957cde58270c3a8cfcd4a6744e29ccc9871ed5991a9fe6",
-      "scripts/tapestation_model.py": "56de677f2c5fcd8ac787769fc7850fc7f1b30e9c4fa360af9fc8d58406bd32c3",
       "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
-      "scripts/tip_collector_model.py": "ad71d7eef5f437d4c7c3b2146529e3f7e035a4b18509e32776e3397e2fc09cca",
-      "scripts/tool_paths.py": "3a0d43190e48a544cc7cff70cbeb35d17ff808fa1d76fe6c0c2116bfa49c0952",
       "scripts/tube_cam_model.py": "14473f88b72a50a460647a241edc1b536d5043b07bf9250c63fef68bb416fc71",
       "scripts/tube_carrier_model.py": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69",
       "scripts/tube_frame_model.py": "8484c39fdeb5a84963fe0ddaefe49ef357fa8c700adbf1208dadec66d96f12b7",
@@ -735,45 +770,10 @@
       "scripts/walkthrough_mechanisms.py": "05f2ca117b7e4651b72a4387cc9c2c8a4e7fd5991dc2c7c4f2bee52f801da703",
       "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
       "scripts/walkthrough_robots.py": "87afb5be2db91cc038d60356101859adbfad637fa3dd666c5fa509c7af0341e4",
-      "scripts/walkthrough_world.py": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd",
       "scripts/wall_worktops.py": "be21a91fa1be18b8f46756d07625cfb122ce51f66cb08f0c818cf92436a092e1",
-      "scripts/worktop_equipment.py": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a",
-      "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
-    },
-    "reports": {
-      "browser": {
-        "bytes": 400,
-        "path": "evidence/stair-wall-glass-doors/browser.json",
-        "sha256": "35048f92026dcc0a9908b948c65d132ef50a6e25332141f05d560f1c805cc6bd"
-      },
-      "cold_storage_browser": {
-        "bytes": 37112,
-        "path": "evidence/stair-wall-glass-doors/cold-storage-browser.json",
-        "sha256": "016b715d236f422cc2b78fcb3b03d224cccd6cbe14cd1bd3fdedb807edb018b9"
-      },
-      "composition": {
-        "bytes": 33604,
-        "path": "evidence/stair-wall-glass-doors/composition.json",
-        "sha256": "6eae0f44d06173bf5f876e3cf4be8a87b99ad2025dc6aeff3424a53cfe6f06b1"
-      },
-      "freecad": {
-        "bytes": 565048,
-        "path": "evidence/stair-wall-glass-doors/freecad.json",
-        "sha256": "59a387ce0a5ea8a2ae99c141bdcd53faa9e52bf06303620c6d5e2d998e88bc5a"
-      },
-      "native_world": {
-        "bytes": 20490,
-        "path": "evidence/stair-wall-glass-doors/native-world.json",
-        "sha256": "7a3e317d87b164637b088d7449257d5c487ebfecd8e16e2180bcc9588fd86f46"
-      },
-      "standalone_correction": {
-        "bytes": 25545,
-        "path": "evidence/stair-wall-glass-doors/standalone-correction.json",
-        "sha256": "b44a0b8bd7533133557fe649b21065425ace8c435b570d30b5405788a60f0715"
-      }
-    },
-    "scope": "Current native stair side and foyer glass door bodies, browser bindings and stair viewpoints."
+      "scripts/worktop_equipment.py": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a"
+    }
   },
   "url": "https://smoe.github.io/DIYLabBot/",
-  "validation_profile": "checked-stair-geometries-in-retained-root-and-tr01"
+  "validation_profile": "source-geometry-delta-native-enclosure-and-browser-walking"
 }

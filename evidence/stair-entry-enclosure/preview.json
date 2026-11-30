@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "html_sha256": "aa63ea064ba714976b1924470672eee4bc2b6e7b04c1ba0483daaef98c4f9927",
+  "retained_native_geometry_identical": true,
+  "retained_tr01_program_identical": true,
+  "removed_body_ids": [
+    "EG__RoomSign_D0_020_Ink",
+    "EG__RoomSign_D0_020_Plate",
+    "EG__Wall_W104",
+    "OG1__Wall_W104",
+    "OG2__Wall_W104",
+    "OG3__RoomSign_D3_028_Ink",
+    "OG3__RoomSign_D3_028_Plate",
+    "OG3__Wall_W104",
+    "WallBridge_EG_W104",
+    "WallBridge_KG_W104",
+    "WallBridge_OG1_W104",
+    "WallBridge_OG2_W104"
+  ],
+  "restored_body_ids": [
+    "EG__Wall_W080",
+    "KG__Wall_KW061",
+    "KG__Wall_KW066",
+    "KG__Wall_KW069",
+    "OG1__Wall_W080",
+    "OG2__Wall_W080",
+    "OG3__Wall_W080",
+    "WallBridge_EG_W080",
+    "WallBridge_KG_W080",
+    "WallBridge_OG1_W080",
+    "WallBridge_OG2_W080"
+  ],
+  "native_report_sha256": "d099ad53c6d9fb8a0bd2917d87200e4bbc4fd7fb379a713ec0dc4bac47e93a88",
+  "source_delta_report_sha256": "9dcb687dcdf20477a1aedd7a041304afddaefb0268cf13ee903902df47364a81",
+  "scope": "Local native subset and source-geometry comparison. Complete building was not rebuilt."
+}
