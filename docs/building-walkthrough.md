@@ -116,8 +116,9 @@ in einem Browser mit WebGL 2 öffnen. Es gibt keine CDN- oder Netzwerkbibliothek
   An der Fluchttreppe können offene Türflügel den Wechsel zwischen zwei
   Läufen versperren. Diese Türflügel vom Podest aus schließen.
 - **Q / E** senken beziehungsweise heben die Kamera manuell. **Shift**
-  erhöht Gehgeschwindigkeit und senkrechte Geschwindigkeit um den Faktor
-  2,4. Beim Mitfahren bleibt die Kamerahöhe an die Aufzugskabine gebunden.
+  beschleunigt Gehen, Höhenänderungen und Drehen um den Faktor 2,4. Das
+  Drehen wird mit den Pfeiltasten und beim Ziehen mit der Maus schneller.
+  Beim Mitfahren bleibt die Kamerahöhe an die Aufzugskabine gebunden.
 - Die Bildschirmknöpfe verschieben die Kamera auch auf Touchgeräten; zum
   Umschauen ziehen. Die seitlichen Knöpfe sind als „Strafe left/right“ bezeichnet.
 - In Eingabefeldern und der Geschossauswahl steuern die Tasten die jeweiligen

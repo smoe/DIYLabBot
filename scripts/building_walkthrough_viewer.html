@@ -43,7 +43,7 @@
   </header>
   <nav class="places" id="walkthrough-stops" aria-label="Room viewpoints"></nav>
   <section class="stage" id="walkthrough-stage" aria-label="Interactive building model">
-    <canvas id="walkthrough-canvas" tabindex="0" aria-label="3D building view. W or Up and S or Down move forward and backward, including on stairs. Left and Right turn; Alt or Option plus Left or Right, or A and D, move sideways. Drag to look. Q moves down and E moves up. Shift speeds up walking and height changes. Click a nearby door or window, or face it and press Space, to open or close it." aria-describedby="walkthrough-help"></canvas>
+    <canvas id="walkthrough-canvas" tabindex="0" aria-label="3D building view. W or Up and S or Down move forward and backward, including on stairs. Left and Right turn; Alt or Option plus Left or Right, or A and D, move sideways. Drag to look. Q moves down and E moves up. Shift speeds up walking, turning and height changes. Click a nearby door or window, or face it and press Space, to open or close it." aria-describedby="walkthrough-help"></canvas>
     <div class="caption"><strong id="walkthrough-location">Loading model…</strong><span id="walkthrough-context"></span></div>
     <button class="fullscreen" id="walkthrough-fullscreen" type="button" aria-label="Enter full screen" title="Full screen">⛶</button>
     <div class="crosshair" aria-hidden="true"></div>
@@ -115,7 +115,7 @@
       <label class="visually-hidden" for="walkthrough-level">Building level</label>
       <select class="level-select" id="walkthrough-level" aria-label="Building level"></select>
     </div>
-    <div class="help" id="walkthrough-help">W / ↑, S / ↓: walk (including stairs) &nbsp; · &nbsp; ← / →: turn &nbsp; · &nbsp; Alt / Option + ← / → or A / D: strafe &nbsp; · &nbsp; Drag: look &nbsp; · &nbsp; Q / E: down / up &nbsp; · &nbsp; Shift: faster walking and height changes &nbsp; · &nbsp; Tür/Fenster anklicken · nahe Tür/Fenster: Leertaste</div>
+    <div class="help" id="walkthrough-help">W / ↑, S / ↓: walk (including stairs) &nbsp; · &nbsp; ← / →: turn &nbsp; · &nbsp; Alt / Option + ← / → or A / D: strafe &nbsp; · &nbsp; Drag: look &nbsp; · &nbsp; Q / E: down / up &nbsp; · &nbsp; Hold Shift to move and turn faster &nbsp; · &nbsp; Tür/Fenster anklicken · nahe Tür/Fenster: Leertaste</div>
   </div>
   <p class="help" id="walkthrough-lab-route" hidden>Vom Doktorandenraum rückwärts in den Flur gehen. Dann nach rechts zur ersten Tür mit dem Schild „3.003 Labor“ und dort eintreten.</p>
   <p class="notice" id="walkthrough-notice">Concept building geometry. Lab 3.003 belongs to this building scene; its room binding is a presentation assumption, not surveyed registration. The elevator is a browser presentation, not a real lift controller.</p>
@@ -182,6 +182,7 @@ __WALKTHROUGH_SEMINAR__</script>
     const finite3=value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite);
     if(new Set(stops.map(s=>s.id)).size!==stops.length||stops.some(s=>!data.scenes[s.scene]||!finite3(s.eye_mm)||!finite3(s.target_mm)))throw Error('Every viewpoint needs a unique ID and a finite source-derived camera.');
     const walkSpeed=(settings.walk_speed_mm_s||1400)/1000,verticalSpeed=(settings.vertical_speed_mm_s||1000)/1000;
+    const fastCameraFactor=2.4;
     const near=(settings.near_mm||25)/1000,far=(settings.far_mm||180000)/1000,fov=(settings.fov_deg||70)*Math.PI/180;
     const sensitivity=settings.look_sensitivity||.0025,eyeHeight=(settings.eye_height_mm||1600)/1000;
     if(!(walkSpeed>0&&verticalSpeed>0&&near>0&&far>near&&fov>0&&fov<Math.PI))throw Error('Invalid camera settings.');
@@ -946,13 +947,14 @@ __WALKTHROUGH_SEMINAR__</script>
     function navigationHeld(){return keys.size||[...keyboardKeys].some(code=>!['fast','strafe'].includes(keyNames[code]));}
     function move(seconds){
       const strafe=held('strafe'),turn=(held('turnLeft')?1:0)-(held('turnRight')?1:0);
-      if(turn&&!strafe&&seconds>0){yaw+=turn*Math.PI/2*seconds;root.dataset.freeCamera='true';dirty=true;}
+      const speedFactor=held('fast')?fastCameraFactor:1;
+      if(turn&&!strafe&&seconds>0){yaw+=turn*Math.PI/2*seconds*speedFactor;root.dataset.freeCamera='true';dirty=true;}
       if(liftDoors?.cameraMotionLocked||(elevator?.boarded&&!elevator.walkingAllowed))return;
       let f=(held('forward')?1:0)-(held('back')?1:0),
         r=(held('right')||strafe&&held('turnRight')?1:0)-(held('left')||strafe&&held('turnLeft')?1:0),
         z=elevator?.boarded?0:(held('up')?1:0)-(held('down')?1:0);
       const length=Math.hypot(f,r);if(length>1){f/=length;r/=length;}
-      const speedFactor=held('fast')?2.4:1,dx=Math.cos(yaw)*f+Math.sin(yaw)*r,dy=Math.sin(yaw)*f-Math.cos(yaw)*r;
+      const dx=Math.cos(yaw)*f+Math.sin(yaw)*r,dy=Math.sin(yaw)*f-Math.cos(yaw)*r;
       const delta=[dx*walkSpeed*seconds*speedFactor,dy*walkSpeed*seconds*speedFactor,z*verticalSpeed*seconds*speedFactor];
       if(f||r||z){
         const before=eye.map(v=>v*1000);
@@ -1079,7 +1081,13 @@ __WALKTHROUGH_SEMINAR__</script>
       pointerPosition=pointerCoordinates(event);
       if(drag&&drag.id===event.pointerId){
         if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>6)drag.moved=true;
-        if(drag.moved){lapFollow.checked=false;yaw-=(event.clientX-drag.x)*sensitivity;pitch=Math.max(-1.50,Math.min(1.50,pitch-(event.clientY-drag.y)*sensitivity));drag.x=event.clientX;drag.y=event.clientY;root.dataset.freeCamera='true';}
+        if(drag.moved){
+          const dragSensitivity=sensitivity*(event.shiftKey?fastCameraFactor:1);
+          lapFollow.checked=false;
+          yaw-=(event.clientX-drag.x)*dragSensitivity;
+          pitch=Math.max(-1.50,Math.min(1.50,pitch-(event.clientY-drag.y)*dragSensitivity));
+          drag.x=event.clientX;drag.y=event.clientY;root.dataset.freeCamera='true';
+        }
       }
       requestRender();
     });
