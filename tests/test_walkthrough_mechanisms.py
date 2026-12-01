@@ -129,8 +129,11 @@ class MechanismTests(unittest.TestCase):
         legacy['equipment']['freezer_minus20'].pop('initial_state')
         mechanisms.validate(legacy)
 
-    def test_technical_accesses_start_closed_without_changing_native_reference(self):
-        closed = set()
+    def test_technical_accesses_and_outer_delivery_door_start_closed_with_open_native_references(self):
+        delivery = 'EG.D0_004_North.Door'
+        closed = {delivery}
+        self.assertEqual(self.objects[delivery]['initial_state'], 'closed')
+        self.assertEqual(self.objects[delivery]['reference_state'], 'open')
         for level in ('OG1', 'OG2', 'OG3'):
             for number in ('023', '024', '025', '026', '027'):
                 identity = level+'.D3_'+number+'.Door'
@@ -138,7 +141,7 @@ class MechanismTests(unittest.TestCase):
                 obj = self.objects[identity]
                 self.assertEqual(obj['initial_state'], 'closed')
                 self.assertEqual(obj['reference_state'], 'open')
-        for identity in ('OG3.D3_002N.Door', 'OG3.D3_003A.Door', 'OG3.D3_003B.Door', 'OG3.D3_002_001.Door'):
+        for identity in ('EG.D0_004.Door', 'OG3.D3_002N.Door', 'OG3.D3_003A.Door', 'OG3.D3_003B.Door', 'OG3.D3_002_001.Door'):
             self.assertEqual(self.objects[identity]['initial_state'], 'open')
         for identity, obj in self.objects.items():
             if obj.get('mechanism') == 'room_door' and identity not in closed:

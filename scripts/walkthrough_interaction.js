@@ -336,6 +336,7 @@
     const stairRoles=new Set(['concept_continuous_stair','concept_external_metal_stair','concept_external_stair_landing']);
     const floorRoles=new Set(['concept_storey_slab','concept_roof_slab','concept_roof_access_deck']);
     const stepLimit=.25,stepSpacing=.08,contactTolerance=.002,meshTolerance=1e-5;
+    const heightCapture=stepLimit/2;
     const bounds=[],surfaces=[],roofHeights=new Set();
     for(const group of groups){
       const stair=stairRoles.has(group.role);
@@ -349,33 +350,40 @@
         surfaces.push({edges:[[a,b],[b,c],[c,a]],height:a[2],stair,body_id:group.id});
       }
     }
-    function support(x,y,height,tolerance){
-      let best=null;
+    function support(x,y,height,tolerance,nearest=false){
+      let best=null,bestRank=Infinity;
       for(const surface of surfaces){
-        if(Math.abs(surface.height-height)>tolerance||best&&surface.height<=best.height)continue;
-        if(surface.edges.every(([a,b])=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])>=-meshTolerance*Math.hypot(b[0]-a[0],b[1]-a[1])))
-          best=surface;
+        const difference=Math.abs(surface.height-height),rank=nearest?difference:-surface.height;
+        if(difference>tolerance||rank>=bestRank)continue;
+        if(surface.edges.every(([a,b])=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])>=-meshTolerance*Math.hypot(b[0]-a[0],b[1]-a[1]))){
+          best=surface;bestRank=rank;
+        }
       }
       return best;
     }
     function move(start,delta,collider,options){
       const nearStair=bounds.some(b=>start.every((v,i)=>{
-        const a=(i===2?v-eyeHeight:v)*1000,end=a+delta[i]*1000,margin=i===2?stepLimit*1000:meshTolerance*1000;
+        const a=(i===2?v-eyeHeight:v)*1000,end=a+delta[i]*1000;
+        const margin=(i===2?stepLimit+heightCapture:meshTolerance)*1000;
         return Math.min(a,end)<=b.max[i]+margin&&Math.max(a,end)>=b.min[i]-margin;
       }));
       if(!nearStair||delta[2]||!Math.hypot(delta[0],delta[1]))return collider.move(start,delta,options);
-      let current=support(start[0],start[1],start[2]-eyeHeight,contactTolerance);
+      // Q/E or a sliding contact can leave the visitor slightly above or
+      // below the nominal eye height. Carry that offset through the stair
+      // steps. Still require real tread support after every swept move.
+      let current=support(start[0],start[1],start[2]-eyeHeight,heightCapture,true);
       if(!current)return collider.move(start,delta,options);
+      const supportedEyeHeight=start[2]-current.height;
       let eye=start,followedStairs=false;
       const contacts=[],count=Math.ceil(Math.hypot(delta[0],delta[1])/stepSpacing),dx=delta[0]/count,dy=delta[1]/count;
       for(let i=0;i<count;i++){
         const next=support(eye[0]+dx,eye[1]+dy,current.height,stepLimit);
         if(!next&&current.stair){contacts.push(current.body_id);break;}
         const onStairs=current.stair||next?.stair;
-        const dz=onStairs&&next?next.height+eyeHeight-eye[2]:0;
+        const dz=onStairs&&next?next.height+supportedEyeHeight-eye[2]:0;
         const result=collider.move(eye,[dx,dy,dz],options);
         contacts.push(...result.contacts);
-        const landed=support(result.eye[0],result.eye[1],result.eye[2]-eyeHeight,contactTolerance);
+        const landed=support(result.eye[0],result.eye[1],result.eye[2]-supportedEyeHeight,contactTolerance);
         if(onStairs&&!landed){contacts.push(current.body_id);break;}
         eye=result.eye;
         followedStairs||=Boolean(onStairs);

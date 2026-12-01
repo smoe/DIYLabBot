@@ -4,7 +4,7 @@
   "sources": {
     "building": {
       "source": "model/building-stack.shared.json",
-      "source_sha256": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80"
+      "source_sha256": "7721d5d39fb8486e5d8346237dc08040dde9aca11c07d7292dbccd31eae00820"
     }
   },
   "seminar_film": {
@@ -149,7 +149,7 @@
     "The L01 definition is evaluated as a presentation variant inside OG3/R3_003; this is not a surveyed building registration.",
     "Free camera translation uses a presentation-radius sphere against native mesh triangles and excludes unboarded shaft entry. This is not a human-body, escape-route or real-world safety qualification.",
     "Furniture dimensions and the number of desks remain presentation assumptions; the 3.002 arrangement and first-aid location follow the owner description.",
-    "Native CAD surfaces are tessellated with the recorded deflection. The semantic ConceptExchange marker is hidden in this viewer.",
+    "Native CAD surfaces are tessellated with the recorded deflection.",
     "Interactive opening is a browser-only illustration derived from shared joints and native reference poses; it does not control hardware.",
     "No door-swing clearance, collision, hardware or robot-command qualification.",
     "The single elevator cabin and boarded camera move only in the browser; doors open only at active destination ports; real lift control and navigation qualification remain unimplemented.",

@@ -307,6 +307,9 @@
             "type": "string",
             "minLength": 1
           },
+          "initial_state": {
+            "enum": ["closed", "open"]
+          },
           "pose": {
             "type": "object",
             "required": [
@@ -329,6 +332,9 @@
               "opens_into": {
                 "type": "string",
                 "minLength": 1
+              },
+              "hinge_mount": {
+                "const": "swing_side_wall_face"
               }
             }
           }

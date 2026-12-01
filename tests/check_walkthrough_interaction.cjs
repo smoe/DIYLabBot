@@ -52,6 +52,16 @@ assert.equal(top.support.body_id,'Landing');
 assert.equal(top.support.roof,true,'A coplanar upper landing can report the native roof level');
 const back=walker.move(top.eye,[-.28,0,0],collider);
 assert(Math.abs(back.eye[2]-eyeHeight)<1e-6,'The tread also leads down to the approach');
+for(const offset of [-.060,.060]){
+  const raisedGround=[ground[0],ground[1],ground[2]+offset];
+  const raisedTop=walker.move(raisedGround,[.28,0,0],collider);
+  assert(Math.abs(raisedTop.eye[2]-2-offset)<1e-6,'The stairs preserve a small visitor height adjustment going up');
+  const raisedBack=walker.move(raisedTop.eye,[-.28,0,0],collider);
+  assert(Math.abs(raisedBack.eye[2]-eyeHeight-offset)<1e-6,'The stairs preserve the same height adjustment going down');
+}
+const flying=walker.move([ground[0],ground[1],ground[2]+.3],[.28,0,0],collider);
+assert.equal(flying.support,undefined,'A camera well above the approach remains in free movement');
+assert.equal(flying.eye[2],ground[2]+.3);
 const unsupported=walker.move([1.1,.97,1.8],[0,.1,0],collider);
 assert(unsupported.eye[1]<=1&&unsupported.contacts.length>0,'A horizontal stair move cannot step into a gap');
 const manual=walker.move(ground,[.08,0,.1],collider);

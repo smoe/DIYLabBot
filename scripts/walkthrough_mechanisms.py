@@ -82,13 +82,14 @@ def room_doors(profile, interface, expanded, plans, parameters, eye_height, clos
         target = [hinge[i]+closed[i]*binding['width_mm']/2 for i in (0, 1)]+[shape['offset']+min(1100, binding['height_mm']/2)]
         distance = art.parameter(profile['view_distance'], 'mm', (300, 3000))
         eye = [target[i]+opened[i]*distance for i in (0, 1)]+[shape['offset']+eye_height]
+        initial = binding.get('initial_state', 'closed' if door['wall'] in access_walls.get(level, set()) else 'open')
         result.append(presentation(profile, level+'.'+opening_id+'.Door', level,
             {'id': 'Door', 'type': 'revolute', 'origin_mm': hinge+[shape['offset']], 'axis': [0, 0, sign], 'limits_deg': [0, 90]},
             [binding['leaf_body_id'], *binding['detail_body_ids']], {'closed': 0, 'open': 90}, 'open',
             eye, target, level_labels[level], opening_id) | {'front': opened+[0], 'mechanism': 'room_door',
                 'opening_id': opening_id, 'material': binding['material'],
                 **({'laboratory_corridor': binding['laboratory_corridor']} if 'laboratory_corridor' in binding else {}),
-                'initial_state': 'closed' if door['wall'] in access_walls.get(level, set()) else 'open'})
+                'initial_state': initial})
     return result
 
 

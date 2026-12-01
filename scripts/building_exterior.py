@@ -123,7 +123,13 @@ def compile(s, plans, p, levels, omitted_wall_ids=()):
             else:
                 selection=doors.select(door_policy,plan,canonical,level['id'],door)
                 if 'pose' in selection:
-                    placement=doors.handed_frame(plan,door,selection['pose'],scale);selection['placement']=placement
+                    placement=doors.handed_frame(plan,door,selection['pose'],scale)
+                    if placement.get('hinge_mount') == 'swing_side_wall_face':
+                        offset = p['display_thickness'] / 2
+                        placement['hinge_mm'] = [center + offset * direction for center, direction in
+                                                 zip(placement['hinge_mm'], placement['opening_axis'])]
+                        placement['hinge_wall_offset_mm'] = offset
+                    selection['placement']=placement
                     hinge,u,normal=placement['hinge_mm'],placement['closed_axis'],placement['opening_axis']
                 pieces=doors.geometry(door_catalog,selection,n,hinge,u,normal,width,p['door_height_mm'],level['z_mm'],s)
                 for key in ('bodies','operations'):r[key].extend(pieces[key])

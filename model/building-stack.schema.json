@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "building-stack.schema.json",
-  "title": "Four-storey presentation stack with assumed heights, uncalibrated XY and semantic exchange marker",
+  "title": "Building presentation stack with assumed heights and uncalibrated XY",
   "type": "object",
   "required": [
     "format",
@@ -12,7 +12,6 @@
     "presentation_reference",
     "levels",
     "atrium",
-    "concept_exchange",
     "qualification",
     "limitations",
     "circulation",

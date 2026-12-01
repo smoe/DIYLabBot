@@ -78,11 +78,13 @@ def _render(view):
     corridors = roof['covered_corridor_area_ids']
     if len(corridors) != 4 or len(set(corridors)) != 4 or not set(corridors) <= set(roof['covered_area_ids']):
         raise ValueError('All four distinct source corridors must be covered by glazing')
-    marker = view['concept_marker']
-    values = [clear, slab, pitch, lower, upper, xlow, xhigh, atrium_left, atrium_right,
-              marker['offset_mm'], marker['depth_mm']]
+    marker = view.get('concept_marker')
+    values = [clear, slab, pitch, lower, upper, xlow, xhigh, atrium_left, atrium_right]
+    if marker is not None:
+        values.extend((marker['offset_mm'], marker['depth_mm']))
     if (not levels or any(type(v) not in (int, float) or not math.isfinite(v) for v in values)
-            or min(clear, slab, pitch, upper-lower, xhigh-xlow, marker['depth_mm']) <= 0
+            or min(clear, slab, pitch, upper-lower, xhigh-xlow) <= 0
+            or (marker is not None and marker['depth_mm'] <= 0)
             or abs(pitch-clear-slab) > 1e-6
             or not xlow < glass_left <= atrium_left < atrium_right <= glass_right < xhigh):
         raise ValueError('Consistent evaluated stack geometry required')
@@ -142,14 +144,15 @@ def _render(view):
     result.append(f'<path d="{curve}" fill="none" stroke="#3987a9" stroke-width="4" data-role="glass-roof-profile" data-profile-axis="Y" data-roof-z-mm="{roof["roof_z_mm"]:g}" data-crown-z-mm="{barrel["crown_z_mm"]:g}"/>')
     eaves = ' '.join(f'M{x(point[0]):.1f} {y(roof["roof_z_mm"]):.1f}V{y(point[1]):.1f}' for point in (profile[0], profile[-1]))
     result.append(f'<path d="{eaves}" fill="none" stroke="#3987a9" stroke-width="2" data-role="glass-roof-eaves"/>')
-    cx = [point[1] for point in marker['points_mm']]
-    left, right = x(min(cx)), x(max(cx))
-    top, bottom = y(marker['offset_mm']+marker['depth_mm']), y(marker['offset_mm'])
-    result.append(rect(left, top, right-left, bottom-top, fill='#2497c7', fill_opacity='.12', stroke='#248bb5', stroke_dasharray='7 5', data_role='concept-volume'))
-    for fraction, reverse in ((.35, False), (.65, True)):
-        xpos = left+fraction*(right-left)
-        start, end = (bottom-30, top+30) if not reverse else (top+30, bottom-30)
-        result.append(f'<path d="M {xpos:.3f} {start:.3f} V {end:.3f}" fill="none" stroke="#167ca6" stroke-width="5" marker-end="url(#arrow)" data-role="exchange-arrow"/>')
+    if marker is not None:
+        cx = [point[1] for point in marker['points_mm']]
+        left, right = x(min(cx)), x(max(cx))
+        top, bottom = y(marker['offset_mm']+marker['depth_mm']), y(marker['offset_mm'])
+        result.append(rect(left, top, right-left, bottom-top, fill='#2497c7', fill_opacity='.12', stroke='#248bb5', stroke_dasharray='7 5', data_role='concept-volume'))
+        for fraction, reverse in ((.35, False), (.65, True)):
+            xpos = left+fraction*(right-left)
+            start, end = (bottom-30, top+30) if not reverse else (top+30, bottom-30)
+            result.append(f'<path d="M {xpos:.3f} {start:.3f} V {end:.3f}" fill="none" stroke="#167ca6" stroke-width="5" marker-end="url(#arrow)" data-role="exchange-arrow"/>')
     result.append(text(x(barrel['center_cross_mm']), 144, f'Glas über Atrium und {len(corridors)} Fluren', 'tag', text_anchor='middle'))
     circulation = view['circulation']
     elevator = circulation['elevator']
@@ -221,7 +224,10 @@ def _render(view):
     result.append('<rect x="75" y="805" width="1350" height="180" rx="12" fill="#edf2f5"/>')
     result.append(text(95, 832, f'* Annahmen: lichte Höhe {number(clear/1000)} m · Platte {number(slab)} mm · Teilung {number(pitch/1000)} m.', 'body'))
     result.append(text(95, 858, 'Breite schematisch; XY nicht kalibriert. Raumkennungen sind Vorlagenreferenzen, keine bestätigten Räume anderer Ebenen.', 'small'))
-    result.append(text(95, 884, 'Blau: Konzeptbereich und Austauschpfeile. Transporttechnik, Tragwerk, Übergaben und Sicherheit sind nicht qualifiziert.', 'small'))
+    qualification = 'Transporttechnik, Tragwerk, Übergaben und Sicherheit sind nicht qualifiziert.'
+    if marker is not None:
+        qualification = 'Blau: Konzeptbereich und Austauschpfeile. ' + qualification
+    result.append(text(95, 884, qualification, 'small'))
     result.append(text(95, 910, f'{len(stairs)} interner Treppenkern: {extent_note["display"]} · {len(external)} äußere Metalltreppe: Dach → {labels[external[0]["served_extent"]["from_level"]]}', 'small', data_role='separate-stair-extents'))
     result.append(text(95, 936, f'Quellen: EG {view["ground_floor"]["id"]} · Obergeschosse {view["template_id"]}', 'small'))
     basement_note = 'Kellerhöhe angenommen' if levels[0]['id'] == 'KG' else 'Keller nicht modelliert'

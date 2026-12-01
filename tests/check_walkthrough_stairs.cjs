@@ -16,7 +16,8 @@ function decode(encoded, count, Kind) {
 }
 const positions = decode(scene.positions_base64, scene.vertex_count * 3, Float32Array).map(mm => mm / 1000);
 const indices = decode(scene.indices_base64, scene.index_count, Uint32Array);
-const groups = scene.groups.filter(group => group.index_count);
+const hidden = new Set(program.hidden_body_ids?.building || []);
+const groups = scene.groups.filter(group => group.index_count && !hidden.has(group.id));
 const eyeHeight = program.settings.eye_height_mm / 1000;
 const nav = program.navigation;
 const collider = createCameraCollider({positions, indices, groups, radius: nav.camera_radius_mm / 1000,
@@ -100,9 +101,9 @@ function roomDoorPose(ids, state) {
   return {transformsForBody: id => [transforms.get(id) || null]};
 }
 
-function walk(waypoints, options = {}, step = .08) {
+function walk(waypoints, options = {}, step = .08, eyeOffset = 0) {
   let eye = [...waypoints[0]];
-  eye[2] += eyeHeight;
+  eye[2] += eyeHeight + eyeOffset;
   for (let index = 1; index < waypoints.length; index++) {
     const [x, y, height] = waypoints[index];
     const expectedRise = height - waypoints[index - 1][2];
@@ -125,7 +126,7 @@ function walk(waypoints, options = {}, step = .08) {
     }
     near(eye[0], x, 'Waypoint X');
     near(eye[1], y, 'Waypoint Y');
-    near(eye[2] - eyeHeight, height, 'Waypoint foot height');
+    near(eye[2] - eyeHeight - eyeOffset, height, 'Waypoint foot height');
     assert.equal(movedUp, expectedRise > 0, 'Every ascending span gains height without a vertical key.');
     assert.equal(movedDown, expectedRise < 0, 'Every descending span loses height without a vertical key.');
   }
@@ -243,9 +244,19 @@ const lowerEntry = stairPassage(basement, underReturn);
 internal.unshift(lowerEntry.outside, lowerEntry.inside, underReturn);
 
 for (const record of [ground, ...upper]) {
-  const landing = internal.find(point => point[2] === floorHeights[record.level]);
+  const levelIndex = interiorLevels.indexOf(record.level);
+  const atTop = levelIndex === interiorLevels.length - 1;
+  const height = floorHeights[record.level];
+  const landing = internal.find(point => point[2] === height);
   const entry = openEntry(record, landing);
-  if (record.level === 'OG3') {
+  const neighborHeight = floorHeights[interiorLevels[levelIndex + (atTop ? -1 : 1)]];
+  const firstStraight = internal.find(point => point[2] === center(height, neighborHeight)
+    && Math.abs(point[1] - entry.outside[1]) < .002);
+  assert(firstStraight, `${record.level}: straight ahead from the viewpoint must enter the flight lane`);
+  const eyeOffset = atTop ? -.060 : .060;
+  walk([entry.outside, firstStraight], {}, .08, eyeOffset);
+  walk([firstStraight, entry.outside], {}, .2, eyeOffset);
+  if (atTop) {
     internal.push(entry.inside, entry.outside);
   } else {
     const passageRoute = [landing, entry.inside, entry.outside];

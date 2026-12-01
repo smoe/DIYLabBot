@@ -9,8 +9,43 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
 import building_doors as doors
+from building_fleet_support import _clip_convex
 import building_stack as building
 import relative_floorplan as floor
+from walkthrough_mechanisms import room_doors
+
+
+def _footprint(shape):
+    if shape['kind']=='polygon_prism':
+        return shape['points']
+    axis=shape['axis'][:2]
+    normal=[-axis[1],axis[0]]
+    return [[shape['origin'][i]+offset*axis[i]+radial*shape['radius']*normal[i] for i in (0,1)]
+            for offset,radial in ((0,1),(shape['height'],1),(shape['height'],-1),(0,-1))]
+
+
+def _rotate_footprint(points, hinge, angle):
+    c,s=math.cos(angle),math.sin(angle)
+    return [[hinge[0]+c*(x-hinge[0])-s*(y-hinge[1]),hinge[1]+s*(x-hinge[0])+c*(y-hinge[1])]
+            for x,y in points]
+
+
+def _wall_strips(plan, parameters):
+    """Use solid side jambs and conservatively include any window openings."""
+    for wall in plan['walls']:
+        if wall['kind']!='wall':
+            continue
+        spans=[(0,1)]
+        for opening in plan['openings']:
+            if opening['wall']==wall['id'] and opening['kind']=='door':
+                low,high=opening['interval']
+                spans=[(first,last) for left,right in spans
+                       for first,last in ((left,min(low,right)),(max(high,left),right)) if first<last]
+        a,b=[plan['vertices'][wall[key]] for key in ('start','end')]
+        for left,right in spans:
+            points=[[floor.evaluate(value,parameters) for value in point]
+                    for point in floor._strip(a,b,left,right,'display_thickness/2')]
+            yield wall['id'], points if floor.signed_area(points)>0 else list(reversed(points))
 
 
 class DoorTests(unittest.TestCase):
@@ -226,6 +261,51 @@ class DoorTests(unittest.TestCase):
             self.assertAlmostEqual(projection(placement['hinge_mm']),max(map(projection,endpoints)))
             self.assertEqual(bodies[selected['leaf_body_id']]['appearance']['color'],'#172530')
             self.assertEqual(selected['leaf_thickness_mm'],self.catalog['materials']['steel']['thickness_mm'])
+
+    def test_delivery_steel_doors_and_wall_face_sweeps(self):
+        level='EG';plan=building.level_plan(self.spec,level)
+        expanded=building.expanded(self.spec,self.p)
+        selected={key:value for key,value in self.bindings.items() if key.startswith('EG__D0_004')}
+        interface={'levels':self.data['levels'],'exterior':{'door_bindings':selected}}
+        profile=json.loads((ROOT/'model/building-walkthrough.shared.json').read_bytes())['mechanisms']['room_doors']
+        objects={door['opening_id']:door for door in room_doors(profile,interface,expanded,{'EG':plan},self.p,1600)}
+        shapes={op['body']:op['shape'] for op in expanded['operations'] if op['action']=='create'}
+        wall_strips=list(_wall_strips(plan,self.p))
+        for opening,region,initial in (('D0_004','R0_004','open'),('D0_004_North','exterior','closed')):
+            with self.subTest(opening=opening):
+                source=next(row for row in plan['openings'] if row['id']==opening)
+                leaf=selected[level+'__'+opening];obj=objects[opening];placement=leaf['placement']
+                self.assertEqual((leaf['material'],leaf['type']),('steel','round_window'))
+                self.assertEqual((obj['reference_state'],obj['initial_state']),('open',initial))
+                self.assertEqual(placement['opens_into'],region)
+                self.assertEqual(placement['hinge_wall_offset_mm'],self.p['display_thickness']/2)
+                center=doors.handed_frame(plan,source,leaf['pose'],self.p['display_scale'])['hinge_mm']
+                hinge=obj['joint']['origin_mm'][:2]
+                for actual,anchor,axis in zip(hinge,center,placement['opening_axis']):
+                    self.assertAlmostEqual(actual,anchor+axis*self.p['display_thickness']/2)
+                direction=placement['closed_axis']
+                midpoint=[center[i]+direction[i]*leaf['width_mm']/2 for i in (0,1)]
+                probe=[midpoint[i]/self.p['display_scale']+placement['opening_axis'][i]*1e-4 for i in (0,1)]
+                self.assertEqual(floor.point_membership(probe,floor.outline(plan,'R0_004')),
+                                 1 if region=='R0_004' else -1)
+
+                footprints=[_footprint(shapes[identity]) for identity in obj['moving_body_ids']]
+                walking_line=[hinge[i]+direction[i]*leaf['width_mm']/2
+                              +placement['opening_axis'][i]*leaf['leaf_thickness_mm']/2 for i in (0,1)]
+                closed=_rotate_footprint(footprints[0],hinge,-math.pi/2*obj['joint']['axis'][2])
+                self.assertEqual(floor.point_membership(walking_line,closed),1)
+                self.assertEqual(floor.point_membership(walking_line,footprints[0]),-1)
+                reach=max(math.dist(point,hinge) for points in footprints for point in points)
+                nearby=[(name,wall) for name,wall in wall_strips
+                        if all(min(p[i] for p in wall)<=hinge[i]+reach and max(p[i] for p in wall)>=hinge[i]-reach
+                               for i in (0,1))]
+                for quarter in range(361):
+                    angle=math.radians(quarter/4-90)*obj['joint']['axis'][2]
+                    for points in footprints:
+                        moved=_rotate_footprint(points,hinge,angle)
+                        for wall_id,wall in nearby:
+                            overlap=_clip_convex(moved,wall)
+                            self.assertLess(abs(floor.signed_area(overlap)),.001,(opening,quarter/4,wall_id))
 
     def test_handing_is_independent_of_wall_vertex_order(self):
         plan=building.level_plan(self.spec,'EG');door=next(o for o in plan['openings'] if o['id']=='D0_013_Exterior')

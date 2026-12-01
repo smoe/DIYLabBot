@@ -4,11 +4,11 @@
   "sources": {
     "walkthrough": {
       "source": "model/building-walkthrough.shared.json",
-      "source_sha256": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a"
+      "source_sha256": "f662eaf2dd265c9fbc9d85b64f2b76dd1e46101a15b333e02937295017c379cd"
     },
     "fleet": {
       "source": "model/building-fleet-demo.shared.json",
-      "source_sha256": "17a4b11c708c4505459a8166b448e7ef3e415bd3843fe92075b2fb1ee64e54d8"
+      "source_sha256": "2eb58966d592b9d8f50ad87cde71f2a3fc02bab0ab14b6a9f51c08171ec4e6c7"
     }
   },
   "settings": {

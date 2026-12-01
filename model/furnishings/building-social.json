@@ -926,6 +926,32 @@
       "layout_basis": "Owner correction 2026-11-19: this footprint is the rear facade strip of 3.008B, not a separate confirmed office 3.009. Retain the existing desk, chair, computer IDs and their placement as unconfirmed furnishings."
     }
   ],
+  "delivery_shelving": {
+    "id": "DeliveryEG04",
+    "level_id": "EG",
+    "area_id": "R0_004",
+    "wall_id": "EW025",
+    "entrance_opening_id": "D0_004",
+    "facade_opening_id": "D0_004_North",
+    "catalog": {
+      "source": "model/furniture/laboratory.catalog.json",
+      "source_sha256": "17734a5b9579040ca49b908a61b268bb03af6b48702a8f4408fa460bbf324e9e"
+    },
+    "type": "cupboard",
+    "depth_mm": 500,
+    "depth_profile": {
+      "reduced_depth_mm": 150,
+      "door_clearance_run_mm": 1750,
+      "floor_depth_change_mm": 6000,
+      "facade_end_inset_mm": 70
+    },
+    "height_mm": 1800,
+    "panel_mm": 18,
+    "interior_shelf_count": 3,
+    "maximum_bay_length_mm": 1250,
+    "mounting_gap_mm": 5,
+    "basis": "Owner requests about 500 mm depth and two more shelf rows. Measured from the corridor end of the fitted back edge, depth is reduced beside the door swing and below the middle shelf alongside the simulated depot. Dimensions and mounting remain presentation assumptions."
+  },
   "atrium_seating": [
     {
       "format": "solidcraftbot.atrium-seating/1",

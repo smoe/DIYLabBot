@@ -14,6 +14,16 @@ Die freie Kamera prüft ihre Translation kontinuierlich mit einer als Darstellun
 
 Die benannten kleinen Technikzugänge `N3_023` bis `N3_027` starten auf OG1–OG3 geschlossen. Labor- und Bürotüren starten weiterhin offen. Startzustand und native Referenzpose sind getrennt: Die bestehenden offenen Referenzgeometrien werden nicht geändert. Während Türbewegungen bleibt zusätzlich die geschlossene Durchgangspose für die Kamera gesperrt. Freies Bewegen in den Aufzugschacht ist auch bei fehlender Kabine gesperrt; Einsteigen, Mitfahren und Aussteigen erfolgen über die vorhandenen Aufzugbefehle. Blickpunkt- und Geschosswechsel bleiben ausdrücklich diskrete Ansichtswechsel, keine kollisionsgeprüften Gehwege.
 
+Die beiden Türblätter der Anlieferung in EG-Raum 4 sind aus Stahl. Die
+Außentür `D0_004_North` startet geschlossen und schwenkt beim Öffnen nach
+außen. Das native CAD zeigt die offene Referenzpose für die beweglichen
+Türkörper. Der Rundgang leitet daraus die geschlossene Ruhestellung ab.
+
+Die Blickpunkte für das innere Treppenhaus führen im EG bis zum 2. OG auf
+den aufsteigenden Lauf und im 3. OG auf den absteigenden Lauf. Beim Gehen
+folgt die Kamera in beiden Richtungen den nativen Trittflächen. Kleine
+Höhenänderungen per Q oder E bleiben als Abstand über den Stufen erhalten.
+
 Die unabhängigen Kontaktfälle laufen mit `node tests/check_walkthrough_camera.cjs` oder über `python3 -m unittest discover -s tests -p test_walkthrough_camera.py -v`. Sie prüfen dünne Wände bei großen Schritten, Gleiten, Ecken, Böden, offene und geschlossene bewegte Türen, Dreieckskanten und den Schachtzugang. Neue Browserausgaben benötigen einen eigenen Darstellungsnachweis; diese Funktion qualifiziert weder Türschwenkräume noch Personen- oder Hardwarebetrieb.
 
 `node tests/check_walkthrough_camera_native.cjs <index.html>` prüft zusätzlich die tatsächlichen Türblätter `D3_026`/`D3_027`, die offenen Durchgänge von 3.002/3.003 und einen absichtlich geöffneten Schachtzugang im 3. OG ohne dortige Kabine. Die Schachtsperre wird aus den gemeinsamen Rahmenkörpern abgeleitet. Das Ergebnis wird als `camera-native-contacts.json` neben dem lokalen Export abgelegt.
@@ -504,8 +514,10 @@ auf der Toilettenseite und sind kein Nachweis für diese Korrektur.
 Der Exporter `scripts/export_building_walkthrough_freecad.py` liest die finalen
 nativen BRep-Flächen. Der Build-Bericht bindet Quellen, native Artefakte,
 Tessellationstoleranzen, sämtliche Körper-IDs, Dreiecksanzahlen und die
-Float32-Konvertierungsabweichung. Der semantische blaue `ConceptExchange`-Marker
-bleibt im Mesh erhalten und wird nur in dieser Ansicht ausgeblendet.
+Float32-Konvertierungsabweichung. In älteren Exporten lag der blaue
+`ConceptExchange`-Marker als eigener Körper im Atrium. Die aktuelle
+Gebäudequelle erzeugt diesen Körper nicht mehr. Die Dachverglasung und die
+Geländer am Atrium sind weiterhin Teil der Gebäudegeometrie.
 
 Die Rundgangquelle setzt die beiden semantischen Wandrollen
 `concept_storey_wall` und `circulation_wall_bridge` für Innenansichten auf

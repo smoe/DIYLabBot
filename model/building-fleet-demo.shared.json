@@ -9,11 +9,11 @@
   "sources": {
     "building": {
       "path": "model/building-stack.shared.json",
-      "sha256": "6284745de3959fee8fefeece6a2f16f428fea39dcb4bc033500e7523026b1c80"
+      "sha256": "7721d5d39fb8486e5d8346237dc08040dde9aca11c07d7292dbccd31eae00820"
     },
     "walkthrough": {
       "path": "model/building-walkthrough.shared.json",
-      "sha256": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a"
+      "sha256": "f662eaf2dd265c9fbc9d85b64f2b76dd1e46101a15b333e02937295017c379cd"
     },
     "vehicle": {
       "path": "model/sample-transport-tr01.shared.json",
@@ -37,7 +37,7 @@
     },
     "l01_route": {
       "path": "model/building-fleet-l01-route.shared.json",
-      "sha256": "426c21c9f048f567189f8535b5a52e2770101bf270b6bd72c6f88f53583a95f3"
+      "sha256": "9e5f67cf4cf25c14617155f7a83a9107e6a2e28ea0cc3f04aa6d955ee92e34ab"
     },
     "lift_geometry": {
       "path": "scripts/lift_fittings.py",

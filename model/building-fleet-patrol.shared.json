@@ -11,7 +11,7 @@
   "sources": {
     "fleet": {
       "path": "model/building-fleet-demo.shared.json",
-      "sha256": "17a4b11c708c4505459a8166b448e7ef3e415bd3843fe92075b2fb1ee64e54d8"
+      "sha256": "2eb58966d592b9d8f50ad87cde71f2a3fc02bab0ab14b6a9f51c08171ec4e6c7"
     }
   },
   "patrol": {

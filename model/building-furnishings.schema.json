@@ -368,6 +368,42 @@
         ]
       }
     },
+    "delivery_shelving": {
+      "type": "object",
+      "required": [
+        "id", "level_id", "area_id", "wall_id", "entrance_opening_id", "facade_opening_id", "catalog", "type",
+        "depth_mm", "height_mm", "panel_mm", "maximum_bay_length_mm", "mounting_gap_mm", "basis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
+        "level_id": {"const": "EG"},
+        "area_id": {"type": "string"},
+        "wall_id": {"type": "string"},
+        "entrance_opening_id": {"type": "string"},
+        "facade_opening_id": {"type": "string"},
+        "catalog": {"$ref": "#/properties/catalog"},
+        "type": {"type": "string"},
+        "depth_mm": {"type": "number", "exclusiveMinimum": 0},
+        "depth_profile": {
+          "type": "object",
+          "required": ["reduced_depth_mm", "door_clearance_run_mm", "floor_depth_change_mm", "facade_end_inset_mm"],
+          "additionalProperties": false,
+          "properties": {
+            "reduced_depth_mm": {"type": "number", "exclusiveMinimum": 0},
+            "door_clearance_run_mm": {"type": "number", "exclusiveMinimum": 0},
+            "floor_depth_change_mm": {"type": "number", "exclusiveMinimum": 0},
+            "facade_end_inset_mm": {"type": "number", "minimum": 0}
+          }
+        },
+        "height_mm": {"type": "number", "exclusiveMinimum": 0},
+        "panel_mm": {"type": "number", "exclusiveMinimum": 0},
+        "interior_shelf_count": {"type": "integer", "minimum": 1},
+        "maximum_bay_length_mm": {"type": "number", "exclusiveMinimum": 0},
+        "mounting_gap_mm": {"type": "number", "exclusiveMinimum": 0},
+        "basis": {"type": "string", "minLength": 1}
+      }
+    },
     "atrium_seating": {
       "type": "array",
       "items": {

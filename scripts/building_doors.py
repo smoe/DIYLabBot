@@ -87,18 +87,22 @@ def validate(policy,catalog):
     require(isinstance(overrides,list),'Explicit per-opening door overrides required')
     identities=set()
     for override in overrides:
-        require(isinstance(override,dict) and set(override)-{'pose'}=={'level_id','opening_id','type','material','basis'},'Explicit per-opening door override fields required')
+        require(isinstance(override,dict) and set(override)-{'pose','initial_state'}=={'level_id','opening_id','type','material','basis'},'Explicit per-opening door override fields required')
         require(isinstance(override['level_id'],str) and override['level_id'] in LEVELS,'Unknown override level')
         require(isinstance(override['opening_id'],str) and re.fullmatch('[A-Za-z][A-Za-z0-9_]*',override['opening_id']),'Stable override opening ID required')
         require(isinstance(override['type'],str) and override['type'] in catalog['types'],'Unknown override door type')
         require(isinstance(override['material'],str) and override['material'] in catalog['materials'],'Unknown override door material')
         require(override['material']!='glass' or override['type']=='plain','A full-glass leaf uses the plain geometry type')
+        if 'initial_state' in override:
+            require(override['initial_state'] in ('closed','open'),'Explicit initial room door state required')
         require(isinstance(override['basis'],str) and override['basis'].strip(),'Per-opening override basis required')
         identity=(override['level_id'],override['opening_id'])
         require(identity not in identities,'Duplicate per-opening door override')
         identities.add(identity)
         if 'pose' in override:
-            pose=override['pose'];require(isinstance(pose,dict) and set(pose)=={'approach_from','hinge_side','opens_into'} and pose['hinge_side'] in {'left','right'} and all(isinstance(pose[k],str) and pose[k] for k in ('approach_from','opens_into')), 'Explicit door approach, hinge side and opening region required')
+            pose=override['pose'];require(isinstance(pose,dict) and set(pose)-{'hinge_mount'}=={'approach_from','hinge_side','opens_into'} and pose['hinge_side'] in {'left','right'} and all(isinstance(pose[k],str) and pose[k] for k in ('approach_from','opens_into')), 'Explicit door approach, hinge side and opening region required')
+            if 'hinge_mount' in pose:
+                require(pose['hinge_mount']=='swing_side_wall_face','Unsupported door hinge mount')
     passages=policy.get('open_passages',[])
     require(isinstance(passages,list),'Explicit open passage declarations required')
     for passage in passages:
@@ -229,6 +233,7 @@ def select(policy,plan,canonical,level,door):
     if override is not None:
         result.update(type=override['type'],material=override['material'],reason='owner_opening_override',override_basis=override['basis'])
         if 'pose' in override:result['pose']=dict(override['pose'])
+        if 'initial_state' in override:result['initial_state']=override['initial_state']
     corridor_pose=laboratory_corridor_pose(policy,plan,level,door)
     if corridor_pose is not None:
         require('pose' not in result or result['pose']==corridor_pose['pose'],'Opening override conflicts with outward laboratory corridor rule')

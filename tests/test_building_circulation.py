@@ -188,7 +188,14 @@ class CirculationTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError): model.compile(source, self.plan, self.p, self.levels)
 
     def test_stack_integration_preserves_source_floor_ids_and_separates_blue_marker(self):
-        spec = json.loads(stack.SOURCE.read_text()); spec.pop('exterior', None); spec.pop('alignment', None); spec['sources'].pop('furnishings', None); spec['sources'].pop('laboratories', None); spec['circulation'] = copy.deepcopy(self.source); spec['presentation_reference']['floorplan_area'] = 'Reference'
+        spec = json.loads(stack.SOURCE.read_text())
+        # This synthetic plan only supplies the shell and circulation areas.
+        for key in ('exterior', 'alignment', 'plan_variants', 'atrium_access', 'room_signs'):
+            spec.pop(key, None)
+        for key in ('furnishings', 'laboratories', 'microscopy', 'kitchenette', 'monitor_wall', 'seminar_room'):
+            spec['sources'].pop(key, None)
+        spec['circulation'] = copy.deepcopy(self.source)
+        spec['presentation_reference']['floorplan_area'] = 'Reference'
         reference = {'parameters': {name: {'expression': value, 'unit': 'mm'} for name, value in [('room_width', 2000), ('wall_t', 200), ('door_height', 2100)]}}
         ground = copy.deepcopy(self.plan)
         next(a for a in ground['areas'] if a['id'] == 'WestWell')['id'] = 'GroundSupport'
@@ -198,7 +205,7 @@ class CirculationTests(unittest.TestCase):
         self.assertTrue(set(data['circulation']['body_ids']) <= ids)
         self.assertTrue(set(data['circulation']['detail_visibility_ids']) <= ids)
         self.assertTrue(set(data['circulation']['wall_bridge_ids']) <= set(data['wall_visibility_ids']))
-        self.assertEqual(data['marker_body_ids'], ['ConceptExchange'])
+        self.assertEqual(data['marker_body_ids'], [])
         self.assertNotIn('ConceptExchange', data['circulation']['body_ids'])
         self.assertIn('OG1__Area_EastWell', ids)
         self.assertTrue(any(op['body'] == 'OG1__Area_EastWell' and op['action'] == 'cut' for op in expanded['operations']))

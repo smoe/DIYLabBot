@@ -67,7 +67,10 @@ class WalkthroughTests(unittest.TestCase):
                 else:
                     self.assertEqual(stop['anchor'], {'kind': 'stair_open_side', 'wall': 'W104'})
                     a, b = walkthrough.wall_endpoints(plan, stop['anchor']['wall'])
-                    self.assertEqual([x, y], [(start + end) * scale / 2 for start, end in zip(a, b)])
+                    self.assertAlmostEqual(x, a[0] * scale)
+                    low, high = sorted((a[1] * scale, b[1] * scale))
+                    middle = (low + high) / 2
+                    self.assertTrue(middle < y < high if level == 'OG3' else low < y < middle)
                     self.assertEqual(next(w['kind'] for w in plan['walls'] if w['id']=='W080'), 'wall')
                 self.assertAlmostEqual(z, heights[level] + self.source['settings']['eye_height_mm'])
                 ex, ey, ez = stop['eye_mm']
@@ -117,7 +120,7 @@ class WalkthroughTests(unittest.TestCase):
     def test_atrium_view_uses_existing_open_guard_and_does_not_hide_architecture(self):
         atrium = next(stop for stop in self.program['stops'] if stop['id'] == 'atrium')
         self.assertIn(atrium['anchor']['wall'], self.building['exterior']['guard_boundaries'])
-        self.assertEqual(self.program['hidden_body_ids'], {'building': ['ConceptExchange']})
+        self.assertEqual(self.program['hidden_body_ids'], {'building': []})
 
     def test_interior_wall_display_policy_preserves_native_glass_materials(self):
         self.assertEqual(self.program['rendering']['opacity_by_role'],

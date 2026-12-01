@@ -19,7 +19,12 @@ def read(ref):
 
 def dependencies(ref):
     source = read(ref)
-    return [ROOT/ref['source'], ROOT/source['catalog']['source'], ROOT/'model/building-furnishings.schema.json', ROOT/'model/social-furniture-catalog.schema.json', Path(__file__), ROOT/'scripts/wall_worktops.py', ROOT/'scripts/building_roof.py', ROOT/'scripts/worktop_equipment.py']
+    paths = [ROOT/ref['source'], ROOT/source['catalog']['source'], ROOT/'model/building-furnishings.schema.json', ROOT/'model/social-furniture-catalog.schema.json', Path(__file__), ROOT/'scripts/wall_worktops.py', ROOT/'scripts/building_roof.py', ROOT/'scripts/worktop_equipment.py']
+    if 'delivery_shelving' in source:
+        paths.extend([ROOT/source['delivery_shelving']['catalog']['source'], ROOT/'model/furniture-catalog.schema.json',
+                      ROOT/'scripts/building_delivery_shelving.py', ROOT/'scripts/basic_laboratories.py',
+                      ROOT/'scripts/furniture_model.py', ROOT/'scripts/robot_spec.py'])
+    return paths
 
 
 def parts_for(catalog, name, overrides=None, footprint=None):
@@ -329,5 +334,12 @@ def compile(ref, plan, p, levels, level_plans=None):
                 'depth_mm': fit['depth'], 'parameters_mm': fit['values'],
                 'dimensions_measured': False} for key,fit in fits.items()]
         if 'layout_basis' in room:result['rooms'][-1]['layout_basis'] = room['layout_basis']
+    if 'delivery_shelving' in source and 'EG' in (level_plans or {}):
+        import building_delivery_shelving
+        shelf = source['delivery_shelving']
+        placed = building_delivery_shelving.compile(shelf, read(shelf['catalog']), level_plans['EG'], p, level_z['EG'])
+        for key in ('components', 'bodies', 'operations'):
+            result[key].extend(placed[key])
+        result['rooms'].append(placed['room'])
     result['body_ids']=[body['id'] for body in result['bodies']]
     return result

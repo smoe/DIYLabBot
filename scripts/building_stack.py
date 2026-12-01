@@ -102,8 +102,8 @@ def parameters(spec, overrides=None):
 
 
 def validate(spec):
-    spec = _spec(spec); leading = {k: v for k, v in spec.items() if k not in {'_source', 'exterior', 'alignment', 'plan_variants', 'atrium_access', 'room_signs'}}
-    exact(leading, 'format id sources calibration parameters presentation_reference levels atrium concept_exchange circulation roof qualification limitations', 'building stack')
+    spec = _spec(spec); leading = {k: v for k, v in spec.items() if k not in {'_source', 'exterior', 'alignment', 'plan_variants', 'atrium_access', 'room_signs', 'concept_exchange'}}
+    exact(leading, 'format id sources calibration parameters presentation_reference levels atrium circulation roof qualification limitations', 'building stack')
     require(spec['format'] == FORMAT and spec['calibration'] is None, 'Uncalibrated building concept required')
     require(isinstance(spec['id'], str) and re.fullmatch('[A-Za-z][A-Za-z0-9_]*', spec['id']), 'Stable stack ID required')
     exact({k: v for k, v in spec['sources'].items() if k not in {'furnishings', 'laboratories', 'microscopy', 'kitchenette', 'monitor_wall', 'seminar_room'}}, 'floorplan room_geometry ground_floor basement', 'stack sources')
@@ -116,19 +116,21 @@ def validate(spec):
         require(isinstance(level['label'], str) and level['label'], 'Level label required')
     exact(spec['atrium'], 'area floor_levels', 'atrium override')
     require(spec['atrium']['floor_levels'] == ['EG'], 'Only the ground-storey atrium receives a floor')
-    marker = spec['concept_exchange']
-    exact(marker, 'id footprint_fraction color opacity status', 'semantic marker')
-    require(marker['id'] == 'ConceptExchange' and marker['status'] == 'semantic_visualization_only', 'Marker is not hardware or a transport model')
-    require(type(marker['footprint_fraction']) in (int, float) and math.isfinite(marker['footprint_fraction']) and 0 < marker['footprint_fraction'] < 1, 'Interior marker fraction required')
-    require(type(marker['opacity']) in (int, float) and math.isfinite(marker['opacity']) and 0 < marker['opacity'] < 1 and re.fullmatch('#[0-9a-fA-F]{6}', marker['color']), 'Transparent semantic marker required')
+    if 'concept_exchange' in spec:
+        marker = spec['concept_exchange']
+        exact(marker, 'id footprint_fraction color opacity status', 'semantic marker')
+        require(marker['id'] == 'ConceptExchange' and marker['status'] == 'semantic_visualization_only', 'Marker is not hardware or a transport model')
+        require(type(marker['footprint_fraction']) in (int, float) and math.isfinite(marker['footprint_fraction']) and 0 < marker['footprint_fraction'] < 1, 'Interior marker fraction required')
+        require(type(marker['opacity']) in (int, float) and math.isfinite(marker['opacity']) and 0 < marker['opacity'] < 1 and re.fullmatch('#[0-9a-fA-F]{6}', marker['color']), 'Transparent semantic marker required')
     exact(spec['qualification'], 'metric_scale_known surveyed_heights structural_qualified transport_implemented trajectory_implemented hardware_executed fire_safety_qualified', 'qualification')
     require(all(value is False for value in spec['qualification'].values()), 'Concept assumptions do not qualify a real building or transport system')
     require(isinstance(spec['limitations'], list) and spec['limitations'] and all(isinstance(text, str) and text for text in spec['limitations']), 'Explicit text limitations required')
     p = parameters(spec); plan, reference = templates(spec)
     validate_plan_variants(spec, plan)
     validate_atrium_access(spec, plan)
-    atrium_polygon(spec, plan)
-    marker_polygon(spec, atrium_polygon(spec, plan))
+    atrium = atrium_polygon(spec, plan)
+    if 'concept_exchange' in spec:
+        marker_polygon(spec, atrium)
     circulation.validate_source(spec['circulation'])
     interfaces(spec, p)
     return spec
@@ -396,8 +398,8 @@ def _bases(spec, p):
 
 def interfaces(spec, p):
     spec = _spec(spec); plan, _ = templates(spec); bases = _bases(spec, p)
-    polygon = [[x*p['display_scale'], y*p['display_scale']] for x, y in atrium_polygon(spec, plan)]
-    marker = [[x*p['display_scale'], y*p['display_scale']] for x, y in marker_polygon(spec, atrium_polygon(spec, plan))]
+    atrium = atrium_polygon(spec, plan)
+    polygon = [[x*p['display_scale'], y*p['display_scale']] for x, y in atrium]
     levels = []; probes = []; voids = []; vertices = []; closures = []; variants = []
     original_probes = {probe['id']: probe for probe in floor.interfaces(plan, {key: p[key] for key in ('display_scale', 'display_height', 'display_thickness', 'display_floor_depth')})['opening_probes']}
     for index, level in enumerate(spec['levels']):
@@ -436,7 +438,11 @@ def interfaces(spec, p):
                 value['expected_volume_mm3'] = abs(floor.signed_area(value['points_mm']))*value['depth_mm']
                 closures.append(value)
     ground_probe = {'id': 'EG_AtriumCoverage', 'target_bodies': list(next(level for level in levels if level['id'] == 'EG')['floor_bodies']), 'expectation': 'union_filled', 'kind': 'polygon_prism', 'points_mm': polygon, 'offset_mm': -p['slab_thickness_mm'], 'depth_mm': p['slab_thickness_mm'], 'expected_volume_mm3': floor.signed_area(polygon)*p['slab_thickness_mm']}
-    concept = {'body': spec['concept_exchange']['id'], 'points_mm': marker, 'offset_mm': 0, 'depth_mm': levels[-1]['clear_top_mm'], 'status': 'semantic_visualization_only'}
+    concept = None
+    if 'concept_exchange' in spec:
+        marker = [[x*p['display_scale'], y*p['display_scale']] for x, y in marker_polygon(spec, atrium)]
+        concept = {'body': spec['concept_exchange']['id'], 'points_mm': marker, 'offset_mm': 0,
+                   'depth_mm': levels[-1]['clear_top_mm'], 'status': 'semantic_visualization_only'}
     data = {'levels': levels, 'clear_height_mm': p['clear_height_mm'], 'slab_thickness_mm': p['slab_thickness_mm'], 'floor_pitch_mm': p['floor_pitch_mm'],
             'ground_floor': {'id': bases['EG'][0]['id'], 'source': spec['sources']['ground_floor']['source']},
             'template_source': spec['sources']['floorplan']['source'], 'template_id': plan['id'], 'x_bounds_mm': [min(v[0] for v in vertices)*p['display_scale'], max(v[0] for v in vertices)*p['display_scale']],
@@ -445,7 +451,7 @@ def interfaces(spec, p):
             'atrium_y_bounds_mm': [min(v[1] for v in polygon), max(v[1] for v in polygon)],
             'opening_probes': probes, 'opening_closure_probes': closures, 'plan_variants': variants,
             'atrium_prisms': voids, 'ground_fill_probe': ground_probe, 'concept_marker': concept,
-            'marker_body_ids': [concept['body']], 'wall_visibility_ids': [name for level in levels for name in level['wall_bodies']],
+            'marker_body_ids': [concept['body']] if concept else [], 'wall_visibility_ids': [name for level in levels for name in level['wall_bodies']],
             'assumed_dimensions': copy.deepcopy(p), 'coordinate_meaning': {'xy': 'presentation_mm', 'z': 'assumed_mm'}, 'metric_scale_known': False,
             'structural_qualified': False, 'transport_implemented': False, 'trajectory_implemented': False, 'hardware_executed': False, 'fire_safety_qualified': False,
             'room_label_policy': 'EG uses the owner-labelled registered ground-floor source; OG labels are level-scoped F03 template references', 'limitations': list(spec['limitations'])}
@@ -567,8 +573,11 @@ def expanded(spec, p):
     def prism(name, component, role, points, offset, depth, color, opacity=1):
         result['bodies'].append({'id': name, 'component': component, 'role': role, 'appearance': {'color': color, 'opacity': opacity}})
         result['operations'].append({'id': name+'_Profile', 'body': name, 'action': 'create', 'shape': {'kind': 'polygon_prism', 'plane': 'XY', 'points': points, 'offset': offset, 'depth': depth, 'fixed': True}})
-    result['components'].append({'id': 'ConceptMarker', 'grounded': True}); marker = data['concept_marker']
-    prism(marker['body'], 'ConceptMarker', 'semantic_exchange_marker', marker['points_mm'], marker['offset_mm'], marker['depth_mm'], spec['concept_exchange']['color'], spec['concept_exchange']['opacity'])
+    marker = data['concept_marker']
+    if marker is not None:
+        result['components'].append({'id': 'ConceptMarker', 'grounded': True})
+        prism(marker['body'], 'ConceptMarker', 'semantic_exchange_marker', marker['points_mm'],
+              marker['offset_mm'], marker['depth_mm'], spec['concept_exchange']['color'], spec['concept_exchange']['opacity'])
     extra = circulation.compile(spec['circulation'], plan, p, data['levels'], ground_plan=bases['EG'][0], ground_support_area=spec.get('alignment', {}).get('external_ground_support_area'), guard_profile=stair_guard_profile(spec))
     roof_geometry = roof.compile(spec['roof'], plan, p, data['levels'])
     for key in ('components', 'bodies', 'operations'):

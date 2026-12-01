@@ -35,12 +35,14 @@ def invented_plan():
 
 class StackTests(unittest.TestCase):
     def setUp(self):
-        self.spec = json.loads(model.SOURCE.read_text()); self.spec.pop('exterior', None); self.spec.pop('alignment', None); self.spec['sources'].pop('furnishings', None); self.spec['sources'].pop('laboratories', None); self.spec['sources'].pop('microscopy', None); self.spec['sources'].pop('kitchenette', None)
-        self.spec['sources'].pop('monitor_wall', None)
+        self.spec = json.loads(model.SOURCE.read_text())
+        for field in ('exterior', 'alignment', 'plan_variants', 'atrium_access', 'room_signs'):
+            self.spec.pop(field, None)
+        for source in ('furnishings', 'laboratories', 'microscopy', 'kitchenette', 'monitor_wall', 'seminar_room'):
+            self.spec['sources'].pop(source, None)
         self.spec['circulation']['stairs'].pop('guard_profile_ref', None)
         for instance in self.spec['circulation']['stairs']['instances']:
             instance.pop('top_guard_wall', None)
-        self.spec.pop('plan_variants', None); self.spec.pop('atrium_access', None)
         self.spec['presentation_reference']['floorplan_area'] = 'ReferenceRoom'
         self.plan = invented_plan()
         self.ground_plan = copy.deepcopy(self.plan)
@@ -71,14 +73,14 @@ class StackTests(unittest.TestCase):
         self.assertFalse(data['metric_scale_known']); self.assertFalse(data['transport_implemented'])
         self.assertNotIn('bodies', self.spec); self.assertNotIn('vertices', self.spec)
 
-    def test_height_and_slab_variants_update_every_level_and_marker_without_z_copies(self):
+    def test_height_and_slab_variants_update_every_level_without_z_copies(self):
         before = copy.deepcopy(self.spec)
         p = model.parameters(self.spec, {'clear_height_mm': 3500, 'slab_thickness_mm': 200}); data = model.interfaces(self.spec, p)
         self.assertEqual([level['z_mm'] for level in data['levels']], [-3700, 0, 3700, 7400, 11100])
         for level in data['levels']:
             self.assertEqual(level['slab_top_mm']-level['slab_bottom_mm'], 200)
             self.assertEqual(level['clear_top_mm']-level['z_mm'], 3500)
-        self.assertEqual(data['concept_marker']['depth_mm'], 14600)
+        self.assertIsNone(data['concept_marker'])
         self.assertEqual(model.parameters(model.native_spec(self.spec, p)), p)
         self.assertEqual(self.spec, before)
 
@@ -136,15 +138,28 @@ class StackTests(unittest.TestCase):
 
     def test_marker_is_strictly_inside_atrium_and_separate_from_physical_claims(self):
         p = model.parameters(self.spec); data = model.interfaces(self.spec, p)
-        marker = data['concept_marker']; self.assertEqual(marker['status'], 'semantic_visualization_only')
-        self.assertTrue(all(model.floor.point_membership(point, data['atrium_polygon_mm']) == 1 for point in marker['points_mm']))
-        self.assertEqual(data['marker_body_ids'], ['ConceptExchange'])
-        body = next(b for b in model.expanded(self.spec, p)['bodies'] if b['id'] == 'ConceptExchange')
-        self.assertEqual(body['role'], 'semantic_exchange_marker'); self.assertLess(body['appearance']['opacity'], 1)
+        self.assertIsNone(data['concept_marker'])
+        self.assertEqual(data['marker_body_ids'], [])
+        active = model.expanded(self.spec, p)
+        legacy = copy.deepcopy(self.spec)
+        legacy['concept_exchange'] = {'id': 'ConceptExchange', 'footprint_fraction': .25, 'color': '#2b9ee8',
+                                      'opacity': .22, 'status': 'semantic_visualization_only'}
+        old_interface = model.interfaces(legacy, p)
+        marker = old_interface['concept_marker']
+        self.assertEqual(marker['status'], 'semantic_visualization_only')
+        self.assertTrue(all(model.floor.point_membership(point, data['atrium_polygon_mm']) == 1
+                            for point in marker['points_mm']))
+        self.assertEqual(old_interface['marker_body_ids'], ['ConceptExchange'])
+        historical = model.expanded(legacy, p)
+        body = next(b for b in historical['bodies'] if b['id'] == 'ConceptExchange')
+        self.assertEqual(body['role'], 'semantic_exchange_marker')
+        self.assertEqual(active['bodies'], [b for b in historical['bodies'] if b['id'] != 'ConceptExchange'])
+        self.assertEqual(active['operations'], [op for op in historical['operations'] if op['body'] != 'ConceptExchange'])
+        self.assertEqual(active['components'], [row for row in historical['components'] if row['id'] != 'ConceptMarker'])
         for name in ['structural_qualified', 'transport_implemented', 'trajectory_implemented', 'hardware_executed', 'fire_safety_qualified']:
             self.assertFalse(data[name])
-        self.spec['concept_exchange']['footprint_fraction'] = .9
-        with self.assertRaises(ValueError): model.validate(self.spec)
+        legacy['concept_exchange']['footprint_fraction'] = .9
+        with self.assertRaises(ValueError): model.validate(legacy)
 
     def test_unknown_keys_pins_qualified_flags_and_other_storeys_are_rejected(self):
         for change in ['extra', 'calibration', 'basement', 'upper_floor', 'qualified', 'limitations']:
@@ -201,6 +216,9 @@ class RegisteredFloorSourceTests(unittest.TestCase):
     def test_registered_traces_stay_unchanged_and_alignment_requires_explicit_recipe(self):
         spec=json.loads(model.SOURCE.read_text());legacy=copy.deepcopy(spec)
         legacy.pop('alignment',None)
+        inner_stair = legacy['circulation']['stairs']['instances'][0]
+        inner_stair.pop('open_side', None)
+        inner_stair.pop('open_entry', None)
         for level,key in [('EG','ground_floor'),('KG','basement')]:
             with self.subTest(level=level):
                 path=model.assembly.validate_reference(spec['sources'][key],root=ROOT)

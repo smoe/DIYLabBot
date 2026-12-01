@@ -81,6 +81,15 @@ FreeCAD-Datei, den HTML-Export und die geprüfte Kamerastellung.
 Das [Büro 1.002](media/furnishings-gallery/building-stack-c031b24585f3/office-1-002.png)
 zeigt die angenommene Vierergruppe mit Monitoren und Mini-PCs.
 
+## Anlieferung im Erdgeschoss
+
+Das offene Lagerregal in Raum 4 (`R0_004`) folgt der linken Seitenwand
+`EW025` mit Blick zur Außentür. Sieben aneinander anschließende Felder belegen
+rund 6,94 m Wandlänge. Jedes Feld hat vier Fachebenen. Am Fassadenende
+sind alle Ebenen 500 mm tief. Über der Depotumfahrung beginnen die
+500 mm tiefen Ebenen bei 900 mm. Darunter und am Schwenkbereich der
+Innentür beträgt die Tiefe 150 mm. Die Maße gehören zum Gebäudemodell.
+
 ## Ein kleiner Gast im Kühlschrank
 
 Im lokalen Rundgang lässt sich auch die Mikrowelle per Mausklick oder

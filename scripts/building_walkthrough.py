@@ -203,7 +203,8 @@ def building_camera(anchor, plan, scale, z, eye_height):
 
 def stair_entry_stops(building, parameters, interface, settings, navigation):
     """Place a camera on the approach side of each inner stair passage."""
-    stair_areas = {row['area'] for row in interface['circulation']['stairs']}
+    stair, = interface['circulation']['stairs']
+    stair_areas = {stair['area']}
     level_rows = {row['id']: row for row in interface['levels']}
     scale = parameters['display_scale']
     clearance = navigation['camera_radius_mm'] + navigation['contact_margin_mm']
@@ -234,6 +235,18 @@ def stair_entry_stops(building, parameters, interface, settings, navigation):
             length = math.dist(a, b)
             point = [(start + end) * scale / 2 for start, end in zip(a, b)]
             tangent = [(end - start) / length for start, end in zip(a, b)]
+            if level != 'KG':
+                # The open Xmax entry spans both flights. Standing opposite
+                # its midpoint aims into the gap instead of onto the treads.
+                ascending = next((row for row in stair['connectors'] if row['from_level'] == level), None)
+                if ascending is not None:
+                    point[1] = min(xy[1] for xy in stair['interior_rectangle_mm']) + ascending['lane_width_mm'] / 2
+                else:
+                    descending = next(row for row in stair['connectors'] if row['to_level'] == level)
+                    point[1] = max(xy[1] for xy in stair['interior_rectangle_mm']) - descending['lane_width_mm'] / 2
+                low, high = sorted((a[1] * scale, b[1] * scale))
+                require(abs(a[0] - b[0]) < 1e-7 and low + clearance < point[1] < high - clearance,
+                        'Stair entry must clear the boundary along the selected flight lane')
             stop = entry(level, plan, wall, point, tangent, {'kind': 'stair_open_side', 'wall': wall})
             require(stop is not None, 'Open stair boundary must belong to the stairwell')
             yield stop

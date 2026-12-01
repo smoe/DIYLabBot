@@ -20,7 +20,7 @@
     },
     "furnishings": {
       "source": "model/furnishings/building-social.json",
-      "source_sha256": "53b2d85d46da4b8c50ebfe1d6ce1f2b7bc235b1201c428d042fb30714ae25ec1"
+      "source_sha256": "44e6e815dcc920cd25dcf66aa959684d536c9504c7a2cc950d4a45fce8167a98"
     },
     "laboratories": {
       "source": "model/furnishings/building-laboratories.json",
@@ -102,13 +102,6 @@
       "EG"
     ]
   },
-  "concept_exchange": {
-    "id": "ConceptExchange",
-    "footprint_fraction": 0.25,
-    "color": "#2b9ee8",
-    "opacity": 0.22,
-    "status": "semantic_visualization_only"
-  },
   "qualification": {
     "metric_scale_known": false,
     "surveyed_heights": false,
@@ -124,7 +117,6 @@
     "The XY ratio uses an unmeasured L01 parameter; it is a presentation proportion and does not calibrate F03.",
     "Clear height is an owner assumption; slab thickness and source-referenced wall/door dimensions are presentation assumptions.",
     "Actual EG floors cover the upper Atrium projection; no synthetic duplicate ground Atrium slab is added.",
-    "ConceptExchange is a semantic visual marker, not a selected lift, robot, rail, handover fixture or connecting trajectory.",
     "Opening displays and constructive wall-junction overlaps retain the relative-floorplan limitations.",
     "One internal right-hand staircase and a separate external metal fire staircase are shown; the building lift remains independent of both.",
     "The X-axis glass cap covers Atrium, all source corridors and the explicitly selected inner core; only its perimeter skirt is facetted, with sagitta bounded relative to glass thickness. A local opaque external-stair access deck remains an explicit exception.",
@@ -262,7 +254,6 @@
     },
     "limitations": [
       "Owner cabin photographs 2026-11-18 confirm the side away from the controls for KG and EG; upper floors use the controls side. Opposite shaft openings remain a stack-level derivation.",
-      "Existing building lift and cabin are distinct from the blue Atrium future-exchange marker.",
       "Cabin, shaft frame and two-flight stairs are static illustrative geometry, not selected equipment, normative stair design or an operating lift.",
       "The inward EG port faces an unknown core region; no navigation or supported access beyond that port is asserted.",
       "Deliberate connector/floor and rigid frame fusion contacts are construction assumptions, not load or safety qualification.",
@@ -389,7 +380,7 @@
     "door_leaf_mm": 40,
     "doors": {
       "source": "model/building-doors.shared.json",
-      "source_sha256": "44adc65fadb5d7736ccb54ae45491d7a8ee7566ca65c81a15dd49559635bde46"
+      "source_sha256": "7ad1a2afecdbdec768b3015a0c59ff5708b8b80929109fe413abe861eaab09aa"
     },
     "guard_boundaries": [
       "W068",

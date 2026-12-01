@@ -95,6 +95,33 @@
     },
     {
       "level_id": "EG",
+      "opening_id": "D0_004",
+      "type": "round_window",
+      "material": "steel",
+      "pose": {
+        "approach_from": "R0_004",
+        "hinge_side": "right",
+        "opens_into": "R0_004",
+        "hinge_mount": "swing_side_wall_face"
+      },
+      "basis": "Owner confirms a metal door for the delivery room. The model retains the round pane, hinge jamb and roomward swing, with the pivot at the wall face for leaf clearance."
+    },
+    {
+      "level_id": "EG",
+      "opening_id": "D0_004_North",
+      "type": "round_window",
+      "material": "steel",
+      "initial_state": "closed",
+      "pose": {
+        "approach_from": "R0_004",
+        "hinge_side": "right",
+        "opens_into": "exterior",
+        "hinge_mount": "swing_side_wall_face"
+      },
+      "basis": "Owner confirms a normally closed outward-opening metal door. The model retains the round pane, aperture and hinge jamb, with the pivot at the exterior wall face for leaf clearance."
+    },
+    {
+      "level_id": "EG",
       "opening_id": "D0_013_Exterior",
       "type": "plain",
       "material": "blue_black_steel",
