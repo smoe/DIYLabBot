@@ -194,7 +194,8 @@ def attach(html):
         '  let gl=null,frameRequest=null;': '  let gl=null,frameRequest=null,progressiveGeometry=null;',
         "      uploadBuffer(gl.ELEMENT_ARRAY_BUFFER,combined);": "      const elementBuffer=uploadBuffer(gl.ELEMENT_ARRAY_BUFFER,combined);",
         'const result={collider,picker:complete?null:': 'const result={elementBuffer,collider,picker:complete?null:',
-        'nativeGroups:source.groups.length,opacityOverrides': 'nativeGroups:source.groups.filter(g=>g.index_count).length,opacityOverrides',
+        'nativeGroups:source.groups.length-(source.department_monitor_body_count||0),opacityOverrides':
+            "nativeGroups:source.groups.filter(g=>g.index_count&&g.role!=='department_monitor').length,opacityOverrides",
         '      if(f||r||z){\n        const before=eye.map(v=>v*1000);': '      if(f||r||z){\n        if(progressiveGeometry&&!progressiveGeometry.allowMove(eye,delta))return;\n        const before=eye.map(v=>v*1000);',
         '        eye=result.eye;root.dataset.cameraBlocked=': '        if(progressiveGeometry&&result.support&&!progressiveGeometry.allowMove(eye,result.eye.map((value,axis)=>value-eye[axis])))return;\n        eye=result.eye;root.dataset.cameraBlocked=',
         '    function setStop(id){': "    function setStop(id){\n      const pendingStop=stops.find(s=>s.id===id);if(progressiveGeometry&&!progressiveGeometry.levelReady(pendingStop?.level_id)){progressiveGeometry.requestView(pendingStop.level_id,()=>setStop(id));return {status:'loading_geometry'};}",

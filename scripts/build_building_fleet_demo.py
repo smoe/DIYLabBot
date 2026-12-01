@@ -324,10 +324,11 @@ def view_program(program,manifest):
     return value
 
 
-def opt_in_html(normal,payload=None):
+def opt_in_html(normal,payload=None,*,view=VIEW,mount='BuildingFleetView'):
     if payload is None:return normal
     if normal.count(ANCHOR)!=1:raise ValueError('Current normal viewer bridge anchor changed')
-    text=normal.replace(ANCHOR,BRIDGE+ANCHOR)
+    bridge=BRIDGE.replace('BuildingFleetView.mount(',mount+'.mount(')
+    text=normal.replace(ANCHOR,bridge+ANCHOR)
     replacements={
       '<a class="quiet-button" id="walkthrough-fleet-link" href="bf01/">Transporter-Demo · BF01</a>':'<a class="quiet-button" id="walkthrough-fleet-link" href="../">Gebäuderundgang</a>',
       '    function command(id,name){':'    function command(id,name){\n      if(fleetActive&&(id===elevatorConfig?.object_id||objectStates.get(id)?.config.mechanism===\'lift_door\'))return fleetBusy();',
@@ -349,7 +350,8 @@ def opt_in_html(normal,payload=None):
     before="    levelSelect.addEventListener('change',()=>{"
     if text.count(before)!=1:raise ValueError('Current level-select hook changed')
     text=text.replace(before,before+"if(fleetHooks?.following){levelSelect.value=selectedLevel;return;}")
-    script=VIEW.read_text().replace('</script','<\\/script')
+    scripts=(VIEW,) if view==VIEW else (VIEW,view)
+    script='\n'.join(path.read_text().replace('</script','<\\/script') for path in scripts)
     encoded=json.dumps(payload,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
     text=text.replace('</head>',STYLE+'<script>'+script+'</script></head>')
     text=text.replace('<script id="walkthrough-data"', '<section id="building-fleet-panel" hidden></section><script id="building-fleet-data" type="application/json">'+encoded+'</script><script id="walkthrough-data"',1)

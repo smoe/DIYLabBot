@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-order-pilot.schema.json",
+  "title": "Local synthetic work order pilot definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "mode", "transport", "departments", "routines", "workflow", "pilot"],
+  "properties": {
+    "format": {"const": "solidcraftbot.work-order-pilot/1"},
+    "id": {"$ref": "#/$defs/id"},
+    "mode": {"const": "synthetic_only"},
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "source_sha256"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "departments": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/department"}
+    },
+    "routines": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/routine"}
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "steps"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"$ref": "#/$defs/step"}
+        }
+      }
+    },
+    "pilot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rack_id", "source_endpoint", "target_endpoint", "agent_id"],
+      "properties": {
+        "rack_id": {"$ref": "#/$defs/id"},
+        "source_endpoint": {"$ref": "#/$defs/id"},
+        "target_endpoint": {"$ref": "#/$defs/id"},
+        "agent_id": {"$ref": "#/$defs/id"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,160}$"},
+    "version": {"type": "integer", "minimum": 1},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "role": {"enum": ["source_endpoint", "target_endpoint", "owner", "assigned_agent"]},
+    "port_type": {"enum": ["rack", "endpoint", "agent", "rack_release", "rack_transfer_receipt", "rack_acceptance"]},
+    "ports": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"$ref": "#/$defs/port_type"}
+    },
+    "department": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind", "status", "location", "endpoint_ids", "roles"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["department", "shared_service"]},
+        "status": {"enum": ["confirmed", "unassigned", "synthetic_service"]},
+        "location": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["site_id", "area"],
+              "properties": {
+                "site_id": {"$ref": "#/$defs/id"},
+                "area": {"type": "string", "minLength": 1}
+              }
+            }
+          ]
+        },
+        "endpoint_ids": {
+          "description": "End points of the pinned synthetic transport fixture.",
+          "$ref": "#/$defs/ids"
+        },
+        "roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/role"}
+        }
+      }
+    },
+    "routine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "version", "department_id", "implementation", "responsible_role",
+        "allowed_execution", "inputs", "outputs", "prerequisites", "completion_evidence"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "department_id": {"$ref": "#/$defs/id"},
+        "implementation": {"enum": ["release_rack", "transfer_rack", "accept_rack"]},
+        "responsible_role": {"$ref": "#/$defs/role"},
+        "allowed_execution": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["synthetic_person", "human_courier_mock", "robot_courier_mock"]}
+        },
+        "inputs": {"$ref": "#/$defs/ports"},
+        "outputs": {"$ref": "#/$defs/ports"},
+        "prerequisites": {"$ref": "#/$defs/ids", "minItems": 1},
+        "completion_evidence": {"$ref": "#/$defs/ids", "minItems": 1}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "routine_id", "routine_version", "input_from"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "routine_id": {"$ref": "#/$defs/id"},
+        "routine_version": {"$ref": "#/$defs/version"},
+        "input_from": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/id"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "format": "solidcraftbot.work-order-pilot/1",
+  "id": "SYN.RackHandoverPilot",
+  "mode": "synthetic_only",
+  "transport": {
+    "source": "model/async-lab-transport.synthetic.json",
+    "source_sha256": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4"
+  },
+  "departments": [
+    {
+      "id": "IEGT",
+      "label": "IEGT",
+      "kind": "department",
+      "status": "confirmed",
+      "location": {"site_id": "BMFZ", "area": "3. OG"},
+      "endpoint_ids": ["LabA.S1", "LabA.S2"],
+      "roles": ["source_endpoint"]
+    },
+    {
+      "id": "Other",
+      "label": "andere",
+      "kind": "department",
+      "status": "unassigned",
+      "location": null,
+      "endpoint_ids": ["LabB.S1", "LabB.S2"],
+      "roles": ["target_endpoint"]
+    },
+    {
+      "id": "Logistics",
+      "label": "Logistik",
+      "kind": "shared_service",
+      "status": "synthetic_service",
+      "location": null,
+      "endpoint_ids": [],
+      "roles": ["owner", "assigned_agent"]
+    }
+  ],
+  "routines": [
+    {
+      "id": "ReleaseRack",
+      "version": 1,
+      "department_id": "IEGT",
+      "implementation": "release_rack",
+      "responsible_role": "source_endpoint",
+      "allowed_execution": ["synthetic_person"],
+      "inputs": {"rack_id": "rack", "source_endpoint": "endpoint"},
+      "outputs": {"release": "rack_release"},
+      "prerequisites": ["confirmed_source_placement"],
+      "completion_evidence": ["source_release"]
+    },
+    {
+      "id": "TransferRack",
+      "version": 1,
+      "department_id": "Logistics",
+      "implementation": "transfer_rack",
+      "responsible_role": "owner",
+      "allowed_execution": ["human_courier_mock", "robot_courier_mock"],
+      "inputs": {"release": "rack_release", "target_endpoint": "endpoint", "agent_id": "agent"},
+      "outputs": {"receipt": "rack_transfer_receipt"},
+      "prerequisites": ["authorized_release", "reserved_target", "assigned_agent"],
+      "completion_evidence": ["transport_role_receipts", "explicit_reconciliation"]
+    },
+    {
+      "id": "AcceptRack",
+      "version": 1,
+      "department_id": "Other",
+      "implementation": "accept_rack",
+      "responsible_role": "target_endpoint",
+      "allowed_execution": ["synthetic_person"],
+      "inputs": {"receipt": "rack_transfer_receipt"},
+      "outputs": {"acceptance": "rack_acceptance"},
+      "prerequisites": ["confirmed_destination_placement"],
+      "completion_evidence": ["receiver_acceptance"]
+    }
+  ],
+  "workflow": {
+    "id": "RackHandover",
+    "version": 1,
+    "steps": [
+      {
+        "id": "release",
+        "routine_id": "ReleaseRack",
+        "routine_version": 1,
+        "input_from": {"rack_id": "order.rack_id", "source_endpoint": "order.source_endpoint"}
+      },
+      {
+        "id": "transport",
+        "routine_id": "TransferRack",
+        "routine_version": 1,
+        "input_from": {"release": "release.release", "target_endpoint": "order.target_endpoint", "agent_id": "order.agent_id"}
+      },
+      {
+        "id": "accept",
+        "routine_id": "AcceptRack",
+        "routine_version": 1,
+        "input_from": {"receipt": "transport.receipt"}
+      }
+    ]
+  },
+  "pilot": {
+    "rack_id": "SYN.Async.Rack01",
+    "source_endpoint": "LabA.S1",
+    "target_endpoint": "LabB.S1",
+    "agent_id": "AgentHuman"
+  }
+}

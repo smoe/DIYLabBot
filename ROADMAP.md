@@ -8,6 +8,16 @@ keinen Ausführungs- oder Qualifikationsnachweis.
 
 - [Mechanischer Entwicklungsplan: Arm, Optik, Werkzeuge und Abnahme](#mechanischer-entwicklungsplan)
 - [Biologische Workflows und CUT&RUN-Etappen](docs/workflows/ROADMAP.md)
+- [Externe Anbindung für Arbeitsaufträge](#externe-anbindung-für-arbeitsaufträge)
+
+## Externe Anbindung für Arbeitsaufträge
+
+Die Anbindung folgt nach der lokalen Erprobung des [Auftragspiloten](docs/workflows/work-orders.md)
+und der Freigabe realer Rollen und Übergabeorte. Dann prüfen, ob eine eigene
+SiLA-2-Funktion Auftragsannahme, Status und Ergebnis für externe Auftraggeber
+abbilden soll. Die interne Auftragskennung und die SiLA-Ausführungskennung
+eindeutig zuordnen. Vor einer standortübergreifenden Anbindung die Autorität je
+Auftrag, Teilnehmeridentitäten, Übergabebelege und Wiederanlauf festlegen.
 
 ## Biologische Workflows und Protokolle
 

@@ -1,0 +1,17 @@
+{
+  "format": "solidcraftbot.department-monitor-walls/1",
+  "site_id": "BMFZ",
+  "mountings": [
+    {
+      "department_id": "IEGT",
+      "level_id": "OG3",
+      "area_id": "C3_019",
+      "wall_id": "W057",
+      "opposite_room_id": "R3_003",
+      "fraction": 0.33,
+      "viewpoint_setback_mm": 1050,
+      "viewpoint_eye_height_mm": 1600,
+      "monitor_roles": ["orders", "new_order", "routines"]
+    }
+  ]
+}
