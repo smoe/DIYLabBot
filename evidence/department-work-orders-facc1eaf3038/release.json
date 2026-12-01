@@ -1,0 +1,477 @@
+{
+  "base": {
+    "bf01": {
+      "bytes": 10154372,
+      "sha256": "fc6b0d47bfc378e774f3a3a34efabebd1722830e03d6d094e045653df71af17b"
+    },
+    "fleet_native_world_sha256": "e129e38aa3e45d77094c5c7e986cabdf0cb983295d94f3ad67b150ac4d978f1f",
+    "fleet_presentation_sha256": "69a15ea7a1ae9815f52d7e0a4892b4b22d699110ab3157d70ec3c8fa9dd7d8d7",
+    "walkthrough": {
+      "bytes": 53765628,
+      "sha256": "aa63ea064ba714976b1924470672eee4bc2b6e7b04c1ba0483daaef98c4f9927"
+    }
+  },
+  "fleet_presentation": {
+    "assets": {
+      "geometry.js": {
+        "bytes": 10820,
+        "sha256": "753df713bfa1c7f0bbf3c74084270cac34b15be2ea98eab249f785116d48f226",
+        "url": "geometry/386db7e74fa90fa3-753df713bfa1/geometry.js"
+      },
+      "worker.mjs": {
+        "bytes": 2376,
+        "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096",
+        "url": "geometry/386db7e74fa90fa3-753df713bfa1/worker.mjs"
+      }
+    },
+    "chunks": [
+      {
+        "bytes": 586995,
+        "decoded_bytes": 1793355,
+        "encoding": "gzip",
+        "group_count": 236,
+        "index_count": 94266,
+        "level_id": "KG",
+        "sha256": "50cc6272eb0aa08ceb095cee26c5180e75344e07b4658517561fd232728878bd",
+        "url": "geometry/386db7e74fa90fa3-753df713bfa1/KG.json.gz"
+      },
+      {
+        "bytes": 842569,
+        "decoded_bytes": 4561723,
+        "encoding": "gzip",
+        "group_count": 1082,
+        "index_count": 226524,
+        "level_id": "OG1",
+        "sha256": "e793e33a8b925d046e8ebdf80167a8780535d8a3f39654d4889417a68fe2378b",
+        "url": "geometry/386db7e74fa90fa3-753df713bfa1/OG1.json.gz"
+      },
+      {
+        "bytes": 756593,
+        "decoded_bytes": 4041231,
+        "encoding": "gzip",
+        "group_count": 938,
+        "index_count": 200832,
+        "level_id": "OG2",
+        "sha256": "cf96017df3fcd28a15acfe957607b7c3c9419ebebd5b993f4a5a1d47bb7b320e",
+        "url": "geometry/386db7e74fa90fa3-753df713bfa1/OG2.json.gz"
+      },
+      {
+        "bytes": 9531159,
+        "decoded_bytes": 36256467,
+        "encoding": "gzip",
+        "group_count": 2088,
+        "index_count": 2203320,
+        "level_id": "OG3",
+        "sha256": "126a869fa5fcb8b8c3be6c4fc3f538c68482fa1353f7e3f54c9ff4a495bea9c6",
+        "url": "geometry/386db7e74fa90fa3-753df713bfa1/OG3.json.gz"
+      }
+    ],
+    "format": "solidcraftbot.walkthrough-progressive-geometry/1",
+    "full_group_count": 6134,
+    "full_index_count": 2942454,
+    "initial_levels": [
+      "EG"
+    ],
+    "initial_loaded_groups": 1790,
+    "scene_id": "building",
+    "scope": "Exact native visual subsets; unloaded level entry waits for verified geometry. Live fleet physics uses its independent complete source-bound geometry.",
+    "shared_geometry_loaded": true,
+    "source_scene_sha256": "386db7e74fa90fa398ce16f633a8dca14f35c8447d58108c9e97c66aa333c651",
+    "world_report_sha256": "e129e38aa3e45d77094c5c7e986cabdf0cb983295d94f3ad67b150ac4d978f1f"
+  },
+  "format": "solidcraftbot.department-work-orders-pages/1",
+  "html": {
+    "bf01/index.html": {
+      "bytes": 10182116,
+      "sha256": "653e92e120d47e8136805ea02abc5e415849b5b60fbcbecaadccfd7dd2a9c351"
+    },
+    "index.html": {
+      "bytes": 53796468,
+      "sha256": "9bdb1c333e58a533a0bb8184983c5717cdaa49031e85be4b831a799749e3a711"
+    }
+  },
+  "placement": [
+    {
+      "area_id": "C3_019",
+      "department_id": "IEGT",
+      "floor_label": "3. OG",
+      "id": "DepartmentWall.IEGT",
+      "label": "IEGT",
+      "level_id": "OG3",
+      "monitors": [
+        {
+          "case_body_id": "DepartmentWall.IEGT.orders.Case",
+          "case_bounds_mm": {
+            "max": [
+              10521.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            "min": [
+              9981.135135135137,
+              9549.891891891892,
+              13850.0
+            ]
+          },
+          "case_vertices_mm": [
+            [
+              10521.135135135137,
+              9571.891891891892,
+              13850.0
+            ],
+            [
+              9981.135135135137,
+              9571.891891891892,
+              13850.0
+            ],
+            [
+              9981.135135135137,
+              9549.891891891892,
+              13850.0
+            ],
+            [
+              10521.135135135137,
+              9549.891891891892,
+              13850.0
+            ],
+            [
+              10521.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            [
+              9981.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            [
+              9981.135135135137,
+              9549.891891891892,
+              14180.0
+            ],
+            [
+              10521.135135135137,
+              9549.891891891892,
+              14180.0
+            ]
+          ],
+          "id": "DepartmentWall.IEGT.orders",
+          "role": "orders",
+          "screen_body_id": "DepartmentWall.IEGT.orders.Screen",
+          "screen_frame": {
+            "height_mm": 298,
+            "normal": [
+              0.0,
+              -1.0,
+              0
+            ],
+            "origin_mm": [
+              10251.135135135137,
+              9547.891891891892,
+              14015.0
+            ],
+            "width_mm": 508,
+            "x_axis": [
+              1.0,
+              0.0,
+              0
+            ],
+            "y_axis": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "case_body_id": "DepartmentWall.IEGT.new_order.Case",
+          "case_bounds_mm": {
+            "max": [
+              11101.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            "min": [
+              10561.135135135137,
+              9549.891891891892,
+              13850.0
+            ]
+          },
+          "case_vertices_mm": [
+            [
+              11101.135135135137,
+              9571.891891891892,
+              13850.0
+            ],
+            [
+              10561.135135135137,
+              9571.891891891892,
+              13850.0
+            ],
+            [
+              10561.135135135137,
+              9549.891891891892,
+              13850.0
+            ],
+            [
+              11101.135135135137,
+              9549.891891891892,
+              13850.0
+            ],
+            [
+              11101.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            [
+              10561.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            [
+              10561.135135135137,
+              9549.891891891892,
+              14180.0
+            ],
+            [
+              11101.135135135137,
+              9549.891891891892,
+              14180.0
+            ]
+          ],
+          "id": "DepartmentWall.IEGT.new_order",
+          "role": "new_order",
+          "screen_body_id": "DepartmentWall.IEGT.new_order.Screen",
+          "screen_frame": {
+            "height_mm": 298,
+            "normal": [
+              0.0,
+              -1.0,
+              0
+            ],
+            "origin_mm": [
+              10831.135135135137,
+              9547.891891891892,
+              14015.0
+            ],
+            "width_mm": 508,
+            "x_axis": [
+              1.0,
+              0.0,
+              0
+            ],
+            "y_axis": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "case_body_id": "DepartmentWall.IEGT.routines.Case",
+          "case_bounds_mm": {
+            "max": [
+              11681.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            "min": [
+              11141.135135135137,
+              9549.891891891892,
+              13850.0
+            ]
+          },
+          "case_vertices_mm": [
+            [
+              11681.135135135137,
+              9571.891891891892,
+              13850.0
+            ],
+            [
+              11141.135135135137,
+              9571.891891891892,
+              13850.0
+            ],
+            [
+              11141.135135135137,
+              9549.891891891892,
+              13850.0
+            ],
+            [
+              11681.135135135137,
+              9549.891891891892,
+              13850.0
+            ],
+            [
+              11681.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            [
+              11141.135135135137,
+              9571.891891891892,
+              14180.0
+            ],
+            [
+              11141.135135135137,
+              9549.891891891892,
+              14180.0
+            ],
+            [
+              11681.135135135137,
+              9549.891891891892,
+              14180.0
+            ]
+          ],
+          "id": "DepartmentWall.IEGT.routines",
+          "role": "routines",
+          "screen_body_id": "DepartmentWall.IEGT.routines.Screen",
+          "screen_frame": {
+            "height_mm": 298,
+            "normal": [
+              0.0,
+              -1.0,
+              0
+            ],
+            "origin_mm": [
+              11411.135135135137,
+              9547.891891891892,
+              14015.0
+            ],
+            "width_mm": 508,
+            "x_axis": [
+              1.0,
+              0.0,
+              0
+            ],
+            "y_axis": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "placement": {
+        "corridor_wall_clearance_mm": 1960.54054054054,
+        "monitor_protrusion_mm": 54.0,
+        "opposing_door_clearance_mm": 661.8108112805398,
+        "opposite_door_ids": [
+          "D3_003A",
+          "D3_003B"
+        ],
+        "opposite_room_id": "R3_003",
+        "opposite_wall_id": "W036",
+        "scope": "browser_presentation_floorplan_clearance",
+        "wall_end_margin_mm": 170.32432432432427,
+        "wall_length_mm": 3091.8918918918916
+      },
+      "routines": [
+        {
+          "description": "Die Quelle prüft den Quellplatz und gibt das geschlossene Testrack mit seinem Inhaltsmanifest frei.",
+          "id": "ReleaseRack",
+          "label": "Rack freigeben",
+          "version": 1
+        }
+      ],
+      "viewpoint": {
+        "eye_mm": [
+          10831.135135135137,
+          8497.891891891892,
+          14350.0
+        ],
+        "target_mm": [
+          10831.135135135137,
+          9547.891891891892,
+          14015.0
+        ]
+      },
+      "wall_body_id": "OG3__Wall_W057",
+      "wall_face_mm": [
+        10831.135135135137,
+        9601.891891891892,
+        13850.0
+      ],
+      "wall_id": "W057"
+    }
+  ],
+  "preserved": {
+    "default_viewpoints": true,
+    "fleet_live_payload": true,
+    "fleet_runtime": true,
+    "native_triangles": true
+  },
+  "profile_sources_sha256": {
+    "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af",
+    "model/async-lab-transport.schema.json": "383abf46dbd8e234ba62e0ba82866e5a41e2747cce7d15aa1a70ddd4da1eece4",
+    "model/async-lab-transport.synthetic.json": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4",
+    "model/work-order-pilot.json": "b4353577d5dfbd5bcd3138e5249f1a7218e1300df33fbd67dc4abb317de0ddf2",
+    "model/work-order-pilot.schema.json": "839006f5a32a0981d7290be715089695529622df638a44e312f4f3e9e5a85121",
+    "scripts/async_transport.py": "a5bfa7995f1c74fcfe83f03c7ecef359d286453d2cf9c546fc040c72fca5f2e4",
+    "scripts/async_transport_adapters.py": "f453f7d1682411ad2b87e351773ca6c94623a60b90efd4bb19acee5d676f09f7",
+    "scripts/async_transport_domain.py": "a5a6bf964a3c5c92fec3e4efc2d91121435b07c17c6d0ec7043f6bf3e5973dd8",
+    "scripts/manual_tasks.py": "f649a3c70a5cf3a539eac6ada82fb2a9f4cccd859461479720366fe3f62de83c",
+    "scripts/manual_workflow.py": "29e12a350133ed7d66abbdcc915b3cf99172fb5f0f0104823f53979f1a41b192",
+    "scripts/material_ledger.py": "1ed84a40254e36424673c9c2e35ded6be3c7826b294e7949f2275fc27fc89e2a",
+    "scripts/run_work_orders.py": "36f0864721469309802e545d308c3cc687469926785a4f47c991b0a7347c50cb",
+    "scripts/transport_cargo.py": "3083138d244d1a8d72b2fe376655446590411af48c51a3bb10b9a42261e1ee0c",
+    "scripts/work_order_sources.py": "6e10d22bdfed54b884b00bdae98a3c179721374956a5f858558753a3613a1b45",
+    "scripts/work_orders.py": "c6a89bbf0519930363f498151ee9c85e787bfb0332fa147f45ca13779395e45e"
+  },
+  "runtime_assets": {
+    "archive_sha256": "2bb521e79ae82742c794cc156af5c299b510c9e9618f007f6b0712c5506bac48",
+    "archive_url": "department-orders/assets-2bb521e79ae82742-d1141dc2c2ef972d/runtime.zip",
+    "profile": "model/work-order-pilot.json",
+    "profile_sha256": "b4353577d5dfbd5bcd3138e5249f1a7218e1300df33fbd67dc4abb317de0ddf2",
+    "python_url": "bf01/python/314.0.8-8669e653e69e0356/pyodide.mjs",
+    "sources": {
+      "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af",
+      "model/async-lab-transport.schema.json": "383abf46dbd8e234ba62e0ba82866e5a41e2747cce7d15aa1a70ddd4da1eece4",
+      "model/async-lab-transport.synthetic.json": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4",
+      "model/labware-logistics.transport.json": "c1a2a0df9fa5bfd9ad3f85e26acfee9f33cb79b318268557472dd48c46c8a843",
+      "model/work-order-pilot.json": "b4353577d5dfbd5bcd3138e5249f1a7218e1300df33fbd67dc4abb317de0ddf2",
+      "model/work-order-pilot.schema.json": "839006f5a32a0981d7290be715089695529622df638a44e312f4f3e9e5a85121",
+      "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
+      "scripts/async_transport.py": "a5bfa7995f1c74fcfe83f03c7ecef359d286453d2cf9c546fc040c72fca5f2e4",
+      "scripts/async_transport_adapters.py": "f453f7d1682411ad2b87e351773ca6c94623a60b90efd4bb19acee5d676f09f7",
+      "scripts/async_transport_domain.py": "a5a6bf964a3c5c92fec3e4efc2d91121435b07c17c6d0ec7043f6bf3e5973dd8",
+      "scripts/cutrun_recipe_bindings.py": "9a87e3c2542750d684587c477c9e43ef242956fa78b35877cd66b8817a243c50",
+      "scripts/department_order_browser.py": "b3021da264c5faa18a1a0660d3a940ee5f6c6ec786a0a343b91834b592c109d8",
+      "scripts/department_orders_view.py": "6b5a4083dacbeb27bd4e609d0c85bc384ef720c1212bbf8e7c68f8a63c5ad88b",
+      "scripts/furniture_model.py": "ba37509ed2030c4c3c479eba85fe019230d269b2978a8fee45a86c880fb6b76a",
+      "scripts/manual_tasks.py": "f649a3c70a5cf3a539eac6ada82fb2a9f4cccd859461479720366fe3f62de83c",
+      "scripts/manual_workflow.py": "29e12a350133ed7d66abbdcc915b3cf99172fb5f0f0104823f53979f1a41b192",
+      "scripts/material_evidence.py": "d48cea9d1036fc760cc4d82197c9bb2beb069248617dbd04cd1c29d8acb83292",
+      "scripts/material_ledger.py": "1ed84a40254e36424673c9c2e35ded6be3c7826b294e7949f2275fc27fc89e2a",
+      "scripts/rack_slots.py": "2b48e8e2926ddbb6b42993cc7ddfa465bef97b050621e838383b71ac8982c89c",
+      "scripts/robot_cameras.py": "803236969593a6b59f56cd5dfb5e8ec535715f71f843feaa1ef454a469f846bd",
+      "scripts/robot_components.py": "f6bebcb97b3246ebc15658f9aa6b4dbab074de5f84e4b6f13c75b125611b1afe",
+      "scripts/robot_services.py": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8",
+      "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
+      "scripts/run_work_orders.py": "36f0864721469309802e545d308c3cc687469926785a4f47c991b0a7347c50cb",
+      "scripts/servo_mounting_design.py": "73f8079989cadd02aad98b9f94553cabab073575a00ff3914e94dbb1205bef2d",
+      "scripts/transport_cargo.py": "3083138d244d1a8d72b2fe376655446590411af48c51a3bb10b9a42261e1ee0c",
+      "scripts/work_order_sources.py": "6e10d22bdfed54b884b00bdae98a3c179721374956a5f858558753a3613a1b45",
+      "scripts/work_orders.py": "c6a89bbf0519930363f498151ee9c85e787bfb0332fa147f45ca13779395e45e",
+      "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
+    },
+    "worker_url": "department-orders/assets-2bb521e79ae82742-d1141dc2c2ef972d/department_order_browser_worker.mjs"
+  },
+  "scope": "Department display overlay in both walkthroughs, preserving existing live fleet inputs and navigation.",
+  "source_commit": "facc1eaf3038f8ab12a51cc352eb8c0181e1ab4c",
+  "source_tree": "7bbefe511b6b107648e24484dad659f075013b53",
+  "sources": {
+    "model/department-monitor-walls.json": "424b8743bb57467e3b4b64d7d59c85450188f959aa8819827722adbbb828fc05",
+    "scripts/build_building_fleet_demo.py": "8de7b3f84da384905af063f8663e7079fd3fb3de8c408d62c2ff965c4c7c2f4d",
+    "scripts/build_building_walkthrough.py": "9a82beb6c75dd3da0819e75b5a91915900b504810abf28c2635b861ddb980644",
+    "scripts/build_department_monitor_wall_pages.py": "596ca360fe33dc4d1a8848e0af3e2c4755b15f754220babea1c446465a3f33d3",
+    "scripts/build_department_monitor_wall_preview.py": "2eb9bbf53a9a935aa149a675e3010b43c49f757a8819c2473d649a8aa34459c0",
+    "scripts/build_department_order_browser.py": "42831beffdd5c51b2b811142cee76778be892b16bc50e5d1c14aa95ad8a465d3",
+    "scripts/building_fleet_live_view.js": "bcf829a28eeae056e2de538c7f224dad803c806d3462e882b064ad0a7b23ceba",
+    "scripts/building_fleet_progressive_presentation.py": "46c485ac64a4f9bc5079f21ab0f693a15653d734fd5dae60afaa0b31c3142c4d",
+    "scripts/building_walkthrough_viewer.html": "1e4d467f55a9f9a509b36ee0f07fff81c1cceb24dbd228a9c91304ad7b974afa",
+    "scripts/department_monitor_wall.js": "73763fc60fd2cd0b4b314c6f665993c81daa97cb52c6c807cf70269bdc90c777",
+    "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05"
+  },
+  "wall_profile_sha256": "424b8743bb57467e3b4b64d7d59c85450188f959aa8819827722adbbb828fc05"
+}

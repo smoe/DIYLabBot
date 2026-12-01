@@ -1,8 +1,17 @@
 {
   "current_renderer_sources_sha256": {
-    "scripts/build_building_walkthrough.py": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6",
-    "scripts/building_walkthrough_viewer.html": "080cb0c2f2ab5e4c0d01ce288f22cbd6f569ba4160a5a1d140cc9033474d20f2",
+    "model/department-monitor-walls.json": "424b8743bb57467e3b4b64d7d59c85450188f959aa8819827722adbbb828fc05",
+    "scripts/build_building_fleet_demo.py": "8de7b3f84da384905af063f8663e7079fd3fb3de8c408d62c2ff965c4c7c2f4d",
+    "scripts/build_building_walkthrough.py": "9a82beb6c75dd3da0819e75b5a91915900b504810abf28c2635b861ddb980644",
+    "scripts/build_department_monitor_wall_pages.py": "596ca360fe33dc4d1a8848e0af3e2c4755b15f754220babea1c446465a3f33d3",
+    "scripts/build_department_monitor_wall_preview.py": "2eb9bbf53a9a935aa149a675e3010b43c49f757a8819c2473d649a8aa34459c0",
+    "scripts/build_department_order_browser.py": "42831beffdd5c51b2b811142cee76778be892b16bc50e5d1c14aa95ad8a465d3",
+    "scripts/building_fleet_live_view.js": "bcf829a28eeae056e2de538c7f224dad803c806d3462e882b064ad0a7b23ceba",
+    "scripts/building_fleet_progressive_presentation.py": "46c485ac64a4f9bc5079f21ab0f693a15653d734fd5dae60afaa0b31c3142c4d",
+    "scripts/building_walkthrough_viewer.html": "1e4d467f55a9f9a509b36ee0f07fff81c1cceb24dbd228a9c91304ad7b974afa",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
+    "scripts/department_monitor_wall.js": "73763fc60fd2cd0b4b314c6f665993c81daa97cb52c6c807cf70269bdc90c777",
+    "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05",
     "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
     "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
     "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
@@ -11,13 +20,30 @@
     "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
     "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097"
   },
-  "export_revision": "restored-stair-enclosure-pages",
+  "department_work_orders": {
+    "bytes": 17832,
+    "path": "evidence/department-work-orders-facc1eaf3038/release.json",
+    "sha256": "df69e052261681e06e8427260afcf0d38b96c9bc83214965ad2f76dd6ff6720c"
+  },
+  "department_work_orders_browser_evidence": {
+    "live_fleet": {
+      "bytes": 655,
+      "path": "evidence/department-work-orders-facc1eaf3038/live-fleet-browser.json",
+      "sha256": "0346e11285f9407a1126d17b41fe32e5a73b21ebb31fe87afe0dbae0ade9f4b2"
+    },
+    "work_order": {
+      "bytes": 611,
+      "path": "evidence/department-work-orders-facc1eaf3038/work-order-browser.json",
+      "sha256": "4466dfccca03245c24cb4283a147b7766d28d38ac3ff8e7bfd2f9bc09b8092b0"
+    }
+  },
+  "export_revision": "department-work-orders-pages",
   "format": "solidcraftbot.building-walkthrough-pages/1",
   "html": {
-    "bytes": 53765628,
-    "sha256": "aa63ea064ba714976b1924470672eee4bc2b6e7b04c1ba0483daaef98c4f9927"
+    "bytes": 53796468,
+    "sha256": "9bdb1c333e58a533a0bb8184983c5717cdaa49031e85be4b831a799749e3a711"
   },
-  "integrated_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
+  "integrated_commit": "facc1eaf3038f8ab12a51cc352eb8c0181e1ab4c",
   "lab_swing_sources_sha256": {
     "model/building-walkthrough.shared.json": "ea1d680ad4888a0f994bd2b96673ada08cbe788aff8c7d9c8316640a42013e1a",
     "scripts/build_lab3003_tr01_walkthrough.py": "ccb4485d6f48264514fb110aec628111c45847648b5b5b6e082d7bcdf17fd44e",
@@ -130,7 +156,7 @@
       "source_sha256": "953a32f28782681f4caaadfaee9143b6fb0a01a7ca5e6db37a1909d3d994a247"
     }
   },
-  "previous_pages_commit": "c6818434d9b8f85b6ed5cc16541241db459a2937",
+  "previous_pages_commit": "5ea301c29dbb7ffad358d7c61e0799d59a17b513",
   "previous_release": {
     "html": {
       "bytes": 53798017,
@@ -191,12 +217,12 @@
   "related_pages": {
     "bf01": {
       "html": {
-        "bytes": 10154372,
-        "sha256": "fc6b0d47bfc378e774f3a3a34efabebd1722830e03d6d094e045653df71af17b"
+        "bytes": 10182116,
+        "sha256": "653e92e120d47e8136805ea02abc5e415849b5b60fbcbecaadccfd7dd2a9c351"
       },
-      "manifest_sha256": "ce11a0474e14f16a5596952b4db59740c26a88d7ef1627637ab612f7317dc7ea",
-      "source_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
-      "source_tree": "ebcfedf33c3f406e1d5ce9fcd3d505b19a7639a1",
+      "manifest_sha256": "c0ebcf9fe97ecc5228455e4dc2f1e58d838a0dc5a03c38b0e7db77d58be5f7b8",
+      "source_commit": "facc1eaf3038f8ab12a51cc352eb8c0181e1ab4c",
+      "source_tree": "7bbefe511b6b107648e24484dad659f075013b53",
       "status": "experimental_live_browser_patrol",
       "url": "https://smoe.github.io/DIYLabBot/bf01/",
       "vehicle_count": 6
@@ -409,7 +435,7 @@
       "sha256": "b3f689d62a160cdd2a6ea6432c5cdba8c424036aee8e03c4acd1f6dd7eed8664"
     }
   },
-  "source_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
+  "source_commit": "facc1eaf3038f8ab12a51cc352eb8c0181e1ab4c",
   "source_files_sha256": {
     "cad/generated/building-stack-f6269e2a12c7/overview.FCStd": "76cab405914d53678d7313b117a9c144d60bc91eaaffaf867cec76cf632916f1",
     "cad/generated/lab-layout-l01-953a32f28782/LabLayout_L01.FCStd": "565b7b5f39ff0af15cd3bc34e11d53c1481bbd2d4fbcef019b8f9a16bd877335",
@@ -429,6 +455,9 @@
     "exports/generated/lab-layout-l01-953a32f28782/build-report.json": "9fc5cdc76302ec187aa1b4a64eb982eda5e8779190a05702353c45288860b018",
     "exports/generated/lab-layout-l01-953a32f28782/layout-validation.json": "cc8ed002b3ebb9b37ae5ac92bf4315897453e546caae412a23adb14c4a84a0a4",
     "model/assembly-reference.schema.json": "aa87f3af2dabbaf2b22de6e0774df2dc7fb2988358c536b60975990c73a9ccb3",
+    "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af",
+    "model/async-lab-transport.schema.json": "383abf46dbd8e234ba62e0ba82866e5a41e2747cce7d15aa1a70ddd4da1eece4",
+    "model/async-lab-transport.synthetic.json": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4",
     "model/atrium-seating.schema.json": "56fc758e9f2faf2c3a590793b5c4bd961fc21fc5617856d41841b083781c0810",
     "model/basement-kg.shared.json": "90ffead72e02600b083cba0fbbc1fa5951691e133158ae0c4cc0123d7321d0c4",
     "model/basic-laboratory-furnishings.schema.json": "53ceb1b080578437a0ce336069b6c419b7e40c31472f2c38e059c4e0935fccda",
@@ -445,6 +474,7 @@
     "model/building-walkthrough.schema.json": "413825e4623787bfe71f3ed6d7a18d215d950248e8d0899a73e409057c63c31d",
     "model/building-walkthrough.shared.json": "744843e4992487813544aec80d5a5c186f58e3068a61fd772e97a13534865d32",
     "model/centrifuge-cf01.shared.json": "f880ad47f6703535cc3bff22ea869f00da9bc3f9d8f3dc9296f7cd4dddd77604",
+    "model/department-monitor-walls.json": "424b8743bb57467e3b4b64d7d59c85450188f959aa8819827722adbbb828fc05",
     "model/doors/room-doors.catalog.json": "f912c7ff4fb2936009a83854f12ddabec79c2eb0d46c7ea09de8be015d7378ec",
     "model/environments/l01.geometry.json": "d0c89afd843f352570cac4cb88cadb0eb41bba4048bfd95435139e2284bdf608",
     "model/environments/synthetic-unbounded.json": "d490eb52e978d6153daf3f5e3286781485967ed71f12323f69a05e595cc6e604",
@@ -499,17 +529,26 @@
     "model/tapestation.shared.json": "50c933005136799da51735620445babfae4e2d24f51f163c9982bda6ae0b3bf6",
     "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
     "model/walkthrough-robot-commands.json": "284be8867ecc24ef395c0150f4ec2a0f645dc151ffe22613f447ae1f400f60d2",
+    "model/work-order-pilot.json": "b4353577d5dfbd5bcd3138e5249f1a7218e1300df33fbd67dc4abb317de0ddf2",
+    "model/work-order-pilot.schema.json": "839006f5a32a0981d7290be715089695529622df638a44e312f4f3e9e5a85121",
     "model/x2-mounting-interface.json": "54b48a8e8efd3787cb1e6a8a0ff08f1a5bc82bb8f3c863e576187d1e93e9513b",
     "model/x4-mounting-interface.json": "d9e1b6d9e5fe080cf011549f6c1bbd8cbe587943d90ce07e1a1ccc7fce451b6c",
     "model/x6-mounting-interface.json": "3dc0e27922ddf841e8c0ca3e91c27494d721c6231e9e68500409bfa0f70aecc0",
     "ros2_ws/src/solidcraftbot_ros/solidcraftbot_ros/motion.py": "06dfe55366b49dceead90b44e961125ed41fb07850fc59303e6259878400b226",
     "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
+    "scripts/async_transport.py": "a5bfa7995f1c74fcfe83f03c7ecef359d286453d2cf9c546fc040c72fca5f2e4",
+    "scripts/async_transport_adapters.py": "f453f7d1682411ad2b87e351773ca6c94623a60b90efd4bb19acee5d676f09f7",
+    "scripts/async_transport_domain.py": "a5a6bf964a3c5c92fec3e4efc2d91121435b07c17c6d0ec7043f6bf3e5973dd8",
     "scripts/atrium_seating.py": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0",
     "scripts/basic_laboratories.py": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1",
+    "scripts/build_building_fleet_demo.py": "8de7b3f84da384905af063f8663e7079fd3fb3de8c408d62c2ff965c4c7c2f4d",
     "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
     "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
-    "scripts/build_building_walkthrough.py": "e3271cac3b66b7ebea05a04ef0cf6bc0cd3c1b6633ef01de36b6c10802febfd6",
+    "scripts/build_building_walkthrough.py": "9a82beb6c75dd3da0819e75b5a91915900b504810abf28c2635b861ddb980644",
     "scripts/build_centrifuge_freecad.py": "6bf43b55a61e0335a40bf801f4fec0a78cb6d363ee2a87d7322f7ac02c8a88ec",
+    "scripts/build_department_monitor_wall_pages.py": "596ca360fe33dc4d1a8848e0af3e2c4755b15f754220babea1c446465a3f33d3",
+    "scripts/build_department_monitor_wall_preview.py": "2eb9bbf53a9a935aa149a675e3010b43c49f757a8819c2473d649a8aa34459c0",
+    "scripts/build_department_order_browser.py": "42831beffdd5c51b2b811142cee76778be892b16bc50e5d1c14aa95ad8a465d3",
     "scripts/build_extraction_kit_station.py": "9f47b1d904189b0dd83b4d3f20799b408cec449fb632a7318d18ba81cb004c88",
     "scripts/build_instrument_concepts.py": "46e3ef6684dd50fcd8fd6616f5533f79b97a8680cf7c7f0967dca5f45ee2d407",
     "scripts/build_lab_equipment_freecad.py": "6288919f44a95ec41cfa90e84cfc602d58044e58305834e0431c16c7179aa10c",
@@ -526,6 +565,8 @@
     "scripts/building_circulation.py": "e69f4bc0ecabbe9367fbb3656f24bb9879c0e71a7a7a75cd8dfabdce706302cd",
     "scripts/building_doors.py": "1109e117565a4f982c32811798143ad0012afd6a2fe78e62d102c41bbb6b7099",
     "scripts/building_exterior.py": "789e9fe919f312d81f00d47063560f1f0a309e2698f2593b6c692624a3b4a7e5",
+    "scripts/building_fleet_live_view.js": "bcf829a28eeae056e2de538c7f224dad803c806d3462e882b064ad0a7b23ceba",
+    "scripts/building_fleet_progressive_presentation.py": "46c485ac64a4f9bc5079f21ab0f693a15653d734fd5dae60afaa0b31c3142c4d",
     "scripts/building_furnishings.py": "edc841bc2c1910f212109f3f4ff7e7ce8e03d8ee221be8c959471d5e086c88ed",
     "scripts/building_guards.py": "297b418ad939086e9130aaa0604a4153e41adb5e79e04f3efbc53812200f3d28",
     "scripts/building_ice_maker.py": "e3558c309b898ad96eb43e83951e45c0f66d332a93abaadf650e0dc48a90ed67",
@@ -539,10 +580,12 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "95a9fb51f335097d902225fe561902eba709bd84b8c68aaff2e15aed1e0aacb6",
     "scripts/building_walkthrough.py": "ee69dac9a30b99f6cc3800f0a54a0d098f0249fc8bf0d09372ed0e05aa87965e",
-    "scripts/building_walkthrough_viewer.html": "2c3a0a4dbd546a3abe96aa070d2c25bd53653df158c7e3f0d6636e822d50e0cd",
+    "scripts/building_walkthrough_viewer.html": "1e4d467f55a9f9a509b36ee0f07fff81c1cceb24dbd228a9c91304ad7b974afa",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
     "scripts/centrifuge_model.py": "f0859ec069340898f16c7670ed461be80a2488a4ad1ea08e4eeb8a54938a2d8f",
+    "scripts/department_monitor_wall.js": "73763fc60fd2cd0b4b314c6f665993c81daa97cb52c6c807cf70269bdc90c777",
+    "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05",
     "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
     "scripts/extraction_kit_station.py": "fe9f36de4792972e65679b9127c29f2c3b0961ea14d32c4807f985fa97d0e203",
     "scripts/foyer_monitor_wall.py": "ad6638d326eda0505f1296fcf67dbb5af3b7d9073d0549b7596acfdc791560c9",
@@ -559,7 +602,10 @@
     "scripts/lab_layout_model.py": "2a7260ef4884955e6c2a7451a5655d36ad1d32d43f6ea48c9362be6b6e8aae75",
     "scripts/lab_room_model.py": "a8aa368a14ed149caf91256564087cf2487a32496419d76684e9b08fa05cac1e",
     "scripts/lift_fittings.py": "e41caa897213c4eadf6d7cad5a31e9dbce1b52fbd9a8289a92decaac445136d8",
+    "scripts/manual_tasks.py": "f649a3c70a5cf3a539eac6ada82fb2a9f4cccd859461479720366fe3f62de83c",
+    "scripts/manual_workflow.py": "29e12a350133ed7d66abbdcc915b3cf99172fb5f0f0104823f53979f1a41b192",
     "scripts/marker_label.py": "a4df191542b968cf01370fbbadf8b0ed417914f9811ee7720840d64f712e46fd",
+    "scripts/material_ledger.py": "1ed84a40254e36424673c9c2e35ded6be3c7826b294e7949f2275fc27fc89e2a",
     "scripts/microscope_model.py": "1fd57c12c5254bf5609ad204d88f7ccc308267da09fea54a681e9ddd95be6f05",
     "scripts/monitor_camera_registry.py": "aefee896a12abc0ee2bb555ffb969356f22afb47e944d75b8f5f868f98d4006f",
     "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
@@ -569,6 +615,7 @@
     "scripts/robot_services.py": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8",
     "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
     "scripts/room_geometry_model.py": "e15bd341defd60198e9a3fa55ea74f0f0a995ca47e9e7bd37fc988c32b9ce711",
+    "scripts/run_work_orders.py": "36f0864721469309802e545d308c3cc687469926785a4f47c991b0a7347c50cb",
     "scripts/sample_motion.py": "c73cae1df6d21db1d59be177ef4c3db3d3e9790eb45cef66dea114f911fa2673",
     "scripts/sample_transport_model.py": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c",
     "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
@@ -578,6 +625,7 @@
     "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
     "scripts/tip_collector_model.py": "ad71d7eef5f437d4c7c3b2146529e3f7e035a4b18509e32776e3397e2fc09cca",
     "scripts/tool_paths.py": "3a0d43190e48a544cc7cff70cbeb35d17ff808fa1d76fe6c0c2116bfa49c0952",
+    "scripts/transport_cargo.py": "3083138d244d1a8d72b2fe376655446590411af48c51a3bb10b9a42261e1ee0c",
     "scripts/tube_cam_model.py": "14473f88b72a50a460647a241edc1b536d5043b07bf9250c63fef68bb416fc71",
     "scripts/tube_carrier_model.py": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69",
     "scripts/tube_frame_model.py": "8484c39fdeb5a84963fe0ddaefe49ef357fa8c700adbf1208dadec66d96f12b7",
@@ -589,11 +637,13 @@
     "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097",
     "scripts/walkthrough_world.py": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd",
     "scripts/wall_worktops.py": "be21a91fa1be18b8f46756d07625cfb122ce51f66cb08f0c818cf92436a092e1",
+    "scripts/work_order_sources.py": "6e10d22bdfed54b884b00bdae98a3c179721374956a5f858558753a3613a1b45",
+    "scripts/work_orders.py": "c6a89bbf0519930363f498151ee9c85e787bfb0332fa147f45ca13779395e45e",
     "scripts/worktop_equipment.py": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a",
     "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "ebcfedf33c3f406e1d5ce9fcd3d505b19a7639a1",
+  "source_tree": "7bbefe511b6b107648e24484dad659f075013b53",
   "stair_correction": {
     "removed_body_ids": [
       "EG__RoomSign_D0_020_Ink",

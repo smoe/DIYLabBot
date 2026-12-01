@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "start_time": 0,
+  "snapshot": {
+    "model_time": 3.6,
+    "connected": true,
+    "count": 6,
+    "wall": "DepartmentWall.IEGT",
+    "geometry": {
+      "loaded_levels": [
+        "EG",
+        "OG3",
+        "KG",
+        "OG1",
+        "OG2"
+      ],
+      "complete": true,
+      "revision": 4,
+      "loaded_groups": 6134,
+      "loaded_indices": 2942454,
+      "total_groups": 6134,
+      "error": null,
+      "source_scene_sha256": "386db7e74fa90fa398ce16f633a8dca14f35c8447d58108c9e97c66aa333c651"
+    }
+  },
+  "synthetic_order_created": true,
+  "vehicles_moved_mm": [
+    [
+      "BF01",
+      20.82224583815423
+    ]
+  ]
+}

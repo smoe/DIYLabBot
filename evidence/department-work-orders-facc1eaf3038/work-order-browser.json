@@ -1,0 +1,19 @@
+{
+  "format": "solidcraftbot.department-work-orders-browser-check/1",
+  "html_sha256": {
+    "bf01/index.html": "653e92e120d47e8136805ea02abc5e415849b5b60fbcbecaadccfd7dd2a9c351",
+    "index.html": "9bdb1c333e58a533a0bb8184983c5717cdaa49031e85be4b831a799749e3a711"
+  },
+  "local_journal_requests": 0,
+  "page_errors": [],
+  "passed": true,
+  "same_tab_root_bf01_root_persisted": true,
+  "source_commit": "facc1eaf3038f8ab12a51cc352eb8c0181e1ab4c",
+  "steps": [
+    "release",
+    "transport",
+    "accept"
+  ],
+  "test": "tests/check_department_monitor_wall_browser.cjs --public",
+  "wall": "OG3/C3_019/W057"
+}
