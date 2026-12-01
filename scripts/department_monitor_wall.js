@@ -79,7 +79,7 @@ const DepartmentMonitorWall = (() => {
       return result;
     });
   }
-  function create({walls,host,gl,visible,requestRender,focusCanvas,browserConfig}){
+  function create({walls,host,gl,visible,requestRender,focusCanvas,browserConfig,openStationOverview}){
     const textures=new Map(),monitors=new Map(),snapshots=new Map(),updates=new Map();
     const width=512,height=288,aspect=width/height;
     const demo=Boolean(browserConfig);
@@ -96,7 +96,21 @@ const DepartmentMonitorWall = (() => {
     const content=element('div'),connection=element('p'),notice=element('p');
     connection.setAttribute('role','status');
     notice.setAttribute('role','status');
-    panel.append(closeButton,heading,content,connection,notice);host.append(panel);
+    panel.append(closeButton,heading);
+    const stationShortcut=typeof openStationOverview==='function'?element('div'):null;
+    if(stationShortcut){
+      stationShortcut.hidden=true;
+      const stationButton=element('button','Stationsbelegung');
+      stationButton.type='button';stationButton.className='quiet-button';
+      stationButton.addEventListener('click',()=>{
+        if(selected?.monitor.role!=='orders')return;
+        close();
+        openStationOverview();
+      });
+      stationShortcut.append(stationButton);
+      panel.append(stationShortcut);
+    }
+    panel.append(content,connection,notice);host.append(panel);
     let selected=null,form=null;
     let pending=null;
     let advancing=null;
@@ -313,6 +327,7 @@ const DepartmentMonitorWall = (() => {
         if(!row)return {status:'unavailable'};
         selected=row;form=null;panel.hidden=false;
         content.replaceChildren();connection.textContent='';notice.textContent='';
+        if(stationShortcut)stationShortcut.hidden=row.monitor.role!=='orders';
         heading.textContent=row.wall.label+' · '+titles[row.monitor.role];
         updatePanel();closeButton.focus();
         if(row.monitor.role!=='routines')refresh(row.wall);
