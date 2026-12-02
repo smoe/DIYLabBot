@@ -28,7 +28,7 @@ Die Aufstellung soll den Bereich an der Raumtür für den Schrankzugang frei
 halten. Reale Zugänglichkeit und vollständige Türschwenkbereiche benötigen
 einen eigenen Nachweis.
 
-![Küche 1.008, Browseransicht der nativen schematischen Möblierung](media/furnishings-gallery/building-stack-c031b24585f3/kitchen-1-008.png)
+![Küche 1.008, Browseransicht der nativen schematischen Möblierung](media/furnishings-gallery/building-stack-7721d5d39fb8/kitchen-1-008.png)
 
 Das aktuelle Küchenbild stammt aus dem geprüften Browserrundgang des
 integrierten FreeCAD-Modells. Es zeigt den offenen Raum mit der Tischgruppe
@@ -72,13 +72,13 @@ Türöffnungen und die dargestellten offenen Türblätter müssen frei bleiben;
 ein vollständiger Türschwenkbereich oder eine reale Bewegungsfreigabe ist
 damit nicht geprüft.
 
-![Doktorandenraum 3.002 mit wandbündiger U-Arbeitsfläche und freier linker Glastür](media/furnishings-gallery/building-stack-c031b24585f3/office-3-002.png)
+![Doktorandenraum 3.002 mit wandbündiger U-Arbeitsfläche und freier linker Glastür](media/furnishings-gallery/building-stack-7721d5d39fb8/office-3-002.png)
 
 Die aktuelle Ansicht stammt aus dem geprüften Browserrundgang: native
 FreeCAD-BReps wurden tesselliert und im Browser dargestellt. Sie zeigt den
 Blick vom Eingang zur Fensterwand. Der Bildnachweis verbindet die
 FreeCAD-Datei, den HTML-Export und die geprüfte Kamerastellung.
-Das [Büro 1.002](media/furnishings-gallery/building-stack-c031b24585f3/office-1-002.png)
+Das [Büro 1.002](media/furnishings-gallery/building-stack-7721d5d39fb8/office-1-002.png)
 zeigt die angenommene Vierergruppe mit Monitoren und Mini-PCs.
 
 ## Anlieferung im Erdgeschoss
@@ -107,7 +107,7 @@ Welche der auf den Fotos sichtbaren Unterbaueinheiten tatsächlich der
 Kühlschrank ist, bleibt unbestätigt. Der frühere SolidCraft-Ausschnitt mit
 ausgeblendeter Tür bleibt als historische Detailansicht erhalten.
 
-![Easter Egg hinter der geöffneten Kühlschranktür](media/furnishings-gallery/building-stack-c031b24585f3/kitchen-fridge-easter-egg.png)
+![Easter Egg hinter der geöffneten Kühlschranktür](media/furnishings-gallery/building-stack-7721d5d39fb8/kitchen-fridge-easter-egg.png)
 
 ## Bildnachweise der Möbelgalerie
 
