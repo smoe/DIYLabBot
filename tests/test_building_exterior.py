@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import unittest
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
+import building_doors
 import building_stack as model
 import building_exterior as exterior
 
@@ -91,16 +92,24 @@ class ExteriorTests(unittest.TestCase):
 
     def test_door_materials_and_native_aperture_witnesses(self):
         ext=self.d['exterior'];doors=[b for b in self.e['bodies'] if b['id'] in ext['door_leaves'].values()]
+        _, catalog = building_doors.load(self.s['exterior']['doors'])
+        delivery_leaves = {ext['door_leaves'][opening] for opening in ('EG__D0_004', 'EG__D0_004_North')}
+        glass_leaves = {ext['door_leaves'][level + '__D3_021_018'] for level in ('OG1', 'OG2', 'OG3')}
+        glass_leaves.add(ext['door_leaves']['OG3__D3_002_001'])
+        glass = catalog['materials']['glass']
         self.assertGreater(len(doors),100)
         for body in doors:
             if body['id'].startswith('KG__'):
                 self.assertEqual(body['role'],'concept_open_steel_room_door')
+            elif body['id'] in delivery_leaves:
+                self.assertEqual(body['role'], 'concept_open_steel_room_door')
+                self.assertEqual(body['appearance'], {'color': catalog['materials']['steel']['color'], 'opacity': 1})
             elif body['id'] in {'EG__DoorLeaf_D0_013','EG__DoorLeaf_D0_013_Exterior'}:
                 self.assertEqual(body['appearance'],{'color':'#172530','opacity':1})
                 self.assertEqual(body['role'],'concept_open_blue_black_steel_room_door')
-            elif body['id']=='OG3__DoorLeaf_D3_002_001':
+            elif body['id'] in glass_leaves:
                 self.assertEqual(body['role'],'concept_open_glass_room_door')
-                self.assertEqual(body['appearance'],{'color':'#A7CDD8','opacity':.3})
+                self.assertEqual(body['appearance'],{'color':glass['color'],'opacity':glass['opacity']})
             else:
                 self.assertEqual(body['appearance']['color'],self.s['exterior']['door_color'])
         witnesses={p['target_body'] for p in self.d['opening_probes'] if p['id'].startswith('LeafClear_')}
