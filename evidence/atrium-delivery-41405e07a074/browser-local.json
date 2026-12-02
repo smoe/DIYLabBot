@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "chromium": "158.0.8127.91",
+  "url": "http://127.0.0.1:64129/",
+  "http_status": 200,
+  "html_sha256": "b8361744375e7aa87a3e4284e3825a4b55da594d8e4e025ca8e16b8a6c78b9f0",
+  "stairs": [
+    {
+      "stop": "stairs_eg",
+      "offset_mm": 64.00000000000023,
+      "w_height_change_mm": 1416.6666269302366,
+      "backward_return_eye_error_mm": 0,
+      "both_flights_height_change_mm": 4250,
+      "level_reached": "OG1"
+    },
+    {
+      "stop": "stairs_og3",
+      "offset_mm": -64,
+      "w_height_change_mm": -1239.5830154418945,
+      "backward_return_eye_error_mm": 0,
+      "both_flights_height_change_mm": -4250,
+      "level_reached": "OG2"
+    }
+  ],
+  "shift_factors": {
+    "arrow_left": 2.3999999999999786,
+    "arrow_right": 2.3999999999999786,
+    "drag_yaw": 2.4000000000000106,
+    "drag_pitch": 2.4
+  }
+}

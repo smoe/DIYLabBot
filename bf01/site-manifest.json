@@ -506,11 +506,11 @@
   "recording_fallback": false,
   "root_walkthrough": {
     "html": {
-      "bytes": 53796468,
-      "sha256": "9bdb1c333e58a533a0bb8184983c5717cdaa49031e85be4b831a799749e3a711"
+      "bytes": 53276202,
+      "sha256": "b8361744375e7aa87a3e4284e3825a4b55da594d8e4e025ca8e16b8a6c78b9f0"
     },
-    "source_commit": "facc1eaf3038f8ab12a51cc352eb8c0181e1ab4c",
-    "source_tree": "7bbefe511b6b107648e24484dad659f075013b53",
+    "source_commit": "41405e07a07488183199eb18cbfae6f8eca65de7",
+    "source_tree": "5f7e25d4c6ea3f7751765f28175652211cecae8a",
     "url": "https://smoe.github.io/DIYLabBot/"
   },
   "runtime": {
