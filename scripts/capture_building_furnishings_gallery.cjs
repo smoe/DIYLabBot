@@ -105,7 +105,7 @@ async function main() {
       return result;
     };
     const select = async stop => {
-      await redraw(() => page.locator(`#walkthrough-stops [data-stop="${stop.id}"]`).click());
+      await redraw(() => page.evaluate(id => window.__buildingWalkthrough.viewStop(id), stop.id));
       assert.equal(await page.evaluate(() => window.__buildingWalkthrough.stopId), stop.id);
       const actual = await camera();
       assert.equal(actual.level_id, stop.level_id);

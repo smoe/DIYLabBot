@@ -194,6 +194,12 @@ Der Adresszusatz `#stationsbelegung` öffnet dieselbe Ansicht direkt. Von
 einer Station aus führt **Details** zur Arbeitsfolge und zum Gantt-Diagramm
 am Arbeitsplatz.
 
+Der öffentliche Gebäuderundgang zeigt den geprüften CF01-Demoablauf als
+Planungsansicht. Im BF01-Rundgang folgt die Stationsbelegung der Modellzeit
+des dort eingebundenen CF01-Zyklus. Der Pages-Export mit
+`build_department_monitor_wall_pages.py --station-occupancy` ergänzt die
+Stationsanzeigen auf einem bestehenden Stand mit Abteilungsmonitorwänden.
+
 Stationsübersicht und Stationsbildschirm lesen denselben Modellstand im
 aktuellen Browser-Tab. Die Übersicht startet dabei weder einen Zyklus
 noch einen Auftrag. Ein neuer Tab lädt eine eigene Demositzung. Bei den

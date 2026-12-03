@@ -2,7 +2,7 @@
   "browser_capture": {
     "browser": {
       "profile": "metal",
-      "version": "158.0.8127.91"
+      "version": "158.0.8127.108"
     },
     "fridge": {
       "angle_deg": 90,
@@ -24,7 +24,7 @@
       ],
       "interaction": {
         "distance_mm": 2363.053685282767,
-        "frame": 7,
+        "frame": 6,
         "id": "Kitchen1008.Fridge.Door",
         "input": "click",
         "state": "open",
@@ -44,9 +44,9 @@
     },
     "passed": true,
     "report": {
-      "bytes": 21669,
-      "path": "exports/furnishings-gallery-ci/captures/browser-gallery-report.json",
-      "sha256": "8e55e814b70e80cb1a8af4ec1c39fb008d4eefc78bb978aee559b585bff2ecc3"
+      "bytes": 21670,
+      "path": "exports/pipetting-gallery-capture/browser-gallery-report.json",
+      "sha256": "6b53aee88e0ff1d11c14ba7fac4fc49a90692ddcb086cbf6c27c3736e270ec8e"
     }
   },
   "cross_cad_checked": false,
@@ -117,7 +117,7 @@
         960
       ],
       "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-      "sampled_colors": 163,
+      "sampled_colors": 186,
       "sha256": "04a5fb2c91ad4253bfa48293440f758e51151642cf28c8b10dc9242ff464da0d",
       "source_body_ids": [
         "Kitchen1008_Coffee_Head",
@@ -800,7 +800,7 @@
     "scripts/basic_laboratories.py": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1",
     "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
     "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
-    "scripts/build_building_walkthrough.py": "9a82beb6c75dd3da0819e75b5a91915900b504810abf28c2635b861ddb980644",
+    "scripts/build_building_walkthrough.py": "897f97c97d1bb7661fcf58ed6944330889f8915cf2eff00ad1693b12edda2118",
     "scripts/build_centrifuge_freecad.py": "edc82feb1c97512dfa1d9e86f377e94c2e2d4528ce7d3696810279e395a8881e",
     "scripts/build_extraction_kit_station.py": "9f47b1d904189b0dd83b4d3f20799b408cec449fb632a7318d18ba81cb004c88",
     "scripts/build_furnishings_gallery.py": "648c24fee42fe8dcf1a7331e5df3aba2a769b4cc466ed31c120b31ae8be80d36",
@@ -833,9 +833,9 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "a24dfb4f0649d822e9fd09e582346be92ffccd945738ccaa1db5d04e4f957151",
     "scripts/building_walkthrough.py": "0c276ab02b0a294d9230d3a003e280aed61d66723ef521d2bd1fecd9c465da41",
-    "scripts/building_walkthrough_viewer.html": "3202f840d481a3fc3550eb60cb22ef4bf4886764a9bc5c9ba21bb4de1b809f01",
+    "scripts/building_walkthrough_viewer.html": "ced4f55c22b89292166aa4854b557636c9d4ca3c298409b48e7c532085d6c8ab",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
-    "scripts/capture_building_furnishings_gallery.cjs": "fca0908b9e979a76f744e396f4c729e060935313d36f96f948cf17d57605f8de",
+    "scripts/capture_building_furnishings_gallery.cjs": "e81a7c9af69e04d5fb943fbe3cd4f992c822ccfe9de239f0474b691141c9b84b",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
     "scripts/centrifuge_model.py": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e",
     "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
@@ -889,23 +889,23 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25675,
-      "path": "exports/building-walkthrough/atrium-delivery-release/build-report.json",
-      "sha256": "894ce7f683ba3696950b13d780f581e83c1bede44f18806c6ec863fb3addb31f"
+      "bytes": 25536,
+      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/build-report.json",
+      "sha256": "ebbc47748498d954d616b0fd1059261444f038bb3605a65709b5e22f0b20309f"
     },
     "html": {
-      "bytes": 53584943,
-      "path": "exports/building-walkthrough/atrium-delivery-release/index.html",
-      "sha256": "664e4e1710fba34c620191d1eb5350a6bb7cba67334d4aadfee963f25340dd98"
+      "bytes": 53588347,
+      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/index.html",
+      "sha256": "a72e44135036c4f16fe3d3cedfe205980ec94228cb47d02bbe24cd850fb3fd82"
     },
     "manifest": {
       "bytes": 2973728,
-      "path": "exports/building-walkthrough/atrium-delivery-release/manifest.json",
-      "sha256": "940c8315d7a094fc869eee3a82e5ae3e192e013845fc6d599a8ec6f754d7ca6c"
+      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/manifest.json",
+      "sha256": "1588a16afc649e4df9b53f39a706bb69c1e360f39b412ef6deefcd37696b29a2"
     },
     "native_mesh": {
       "bytes": 51718609,
-      "path": "exports/building-walkthrough/atrium-delivery-release/native-mesh.json",
+      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/native-mesh.json",
       "sha256": "63c0bba04f2bf52ea40e5441bb7b368e0504b53eed79d2b282d7692d11aec01c"
     }
   }

@@ -36,11 +36,12 @@ async function check() {
         station: source.station_monitors.find(row => row.station_id === 'CF01'),
         departmentWalls: (source.department_monitor_walls ?? []).filter(wall =>
           wall.monitors.some(monitor => monitor.role === 'orders')),
-        cycleStop: source.lab3003_cf01_cycle.stop_id,
+        cycleStop: source.lab3003_cf01_cycle?.stop_id ?? null,
         stops: source.stops.map(stop => stop.id),
       };
     });
     const schedule = configs.station?.schedule;
+    const reference = configs.station?.reference_schedule === true;
     assert.equal(schedule?.clock, 'cf01_cycle_model_seconds');
     const stationCycle = schedule.reservations.find(row => row.resource_id === 'rotor' && row.state === 'cycle');
     const activeStep = schedule.workflow_steps.find(step => step.id === stationCycle.step_id);
@@ -57,7 +58,6 @@ async function check() {
       surface.locator(`[data-station-status="${field}"]`).textContent()));
     const model = () => page.evaluate(() => ({
       centrifuge: window.__buildingWalkthrough.lab3003CF01,
-      lap: window.__buildingWalkthrough.tr01Lap,
     }));
     const format = value => new Intl.NumberFormat('de-DE', {maximumFractionDigits: 1}).format(value) + ' s';
 
@@ -75,7 +75,7 @@ async function check() {
       const detailStatus = await readStatus(detail);
       assert.equal(detailStatus[0], before[0]);
       assert.equal(detailStatus[2], before[2]);
-      if (expectedState.centrifuge.state === 'playing') {
+      if (expectedState.centrifuge?.state === 'playing') {
         assert.equal(detailStatus[1], before[1]);
         await detail.getByRole('list', {name: 'Arbeitsfolge'}).locator('[aria-current="step"]').waitFor();
       } else {
@@ -108,8 +108,14 @@ async function check() {
       assert.match(await pipetting.textContent(), /Noch kein Stationsmonitor/);
     }
     const initial = await model();
-    assert.equal(initial.centrifuge.state, 'ready');
-    assert.equal(initial.centrifuge.time_s, 0);
+    if (reference) {
+      assert.equal(configs.cycleStop, null);
+      assert.equal(initial.centrifuge, null);
+      await row.getByText('CF01 · Planungsdemo', {exact: true}).waitFor();
+    } else {
+      assert.equal(initial.centrifuge.state, 'ready');
+      assert.equal(initial.centrifuge.time_s, 0);
+    }
     await row.getByText(schedule.current_order_id, {exact: false}).first().waitFor();
     const planned = await readStatus(row);
     assert.equal(planned[0], 'Vorgesehen · ' + activeStep.label);
@@ -158,30 +164,34 @@ async function check() {
       departmentShortcuts.push(wall.department_id);
     }
 
-    // An explicit playback command is the only source of model time here.
-    await page.locator(`#walkthrough-stops button[data-stop="${configs.cycleStop}"]`).click({force: true});
-    await page.clock.fastForward(18);
-    assert.deepEqual(await model(), initial, 'Selecting the station viewpoint cannot start playback');
-    await page.locator('#walkthrough-cf01-play').click({force: true});
-    assert.equal((await model()).centrifuge.state, 'playing');
-    const targetTime = (stationCycle.start_s + stationCycle.end_s) / 2;
-    await page.clock.fastForward(Math.ceil(targetTime * 1000 / initial.centrifuge.playback_rate));
-    const running = await model();
-    assert.equal(running.centrifuge.state, 'playing');
-    assert(running.centrifuge.time_s >= targetTime && running.centrifuge.time_s < stationCycle.end_s);
-    await openFromToolbar();
-    const live = await readStatus(row);
-    assert.equal(live[0], 'Aktueller Schritt · ' + activeStep.label);
-    const remaining = stationCycle.end_s - running.centrifuge.time_s;
-    assert.equal(live[1], 'Restzeit der Stationsbelegung · ' + format(remaining));
-    assert.equal(live[2], planned[2]);
-    await visitDetailAndBack(running, live);
-    await close(overview);
-    assert.deepEqual(await model(), running);
+    let remaining = null;
+    if (!reference) {
+      // An explicit playback command is the only source of model time here.
+      await page.locator(`#walkthrough-stops button[data-stop="${configs.cycleStop}"]`).click({force: true});
+      await page.clock.fastForward(18);
+      assert.deepEqual(await model(), initial, 'Selecting the station viewpoint cannot start playback');
+      await page.locator('#walkthrough-cf01-play').click({force: true});
+      assert.equal((await model()).centrifuge.state, 'playing');
+      const targetTime = (stationCycle.start_s + stationCycle.end_s) / 2;
+      await page.clock.fastForward(Math.ceil(targetTime * 1000 / initial.centrifuge.playback_rate));
+      const running = await model();
+      assert.equal(running.centrifuge.state, 'playing');
+      assert(running.centrifuge.time_s >= targetTime && running.centrifuge.time_s < stationCycle.end_s);
+      await openFromToolbar();
+      const live = await readStatus(row);
+      assert.equal(live[0], 'Aktueller Schritt · ' + activeStep.label);
+      remaining = stationCycle.end_s - running.centrifuge.time_s;
+      assert.equal(live[1], 'Restzeit der Stationsbelegung · ' + format(remaining));
+      assert.equal(live[2], planned[2]);
+      await visitDetailAndBack(running, live);
+      await close(overview);
+      assert.deepEqual(await model(), running);
+    }
     assert.deepEqual(writeRequests, [], 'Overview and detail navigation must issue no write requests');
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({passed: true, hash: fragment, toolbar: true, detail_round_trip: true,
-      department_shortcuts: departmentShortcuts, remaining_model_time_s: remaining, write_requests: writeRequests.length}));
+      department_shortcuts: departmentShortcuts, reference_schedule: reference,
+      remaining_model_time_s: remaining, write_requests: writeRequests.length}));
   } finally {
     await browser.close();
   }

@@ -1,4 +1,4 @@
-"""Stage both published walkthroughs with the department work-order overlay."""
+"""Stage both published walkthroughs with department or station displays."""
 import argparse
 from array import array
 import gzip
@@ -11,6 +11,7 @@ import subprocess
 import build_building_fleet_demo as fleet_view
 import build_building_walkthrough as walkthrough
 import build_department_monitor_wall_preview as preview
+import build_station_monitor_preview as station_preview
 import building_fleet_lab3003 as lab
 import building_fleet_progressive_presentation as progressive
 import department_monitor_walls as placement
@@ -28,6 +29,11 @@ OWN_SOURCES = (
     'scripts/department_monitor_wall.js', 'scripts/build_department_order_browser.py',
     'scripts/building_fleet_progressive_presentation.py',
     'scripts/build_building_fleet_demo.py', 'scripts/building_fleet_live_view.js',
+)
+STATION_SOURCES = (
+    'model/station-monitors.json', 'model/station-monitor-dna-order.json',
+    'scripts/build_station_monitor_preview.py', 'scripts/station_monitor_geometry.py',
+    'scripts/station_monitor_schedule.py', 'scripts/station_schedule_monitor.js',
 )
 
 
@@ -172,7 +178,7 @@ def _git_revision(source_commit):
     return commit, git('rev-parse', '--verify', commit+'^{tree}')
 
 
-def build(base, output, source_commit, *, profile=SOURCE, wall_profile=placement.SOURCE):
+def build(base, output, source_commit, *, profile=SOURCE, wall_profile=placement.SOURCE, station_occupancy=False):
     from build_department_order_browser import build_assets, page_config
 
     base, output = Path(base).resolve(), Path(output).resolve()
@@ -198,7 +204,6 @@ def build(base, output, source_commit, *, profile=SOURCE, wall_profile=placement
     if match is None:
         raise ValueError('Missing source-bound fleet payload')
     fleet = json.loads(match[1])
-    definition = load_definition(profile)
     prior_descriptor = fleet_walk['progressive_geometry']
     fleet_initial = fleet_walk['scenes']['building']
     full_scene = _restore_fleet_scene(fleet_walk, base/'bf01')
@@ -206,11 +211,35 @@ def build(base, output, source_commit, *, profile=SOURCE, wall_profile=placement
     sha, tree = _git_revision(source_commit)
     stage = output/'site'
     shutil.copytree(base, stage, ignore=shutil.ignore_patterns('.git'))
-    runtime = json_file(stage/'bf01/runtime-manifest.json')
-    core_dir = 'bf01/'+runtime['python_core']['directory']
-    adapter = build_assets(stage, profile, core_dir=core_dir)
-    ordinary = _with_walls(root_walk, definition, wall_profile, adapter)
-    native = _with_walls(fleet_walk, definition, wall_profile, page_config(adapter, prefix='../'))
+    producer_files = OWN_SOURCES
+    if station_occupancy:
+        if not all(walk.get('department_monitor_walls') and walk.get('department_order_browser')
+                   for walk in (root_walk, fleet_walk)):
+            raise ValueError('Station occupancy requires the checked department displays on both pages')
+        adapter = root_walk['department_order_browser']
+        if fleet_walk['department_order_browser'] != page_config(adapter, prefix='../'):
+            raise ValueError('Both pages must use the same department browser journal')
+        profile_sources = adapter['sources']
+        retained = {'model/department-monitor-walls.json', 'scripts/department_monitor_walls.py',
+                    'scripts/build_department_order_browser.py'}
+        producer_files = tuple(name for name in OWN_SOURCES if name not in retained) + STATION_SOURCES
+        native = station_preview.attach(fleet_walk)
+        cf01 = next((wall for wall in native['station_monitors'] if wall['station_id'] == 'CF01'), None)
+        if not cf01 or cf01['schedule'] is None:
+            raise ValueError('The fleet page needs the checked CF01 schedule as the shared demo plan')
+        ordinary = station_preview.attach(root_walk, reference_schedule=cf01['schedule'])
+    else:
+        definition = load_definition(profile)
+        profile_sources = definition['source_files_sha256']
+        runtime = json_file(stage/'bf01/runtime-manifest.json')
+        core_dir = 'bf01/'+runtime['python_core']['directory']
+        adapter = build_assets(stage, profile, core_dir=core_dir)
+        ordinary = _with_walls(root_walk, definition, wall_profile, adapter)
+        native = _with_walls(fleet_walk, definition, wall_profile, page_config(adapter, prefix='../'))
+    sources = {name: artifact(ROOT/name)['sha256'] for name in producer_files}
+    if station_occupancy:
+        for walk in (ordinary, native):
+            walk['source_files_sha256'] = {**walk['source_files_sha256'], **sources}
     prepared = progressive.derive(native, stage/'bf01', world_report_sha256=prior_descriptor['world_report_sha256'])
     _check_geometry_prefix(root_walk['scenes']['building'], ordinary['scenes']['building'])
     _check_geometry_prefix(fleet_initial, prepared['scenes']['building'])
@@ -224,19 +253,19 @@ def build(base, output, source_commit, *, profile=SOURCE, wall_profile=placement
     if ordinary['default_stop'] != root_walk['default_stop'] or prepared['default_stop'] != fleet_walk['default_stop']:
         raise ValueError('The existing public walkthrough start points must be retained')
 
-    evidence = stage/'evidence'/('department-work-orders-'+sha[:12])
+    release = 'station-occupancy' if station_occupancy else 'department-work-orders'
+    evidence = stage/'evidence'/(release+'-'+sha[:12])
     evidence.mkdir(parents=True)
     shutil.copy2(root_receipt, evidence/'previous-root-manifest.json')
     shutil.copy2(fleet_receipt, evidence/'previous-bf01-manifest.json')
     proof = {
-        'format': 'solidcraftbot.department-work-orders-pages/1', 'source_commit': sha, 'source_tree': tree,
+        'format': 'solidcraftbot.'+release+'-pages/1', 'source_commit': sha, 'source_tree': tree,
         'base': {'walkthrough': root_manifest['html'], 'bf01': fleet_manifest['html'],
                  'fleet_native_world_sha256': prior_descriptor['world_report_sha256'],
                  'fleet_presentation_sha256': prior_descriptor['source_scene_sha256']},
         'html': {name: artifact(stage/name) for name in ('index.html', 'bf01/index.html')},
-        'sources': {name: artifact(ROOT/name)['sha256'] for name in OWN_SOURCES},
-        'profile_sources_sha256': definition['source_files_sha256'],
-        'wall_profile_sha256': artifact(wall_profile)['sha256'],
+        'sources': sources,
+        'profile_sources_sha256': profile_sources,
         'runtime_assets': adapter,
         'placement': ordinary['department_monitor_walls'],
         'fleet_presentation': prepared['progressive_geometry'],
@@ -244,18 +273,25 @@ def build(base, output, source_commit, *, profile=SOURCE, wall_profile=placement
                       'default_viewpoints': True},
         'scope': 'Department display overlay in both walkthroughs, preserving existing live fleet inputs and navigation.',
     }
+    if station_occupancy:
+        proof['scope'] = 'Station displays and department shortcut in both walkthroughs, with the CF01 reference plan in the ordinary walkthrough.'
+        proof['station_monitors'] = {'walkthrough': ordinary['station_monitors'],
+                                     'bf01': native['station_monitors']}
+    else:
+        proof['wall_profile_sha256'] = artifact(wall_profile)['sha256']
     proof_path = evidence/'release.json'
     write_json(proof_path, proof)
     proof_ref = {'path': proof_path.relative_to(stage).as_posix(), **artifact(proof_path)}
     overlay_sources = {**proof['profile_sources_sha256'], **proof['sources']}
+    publication_field = 'station_occupancy' if station_occupancy else 'department_work_orders'
     root_manifest.update(source_commit=sha, source_tree=tree, html=proof['html']['index.html'],
                          integrated_commit=sha, previous_pages_commit=_git_pages_base(base),
-                         export_revision='department-work-orders-pages',
-                         department_work_orders=proof_ref)
+                         export_revision=release+'-pages')
+    root_manifest[publication_field] = proof_ref
     root_manifest['source_files_sha256'].update(overlay_sources)
     root_manifest['current_renderer_sources_sha256'].update(proof['sources'])
-    fleet_manifest.update(source_commit=sha, source_tree=tree, html=proof['html']['bf01/index.html'],
-                          department_work_orders={**proof_ref, 'path': '../'+proof_ref['path']})
+    fleet_manifest.update(source_commit=sha, source_tree=tree, html=proof['html']['bf01/index.html'])
+    fleet_manifest[publication_field] = {**proof_ref, 'path': '../'+proof_ref['path']}
     fleet_manifest['source_files_sha256'].update(overlay_sources)
     fleet_manifest['root_walkthrough'].update(html=root_manifest['html'], source_commit=sha, source_tree=tree)
     for path in (stage/'bf01/geometry').rglob('*'):
@@ -281,8 +317,11 @@ def main():
     parser.add_argument('--source-commit', default='HEAD')
     parser.add_argument('--profile', type=Path, default=SOURCE)
     parser.add_argument('--wall-profile', type=Path, default=placement.SOURCE)
+    parser.add_argument('--station-occupancy', action='store_true',
+                        help='Add station occupancy to a checked Pages snapshot with department walls')
     args = parser.parse_args()
-    print(build(args.base, args.out, args.source_commit, profile=args.profile, wall_profile=args.wall_profile))
+    print(build(args.base, args.out, args.source_commit, profile=args.profile, wall_profile=args.wall_profile,
+                station_occupancy=args.station_occupancy))
 
 
 if __name__ == '__main__':

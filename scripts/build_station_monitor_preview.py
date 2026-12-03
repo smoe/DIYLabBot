@@ -6,7 +6,7 @@ from pathlib import Path
 from build_building_walkthrough import ROOT, TEMPLATE, embed_html
 from build_department_monitor_wall_preview import append_display_mesh, checked_payload, sha256
 from station_monitor_geometry import compile_monitors, registry
-from station_monitor_schedule import DEMO_SOURCE, compile_cf01_schedule
+from station_monitor_schedule import DEMO_SOURCE, compile_cf01_schedule, validate_schedule
 
 
 def bind_planned_pipetting(stations, schedule):
@@ -24,17 +24,25 @@ def bind_planned_pipetting(stations, schedule):
         })
 
 
-def attach(payload):
+def attach(payload, *, reference_schedule=None):
     walls = compile_monitors(payload)
     if not walls:
         raise ValueError('The base walkthrough has no installed schedule monitors')
     cycle = payload.get('lab3003_cf01_cycle')
+    if cycle and reference_schedule is not None:
+        raise ValueError('A reference schedule is for a walkthrough without CF01 playback')
     room_labels = {lab['id']: f"Labor {lab['room']}" for lab in payload['laboratories']}
     pending = [{**station, 'location_label': room_labels.get(station['laboratory_id'])}
                for station in registry()['pending']]
     for wall in walls:
         wall['location_label'] = room_labels[wall['laboratory_id']]
-        wall['schedule'] = compile_cf01_schedule(cycle) if cycle and wall['station_id'] == 'CF01' else None
+        wall['schedule'] = None
+        if wall['station_id'] == 'CF01':
+            if cycle:
+                wall['schedule'] = compile_cf01_schedule(cycle)
+            elif reference_schedule is not None:
+                wall['schedule'] = validate_schedule(reference_schedule)
+                wall['reference_schedule'] = True
         if wall['schedule']:
             bind_planned_pipetting(pending, wall['schedule'])
     scene = append_display_mesh(payload['scenes']['building'], walls, role='station_monitor')

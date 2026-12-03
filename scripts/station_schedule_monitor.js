@@ -372,7 +372,7 @@ const StationScheduleMonitor=(()=>{
         const current=element('div'),remaining=element('td'),following=element('td');
         current.dataset.stationStatus='current';remaining.dataset.stationStatus='remaining';
         following.dataset.stationStatus='following';order.append(current);
-        const source=element('td',entry?.schedule?'CF01-Demo · Modellzeit':
+        const source=element('td',entry?.schedule?(entry.wall.reference_schedule?'CF01 · Planungsdemo':'CF01-Demo · Modellzeit'):
           entry?'Kein Zeitplan eingebettet':'Noch kein Stationsmonitor');
         const actions=element('td');
         const monitor=entry?.wall.monitors[0];
