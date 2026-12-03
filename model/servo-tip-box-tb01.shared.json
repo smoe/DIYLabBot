@@ -1,0 +1,71 @@
+{
+  "format": "solidcraftbot.servo-tip-box/1",
+  "id": "TB01",
+  "recipe": "external_slide_off_servo_and_keyed_lid/1",
+  "status": "Own parametric concept; no manufacturing or sterilization release",
+  "units": {"length": "mm", "angle": "deg"},
+  "tip_source": {"source": "model/tip-supply.shared.json", "source_sha256": "2729acb38f7d3dd06753e6c5ef083ae9f516daecf02543dcb6fdd8ab8f01d0f4"},
+  "variants": ["tip_10_ul", "tip_200_ul", "tip_1000_ul"],
+  "default_variant": "tip_200_ul",
+  "dimension_bindings": {"tipLength": "tip_length", "spanX": "tray_axis_span_x", "spanY": "strip_axis_span", "pitch": "pitch", "collarOD": "collar_od"},
+  "parameters": {
+    "wall": {"expression": 2.5, "unit": "mm", "range": [2, 4], "description": "Own box wall; not a measured reload box"},
+    "base": {"expression": 3, "unit": "mm", "range": [2, 5], "description": "Own closed box floor"},
+    "edgeMargin": {"expression": 8, "unit": "mm", "range": [7, 12], "description": "Tip axis margin from inner wall"},
+    "bottomClearance": {"expression": 5, "unit": "mm", "range": [4, 10], "description": "Nominal tip end clearance over the floor"},
+    "headClearance": {"expression": 6, "unit": "mm", "range": [5, 12], "description": "Tip mouth to box rim clearance"},
+    "trayThickness": {"expression": 3, "unit": "mm", "range": [2.5, 4], "description": "Own removable insert thickness"},
+    "collarOverlap": {"expression": 0.8, "unit": "mm", "range": [0.6, 1], "description": "Nominal diameter difference; actual tip seating is unqualified"},
+    "lidThickness": {"expression": 3, "unit": "mm", "range": [2.5, 4], "description": "Own lid thickness"},
+    "lidGap": {"expression": 0.6, "unit": "mm", "range": [0.5, 1], "description": "Closed rim clearance; not a seal"},
+    "lidOpen": {"expression": 110, "unit": "deg", "range": [100, 115], "description": "Lid and engaged servo output travel"},
+    "detachTravel": {"expression": 60, "unit": "mm", "range": [55, 80], "description": "Full lateral withdrawal of the complete servo cartridge"},
+    "releaseTravel": {"expression": 8, "unit": "mm", "range": [8, 8], "description": "Captive thumb screw axial release"},
+    "length": {"expression": "spanX+2*(edgeMargin+wall)", "unit": "mm", "range": [115, 135], "description": "Box length derived from referenced grid"},
+    "width": {"expression": "spanY+2*(edgeMargin+wall)", "unit": "mm", "range": [79, 99], "description": "Box width derived from referenced grid"},
+    "seatZ": {"expression": "tipLength+base+bottomClearance", "unit": "mm", "range": [40, 90], "description": "Assumed tip mouth and insert seat plane"},
+    "height": {"expression": "seatZ+headClearance", "unit": "mm", "range": [45, 105], "description": "Box height derived from tip length and clearances"},
+    "hingeY": {"expression": "width+4.5", "unit": "mm", "range": [83, 104], "description": "External rear hinge axis"},
+    "hingeZ": {"expression": "height-1", "unit": "mm", "range": [44, 104], "description": "External rear hinge height"},
+    "wellRadius": {"expression": "(collarOD-collarOverlap)/2", "unit": "mm", "range": [2.4, 4.2], "description": "Assumed insert opening; no real article fit is asserted"}
+  },
+  "poses": {
+    "closed": {"LidHinge": 0, "ServoOutput": 0, "CassetteSlide": 0, "ReleaseScrew": 0},
+    "open": {"LidHinge": "lidOpen", "ServoOutput": "lidOpen", "CassetteSlide": 0, "ReleaseScrew": 0},
+    "released": {"LidHinge": 0, "ServoOutput": 0, "CassetteSlide": 0, "ReleaseScrew": "releaseTravel"},
+    "detached": {"LidHinge": 0, "ServoOutput": 0, "CassetteSlide": "detachTravel", "ReleaseScrew": "releaseTravel"},
+    "cleaning_access": {"LidHinge": "lidOpen", "ServoOutput": 0, "CassetteSlide": "detachTravel", "ReleaseScrew": "releaseTravel"}
+  },
+  "default_pose": "open",
+  "removal": {
+    "direction": [-1, 0, 0], "coupling_clear_after_mm": 4.5,
+    "sequence": ["close", "isolate_power_and_unplug", "release_captive_screw", "withdraw_cartridge"],
+    "removed_components": ["Cassette", "ServoOutputLink", "Retainer"],
+    "remaining_components": ["Base", "Lid"],
+    "sterile_boundary": "The drive cartridge and keyed coupling remain external; no drive hole enters the tip cavity."
+  },
+  "servo_reference": {
+    "manufacturer": "TowerPro", "article": "MG90S", "url": "https://towerpro.com.tw/product/mg90s-3/", "checked_on": "2026-12-03",
+    "nominal_body_mm": [22.8, 12.2, 28.5], "nominal_mass_g": 13.4,
+    "stall_torque_kgf_cm_at_4_8_v": 1.8, "no_load_s_per_60_deg_at_4_8_v": 0.1,
+    "temperature_range_c": [0, 55],
+    "geometry_status": "Reference envelope, not registered manufacturer CAD. Mounting ears, shaft frame, supplied horn and spline must be measured before fitting a real servo.",
+    "shaft_frame_measured": false, "continuous_torque_nm": null,
+    "modelled_body_axis_convention": "Reference envelope rotated so its output points along +X; provisional shaft location."
+  },
+  "materials": {
+    "remaining": "Candidate autoclave-grade PP for box, lid and insert; stainless hinge pin and retaining clip. Actual grades and cycle qualification pending.",
+    "removed": "Servo, horn adapter, cartridge, captive screw, clamp pads, cable and plug leave as one assembly.",
+    "sterilization_qualified": false,
+    "reference_only": "https://www.eppendorf.com/product-media/doc/en/8194448/Eppendorf_Consumables_Instructions-use_epTIPS-Box-20_epTIPS-Box-20.pdf",
+    "reference_scope": "Manufacturer instructions concern its commercial Box 2.0, not this new box or the modified assembly."
+  },
+  "qualification": {"tip_fit": false, "reload_compatibility": false, "servo_mount": false, "hardware_actuation": false, "sterilization": false},
+  "limitations": [
+    "Own box and insert dimensions are design choices, not measurements of Eppendorf packaging. The original source's unknown packaging dimensions remain null.",
+    "No complete tip solids or real tip capture fit. Only referenced nominal slot frames and native insert access are checked.",
+    "The servo is an explicit reference envelope; actual shaft, horn, clamp preload and cable routing need a sample.",
+    "Sampled native positions do not prove continuous swept clearance, manufactured fits, torque margin, sterility or safety.",
+    "Commands describe a synthetic mechanism only; no PWM, robot, network or inventory interface."
+  ]
+}

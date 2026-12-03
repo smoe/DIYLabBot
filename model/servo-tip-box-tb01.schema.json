@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solidcraftbot.invalid/servo-tip-box-tb01.schema.json",
+  "title": "TB01 own tip box with detachable servo drive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "recipe", "status", "units", "tip_source", "variants", "default_variant", "dimension_bindings", "parameters", "poses", "default_pose", "removal", "servo_reference", "materials", "qualification", "limitations"],
+  "properties": {
+    "format": {"const": "solidcraftbot.servo-tip-box/1"},
+    "id": {"const": "TB01"},
+    "recipe": {"const": "external_slide_off_servo_and_keyed_lid/1"},
+    "status": {"type": "string", "minLength": 1},
+    "units": {"const": {"length": "mm", "angle": "deg"}},
+    "tip_source": {"type": "object", "additionalProperties": false, "required": ["source", "source_sha256"], "properties": {"source": {"const": "model/tip-supply.shared.json"}, "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+    "variants": {"type": "array", "uniqueItems": true, "minItems": 3, "maxItems": 3, "items": {"enum": ["tip_10_ul", "tip_200_ul", "tip_1000_ul"]}},
+    "default_variant": {"enum": ["tip_10_ul", "tip_200_ul", "tip_1000_ul"]},
+    "dimension_bindings": {"const": {"tipLength": "tip_length", "spanX": "tray_axis_span_x", "spanY": "strip_axis_span", "pitch": "pitch", "collarOD": "collar_od"}},
+    "parameters": {"type": "object", "minProperties": 19, "additionalProperties": {"$ref": "#/$defs/parameter"}},
+    "poses": {"type": "object", "required": ["closed", "open", "released", "detached", "cleaning_access"], "additionalProperties": {"$ref": "#/$defs/pose"}},
+    "default_pose": {"enum": ["closed", "open", "released", "detached", "cleaning_access"]},
+    "removal": {"type": "object", "required": ["direction", "sequence", "coupling_clear_after_mm", "removed_components", "remaining_components", "sterile_boundary"], "properties": {"direction": {"const": [-1, 0, 0]}, "coupling_clear_after_mm": {"const": 4.5}, "removed_components": {"const": ["Cassette", "ServoOutputLink", "Retainer"]}, "remaining_components": {"const": ["Base", "Lid"]}}},
+    "servo_reference": {"type": "object", "required": ["url", "checked_on", "geometry_status", "shaft_frame_measured", "continuous_torque_nm"], "properties": {"shaft_frame_measured": {"const": false}, "continuous_torque_nm": {"type": "null"}}},
+    "materials": {"type": "object", "required": ["remaining", "removed", "sterilization_qualified", "reference_only", "reference_scope"], "properties": {"sterilization_qualified": {"const": false}}},
+    "qualification": {"type": "object", "additionalProperties": false, "required": ["tip_fit", "reload_compatibility", "servo_mount", "hardware_actuation", "sterilization"], "properties": {"tip_fit": {"const": false}, "reload_compatibility": {"const": false}, "servo_mount": {"const": false}, "hardware_actuation": {"const": false}, "sterilization": {"const": false}}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "parameter": {"type": "object", "additionalProperties": false, "required": ["expression", "unit", "range", "description"], "properties": {"expression": {"type": ["number", "string"]}, "unit": {"enum": ["mm", "deg"]}, "range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}, "description": {"type": "string", "minLength": 1}}},
+    "pose": {"type": "object", "additionalProperties": false, "required": ["LidHinge", "ServoOutput", "CassetteSlide", "ReleaseScrew"], "properties": {"LidHinge": {"type": ["number", "string"]}, "ServoOutput": {"type": ["number", "string"]}, "CassetteSlide": {"type": ["number", "string"]}, "ReleaseScrew": {"type": ["number", "string"]}}}
+  }
+}
