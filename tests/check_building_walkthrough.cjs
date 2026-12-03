@@ -813,6 +813,18 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
       scope:'Free-camera traversal through native doorway apertures and source floor footprints; physical passability remains unqualified'};
     progress('public 3.002 to equipped 3.003 route passed');
 
+    if (model.tr01_lap) {
+      // The public variant starts a lap automatically. Test the furniture
+      // at rest using the same reset control available to visitors.
+      const lapReset = page.locator('#walkthrough-lap-reset');
+      if (!await lapReset.isVisible()) await page.locator('[data-stop="lab"]').click();
+      await lapReset.click();
+      await page.waitForFunction(() => {
+        const lap = window.__buildingWalkthrough.tr01Lap;
+        return lap.state === 'ready' && lap.time_s === 0;
+      }, null, {timeout: 120000});
+      report.laboratory.tr01_fixture_reset_before_articulation = true;
+    }
     const labDoor=model.objects.find(value=>value.id.startsWith(laboratory.id+'.')&&value.joint.type==='revolute');
     const stool=model.objects.find(value=>value.id.startsWith(laboratory.id+'.')&&value.joint.type==='prismatic');
     assert(labDoor&&stool,'Recipe cabinet doors and stool lift must both be available');

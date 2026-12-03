@@ -96,6 +96,7 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
 
     const ordinaryLab = page.locator('[data-stop="lab"]');
     const outsideLab = page.locator('[data-stop="atrium"]');
+    const adjacentRoom = page.locator('[data-stop="microscopy"]');
     await outsideLab.click({force:true});
     await page.clock.fastForward(34);
     assert.equal(await panel.isVisible(), false);
