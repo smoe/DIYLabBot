@@ -3,11 +3,11 @@
   "sources": {
     "variant": {
       "source": "model/lab3003-armc-variant.shared.json",
-      "source_sha256": "f44259cfed9cf50512f2a881e66f87deeca80f688dc7728ac2f221ba60620845"
+      "source_sha256": "1e54a5d1dbb7a4818ed30d6f690127d8fd8274ca059a44f22d2549ae01b98fb4"
     },
     "cycle": {
       "source": "model/lab3003-cf01-cycle.shared.json",
-      "source_sha256": "539526277d10c455f3ec70098a753338d4095d510d3f18fd84eee0d08b4bfdcb"
+      "source_sha256": "44418a3a47957f681310ed0e95c50e2b55f7431d40fb114d47c04d8d6e9e124d"
     },
     "gripper": {
       "source": "model/centrifuge-cf01.robot-pickup.shared.json",

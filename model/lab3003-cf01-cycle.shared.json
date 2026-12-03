@@ -4,7 +4,7 @@
   "sources": {
     "laboratories": {
       "source": "model/furnishings/building-laboratories.json",
-      "source_sha256": "7848f1bdf5d1176646543984cf1d00491d3663eafb2ad475f270b8a38a35e33a"
+      "source_sha256": "ff289e91a43e66e58f2fe1adf88e7e3860b98aeb372c9b4162a198ce50f14702"
     },
     "simulation_fixture": {
       "source": "model/cf01-rack-batch.protocol.json",

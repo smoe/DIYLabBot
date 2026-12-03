@@ -1,0 +1,27 @@
+{
+  "format": "solidcraftbot.pcr-cycler/1",
+  "id": "PC01",
+  "units": {"length": "mm"},
+  "basis": "Generic benchtop PCR thermal cycler with a closed sample lid and front controls. All dimensions are illustration assumptions.",
+  "parameters": {
+    "width": {"expression": 300, "unit": "mm"},
+    "depth": {"expression": 395, "unit": "mm"},
+    "foot_h": {"expression": 9, "unit": "mm"},
+    "case_h": {"expression": 134, "unit": "mm"},
+    "lid_h": {"expression": 54, "unit": "mm"},
+    "control_depth": {"expression": 94, "unit": "mm"},
+    "case_top": {"expression": "foot_h+case_h", "unit": "mm"},
+    "lip": {"expression": 13, "unit": "mm"}
+  },
+  "parts": [
+    {"id": "FootLeft", "role": "support_foot", "color": "#263039", "shape": {"kind": "box", "origin": ["-width/2+20", 32, 0], "size": [26, "depth-64", "foot_h"]}},
+    {"id": "FootRight", "role": "support_foot", "color": "#263039", "shape": {"kind": "box", "origin": ["width/2-46", 32, 0], "size": [26, "depth-64", "foot_h"]}},
+    {"id": "Housing", "role": "cycler_housing", "color": "#e4e6e5", "shape": {"kind": "polygon_prism", "z": "foot_h", "height": "case_h", "points": [["-width/2+lip", 0], ["width/2-lip", 0], ["width/2", "lip"], ["width/2", "depth-lip"], ["width/2-lip", "depth"], ["-width/2+lip", "depth"], ["-width/2", "depth-lip"], ["-width/2", "lip"]]}},
+    {"id": "LidGasket", "role": "lid_seam", "color": "#36444e", "shape": {"kind": "box", "origin": ["-width/2+lip", "control_depth", "case_top"], "size": ["width-2*lip", "depth-control_depth-lip", 4]}},
+    {"id": "ClosedLid", "role": "closed_sample_lid", "color": "#f2f1e9", "shape": {"kind": "box", "origin": ["-width/2+lip", "control_depth", "case_top+4"], "size": ["width-2*lip", "depth-control_depth-lip", "lid_h"]}},
+    {"id": "Release", "role": "lid_release", "color": "#4e6573", "shape": {"kind": "box", "origin": [-42, "control_depth-12", "case_top+13"], "size": [84, 12, 14]}},
+    {"id": "ControlPanel", "role": "control_panel", "color": "#27343e", "shape": {"kind": "box", "origin": ["-width/2+lip", "lip", "case_top"], "size": ["width-2*lip", "control_depth-lip-12", 5]}},
+    {"id": "Display", "role": "display", "color": "#4d8690", "shape": {"kind": "box", "origin": [-90, 24, "case_top+5"], "size": [152, 45, 2]}},
+    {"id": "ControlKey", "role": "control_key", "color": "#79a69d", "shape": {"kind": "box", "origin": [80, 37, "case_top+5"], "size": [24, 21, 3]}}
+  ]
+}

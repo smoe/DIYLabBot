@@ -139,7 +139,20 @@
       "room": "3.015",
       "level": "OG3",
       "area": "R3_015",
-      "basis": "owner_confirmed_basic_furnishing_rule"
+      "basis": "owner_confirmed_basic_furnishing_rule",
+      "wet_corner_walls": ["W085", "W089"],
+      "pcr_cyclers": {
+        "source": {
+          "source": "model/pcr-cycler-pc01.shared.json",
+          "source_sha256": "190a2bca8c6ab12d6771d2b87bcee891f6ac3141125093ae41507a78ed4b41c8"
+        },
+        "instances": ["PC01_A", "PC01_B", "PC01_C"],
+        "support": "Side_W058_1",
+        "opening": "D3_015A",
+        "end_inset_mm": 120,
+        "front_inset_mm": 75,
+        "gap_mm": 140
+      }
     },
     {
       "id": "Lab3016",

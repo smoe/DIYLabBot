@@ -160,12 +160,21 @@ Auch EG 2 ist laut Eigentümer kein Labor; die ältere Beschriftung im Grundriss
 ist dafür nicht maßgeblich. Seine weitere Nutzung bleibt offen.
 
 `scripts/basic_laboratories.py` leitet die Aufstellung aus den tatsächlichen
-Raumpolygonen, Wandstärken und Türöffnungen ab. Die Spüle steht an der nächsten
-nutzbaren Ecke zum Aufzug, der Abzug unmittelbar daneben. In EG 3 ist die
+Raumpolygonen, Wandstärken und Türöffnungen ab. Standardmäßig steht die Spüle
+an der nächsten nutzbaren Ecke zum Aufzug, der Abzug unmittelbar daneben. In EG 3 ist die
 kleine Eingangsnische für die referenzierte Spülenbank zu kurz; die nächste
 Ecke mit ausreichender Wandlänge wird deshalb ausdrücklich im Bericht benannt.
 Seiten- und Fensterbänke folgen der jeweiligen Wandrichtung. Die beiden
 Mittelbänke stehen Rücken an Rücken mit nach außen gerichteten Schranktüren.
+
+In **3.015** liegt der Nassbereich mit Spüle und Abzug vom Flur aus rechts
+an der Wand `W089`. Drei PCR-Cycler stehen auf der linken Wandbank `Side_W058_1`
+am Ende bei Tür `3.015A`. Ihre Bedienfelder zeigen zum Raum, zwischen den
+Geräten liegen im Modell jeweils 140 mm. Alle drei referenzieren denselben
+[PCR-Cycler PC01](../model/pcr-cycler-pc01.shared.json), ein generisches
+Standgerät mit geschlossenem Probendeckel. Gehäusemaße und Abstände sind
+Darstellungsannahmen. Die Platzierung prüft die tatsächliche Arbeitsplatte,
+die modellierten Türfreiräume und den Abstand zwischen den drei Gehäusen.
 
 Der Grundriss ist weiterhin ungemessen. Die Aufstellung reserviert standardmäßig
 900 mm zwischen den Möbelgrundflächen. Wo nötig verwendet die Ableitung kompakte Banktiefen innerhalb

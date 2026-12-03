@@ -68,16 +68,54 @@ class BasicLaboratoriesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'conflicts'):
             labs.validate(changed)
 
-    def test_sinks_use_nearest_usable_lift_corner_and_adjacent_hood(self):
-        for identity, design in self.designs.items():
-            with self.subTest(room=identity):
+    def test_sinks_use_selected_or_nearest_usable_lift_corner_and_adjacent_hood(self):
+        for item in self.source['basic_laboratories']:
+            design = self.designs[item['id']]
+            with self.subTest(room=item['id']):
                 wet, hood = [next(f for f in design['fixtures'] if f['kind'] == kind) for kind in ('wet', 'hood')]
                 minimum = self.reference['parameters']['wet_length']['range'][0]+design['wall_margin_mm']
                 usable = [c for c in design['corner_candidates'] if c['usable_wall_length_mm'] >= minimum]
-                self.assertEqual(design['corner'], min(usable, key=lambda c: (c['distance_to_lift_mm'], c['point_mm'])))
+                if 'wet_corner_walls' in item:
+                    _, edges = basic.boundaries(self.plans[item['level']], item['area'], self.p['display_scale'])
+                    corner = design['corner']['index']
+                    self.assertEqual(set(item['wet_corner_walls']), set(edges[corner-1]['walls']+edges[corner]['walls']))
+                else:
+                    self.assertEqual(design['corner'], min(usable, key=lambda c: (c['distance_to_lift_mm'], c['point_mm'])))
                 self.assertLessEqual(basic.separation(wet['polygon_mm'], hood['polygon_mm']), 200)
                 self.assertGreaterEqual(basic.separation(wet['polygon_mm'], hood['polygon_mm']), 50-1e-6)
                 self.assertLessEqual(wet['corner_setback_mm'], design['wall_margin_mm']+self.profile['parameters']['maximum_corner_setback']['value'])
+
+    def test_pcr_cyclers_on_the_left_dry_worktop_at_the_entrance_of_3015(self):
+        pcr_rooms = [room for room, model in self.built.items()
+                     if any(a.get('asset') == 'pcr_cycler' for a in model['interface'].get('native_appliances', []))]
+        self.assertEqual(pcr_rooms, ['Lab3015'])
+        built = self.built['Lab3015']
+        interface = built['interface']
+        self.assertEqual(interface['level_id'], 'OG3')
+        appliances = interface['native_appliances']
+        self.assertEqual([a['id'] for a in appliances], ['PC01_A', 'PC01_B', 'PC01_C'])
+        self.assertEqual({a['opening_id'] for a in appliances}, {'D3_015A'})
+        self.assertEqual({a['support_body_id'] for a in appliances}, {'Lab3015_Side_W058_1_Worktop'})
+        top, = [op['shape'] for op in built['operations'] if op['body'] == appliances[0]['support_body_id']]
+        _, edges = basic.boundaries(self.plans['OG3'], 'R3_015', self.p['display_scale'])
+        entrance, = [edge for edge in edges if any(d['id'] == 'D3_015A' for d in edge['doors'])]
+        self.assertGreater(entrance['n'][1], .99)
+        centre_x = sum(p[0] for p in interface['interior_polygon_mm'])/len(interface['interior_polygon_mm'])
+        wet = next(i for i in interface['instances'] if i['id'] == 'WetStation')
+        hood = next(i for i in interface['instances'] if i['id'] == 'Hood01')
+        self.assertTrue(all(p[0] > centre_x for p in wet['footprint_mm']+hood['footprint_mm']))
+        self.assertEqual(sorted(a['origin_mm'][1] for a in appliances), [a['origin_mm'][1] for a in appliances])
+        for appliance in appliances:
+            self.assertLess(max(p[0] for p in appliance['footprint_mm']), centre_x)
+            self.assertAlmostEqual(appliance['origin_mm'][2], top['offset']+top['depth'])
+            self.assertEqual(appliance['front'], [1, 0, 0])
+            self.assertTrue(basic.fits(appliance['footprint_mm'], top['points'], 0))
+            self.assertTrue(all(basic.separation(appliance['footprint_mm'], door['polygon']) > 0
+                                for door in interface['door_keepouts']))
+            self.assertTrue(set(appliance['body_ids']) <= set(interface['body_ids']))
+        for a, b in zip(appliances, appliances[1:]):
+            self.assertAlmostEqual(basic.separation(a['footprint_mm'], b['footprint_mm']), 140)
+        self.assertIn(ROOT/appliances[0]['source']['source'], stack.source_dependencies(self.stack))
 
     def test_all_footprints_are_inside_actual_room_and_clear_of_doors(self):
         for identity, design in self.designs.items():
@@ -158,7 +196,7 @@ class BasicLaboratoriesTests(unittest.TestCase):
                 self.assertTrue(set(joint['moving_body_ids']) <= set(bodies))
                 self.assertAlmostEqual(math.hypot(*joint['axis']), 1)
                 self.assertAlmostEqual(math.hypot(*joint['front']), 1)
-            hood_joints = [j for j in built['joints'] if j.get('equipment_asset')]
+            hood_joints = [j for j in built['joints'] if j.get('equipment_asset') == self.profile['hood_profile']]
             self.assertEqual(len(hood_joints), 4)
             self.assertEqual({j['equipment_role'] for j in hood_joints}, {'vertical_sash', 'hinged_cabinet_door'})
             self.assertTrue(built['interface']['native_equipment_included'])

@@ -164,7 +164,8 @@ def _cached_layout(key):
 def _layout(source, item, plan, parameters, reference):
     """Geometric layout only: stable source references and derived instance poses."""
     standard = _fit_layout(source, item, plan, parameters, reference, compact=False)
-    if any(f['kind'] == 'island' for f in standard['fixtures']):
+    has_wet = any(f['kind'] == 'wet' for f in standard['fixtures'])
+    if any(f['kind'] == 'island' for f in standard['fixtures']) and (has_wet or 'wet_corner_walls' not in item):
         return standard
     for compact, reverse_priority in ((False, True), (True, False), (True, True)):
         candidate = _fit_layout(source, item, plan, parameters, reference, compact, reverse_priority)
@@ -172,6 +173,7 @@ def _layout(source, item, plan, parameters, reference):
             if compact:
                 candidate['notes'].append('Compact bench depths within the reference parameter ranges and the declared compact aisle were used to retain the central pair.')
             return candidate
+    require(has_wet or 'wet_corner_walls' not in item, 'The selected wet corner cannot fit its sink and hood')
     return standard
 
 
@@ -198,11 +200,20 @@ def _fit_layout(source, item, plan, parameters, reference, compact, reverse_prio
     require(corners, 'Room needs a usable corner')
     usable = [c for c in corners if c['usable_wall_length_mm'] >= reference['parameters']['wet_length']['range'][0]+margin]
     require(usable, 'Room needs a corner with a wall long enough for the referenced sink bench')
-    corner = min(usable, key=lambda c: (c['distance_to_lift_mm'], c['point_mm']))
+    selected_walls = item.get('wet_corner_walls')
+    if selected_walls is None:
+        corner = min(usable, key=lambda c: (c['distance_to_lift_mm'], c['point_mm']))
+    else:
+        first, second = selected_walls
+        matches = [c for c in usable if any(
+            a in edges[c['index']-1]['walls'] and b in edges[c['index']]['walls']
+            for a, b in ((first, second), (second, first)))]
+        require(len(matches) == 1, 'Selected wet corner must identify one usable room corner')
+        corner = matches[0]
     catalog = equipment.load(assembly.validate_reference(source['hood_source'], root=ROOT))
     hood_spec = equipment.materialize(catalog, source['hood_profile']); hp = equipment.parameters(hood_spec)
     fixtures, notes = [], []
-    if corner != min(corners, key=lambda c: c['distance_to_lift_mm']):
+    if selected_walls is None and corner != min(corners, key=lambda c: c['distance_to_lift_mm']):
         notes.append('The tiny entrance recess cannot hold the referenced sink bench; the nearest corner with a usable adjoining wall is used.')
 
     def access(poly_origin, n, t, width, length):
@@ -456,6 +467,9 @@ def compile_instance(profile_ref, source, item, plan, parameters, z, reference=N
         import building_ice_maker
         wet, = [fixture for fixture in design['fixtures'] if fixture['kind'] == 'wet']
         appliances.append(building_ice_maker.add_to_wet_bench(item['ice_maker'], item, wet, result, numeric_shape))
+    if 'pcr_cyclers' in item:
+        import building_pcr_cyclers
+        appliances.extend(building_pcr_cyclers.add_to_worktop(item, design, places, result, numeric_shape))
     body_ids = [b['id'] for b in result['bodies']]
     result['interface'] = {'id': item['id'], 'room': item['room'], 'level_id': item['level'], 'area': item['area'],
         'template_areas': [item['area']], 'furnishing_profile': profile_ref,

@@ -97,8 +97,16 @@ def validate(source):
         import basic_laboratories
         basic_laboratories.load(source['basic_profile'])
         for item in source['basic_laboratories']:
-            require(set(item)-{'ice_maker'} == {'id', 'room', 'level', 'area', 'basis'}
+            require(set(item)-{'ice_maker', 'wet_corner_walls', 'pcr_cyclers'} == {'id', 'room', 'level', 'area', 'basis'}
                     and item['basis'] == 'owner_confirmed_basic_furnishing_rule', 'Referenced basic laboratory assignment required')
+            if 'wet_corner_walls' in item:
+                walls = item['wet_corner_walls']
+                require(isinstance(walls, list) and len(walls) == 2
+                        and all(isinstance(wall, str) and wall for wall in walls) and walls[0] != walls[1],
+                        'Selected wet corner needs two distinct source walls')
+            if 'pcr_cyclers' in item:
+                import building_pcr_cyclers
+                building_pcr_cyclers.source_path(item['pcr_cyclers'])
             if 'ice_maker' in item:
                 import building_ice_maker
                 building_ice_maker.source_path(item['ice_maker'])
@@ -487,4 +495,7 @@ def dependencies(ref):
             if 'ice_maker' in item:
                 import building_ice_maker
                 paths.extend(building_ice_maker.dependencies(item['ice_maker']))
+            if 'pcr_cyclers' in item:
+                import building_pcr_cyclers
+                paths.extend(building_pcr_cyclers.dependencies(item['pcr_cyclers']))
     return list(dict.fromkeys(paths))

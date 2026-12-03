@@ -198,6 +198,24 @@
           "basis": {
             "const": "owner_confirmed_basic_furnishing_rule"
           },
+          "wet_corner_walls": {
+            "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "pcr_cyclers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "instances", "support", "opening", "end_inset_mm", "front_inset_mm", "gap_mm"],
+            "properties": {
+              "source": {"$ref": "#/properties/basic_profile"},
+              "instances": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+              "support": {"type": "string", "minLength": 1},
+              "opening": {"type": "string", "minLength": 1},
+              "end_inset_mm": {"type": "number", "exclusiveMinimum": 0},
+              "front_inset_mm": {"type": "number", "exclusiveMinimum": 0},
+              "gap_mm": {"type": "number", "exclusiveMinimum": 0}
+            }
+          },
           "ice_maker": {
             "type": "object",
             "additionalProperties": false,
