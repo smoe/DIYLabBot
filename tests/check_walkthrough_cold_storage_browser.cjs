@@ -150,7 +150,7 @@ const {chromium}=require(process.argv[3]||'playwright');
     }
     async function operate(id,expected,{status='accepted',key=false}={}){
       const object=objects.get(id);
-      if(id.startsWith('Kitchen3008.'))await page.locator('#walkthrough-stops button[data-stop="kitchen3008"]').click();
+      if(id.startsWith('Kitchen3008.'))await page.evaluate(()=>window.__buildingWalkthrough.viewStop('kitchen3008'));
       else await page.evaluate(id=>window.__buildingWalkthrough.viewObject(id),id);
       const groups=object.moving_body_ids.map(id=>native.get(id));
       const handles=groups.filter(group=>/handle|grip/i.test(group.role+' '+group.id));

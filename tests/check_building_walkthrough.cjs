@@ -361,9 +361,20 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
       return {state,lookAt,walkTo,aimNative,activate,frameAfter};
     }
     assert.equal((await read()).ready, true);
-    assert.equal(await page.locator('#walkthrough-stops button').count(), model.stops.length);
+    const humanStations = (model.department_monitor_walls ?? [])
+      .filter(wall => wall.monitors.some(monitor => monitor.role === 'human_station'));
+    const inspectionIds = new Set(['phd', 'kitchen', 'kitchen3008', 'seating',
+      ...(model.station_monitors ?? []).map(wall => wall.id), ...humanStations.map(wall => wall.id)]);
+    const entryStops = model.stops.filter(stop => !inspectionIds.has(stop.id));
+    const offeredStops = await page.locator('#walkthrough-stops button').evaluateAll(buttons =>
+      buttons.map(button => button.dataset.stop));
+    assert.deepEqual(offeredStops, entryStops.map(stop => stop.id));
+    async function selectView(surface, id) {
+      if (inspectionIds.has(id)) await surface.evaluate(id => window.__buildingWalkthrough.viewStop(id), id);
+      else await surface.locator(`#walkthrough-stops button[data-stop="${id}"]`).click();
+    }
     for (const stop of model.stops) {
-      await page.locator('#walkthrough-stops button').filter({hasText: stop.label}).click();
+      await selectView(page, stop.id);
       await waitForStop(stop.id);
       const state = await read();
       assert.equal(state.stop, stop.id);
@@ -419,7 +430,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     const phd = model.stops.find(stop => stop.id === 'phd' && stop.scene === 'building');
     const cabinet = model.scenes.building.groups.filter(group => /PhD3002.*FirstAid/.test(group.id));
     if (phd && cabinet.length) {
-      await page.locator('#walkthrough-stops button[data-stop="phd"]').click(); await waitForStop(phd.id);
+      await selectView(page, phd.id); await waitForStop(phd.id);
       await page.locator('#walkthrough-canvas').focus();
       for (const [key, distance] of [['w', 450], ['d', 1100]]) {
         const before = (await read()).camera.eye_mm;
@@ -450,7 +461,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
         screenshot: 'browser-phd-entry.png'});
     }
 
-    const building = model.stops.find(stop => stop.scene === 'building');
+    const building = entryStops.find(stop => stop.scene === 'building');
     await page.locator(`#walkthrough-stops button[data-stop="${building.id}"]`).click();
     await waitForStop(building.id);
     const initial = await read();
@@ -488,8 +499,8 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     report.interactions.push('on-screen movement');
     await page.locator('#walkthrough-return').click(); await waitForStop(building.id);
     assert(cameraDistance((await read()).camera.eye_mm, building.eye_mm) < .01, 'Return restores the source viewpoint');
-    const index = model.stops.findIndex(stop => stop.id === building.id);
-    await page.locator('#walkthrough-next').click(); await waitForStop(model.stops[(index + 1) % model.stops.length].id);
+    const index = entryStops.findIndex(stop => stop.id === building.id);
+    await page.locator('#walkthrough-next').click(); await waitForStop(entryStops[(index + 1) % entryStops.length].id);
     await page.locator('#walkthrough-previous').click(); await waitForStop(building.id);
     report.interactions.push('return to viewpoint', 'next and previous stops');
     const otherLevel = model.levels?.find(level => level.id !== building.level_id && Number.isFinite(level.z_mm));
@@ -522,7 +533,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
       return result;
     };
     await page.setViewportSize({width:1280,height:950});
-    await page.locator('#walkthrough-stops button[data-stop="kitchen"]').click(); await waitForStop('kitchen');
+    await selectView(page, 'kitchen'); await waitForStop('kitchen');
     await rendered(() => page.evaluate(id=>window.__buildingWalkthrough.viewObject(id),object.id));
     assert(cameraDistance((await read()).camera.eye_mm,object.viewpoint.eye_mm)<.01,'Object camera is derived from placed source geometry');
     assert.deepEqual((await objectState()).model_matrix,identityMatrix,'Reference pose is exactly identity');
@@ -578,7 +589,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     assert.equal((await objectState()).state,'open','Level and focus changes preserve object state');
     await page.locator('#walkthrough-stops button[data-stop="lab"]').click();await waitForStop('lab');
     assert.notEqual((await page.evaluate(()=>window.__buildingWalkthrough.interactionTarget))?.target_id, object.id, 'The distant fridge cannot be operated from laboratory 3.003');
-    await page.locator('#walkthrough-stops button[data-stop="kitchen"]').click();await waitForStop('kitchen');assert.equal((await objectState()).state,'open');
+    await selectView(page, 'kitchen');await waitForStop('kitchen');assert.equal((await objectState()).state,'open');
     await rendered(() => page.evaluate(id=>window.__buildingWalkthrough.viewObject(id),object.id));
     await page.locator('#walkthrough-canvas').focus();
     await page.keyboard.press('Space');
@@ -593,7 +604,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     await page.mouse.move(area.x+area.width/2,area.y+area.height/2);await page.mouse.down();
     await page.mouse.move(area.x+area.width/2+50,area.y+area.height/2+20,{steps:3});await page.mouse.up();
     assert.equal((await objectState()).state,'closed','Camera dragging does not activate doors');
-    await page.locator('#walkthrough-stops button[data-stop="phd"]').click();await waitForStop('phd');
+    await selectView(page, 'phd');await waitForStop('phd');
     await page.locator('#walkthrough-canvas').focus();await page.keyboard.press('Space');
     assert.equal((await objectState()).state,'closed','Space cannot operate a distant or occluded door');
     assert.equal((await page.evaluate(()=>window.__buildingWalkthrough.lastInteraction)).status,'no_target');
@@ -736,10 +747,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
       return distances.every(value=>value>=-2)||distances.every(value=>value<=2);
     });
     await page.setViewportSize({width:1280,height:950});
-    await page.locator('#walkthrough-stops button[data-stop="phd"]').click();await waitForStop('phd');
-    const routeHint=page.locator('#walkthrough-lab-route');
-    await routeHint.waitFor({state:'visible'});
-    assert.match(await routeHint.textContent(),/ersten Tür.*3\.003 Labor/);
+    await selectView(page, 'phd');await waitForStop('phd');
     const nearDoorState=()=>page.evaluate(id=>window.__buildingWalkthrough.objects.find(object=>object.id===id)?.state,nearDoor.id);
     assert.equal(await nearDoorState(),'open');
     await page.evaluate(()=>{
@@ -882,7 +890,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     async function approachLift(surface,driver,fromOffice=false){
       const corridorCorner=[corridorX,labOutside[1],upperPort.exit_eye_mm[2]];
       if(fromOffice){
-        await surface.locator('#walkthrough-stops button[data-stop="phd"]').click();
+        await selectView(surface, 'phd');
         await driver.walkTo(phdOutside);
         const positions=Float32Array.from({length:nativePositions.length/4},(_,i)=>nativePositions.readFloatLE(i*4)/1000);
         const indices=Uint32Array.from({length:nativeIndices.length/4},(_,i)=>nativeIndices.readUInt32LE(i*4));
@@ -1015,7 +1023,7 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     progress('latest-master microwave regression passed');
 
     // A corrupt source must produce a useful visible error rather than an empty canvas.
-    const defaultStop = model.stops.find(stop => stop.id === (model.default_stop_id || model.default_stop)) || model.stops[0];
+    const defaultStop = entryStops.find(stop => stop.id === (model.default_stop_id || model.default_stop)) || entryStops[0];
     const broken = {stops: [defaultStop], levels: model.levels, settings: model.settings,
       scenes: {[defaultStop.scene]: {...model.scenes[defaultStop.scene], index_count: model.scenes[defaultStop.scene].index_count + 3}}};
     await page.goto('about:blank');

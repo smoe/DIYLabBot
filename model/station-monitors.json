@@ -1,0 +1,39 @@
+{
+  "format": "solidcraftbot.station-monitors/1",
+  "mountings": [
+    {
+      "id": "CF01",
+      "label": "CF01 · Stationsmonitor",
+      "laboratory_id": "Lab3003",
+      "devices": ["CF01", "ArmC"],
+      "wall_id": "W070",
+      "case_bottom_above_floor_mm": 2220,
+      "viewpoint_setback_mm": 1400,
+      "viewpoint_eye_height_mm": 1600
+    }
+  ],
+  "pending": [
+    {"id": "DNAAnalytics", "label": "DNA-Konzentrationsmessung", "laboratory_id": "Lab3003", "devices": ["NanoDrop01", "Qubit01"], "placement": "pending"},
+    {"id": "TapeStation", "label": "TapeStation", "laboratory_id": "Lab3003", "devices": ["TS01"], "placement": "pending"},
+    {
+      "id": "PS01",
+      "label": "Pipettieren · Roboter PS01",
+      "routine_kind": "pipetting",
+      "execution_mode": "robot",
+      "laboratory_id": null,
+      "devices": ["PS01"],
+      "placement": "pending",
+      "workspace_source": "model/equipment/pipetting-workspace.json"
+    },
+    {
+      "id": "PipettingManual01",
+      "label": "Pipettieren · manueller Arbeitsplatz",
+      "routine_kind": "pipetting",
+      "execution_mode": "manual",
+      "laboratory_id": "Lab3003",
+      "devices": [],
+      "placement": "pending",
+      "handover_candidate_id": "RackManual"
+    }
+  ]
+}

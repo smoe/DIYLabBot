@@ -1,0 +1,15 @@
+{
+  "format": "solidcraftbot.station-monitor-demo-order/1",
+  "order_id": "DNA-Demo-01",
+  "order_label": "DNA-Extraktion (Planungsdemo)",
+  "illustrative_cf01_gap_fraction": 0.5,
+  "workflow_steps": [
+    {"id": "CF01-01", "label": "Zentrifugieren 1", "kind": "centrifuge"},
+    {"id": "Pipettieren-01", "label": "Pipettierarbeiten 1", "kind": "pipetting", "station_id": null},
+    {"id": "CF01-02", "label": "Zentrifugieren 2", "kind": "centrifuge"},
+    {"id": "Pipettieren-02", "label": "Pipettierarbeiten 2", "kind": "pipetting", "station_id": null},
+    {"id": "CF01-03", "label": "Zentrifugieren 3", "kind": "centrifuge"},
+    {"id": "Pipettieren-03", "label": "Pipettierarbeiten 3", "kind": "pipetting", "station_id": null},
+    {"id": "CF01-04", "label": "Zentrifugieren 4", "kind": "centrifuge"}
+  ]
+}

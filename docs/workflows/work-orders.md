@@ -108,6 +108,11 @@ auf das Journal bleiben auf den Rechner mit dem Monitorserver beschränkt.
 Beim direkten Öffnen der HTML-Datei sind Wand und Routinebeschreibungen
 als Vorschau sichtbar.
 
+Für die gemeinsame Ansicht dient die unten erzeugte
+[Stationsvorschau](#stationsbelegung-am-arbeitsplatz)
+`exports/station-monitors/cf01/index.html` als `--base-html` beim Export der
+Abteilungsmonitorwände.
+
 ### Öffentliche Browser-Demos
 
 Im [Gebäuderundgang](https://smoe.github.io/DIYLabBot/) und in der
@@ -122,3 +127,82 @@ zwischen beiden Rundgängen im selben Tab erhalten.
 Der Transport des Testracks verwendet das Pilot-Mock. Die BF01-Fahrzeuge
 fahren ihre eigene Live-Simulation mit deren Fahr- und Kollisionsregeln.
 Die öffentliche Sitzung verwendet Testracks und schließt mit dem Browser-Tab.
+
+## Stationsbelegung am Arbeitsplatz
+
+Der erste [Stationsbildschirm](../../model/station-monitors.json) hängt im
+Labor 3.003 neben CF01. Die Stationsübersicht zeigt den belegenden Auftrag,
+den aktuellen Arbeitsschritt, die verbleibende Belegungszeit in Modellzeit
+und die nächste geplante Nutzung. Die Belegung umfasst die Übergaben und
+die Schleuderphase bis zur Freigabe des Arbeitsplatzes.
+
+Die [Planungsdemo](../../model/station-monitor-dna-order.json) führt einen
+Auftrag für eine DNA-Extraktion. Alle vier
+Zentrifugierschritte haben eigene Schrittkennungen unter derselben
+Auftragskennung. Dazwischen liegt jeweils ein Pipettierschritt ohne
+CF01-Reservierung. Der erste Zentrifugierschritt folgt der Modellzeit des
+prüfsummengebundenen CF01-Demoexports. Die drei späteren CF01-Buchungen sind
+Prognosen. Der Testplan nutzt dafür als Platzhalter dieselbe
+Stationsbelegungsdauer und dazwischen ein Fenster von jeweils einer halben
+Stationsbelegungsdauer. Für Pipettieren und reale Buchungen liegen keine
+Zeitvorgaben zugrunde. Wenn das Ende des Demozyklus keine Freigabe belegt,
+bleiben die Folgeschritte ohne Termin.
+
+Ein Klick auf den Bildschirm öffnet die Auftragsfolge und das operative
+Gantt-Diagramm mit **Rotor CF01** und **Greifarm ArmC**. Die Armzeile zeigt die
+geprüften Übergabefenster des abgespielten Zyklus. Sie dient der Beobachtung
+der Übergaben innerhalb der Stationsbelegung.
+
+```bash
+python3 scripts/build_station_monitor_preview.py \
+  --base-html /pfad/zur/geprüften/cf01-vorschau/index.html \
+  --output-dir exports/station-monitors/cf01
+```
+
+Im Labor 3.003 öffnet ein Klick auf den Bildschirm oberhalb von CF01 die
+Belegungsdetails. In Reichweite lässt sich der Bildschirm auch anvisieren und
+mit der Leertaste öffnen. Der Stationskatalog enthält außerdem die Ressourcen
+für die Analytik und beide Pipettierplätze.
+Ihre Bildschirmpositionen sind offen. Die Belegungsansicht ist lesend
+und verwendet für tatsächliche Aufträge später eine separat gebundene
+Termin- und Statusquelle.
+
+### Pipettieren an zwei Stationen
+
+Für dieselbe Routine **Pipettieren** stehen zwei getrennte Ressourcen in der
+Stationsplanung. **PS01** ist die modellierte [Roboterstation](../pipetting-station-ps01.md)
+auf ihrer Referenzbank. Im Gebäudemodell ist ihr Standort offen.
+**PipettingManual01** ist der geplante menschliche Arbeitsplatz in Labor 3.003.
+Die Mittelbank bei `RackManual` ist ein Kandidat für die Rackübergabe.
+Die Positionen beider Stationsbildschirme und die Zugänge für Transporter
+sind noch zu prüfen.
+
+Die drei Pipettierschritte der Planungsdemo führen dieselbe Auftragskennung
+weiter. Eine Stationszuordnung wird im jeweiligen Schritt über `station_id`
+erfasst. Zugeordnete Schritte erscheinen unter der gewählten Station in der
+Übersicht, mit offenem Termin bis zur Zeitplanung. In der Demo ist die Wahl
+für alle drei Schritte offen. Sobald die Übergaben angebunden sind, soll der
+Stationsbildschirm erwartete, laufende und abholbereite Proben zeigen. Zur
+Abholung gehören der bestätigte Abschluss und die Freigabe des Racks am
+Übergabeplatz.
+
+### Zentrale Stationsübersicht
+
+Auf jeder eingebundenen Abteilungsmonitorwand öffnet **Laufende Aufträge**
+→ **Stationsbelegung** die gemeinsame Übersicht aller erfassten Stationen.
+Der Adresszusatz `#stationsbelegung` öffnet dieselbe Ansicht direkt. Von
+einer Station aus führt **Details** zur Arbeitsfolge und zum Gantt-Diagramm
+am Arbeitsplatz.
+
+Stationsübersicht und Stationsbildschirm lesen denselben Modellstand im
+aktuellen Browser-Tab. Die Übersicht startet dabei weder einen Zyklus
+noch einen Auftrag. Ein neuer Tab lädt eine eigene Demositzung. Bei den
+vorgesehenen Stationen für die Analytik und beide Pipettierplätze ist der
+Belegungsstatus noch unbekannt.
+
+Für eine Anwendung am Forschungsdesktop ist ein gemeinsamer, lesender
+Dienst der nächste Anschluss. Er liefert je Station Auftrags- und
+Schrittkennung, Belegung, erwartete Freigabe und Folgefenster aus
+derselben Quelle. Der Dienst muss bestätigte Freigaben, Prognosen und
+fehlende oder veraltete Statusdaten unterscheiden. Die lokale Vorschau
+liest weiterhin direkt aus der Modelluhr.

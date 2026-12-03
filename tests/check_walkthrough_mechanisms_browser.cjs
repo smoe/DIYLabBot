@@ -96,9 +96,9 @@ const {chromium}=require(process.argv[3]||'playwright');
     }
     async function clickObject(id,expected){
       const config=objects.get(id);
-      // Use the public kitchen entrance view: the generic appliance QA view
+      // Use the kitchen inspection view: the generic appliance QA view
       // sits behind this small room's parked-open entrance leaf.
-      if(id.startsWith('Kitchen3008.'))await page.locator('#walkthrough-stops button[data-stop="kitchen3008"]').click();
+      if(id.startsWith('Kitchen3008.'))await page.evaluate(()=>window.__buildingWalkthrough.viewStop('kitchen3008'));
       else await page.evaluate(id=>window.__buildingWalkthrough.viewObject(id),id);
       const candidates=config.moving_body_ids.map(id=>native.get(id)).filter(g=>/handle|grip/i.test(g.role+' '+g.id));
       // A room-door lever can be occluded when its leaf parks beside a wall.

@@ -47,6 +47,8 @@ def embed_html(template, payload):
     template = template.replace('__WALKTHROUGH_MONITORS__', (ROOT/'scripts/monitor_frustum.js').read_text()+'\n'+(ROOT/'scripts/camera_monitor_wall.js').read_text())
     department_script = (ROOT/'scripts/department_monitor_wall.js').read_text() if payload.get('department_monitor_walls') else ''
     template = template.replace('__WALKTHROUGH_DEPARTMENT_MONITORS__', department_script)
+    station_script = (ROOT/'scripts/station_schedule_monitor.js').read_text() if payload.get('station_monitors') else ''
+    template = template.replace('__WALKTHROUGH_STATION_MONITORS__', station_script)
     return template.replace('__WALKTHROUGH_DATA__', data)
 
 
