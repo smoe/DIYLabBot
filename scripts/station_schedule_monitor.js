@@ -206,7 +206,7 @@ const StationScheduleMonitor=(()=>{
     figure.append(legend);
     return {figure,bars,cursors};
   }
-  function workflow(schedule){
+  function workflow(schedule,pipettingStations){
     const list=element('ol',undefined,'station-schedule-workflow'),items=new Map();
     list.setAttribute('aria-label','Arbeitsfolge');
     for(const step of schedule.steps.values()){
@@ -215,6 +215,9 @@ const StationScheduleMonitor=(()=>{
       if(step.start_s!==null){
         const interval=seconds(step.start_s)+' bis '+seconds(step.end_s);
         item.append(element('span',step.id===schedule.cycle.step_id?interval:'Prognose · '+interval));
+      }else if(step.kind==='pipetting'&&pipettingStations.size){
+        const station=pipettingStations.get(step.station_id);
+        item.append(element('span',station?.label||'Station offen'));
       }
       list.append(item);items.set(step.id,item);
     }
@@ -272,6 +275,7 @@ const StationScheduleMonitor=(()=>{
   }
   function create({walls,host,gl,requestRender,focusCanvas,pendingStations=[],onClose}){
     const textures=new Map(),monitors=new Map(),entries=[];
+    const pipettingStations=new Map(pendingStations.filter(row=>row.routine_kind==='pipetting').map(row=>[row.id,row]));
     installStyles();
     const panel=element('section',undefined,'camera-wall-panel station-schedule-panel');
     const title=element('h2'),content=element('div'),button=element('button','Schließen','quiet-button');
@@ -358,9 +362,9 @@ const StationScheduleMonitor=(()=>{
       const stations=entries.map(entry=>({entry,id:entry.wall.station_id,location:entry.wall.location_label}));
       const mounted=new Set(stations.map(station=>station.id));
       for(const pending of pendingStations){
-        if(!mounted.has(pending.id))stations.push({id:pending.id,label:pending.label,location:pending.location_label});
+        if(!mounted.has(pending.id))stations.push({...pending,location:pending.location_label});
       }
-      for(const {entry,id,label,location} of stations){
+      for(const {entry,id,label,location,planned_steps:plannedSteps=[]} of stations){
         const row=element('tr'),identity=element('th',label||id),order=element('td');
         row.dataset.stationId=id;identity.scope='row';
         if(location)identity.append(element('small',location));
@@ -382,6 +386,12 @@ const StationScheduleMonitor=(()=>{
         const summary=entry?.schedule?stationStatus(entry.schedule,projection(entry.schedule,snapshot)):
           {current:'Keine Belegungsdaten'};
         showSummary(cells,summary,'—');
+        if(plannedSteps.length){
+          const list=element('ul');
+          for(const step of plannedSteps)list.append(element('li',step.order_id+' · '+step.label));
+          order.append(list);
+          following.textContent='Termin offen';
+        }
         if(entry)overviewRows.set(entry,cells);
         row.append(identity,order,remaining,following,source,actions);body.append(row);
       }
@@ -408,7 +418,7 @@ const StationScheduleMonitor=(()=>{
         summary.append(current,remaining,following,clock);
         const overview=chart(schedule,[schedule.station],'station','Stationsfenster');
         const resources=chart(schedule,schedule.rows,'resources','Belegungsplan der Ressourcen');
-        const {list,items}=workflow(schedule);
+        const {list,items}=workflow(schedule,pipettingStations);
         details={clock,current,remaining,following,charts:[overview,resources],steps:items};
         content.append(meta,element('p','Synthetischer Plan'),summary,overview.figure,element('h3','Arbeitsfolge'),list,
           element('p','Pipettierarbeiten haben im Plan keine eigene CF01-Belegung. Ihre Dauer ist hier offen.'),

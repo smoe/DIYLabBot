@@ -85,7 +85,9 @@ in einem Browser mit WebGL 2 öffnen. Es gibt keine CDN- oder Netzwerkbibliothek
 
 ## Bedienung
 
-- Die Ortsknöpfe öffnen die jeweiligen Blickpunkte.
+- Die Ortsknöpfe und die Vor-/Zurück-Tasten wechseln zwischen den angebotenen
+  Blickpunkten. Die Küchen, der Kernbereich und der Doktorandenraum sind zu Fuß
+  erreichbar.
 - Im **Seminarraum 10 im EG** spielt die Projektionsfläche das Original
   *Steamboat Willie* (1928) in Endlosschleife. Die Wiedergabe startet stumm
   und pausiert beim Verlassen des Raums. Über die Bedienelemente lässt sich
@@ -134,8 +136,8 @@ mindestens 3:1. Ein Quelltest berechnet diese Verhältnisse direkt aus den
 Farbvariablen des HTML-Templates. Die Modellmaterialien und ihre dokumentierten
 Darstellungsgrenzen werden dadurch nicht verändert.
 
-Der Weghinweis am Blickpunkt **Doktorandenraum 3.002** führt rückwärts in
-den Flur und nach rechts zur ersten Tür mit dem Schild **3.003 Labor**. Dort
+Der Weg vom **Doktorandenraum 3.002** führt in den Flur und nach rechts zur
+ersten Tür mit dem Schild **3.003 Labor**. Dort
 führt `D3_003B` direkt ins ausgestattete Labor. Wer im Flur weiter zur zweiten
 Labortür oder zum Aufzug geht, kann außen um die Spitze des geöffneten Blatts
 herumgehen. Der Laufwegtest leitet den Umweg aus der nativen Türkante und der

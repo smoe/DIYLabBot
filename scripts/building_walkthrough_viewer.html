@@ -46,7 +46,7 @@
   </header>
   <nav class="places" id="walkthrough-stops" aria-label="Room viewpoints"></nav>
   <section class="stage" id="walkthrough-stage" aria-label="Interactive building model">
-    <canvas id="walkthrough-canvas" tabindex="0" aria-label="3D building view. W or Up and S or Down move forward and backward, including on stairs. Left and Right turn; Alt or Option plus Left or Right, or A and D, move sideways. Drag to look. Q moves down and E moves up. Shift speeds up walking, turning and height changes. Click a nearby door or window, or face it and press Space, to open or close it." aria-describedby="walkthrough-help"></canvas>
+    <canvas id="walkthrough-canvas" tabindex="0" aria-label="3D building view. W or Up and S or Down move forward and backward, including on stairs. Left and Right turn; Alt or Option plus Left or Right, or A and D, move sideways. Drag to look. Q moves down and E moves up. Shift speeds up walking, turning and height changes. Click a nearby door, window or monitor, or face it and press Space." aria-describedby="walkthrough-help"></canvas>
     <div class="caption"><strong id="walkthrough-location">Loading model…</strong><span id="walkthrough-context"></span></div>
     <button class="fullscreen" id="walkthrough-fullscreen" type="button" aria-label="Enter full screen" title="Full screen">⛶</button>
     <div class="crosshair" aria-hidden="true"></div>
@@ -118,9 +118,8 @@
       <label class="visually-hidden" for="walkthrough-level">Building level</label>
       <select class="level-select" id="walkthrough-level" aria-label="Building level"></select>
     </div>
-    <div class="help" id="walkthrough-help">W / ↑, S / ↓: walk (including stairs) &nbsp; · &nbsp; ← / →: turn &nbsp; · &nbsp; Alt / Option + ← / → or A / D: strafe &nbsp; · &nbsp; Drag: look &nbsp; · &nbsp; Q / E: down / up &nbsp; · &nbsp; Hold Shift to move and turn faster &nbsp; · &nbsp; Tür/Fenster anklicken · nahe Tür/Fenster: Leertaste</div>
+    <div class="help" id="walkthrough-help">W / ↑, S / ↓: walk (including stairs) &nbsp; · &nbsp; ← / →: turn &nbsp; · &nbsp; Alt / Option + ← / → or A / D: strafe &nbsp; · &nbsp; Drag: look &nbsp; · &nbsp; Q / E: down / up &nbsp; · &nbsp; Hold Shift to move and turn faster &nbsp; · &nbsp; Tür, Fenster oder Bildschirm in Reichweite anklicken oder anvisieren und Leertaste drücken</div>
   </div>
-  <p class="help" id="walkthrough-lab-route" hidden>Vom Doktorandenraum rückwärts in den Flur gehen. Dann nach rechts zur ersten Tür mit dem Schild „3.003 Labor“ und dort eintreten.</p>
   <p class="notice" id="walkthrough-notice">Concept building geometry. Lab 3.003 belongs to this building scene; its room binding is a presentation assumption, not surveyed registration. The elevator is a browser presentation, not a real lift controller.</p>
   <div class="visually-hidden" aria-live="polite" id="walkthrough-announcement"></div>
 </main>
@@ -141,7 +140,6 @@ __WALKTHROUGH_SEMINAR__</script>
   const loadingProgress=document.getElementById('walkthrough-loading-progress');
   const loadingDetail=document.getElementById('walkthrough-loading-detail');
   const locationLabel=document.getElementById('walkthrough-location'),contextLabel=document.getElementById('walkthrough-context');
-  const labRouteHint=document.getElementById('walkthrough-lab-route');
   const stopsNode=document.getElementById('walkthrough-stops'),levelSelect=document.getElementById('walkthrough-level');
   const announcement=document.getElementById('walkthrough-announcement'),stageNode=document.getElementById('walkthrough-stage');
   let gl=null,frameRequest=null;
@@ -166,7 +164,6 @@ __WALKTHROUGH_SEMINAR__</script>
     const data=JSON.parse(document.getElementById('walkthrough-data').textContent);
     if(!data.scenes||!Array.isArray(data.stops)||!data.stops.length)throw Error('Scene geometry and viewpoints are required.');
     const settings=data.settings||{},stops=data.stops,levels=data.levels||[],opacityByRole=data.rendering?.opacity_by_role||{};
-    const doctoralLevel=stops.find(stop=>stop.id==='phd')?.level_id;
     if(typeof opacityByRole!=='object'||Array.isArray(opacityByRole)||Object.values(opacityByRole).some(v=>!Number.isFinite(v)||v<0||v>1))throw Error('Invalid source rendering policy.');
     const hiddenIds=data.hidden_body_ids||{},meshCache=new Map(),sceneCache=new Map(),keys=new Set(),keyboardKeys=new Set();
     const monitorConfig=data.camera_wall||null,monitorFrames=new Map((monitorConfig?.monitors||[]).map(m=>[m.screen_body_id,m.screen_frame]));
@@ -176,6 +173,12 @@ __WALKTHROUGH_SEMINAR__</script>
     const departmentTriggers=new Map(departmentMonitors.flatMap(m=>[[m.screen_body_id,m],[m.case_body_id,m]]));
     for(const monitor of departmentMonitors)monitorFrames.set(monitor.screen_body_id,monitor.screen_frame);
     const stationWalls=data.station_monitors||[],stationMonitors=stationWalls.flatMap(wall=>wall.monitors);
+    // Keep source-derived inspection cameras available to the geometry regressions.
+    const humanStations=departmentWalls.filter(wall=>wall.monitors.some(monitor=>monitor.role==='human_station'));
+    const inspectionStops=new Set(['phd','kitchen3008','kitchen','seating',
+      ...stationWalls.map(wall=>wall.id),...humanStations.map(wall=>wall.id)]);
+    const entryStops=stops.filter(stop=>!inspectionStops.has(stop.id));
+    if(!entryStops.length)throw Error('At least one entry viewpoint is required.');
     const stationTriggers=new Map(stationMonitors.flatMap(m=>[[m.screen_body_id,m],[m.case_body_id,m]]));
     for(const monitor of stationMonitors)monitorFrames.set(monitor.screen_body_id,monitor.screen_frame);
     const seminarConfig=data.seminar_room?.film?data.seminar_room:null;
@@ -877,7 +880,6 @@ __WALKTHROUGH_SEMINAR__</script>
       syncLiftCamera();
       seminarProjection?.update({sceneId,eye_mm:eye.map(v=>v*1000),isolated});
       updateWindowControls();
-      labRouteHint.hidden=stopId!=='phd'||selectedLevel!==doctoralLevel||elevator?.boarded===true;
       const ratio=Math.min(1.75,devicePixelRatio||1),width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
       gl.viewport(0,0,width,height);drawScene(prepareScene(sceneId),cameraMatrix(width/height),eye);
@@ -1080,19 +1082,24 @@ __WALKTHROUGH_SEMINAR__</script>
       levelSelect.disabled=sceneId!=='building';if(selectedLevel!==null)levelSelect.value=selectedLevel;
       root.dataset.freeCamera='false';announcement.textContent=stop.label+'. '+contextLabel.textContent;for(const object of objectStates.values())updateObjectUI(object);requestRender();
     }
-    const defaultStop=data.default_stop_id||data.default_stop||stops[0].id;
-    const initialView=stops.find(stop=>stop.id===defaultStop);
-    if(!initialView)throw Error('Unknown viewpoint.');
+    const defaultStop=data.default_stop_id||data.default_stop||entryStops[0].id;
+    if(!stops.some(stop=>stop.id===defaultStop))throw Error('Unknown viewpoint.');
+    const initialView=entryStops.find(stop=>stop.id===defaultStop)||entryStops[0];
     await loadingStep(2, 'Preparing the geometry and navigation…');
     prepareScene(initialView.scene);
     await loadingStep(3, 'Drawing the first view…');
-    stops.forEach((stop,index)=>{const button=document.createElement('button');button.type='button';button.className='place';button.dataset.stop=stop.id;button.setAttribute('aria-pressed','false');const number=document.createElement('span');number.className='ordinal';number.textContent=String(index+1).padStart(2,'0');button.append(number,document.createTextNode(stop.label));button.addEventListener('click',()=>setStop(stop.id));stopsNode.append(button);});
+    entryStops.forEach((stop,index)=>{const button=document.createElement('button');button.type='button';button.className='place';button.dataset.stop=stop.id;button.setAttribute('aria-pressed','false');const number=document.createElement('span');number.className='ordinal';number.textContent=String(index+1).padStart(2,'0');button.append(number,document.createTextNode(stop.label));button.addEventListener('click',()=>setStop(stop.id));stopsNode.append(button);});
     isolationButton.addEventListener('click',()=>{if(elevator?.boarded||liftDoors?.cameraLocked)return recordLift({status:'rejected_aboard'});const next=!isolated;if(next)setStop('lab');isolated=next;isolationButton.setAttribute('aria-pressed',String(isolated));requestRender();});
     for(const level of levels){const option=document.createElement('option');option.value=level.id;option.textContent=level.label||level.id;levelSelect.append(option);}
     levelSelect.hidden=!levels.length;
     levelSelect.addEventListener('change',()=>{if(elevator?.boarded||liftDoors?.cameraLocked){levelSelect.value=selectedLevel;recordLift({status:'rejected_aboard'});return;}const level=levels.find(l=>l.id===levelSelect.value);if(sceneId!=='building'||!level||!Number.isFinite(level.z_mm))return;selectedLevel=level.id;eye[2]=level.z_mm/1000+eyeHeight;locationLabel.textContent='Free camera · '+(level.label||level.id);contextLabel.textContent='Building · concept geometry';announcement.textContent=locationLabel.textContent;root.dataset.freeCamera='true';requestRender();});
-    document.getElementById('walkthrough-previous').addEventListener('click',()=>{const current=stops.findIndex(s=>s.id===stopId);setStop(stops[(current+stops.length-1)%stops.length].id);});
-    document.getElementById('walkthrough-next').addEventListener('click',()=>{const current=stops.findIndex(s=>s.id===stopId);setStop(stops[(current+1)%stops.length].id);});
+    function advanceEntryStop(direction){
+      const current=entryStops.findIndex(stop=>stop.id===stopId),count=entryStops.length;
+      const next=current<0?(direction>0?0:count-1):(current+direction+count)%count;
+      setStop(entryStops[next].id);
+    }
+    document.getElementById('walkthrough-previous').addEventListener('click',()=>advanceEntryStop(-1));
+    document.getElementById('walkthrough-next').addEventListener('click',()=>advanceEntryStop(1));
     document.getElementById('walkthrough-return').addEventListener('click',()=>setStop(stopId));
     const fullscreen=document.getElementById('walkthrough-fullscreen');fullscreen.hidden=!stageNode.requestFullscreen;
     fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stageNode.requestFullscreen();requestRender();}catch(error){announcement.textContent='Full screen is not available in this browser.';}});
@@ -1151,7 +1158,7 @@ __WALKTHROUGH_SEMINAR__</script>
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();clearInputKeys();fail(Error('The graphics context was lost. Reload the viewer to continue.'));});
     new ResizeObserver(requestRender).observe(stageNode);
     window.__buildingWalkthrough=Object.freeze({
-      command,viewObject,projectPoint,operateWindow,
+      command,viewObject,viewStop:setStop,projectPoint,operateWindow,
       get interactionTarget(){return centreTarget?{...centreTarget,distance_mm:centreTarget.distance_m*1000}:null;},
       get lastInteraction(){return lastInteraction?{...lastInteraction}:null;},
       robotCommand, selectRobot,
@@ -1177,7 +1184,7 @@ __WALKTHROUGH_SEMINAR__</script>
       get frames(){return frames;},get renderer(){return 'webgl2';},
       get sceneStats(){const scene=sceneCache.get(sceneKey(sceneId));return scene?{triangles:scene.triangles,native_groups:scene.nativeGroups,opaque_batches:scene.opaque.length,transparent_groups:scene.transparent.length,display_opacity_overrides:scene.opacityOverrides}:null;}
     });
-    liftDoors?.initialize();setStop(defaultStop);render();dirty=false;
+    liftDoors?.initialize();setStop(initialView.id);render();dirty=false;
     loadingProgress.value=loadingProgress.max;loading.hidden=true;root.dataset.ready='true';
     if(stationPanel)syncStationOverview();
     if(lapAutoplay)requestRender();

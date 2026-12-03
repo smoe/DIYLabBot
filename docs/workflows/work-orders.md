@@ -108,6 +108,11 @@ auf das Journal bleiben auf den Rechner mit dem Monitorserver beschränkt.
 Beim direkten Öffnen der HTML-Datei sind Wand und Routinebeschreibungen
 als Vorschau sichtbar.
 
+Für die gemeinsame Ansicht dient die unten erzeugte
+[Stationsvorschau](#stationsbelegung-am-arbeitsplatz)
+`exports/station-monitors/cf01/index.html` als `--base-html` beim Export der
+Abteilungsmonitorwände.
+
 ### Öffentliche Browser-Demos
 
 Im [Gebäuderundgang](https://smoe.github.io/DIYLabBot/) und in der
@@ -154,25 +159,45 @@ python3 scripts/build_station_monitor_preview.py \
   --output-dir exports/station-monitors/cf01
 ```
 
-In der exportierten `index.html` führt der Blickpunkt **CF01 · Stationsmonitor**
-zum Bildschirm. Der Stationskatalog enthält außerdem die Ressourcen für
-die Analytik und den Pipettierplatz.
+Im Labor 3.003 öffnet ein Klick auf den Bildschirm oberhalb von CF01 die
+Belegungsdetails. In Reichweite lässt sich der Bildschirm auch anvisieren und
+mit der Leertaste öffnen. Der Stationskatalog enthält außerdem die Ressourcen
+für die Analytik und beide Pipettierplätze.
 Ihre Bildschirmpositionen sind offen. Die Belegungsansicht ist lesend
 und verwendet für tatsächliche Aufträge später eine separat gebundene
 Termin- und Statusquelle.
 
+### Pipettieren an zwei Stationen
+
+Für dieselbe Routine **Pipettieren** stehen zwei getrennte Ressourcen in der
+Stationsplanung. **PS01** ist die modellierte [Roboterstation](../pipetting-station-ps01.md)
+auf ihrer Referenzbank. Im Gebäudemodell ist ihr Standort offen.
+**PipettingManual01** ist der geplante menschliche Arbeitsplatz in Labor 3.003.
+Die Mittelbank bei `RackManual` ist ein Kandidat für die Rackübergabe.
+Die Positionen beider Stationsbildschirme und die Zugänge für Transporter
+sind noch zu prüfen.
+
+Die drei Pipettierschritte der Planungsdemo führen dieselbe Auftragskennung
+weiter. Eine Stationszuordnung wird im jeweiligen Schritt über `station_id`
+erfasst. Zugeordnete Schritte erscheinen unter der gewählten Station in der
+Übersicht, mit offenem Termin bis zur Zeitplanung. In der Demo ist die Wahl
+für alle drei Schritte offen. Sobald die Übergaben angebunden sind, soll der
+Stationsbildschirm erwartete, laufende und abholbereite Proben zeigen. Zur
+Abholung gehören der bestätigte Abschluss und die Freigabe des Racks am
+Übergabeplatz.
+
 ### Zentrale Stationsübersicht
 
-Im Rundgang öffnet **Stationsbelegung** die Übersicht aller erfassten
-Stationen. In einer Vorschau mit IEGT-Monitorwand ist sie auch unter
-**Laufende Aufträge** erreichbar. Der Adresszusatz `#stationsbelegung`
-öffnet dieselbe Ansicht direkt. Von einer Station aus führt **Details**
-zur Arbeitsfolge und zum Gantt-Diagramm am Arbeitsplatz.
+Auf jeder eingebundenen Abteilungsmonitorwand öffnet **Laufende Aufträge**
+→ **Stationsbelegung** die gemeinsame Übersicht aller erfassten Stationen.
+Der Adresszusatz `#stationsbelegung` öffnet dieselbe Ansicht direkt. Von
+einer Station aus führt **Details** zur Arbeitsfolge und zum Gantt-Diagramm
+am Arbeitsplatz.
 
 Stationsübersicht und Stationsbildschirm lesen denselben Modellstand im
 aktuellen Browser-Tab. Die Übersicht startet dabei weder einen Zyklus
 noch einen Auftrag. Ein neuer Tab lädt eine eigene Demositzung. Bei den
-vorgesehenen Stationen für die Analytik und den Pipettierplatz ist der
+vorgesehenen Stationen für die Analytik und beide Pipettierplätze ist der
 Belegungsstatus noch unbekannt.
 
 Für eine Anwendung am Forschungsdesktop ist ein gemeinsamer, lesender

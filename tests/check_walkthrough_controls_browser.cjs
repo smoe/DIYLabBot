@@ -148,7 +148,8 @@ const {chromium} = require(process.argv[3] || 'playwright');
     await page.clock.pauseAt(new Date(epoch.getTime() + 1000));
     const advance = (milliseconds = 160) => page.clock.runFor(milliseconds);
     const segment = async () => {const before = await read(); await advance(); return [before, await read()];};
-    const stop = model.stops.find(value => value.id === (model.default_stop_id || model.default_stop)) || model.stops[0];
+    const initialStopId = await page.evaluate(() => window.__buildingWalkthrough.stopId);
+    const stop = model.stops.find(value => value.id === initialStopId);
     const reset = async () => {
       await page.locator(`#walkthrough-stops button[data-stop="${stop.id}"]`).click();
       await canvas.focus(); await advance(32);

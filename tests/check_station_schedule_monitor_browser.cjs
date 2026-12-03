@@ -23,9 +23,10 @@ async function check() {
       await page.locator('#walkthrough-error').textContent());
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 100)));
 
-    const wall = await page.evaluate(() => {
+    const {wall, cycleStop, sensitivity} = await page.evaluate(() => {
       const source = JSON.parse(document.getElementById('walkthrough-data').textContent);
-      return source.station_monitors.find(row => row.station_id === 'CF01');
+      return {wall: source.station_monitors.find(row => row.station_id === 'CF01'),
+        cycleStop: source.lab3003_cf01_cycle.stop_id, sensitivity: source.settings.look_sensitivity};
     });
     const schedule = wall?.schedule;
     assert.equal(schedule?.format, 'solidcraftbot.station-monitor-schedule/2');
@@ -56,9 +57,22 @@ async function check() {
       'Prognose · '+nextStep.label+' · '+timeLabel(nextStep.start_s)+' bis '+timeLabel(nextStep.end_s);
 
     async function openScreen() {
-      await page.locator(`#walkthrough-stops button[data-stop="${wall.id}"]`).click({force: true});
+      await page.locator(`#walkthrough-stops button[data-stop="${cycleStop}"]`).click({force: true});
       await page.clock.fastForward(18);
-      assert.equal(await page.evaluate(() => window.__buildingWalkthrough.stopId), wall.id);
+      assert.equal(await page.evaluate(() => window.__buildingWalkthrough.stopId), cycleStop);
+      await canvas.scrollIntoViewIfNeeded();
+      const camera = await page.evaluate(() => window.__buildingWalkthrough.camera);
+      const [x,y,z] = screen.screen_frame.origin_mm.map((value,axis) => value-camera.eye_mm[axis]);
+      const turn = Math.atan2(y,x)-camera.yaw_rad;
+      const dx = -Math.atan2(Math.sin(turn),Math.cos(turn))/sensitivity;
+      const dy = (camera.pitch_rad-Math.atan2(z,Math.hypot(x,y)))/sensitivity;
+      const box = await canvas.boundingBox(), cx = box.x+box.width/2, cy = box.y+box.height/2;
+      const drags = Math.max(1,Math.ceil(Math.abs(dx)/(box.width/4)),Math.ceil(Math.abs(dy)/(box.height/4)));
+      for (let index=0;index<drags;index++){
+        await page.mouse.move(cx,cy);await page.mouse.down();
+        await page.mouse.move(cx+dx/drags,cy+dy/drags,{steps:4});await page.mouse.up();
+      }
+      await page.clock.fastForward(18);
       const point = await canvas.evaluate((view, origin) => {
         view.scrollIntoView({block: 'center', inline: 'nearest'});
         const projected = window.__buildingWalkthrough.projectPoint(origin);
@@ -66,12 +80,14 @@ async function check() {
         return {x: bounds.left + projected.x * view.clientWidth / view.width,
           y: bounds.top + projected.y * view.clientHeight / view.height, visible: projected.visible};
       }, screen.screen_frame.origin_mm);
-      assert(point.visible, 'The CF01 monitor centre must be visible from its viewpoint');
+      assert(point.visible, 'The CF01 monitor must be visible by looking up from the workplace');
       await page.mouse.click(point.x, point.y);
       const hit = await page.evaluate(() => window.__buildingWalkthrough.lastInteraction);
       assert.equal(hit?.status, 'accepted', JSON.stringify(hit));
       assert.equal(hit.monitor_id, screen.id);
       await panel.waitFor();
+      assert.equal(await page.evaluate(() => window.__buildingWalkthrough.stopId), cycleStop,
+        'Opening the monitor details leaves the camera at the workplace');
     }
 
     await openScreen();

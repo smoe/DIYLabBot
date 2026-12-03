@@ -95,8 +95,8 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
     assert.deepEqual(await snapshot(), paused);
 
     const ordinaryLab = page.locator('[data-stop="lab"]');
-    const adjacentRoom = page.locator('[data-stop="phd"]');
-    await adjacentRoom.click({force:true});
+    const outsideLab = page.locator('[data-stop="atrium"]');
+    await outsideLab.click({force:true});
     await page.clock.fastForward(34);
     assert.equal(await panel.isVisible(), false);
     await ordinaryLab.click({force:true});

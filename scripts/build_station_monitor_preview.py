@@ -9,6 +9,21 @@ from station_monitor_geometry import compile_monitors, registry
 from station_monitor_schedule import DEMO_SOURCE, compile_cf01_schedule
 
 
+def bind_planned_pipetting(stations, schedule):
+    """Project explicitly assigned, undated pipetting steps onto the station rows."""
+    pipetting_stations = {row['id']: row for row in stations if row.get('routine_kind') == 'pipetting'}
+    for step in schedule['workflow_steps']:
+        station_id = step.get('station_id')
+        if station_id is None:
+            continue
+        if step['kind'] != 'pipetting' or station_id not in pipetting_stations:
+            raise ValueError(f"{step['id']} needs a known pipetting station")
+        station = pipetting_stations[station_id]
+        station.setdefault('planned_steps', []).append({
+            'order_id': schedule['current_order_id'], 'step_id': step['id'], 'label': step['label'],
+        })
+
+
 def attach(payload):
     walls = compile_monitors(payload)
     if not walls:
@@ -17,17 +32,15 @@ def attach(payload):
     room_labels = {lab['id']: f"Labor {lab['room']}" for lab in payload['laboratories']}
     pending = [{**station, 'location_label': room_labels.get(station['laboratory_id'])}
                for station in registry()['pending']]
-    stops = []
     for wall in walls:
         wall['location_label'] = room_labels[wall['laboratory_id']]
         wall['schedule'] = compile_cf01_schedule(cycle) if cycle and wall['station_id'] == 'CF01' else None
-        stops.append({'id': wall['id'], 'label': wall['label'],
-                      'level_id': wall['level_id'], 'scene': 'building', **wall['viewpoint']})
+        if wall['schedule']:
+            bind_planned_pipetting(pending, wall['schedule'])
     scene = append_display_mesh(payload['scenes']['building'], walls, role='station_monitor')
     isolation = payload.get('isolation')
     result = {**payload, 'station_monitors': walls, 'pending_station_monitors': pending,
-              'scenes': {**payload['scenes'], 'building': scene},
-              'stops': [*payload['stops'], *stops], 'default_stop_id': stops[0]['id']}
+              'scenes': {**payload['scenes'], 'building': scene}}
     if isolation:
         added = {group['id'] for group in scene['groups'] if group['role'] == 'station_monitor'}
         result['isolation'] = {**isolation, 'body_ids': sorted(set(isolation['body_ids']) | added)}

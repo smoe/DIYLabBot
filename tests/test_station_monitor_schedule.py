@@ -1,13 +1,18 @@
 """Check the read-only projection of rotor and checked ArmC reservations."""
 import copy
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
+from build_station_monitor_preview import bind_planned_pipetting
 from lab3003_cf01_cycle import compile_cycle
+from station_monitor_geometry import registry
 from station_monitor_schedule import compile_cf01_schedule, load_demo_order, validate_schedule
 
 
@@ -47,7 +52,8 @@ class StationMonitorScheduleTests(unittest.TestCase):
         self.assertEqual(order_id, 'DNA-Demo-01')
         self.assertEqual(schedule['order_label'], 'DNA-Extraktion (Planungsdemo)')
         self.assertEqual({row['order_id'] for row in schedule['reservations']}, {order_id})
-        self.assertEqual([{key: row[key] for key in ('id', 'label', 'kind')} for row in schedule['workflow_steps']],
+        self.assertEqual([{key: value for key, value in row.items() if key not in ('start_s', 'end_s')}
+                          for row in schedule['workflow_steps']],
                          load_demo_order()['workflow_steps'])
         self.assertEqual([(row['start_s'], row['end_s']) for row in schedule['workflow_steps']
                           if row['kind'] == 'pipetting'], [(None, None)] * 3)
@@ -60,6 +66,29 @@ class StationMonitorScheduleTests(unittest.TestCase):
                                      ('CF01-03', 'rotor', 36, 48, 'forecast'),
                                      ('CF01-04', 'rotor', 54, 66, 'forecast')])
         self.assertEqual(schedule['undated'], [])
+
+    def test_pipetting_plans_bind_only_the_selected_station_without_booking_a_window(self):
+        demo = load_demo_order()
+        demo['workflow_steps'][1]['station_id'] = 'PS01'
+        demo['workflow_steps'][3]['station_id'] = 'PipettingManual01'
+        with TemporaryDirectory() as tmp:
+            order = Path(tmp) / 'order.json'
+            order.write_text(json.dumps(demo), encoding='utf-8')
+            with patch('station_monitor_schedule.DEMO_SOURCE', order):
+                schedule = compile_cf01_schedule(checked_fixture())
+        pending = registry()['pending']
+        bind_planned_pipetting(pending, schedule)
+        planned = {station['id']: station['planned_steps'] for station in pending if 'planned_steps' in station}
+        self.assertEqual(planned, {
+            'PS01': [{'order_id': 'DNA-Demo-01', 'step_id': 'Pipettieren-01', 'label': 'Pipettierarbeiten 1'}],
+            'PipettingManual01': [{'order_id': 'DNA-Demo-01', 'step_id': 'Pipettieren-02', 'label': 'Pipettierarbeiten 2'}],
+        })
+        self.assertTrue(all(step['start_s'] is None and step['end_s'] is None
+                            for step in schedule['workflow_steps'] if step['kind'] == 'pipetting'))
+        self.assertTrue(all(row['resource_id'] in {'rotor', 'gripper'} for row in schedule['reservations']))
+        schedule['workflow_steps'][1]['station_id'] = 'TapeStation'
+        with self.assertRaisesRegex(ValueError, 'known pipetting station'):
+            bind_planned_pipetting(registry()['pending'], schedule)
 
     def test_non_returning_cycle_never_forecasts_a_free_rotor_or_arm_times(self):
         cycle = compile_cycle()

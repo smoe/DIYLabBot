@@ -86,13 +86,17 @@ class StationMonitorGeometryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'conservative CF01 lid or ArmC reach'):
             _cycle_clearance(cycle, groups, 19)
 
-    def test_unplaced_analytics_tapestation_and_ps01_have_no_display(self):
+    def test_planned_pipetting_stations_have_separate_roles_and_no_display_yet(self):
         data = registry()
         self.assertEqual([row['id'] for row in data['mountings']], ['CF01'])
         pending = {row['id']: row for row in data['pending']}
         self.assertEqual(pending['DNAAnalytics']['devices'], ['NanoDrop01', 'Qubit01'])
         self.assertEqual(pending['TapeStation']['devices'], ['TS01'])
         self.assertIsNone(pending['PS01']['laboratory_id'])
+        self.assertEqual({row['id']: row['execution_mode'] for row in pending.values()
+                          if row.get('routine_kind') == 'pipetting'}, {'PS01': 'robot', 'PipettingManual01': 'manual'})
+        self.assertEqual(pending['PipettingManual01']['laboratory_id'], 'Lab3003')
+        self.assertEqual(pending['PipettingManual01']['handover_candidate_id'], 'RackManual')
         self.assertTrue(all(entry['placement'] == 'pending' for entry in pending.values()))
 
 

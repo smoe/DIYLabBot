@@ -34,7 +34,10 @@ async function check() {
       const source = JSON.parse(document.getElementById('walkthrough-data').textContent);
       return {
         station: source.station_monitors.find(row => row.station_id === 'CF01'),
-        iegt: source.department_monitor_walls?.find(row => row.department_id === 'IEGT') ?? null,
+        departmentWalls: (source.department_monitor_walls ?? []).filter(wall =>
+          wall.monitors.some(monitor => monitor.role === 'orders')),
+        cycleStop: source.lab3003_cf01_cycle.stop_id,
+        stops: source.stops.map(stop => stop.id),
       };
     });
     const schedule = configs.station?.schedule;
@@ -89,6 +92,21 @@ async function check() {
     // Deep links have no need to change the model or move to the station.
     await overview.waitFor();
     assert.equal(new URL(page.url()).hash, fragment);
+    const entryStops = await page.locator('#walkthrough-stops button').evaluateAll(buttons =>
+      buttons.map(button => button.dataset.stop));
+    const excluded = new Set(['phd', 'kitchen', 'kitchen3008', 'seating', configs.station.id]);
+    assert.deepEqual(entryStops, configs.stops.filter(id => !excluded.has(id)));
+    assert(!configs.stops.includes(configs.station.id), 'The monitor has scene geometry and no separate stop');
+    const currentStop = () => page.evaluate(() => window.__buildingWalkthrough.stopId);
+    const start = await currentStop(), index = entryStops.indexOf(start);
+    assert(index >= 0, 'Initial camera must be at an offered entry point');
+    for (const [id, label] of [['PS01', 'Pipettieren · Roboter PS01'],
+      ['PipettingManual01', 'Pipettieren · manueller Arbeitsplatz']]) {
+      const pipetting = overview.locator(`tr[data-station-id="${id}"]`);
+      await pipetting.getByRole('rowheader', {name: label, exact: id === 'PS01'}).waitFor();
+      assert.equal((await readStatus(pipetting))[0], 'Keine Belegungsdaten');
+      assert.match(await pipetting.textContent(), /Noch kein Stationsmonitor/);
+    }
     const initial = await model();
     assert.equal(initial.centrifuge.state, 'ready');
     assert.equal(initial.centrifuge.time_s, 0);
@@ -97,15 +115,23 @@ async function check() {
     assert.equal(planned[0], 'Vorgesehen · ' + activeStep.label);
     assert.match(planned[1].trim(), /^[-–—]$/);
     assert(planned[2].includes(following.label));
+    await row.getByRole('button', {name: 'Details zu CF01'}).click({force: true});
+    const pipettingSteps = detail.locator('[data-step-kind="pipetting"]');
+    assert.equal(await pipettingSteps.count(), 3);
+    for (const item of await pipettingSteps.allTextContents()) assert.match(item, /Station offen/);
+    await detail.getByRole('button', {name: 'Zur Übersicht'}).click({force: true});
     await visitDetailAndBack(initial, planned);
     await close(overview);
     await openFromToolbar();
     assert.deepEqual(await model(), initial, 'The toolbar exposes the plan without starting CF01');
     await close(overview);
+    await page.locator('#walkthrough-next').click();
+    assert.equal(await currentStop(), entryStops[(index + 1) % entryStops.length]);
+    await page.locator('#walkthrough-previous').click();
+    assert.equal(await currentStop(), start);
 
-    let iegtShortcut = false;
-    if (configs.iegt) {
-      const wall = configs.iegt;
+    const departmentShortcuts = [];
+    for (const wall of configs.departmentWalls) {
       await page.locator(`#walkthrough-stops button[data-stop="${wall.id}"]`).click({force: true});
       await page.clock.fastForward(18);
       assert.equal(await page.evaluate(() => window.__buildingWalkthrough.stopId), wall.id);
@@ -120,18 +146,20 @@ async function check() {
       }, screen.screen_frame.origin_mm);
       assert(point.visible);
       await page.mouse.click(point.x, point.y);
-      const orders = page.getByRole('dialog', {name: 'IEGT · Laufende Aufträge'});
+      const orders = page.getByRole('dialog', {name: wall.label + ' · Laufende Aufträge', exact: true});
       await orders.waitFor();
-      await orders.getByText('Stationsbelegung', {exact: true}).click({force: true});
+      await orders.getByRole('button', {name: 'Stationsbelegung', exact: true}).click({force: true});
       await overview.waitFor();
       assert.equal(await orders.isVisible(), false);
-      assert.deepEqual(await model(), initial, 'IEGT also opens the read-only overview');
+      assert.equal(await currentStop(), wall.id, 'The overview keeps the camera at the department wall');
+      assert.deepEqual(await readStatus(row), planned, 'The wall opens the same station data as the direct link');
+      assert.deepEqual(await model(), initial, 'The department opens a read-only overview');
       await close(overview);
-      iegtShortcut = true;
+      departmentShortcuts.push(wall.department_id);
     }
 
     // An explicit playback command is the only source of model time here.
-    await page.locator(`#walkthrough-stops button[data-stop="${configs.station.id}"]`).click({force: true});
+    await page.locator(`#walkthrough-stops button[data-stop="${configs.cycleStop}"]`).click({force: true});
     await page.clock.fastForward(18);
     assert.deepEqual(await model(), initial, 'Selecting the station viewpoint cannot start playback');
     await page.locator('#walkthrough-cf01-play').click({force: true});
@@ -153,7 +181,7 @@ async function check() {
     assert.deepEqual(writeRequests, [], 'Overview and detail navigation must issue no write requests');
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({passed: true, hash: fragment, toolbar: true, detail_round_trip: true,
-      iegt_shortcut: iegtShortcut, remaining_model_time_s: remaining, write_requests: writeRequests.length}));
+      department_shortcuts: departmentShortcuts, remaining_model_time_s: remaining, write_requests: writeRequests.length}));
   } finally {
     await browser.close();
   }

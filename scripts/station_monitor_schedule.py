@@ -49,8 +49,12 @@ def load_demo_order():
     _require(isinstance(rows, list) and len(rows) == len(kinds), 'A seven-step station demo sequence is required')
     ids = set()
     for row, kind in zip(rows, kinds):
-        _require(_fields(row, 'id label kind') and _id(row['id']) and row['id'] not in ids
-                 and isinstance(row['label'], str) and row['label'].strip() and row['kind'] == kind,
+        fields = 'id label kind'
+        if kind == 'pipetting' and isinstance(row, dict) and 'station_id' in row:
+            fields += ' station_id'
+        _require(_fields(row, fields) and _id(row['id']) and row['id'] not in ids
+                 and isinstance(row['label'], str) and row['label'].strip() and row['kind'] == kind
+                 and (row.get('station_id') is None or _id(row['station_id'])),
                  'Invalid or out-of-sequence station workflow definition')
         ids.add(row['id'])
     return demo
@@ -68,7 +72,8 @@ def _workflow_steps(rows, window, released, demo):
     steps = {}
     duration = prior_end = 0
     for index, (row, definition) in enumerate(zip(rows, definitions)):
-        _require(_fields(row, 'id label kind start_s end_s') and all(row[key] == value for key, value in definition.items()),
+        _require(isinstance(row, dict) and row.keys() == definition.keys() | {'start_s', 'end_s'}
+                 and all(row[key] == value for key, value in definition.items()),
                  'Invalid or out-of-sequence station workflow step')
         start, end = row['start_s'], row['end_s']
         dated = row['kind'] == 'centrifuge' and (index == 0 or released)
