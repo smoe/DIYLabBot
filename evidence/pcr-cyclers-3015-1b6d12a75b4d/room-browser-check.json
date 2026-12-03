@@ -1,0 +1,115 @@
+{
+  "bounds": {
+    "Hood01": [
+      [
+        16593.10810810811,
+        21275.810810810814
+      ],
+      [
+        15793.10810810811,
+        21275.810810810814
+      ],
+      [
+        15793.10810810811,
+        22475.810810810814
+      ],
+      [
+        16593.10810810811,
+        22475.810810810814
+      ]
+    ],
+    "Side_W058_1": [
+      [
+        10044.72972972973,
+        24848.64864864865
+      ],
+      [
+        10744.72972972973,
+        24848.64864864865
+      ],
+      [
+        10744.72972972973,
+        19848.64864864865
+      ],
+      [
+        10044.72972972973,
+        19848.64864864865
+      ]
+    ],
+    "WetStation": [
+      [
+        16593.10810810811,
+        19825.810810810814
+      ],
+      [
+        15943.10810810811,
+        19825.810810810814
+      ],
+      [
+        15943.10810810811,
+        21225.810810810814
+      ],
+      [
+        16593.10810810811,
+        21225.810810810814
+      ]
+    ]
+  },
+  "cyclers": [
+    {
+      "bodies": 9,
+      "complete": true,
+      "id": "PC01_A",
+      "origin": [
+        10669.72972972973,
+        20118.64864864865,
+        13650
+      ],
+      "support": "Lab3015_Side_W058_1_Worktop"
+    },
+    {
+      "bodies": 9,
+      "complete": true,
+      "id": "PC01_B",
+      "origin": [
+        10669.72972972973,
+        20558.64864864865,
+        13650
+      ],
+      "support": "Lab3015_Side_W058_1_Worktop"
+    },
+    {
+      "bodies": 9,
+      "complete": true,
+      "id": "PC01_C",
+      "origin": [
+        10669.72972972973,
+        20998.64864864865,
+        13650
+      ],
+      "support": "Lab3015_Side_W058_1_Worktop"
+    }
+  ],
+  "errors": [],
+  "expectedGroups": 6152,
+  "frames": 2,
+  "isRetained": true,
+  "level": "OG3",
+  "nativeGroups": 6152,
+  "openable": [
+    "Lab3015.Side_W058_1.Door1",
+    "Lab3015.Side_W058_1.Door2",
+    "Lab3015.Side_W058_1.Door3",
+    "Lab3015.Side_W058_1.Door4",
+    "Lab3015.Side_W058_1.Door5",
+    "Lab3015.Side_W058_1.Door6",
+    "Lab3015.Side_W058_1.Door7",
+    "Lab3015.Side_W058_1.Door8",
+    "Lab3015.Side_W058_1.Door9",
+    "Lab3015.Side_W058_1.Door10"
+  ],
+  "passed": true,
+  "renderer": "webgl2",
+  "scope": "WebGL initialization, native room mesh coverage and object view on OG3; retained TR01 and monitor data present",
+  "sha256": "7633104612ab38a70f9e374e5ae5abba7274db42a65f08edf8174e06f2e20f98"
+}

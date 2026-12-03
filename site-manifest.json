@@ -41,13 +41,18 @@
       "sha256": "4466dfccca03245c24cb4283a147b7766d28d38ac3ff8e7bfd2f9bc09b8092b0"
     }
   },
-  "export_revision": "station-occupancy-pages",
+  "export_revision": "pcr-cyclers-3015-1b6d12a75b4d",
   "format": "solidcraftbot.building-walkthrough-pages/1",
   "html": {
-    "bytes": 53313278,
-    "sha256": "933983550eedfd2b86fd6e080d4fdcb428d07eda760897d0cc303bf6781aaf1a"
+    "bytes": 53588490,
+    "sha256": "7633104612ab38a70f9e374e5ae5abba7274db42a65f08edf8174e06f2e20f98"
   },
-  "integrated_commit": "22e11b716c98cf753056b282812acab5cbb3d41e",
+  "integrated_commit": "1b6d12a75b4d75138dd6c43813367573d9458644",
+  "lab3015_publication": {
+    "bytes": 14410,
+    "path": "evidence/pcr-cyclers-3015-1b6d12a75b4d/release.json",
+    "sha256": "63f97f7c1979f3aa02f6d0a59664ff30226b7dc4f463fc8c3d1e4e1fb77d2aba"
+  },
   "limitations": [
     "Building XY dimensions are presentation-scaled and storey heights are assumptions, not a survey.",
     "The L01 definition is evaluated as a presentation variant inside OG3/R3_003; this is not a surveyed building registration.",
@@ -65,9 +70,9 @@
     "Lab 3.003 and the TR01 lap use their previously checked scene."
   ],
   "local_browser_evidence": {
-    "bytes": 845,
-    "path": "evidence/atrium-delivery-41405e07a074/browser-local.json",
-    "sha256": "3d8ba39b579f4126cccb7acd676cbf0088afb3352436957504220b1a03dacfe9"
+    "bytes": 2342,
+    "path": "evidence/pcr-cyclers-3015-1b6d12a75b4d/room-browser-check.json",
+    "sha256": "3c5138d195f500d33538b09fbd50055e5106697dcad622c44f04027fe25e8cfb"
   },
   "native_baseline": {
     "bytes": 25675,
@@ -90,7 +95,12 @@
       "source_sha256": "953a32f28782681f4caaadfaee9143b6fb0a01a7ca5e6db37a1909d3d994a247"
     }
   },
-  "previous_pages_commit": "48f6fce00095ef73deed58aa608498c0c8bd358b",
+  "previous_local_browser_evidence": {
+    "bytes": 845,
+    "path": "evidence/atrium-delivery-41405e07a074/browser-local.json",
+    "sha256": "3d8ba39b579f4126cccb7acd676cbf0088afb3352436957504220b1a03dacfe9"
+  },
+  "previous_pages_commit": "496d0233660a06696fdc5ee5db6054eb2e97cb53",
   "qualification": {
     "collision_checked": false,
     "lab_to_building_registered": false,
@@ -321,7 +331,7 @@
       "sha256": "b3f689d62a160cdd2a6ea6432c5cdba8c424036aee8e03c4acd1f6dd7eed8664"
     }
   },
-  "source_commit": "22e11b716c98cf753056b282812acab5cbb3d41e",
+  "source_commit": "1b6d12a75b4d75138dd6c43813367573d9458644",
   "source_files_sha256": {
     "cad/generated/building-stack-7721d5d39fb8/overview.FCStd": "62d6c1ae2078e97099df0f78e01f16e63267226a78aa27cfa367930421400377",
     "cad/generated/lab-layout-l01-b59b4cca61a1/LabLayout_L01.FCStd": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
@@ -349,16 +359,16 @@
     "model/basic-laboratory-furnishings.schema.json": "53ceb1b080578437a0ce336069b6c419b7e40c31472f2c38e059c4e0935fccda",
     "model/building-alignment.schema.json": "d2e9bcd2496cff0dc81e7385c343c24fb7ffd6a883ea838ad671c635eb1c985e",
     "model/building-doors.schema.json": "9486b33105d18805f360cc5edd444f303f4d1b5bafeb2d0d13ec935217c6a171",
-    "model/building-doors.shared.json": "7ad1a2afecdbdec768b3015a0c59ff5708b8b80929109fe413abe861eaab09aa",
+    "model/building-doors.shared.json": "915e685d49fa85245fc5eaf8a461dd5c53980a3c7d24c160636467cb91165db8",
     "model/building-exterior.schema.json": "7c1aa6c0f1ebc87574c0330687bdad7711a1d9d98ccdbaa3c13c87740adda804",
     "model/building-fleet-demo.shared.json": "2eb58966d592b9d8f50ad87cde71f2a3fc02bab0ab14b6a9f51c08171ec4e6c7",
     "model/building-furnishings.schema.json": "702b942867eeb264a1601419e349071d91179449a73a895a7905a8a75500703c",
-    "model/building-laboratories.schema.json": "dd6b5cf912f15ca20981401521aad7a1c11d54f2737a922234ca550a79c6a862",
+    "model/building-laboratories.schema.json": "4d9f8de83dfb95297680dc06d5f392235b1a9821b5bd666bcc97d009c03490de",
     "model/building-microscopy.schema.json": "e8ed15fb14e7412d68f9993f5fde91abcf7be510abe040f952761d8bb5f3dea9",
     "model/building-stack.schema.json": "52fd82575604078e54f5424d8735560714bd02b0e5282f48aa81e94d2bb36ab1",
-    "model/building-stack.shared.json": "7721d5d39fb8486e5d8346237dc08040dde9aca11c07d7292dbccd31eae00820",
+    "model/building-stack.shared.json": "b121d6c0c76d011b357e4b0552a1b3d25e7664a64552fd871054553abf7fbdbb",
     "model/building-walkthrough.schema.json": "413825e4623787bfe71f3ed6d7a18d215d950248e8d0899a73e409057c63c31d",
-    "model/building-walkthrough.shared.json": "f662eaf2dd265c9fbc9d85b64f2b76dd1e46101a15b333e02937295017c379cd",
+    "model/building-walkthrough.shared.json": "3e64f24000280d89ec4a70b452f8ffb8749d86ec01b01302ddd04f065bf17a7a",
     "model/centrifuge-cf01.shared.json": "6aa27ed610ec202999dc7e28abaf894d7145675a0f429de9cf8870d0eefc367d",
     "model/department-monitor-walls.json": "424b8743bb57467e3b4b64d7d59c85450188f959aa8819827722adbbb828fc05",
     "model/doors/room-doors.catalog.json": "f912c7ff4fb2936009a83854f12ddabec79c2eb0d46c7ea09de8be015d7378ec",
@@ -374,7 +384,7 @@
     "model/foyer-monitor-wall.schema.json": "3b7a25c8a667d92236facd17fe3142b141ec164b60b2206bddea028b8f303d61",
     "model/furnishings.schema.json": "9778d5fffc38c81b5aec191cbf5a9260c6e200751f686ea0d8bc060569a31376",
     "model/furnishings/basic-laboratory.shared.json": "fa5fa071721229ff88de7ca1b1bf68395ed1bd77ab4943412f54894278181796",
-    "model/furnishings/building-laboratories.json": "7848f1bdf5d1176646543984cf1d00491d3663eafb2ad475f270b8a38a35e33a",
+    "model/furnishings/building-laboratories.json": "ff289e91a43e66e58f2fe1adf88e7e3860b98aeb372c9b4162a198ce50f14702",
     "model/furnishings/building-social.json": "44e6e815dcc920cd25dcf66aa959684d536c9504c7a2cc950d4a45fce8167a98",
     "model/furnishings/cf01-reference-bench.json": "f4f2980d7714938162501ad1f8fd617628ebe5afb790be17afa9c745832379a9",
     "model/furnishings/kitchen-3008.json": "c3294f590196b4820f4bd3d5a0a695b5dc2f9bd8de0bf9b1d8cda7e3f7dbadb2",
@@ -403,6 +413,7 @@
     "model/microscope-mi01.schema.json": "048c83064a28d33677a71417d53f5a55ca5c79d2fdf143efab5fe05be602de6c",
     "model/microscope-mi01.shared.json": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc",
     "model/nanodrop-concept.shared.json": "4919cfacf4cd1fb365a7017b98ad914f448b39b3806d73342acc809b2dfb7c02",
+    "model/pcr-cycler-pc01.shared.json": "190a2bca8c6ab12d6771d2b87bcee891f6ac3141125093ae41507a78ed4b41c8",
     "model/qubit-4-concept.shared.json": "f41063a1a0998b46cbea55cf683cd2af7bf931323d0dc0a606bf8c68059f5e71",
     "model/relative-floorplan.schema.json": "f591e71ccf8e06e5a297c37986a20b63a14f9ec76aa046f839129e9cf6d1c9cf",
     "model/robot.json": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd",
@@ -429,7 +440,7 @@
     "scripts/async_transport_adapters.py": "f453f7d1682411ad2b87e351773ca6c94623a60b90efd4bb19acee5d676f09f7",
     "scripts/async_transport_domain.py": "a5a6bf964a3c5c92fec3e4efc2d91121435b07c17c6d0ec7043f6bf3e5973dd8",
     "scripts/atrium_seating.py": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0",
-    "scripts/basic_laboratories.py": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1",
+    "scripts/basic_laboratories.py": "edf3f025d81210a34cd7a316e0e23d1c6449db3e1fb4d83a50f23bb8725474e0",
     "scripts/build_building_fleet_demo.py": "8de7b3f84da384905af063f8663e7079fd3fb3de8c408d62c2ff965c4c7c2f4d",
     "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
     "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
@@ -462,8 +473,9 @@
     "scripts/building_guards.py": "297b418ad939086e9130aaa0604a4153e41adb5e79e04f3efbc53812200f3d28",
     "scripts/building_ice_maker.py": "e3558c309b898ad96eb43e83951e45c0f66d332a93abaadf650e0dc48a90ed67",
     "scripts/building_kitchenette.py": "8b289280ac599f3ec90047a4484cab24b346cee7aaf4b297c6c3128679ca39b0",
-    "scripts/building_laboratories.py": "a5ab0b224ee4e7b7cfb6c91a421502c0abdcd22fe18f3e5ad6440a60f159b18c",
+    "scripts/building_laboratories.py": "1ea563fe48486038537c4b90b4a89503a62bae77826fad6fa723146e9bf0dfa4",
     "scripts/building_microscopy.py": "d6ee3f5f872983e7037783fa78447b80265a58af661a537dd47e7bae37567258",
+    "scripts/building_pcr_cyclers.py": "5850dd6b79c010121519dee71aaa1b6c668fecca1802c8ecd2ea770e9921a02e",
     "scripts/building_roof.py": "bc49ed115de7aab0fd6720eb3e4ef5f48a1279639407a0f106056104aac17306",
     "scripts/building_room_labels.py": "a0ddfb72c9f203e8b85f0af5588ec38c586ef8754dd210f64a12caa3a79e88ed",
     "scripts/building_room_signs.py": "f2e0f45e8165ee02c0485aefda5bf1efb6d0d7c7f878524b4681496547223c10",
@@ -542,12 +554,12 @@
     "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "19a52240b38e8c34a5ef5c742b014afef3211d6d",
+  "source_tree": "1ac78c5bbf5ce3af1211ea2931bdb382cc24b720",
   "station_occupancy": {
     "bytes": 36121,
     "path": "evidence/station-occupancy-22e11b716c98/release.json",
     "sha256": "71a30ec1379247ad36d4cfbcfad0774fbb191e89df30bbd4f08594f48c6b0148"
   },
   "url": "https://smoe.github.io/DIYLabBot/",
-  "validation_profile": "checked-native-building-retained-laboratory-and-browser-controls"
+  "validation_profile": "checked-native-room-and-retained-published-walkthrough"
 }
