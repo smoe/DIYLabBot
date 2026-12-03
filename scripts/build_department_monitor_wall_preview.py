@@ -42,7 +42,14 @@ def checked_payload(path):
         expected = json.loads(receipt.read_bytes())['html']['sha256']
     else:
         receipt = path.parent / 'build-report.json'
-        expected = json.loads(receipt.read_bytes())['artifact_sha256']['html']
+        if receipt.is_file():
+            expected = json.loads(receipt.read_bytes())['artifact_sha256']['html']
+        else:
+            receipt = path.parent / 'preview-report.json'
+            preview = json.loads(receipt.read_bytes())
+            if preview.get('passed') is not True:
+                raise ValueError('A successful walkthrough preview report is required')
+            expected = preview['html_sha256']
     if sha256(actual) != expected:
         raise ValueError('Walkthrough HTML differs from its checked export')
     data = DATA.search(actual.decode('utf-8'))
@@ -83,9 +90,10 @@ def _overlap(a, b):
                for i in range(3))
 
 
-def append_display_mesh(scene, walls):
-    if scene.get('department_monitor_body_count'):
-        raise ValueError('The base walkthrough already contains department monitors')
+def append_display_mesh(scene, walls, *, role='department_monitor'):
+    count_key = role + '_body_count'
+    if scene.get(count_key):
+        raise ValueError('The base walkthrough already contains these monitors')
     if (scene.get('coordinate_frame'), scene.get('units'), scene.get('up_axis'),
             scene.get('handedness')) != ('building_presentation', 'mm', 'Z', 'right'):
         raise ValueError('Building presentation coordinates in millimetres are required')
@@ -100,7 +108,7 @@ def append_display_mesh(scene, walls):
         if support is None or support['level_id'] != wall['level_id']:
             raise ValueError('Selected wall has no matching exported mounting surface: ' + wall['wall_id'])
         for monitor in wall['monitors']:
-            fields = {'role': 'department_monitor', 'level_id': wall['level_id'], 'instance_id': monitor['id']}
+            fields = {'role': role, 'level_id': wall['level_id'], 'instance_id': monitor['id']}
             frame = monitor['screen_frame']
             normal = frame['normal']
             for point in monitor['case_vertices_mm']:
@@ -126,7 +134,7 @@ def append_display_mesh(scene, walls):
     return {**scene, 'positions_base64': packed(positions), 'normals_base64': packed(normals),
             'indices_base64': packed(indices), 'groups': [*scene['groups'], *groups],
             'vertex_count': len(positions)//3, 'index_count': len(indices),
-            'department_monitor_body_count': len(groups)}
+            count_key: len(groups)}
 
 
 def attach(payload, definition, wall_profile):
