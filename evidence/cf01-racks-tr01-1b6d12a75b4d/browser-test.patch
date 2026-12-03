@@ -1,0 +1,23 @@
+diff --git a/tests/check_building_walkthrough.cjs b/tests/check_building_walkthrough.cjs
+index 1aece31..766c98a 100644
+--- a/tests/check_building_walkthrough.cjs
++++ b/tests/check_building_walkthrough.cjs
+@@ -815,0 +816,12 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
++    if (model.tr01_lap) {
++      // The public variant starts a lap automatically. Test the furniture
++      // at rest using the same reset control available to visitors.
++      const lapReset = page.locator('#walkthrough-lap-reset');
++      if (!await lapReset.isVisible()) await page.locator('[data-stop="lab"]').click();
++      await lapReset.click();
++      await page.waitForFunction(() => {
++        const lap = window.__buildingWalkthrough.tr01Lap;
++        return lap.state === 'ready' && lap.time_s === 0;
++      }, null, {timeout: 120000});
++      report.laboratory.tr01_fixture_reset_before_articulation = true;
++    }
+diff --git a/tests/check_walkthrough_tr01_lap_browser.cjs b/tests/check_walkthrough_tr01_lap_browser.cjs
+index ab59b03..3a51252 100644
+--- a/tests/check_walkthrough_tr01_lap_browser.cjs
++++ b/tests/check_walkthrough_tr01_lap_browser.cjs
+@@ -98,0 +99 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
++    const adjacentRoom = page.locator('[data-stop="microscopy"]');

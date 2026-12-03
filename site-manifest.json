@@ -1,4 +1,9 @@
 {
+  "cf01_rack_publication": {
+    "bytes": 2710,
+    "path": "evidence/cf01-racks-tr01-1b6d12a75b4d/release.json",
+    "sha256": "2191b0168b48c1bdc9307956ee43f1d84f064bb764f08e3dfefa6becd76d83b1"
+  },
   "current_renderer_sources_sha256": {
     "model/station-monitor-dna-order.json": "a404bb03fe82edf6c17782f4b48b9ccb8e73a7040e13938734faa0e2feb29222",
     "model/station-monitors.json": "1317aadf6b74faaebfc08481229dd6f9f459c19be6130db825c78416aff2c20e",
@@ -41,11 +46,11 @@
       "sha256": "4466dfccca03245c24cb4283a147b7766d28d38ac3ff8e7bfd2f9bc09b8092b0"
     }
   },
-  "export_revision": "pcr-cyclers-3015-1b6d12a75b4d",
+  "export_revision": "cf01-racks-tr01-1b6d12a75b4d",
   "format": "solidcraftbot.building-walkthrough-pages/1",
   "html": {
-    "bytes": 53588490,
-    "sha256": "7633104612ab38a70f9e374e5ae5abba7274db42a65f08edf8174e06f2e20f98"
+    "bytes": 54463924,
+    "sha256": "8348a1afde238cd77e05d3e757f91bf566fdf7994559fe8c90f0d6ca90d46434"
   },
   "integrated_commit": "1b6d12a75b4d75138dd6c43813367573d9458644",
   "lab3015_publication": {
@@ -70,9 +75,9 @@
     "Lab 3.003 and the TR01 lap use their previously checked scene."
   ],
   "local_browser_evidence": {
-    "bytes": 2342,
-    "path": "evidence/pcr-cyclers-3015-1b6d12a75b4d/room-browser-check.json",
-    "sha256": "3c5138d195f500d33538b09fbd50055e5106697dcad622c44f04027fe25e8cfb"
+    "bytes": 50328,
+    "path": "evidence/cf01-racks-tr01-1b6d12a75b4d/browser-check.json",
+    "sha256": "f4d223bcd8a20e2e35843d4962afb80a2aaab5c0036ba3ad9e4daa929952b05c"
   },
   "native_baseline": {
     "bytes": 25675,
@@ -100,7 +105,7 @@
     "path": "evidence/atrium-delivery-41405e07a074/browser-local.json",
     "sha256": "3d8ba39b579f4126cccb7acd676cbf0088afb3352436957504220b1a03dacfe9"
   },
-  "previous_pages_commit": "496d0233660a06696fdc5ee5db6054eb2e97cb53",
+  "previous_pages_commit": "57edd0310719c824ccb4ce86d52f077ca98e3e84",
   "qualification": {
     "collision_checked": false,
     "lab_to_building_registered": false,
@@ -124,6 +129,11 @@
       "url": "https://smoe.github.io/DIYLabBot/bf01/",
       "vehicle_count": 6
     }
+  },
+  "retained_predecessor_browser_evidence": {
+    "bytes": 2342,
+    "path": "evidence/pcr-cyclers-3015-1b6d12a75b4d/room-browser-check.json",
+    "sha256": "3c5138d195f500d33538b09fbd50055e5106697dcad622c44f04027fe25e8cfb"
   },
   "retained_tr01": {
     "local_browser_evidence": {
@@ -351,9 +361,6 @@
     "exports/generated/building-stack-7721d5d39fb8/overview.freecad.json": "66615fd33c36a7d65d7c93227fc7b8d001b61992e7d3b67b8aa074399ee577ac",
     "exports/generated/lab-layout-l01-b59b4cca61a1/layout-validation.json": "49bb9312243b98a83732ba52c661f042a556b62f39dfb89a6ffc09962f3eca71",
     "model/assembly-reference.schema.json": "aa87f3af2dabbaf2b22de6e0774df2dc7fb2988358c536b60975990c73a9ccb3",
-    "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af",
-    "model/async-lab-transport.schema.json": "383abf46dbd8e234ba62e0ba82866e5a41e2747cce7d15aa1a70ddd4da1eece4",
-    "model/async-lab-transport.synthetic.json": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4",
     "model/atrium-seating.schema.json": "56fc758e9f2faf2c3a590793b5c4bd961fc21fc5617856d41841b083781c0810",
     "model/basement-kg.shared.json": "90ffead72e02600b083cba0fbbc1fa5951691e133158ae0c4cc0123d7321d0c4",
     "model/basic-laboratory-furnishings.schema.json": "53ceb1b080578437a0ce336069b6c419b7e40c31472f2c38e059c4e0935fccda",
@@ -409,7 +416,6 @@
     "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d",
     "model/lab-layout.schema.json": "6adecc29e87690f9a01b152002920e0d0530174cc9e7df93d25af66f7b38f002",
     "model/lab-room-l01.shared.json": "8827f0e318a49c68cbcde3ae06a2b7f799ec8e008994b9d09245e8207b974cea",
-    "model/labware-logistics.transport.json": "c1a2a0df9fa5bfd9ad3f85e26acfee9f33cb79b318268557472dd48c46c8a843",
     "model/microscope-mi01.schema.json": "048c83064a28d33677a71417d53f5a55ca5c79d2fdf143efab5fe05be602de6c",
     "model/microscope-mi01.shared.json": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc",
     "model/nanodrop-concept.shared.json": "4919cfacf4cd1fb365a7017b98ad914f448b39b3806d73342acc809b2dfb7c02",
@@ -429,16 +435,11 @@
     "model/tapestation.shared.json": "50c933005136799da51735620445babfae4e2d24f51f163c9982bda6ae0b3bf6",
     "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
     "model/walkthrough-robot-commands.json": "284be8867ecc24ef395c0150f4ec2a0f645dc151ffe22613f447ae1f400f60d2",
-    "model/work-order-pilot.json": "b4353577d5dfbd5bcd3138e5249f1a7218e1300df33fbd67dc4abb317de0ddf2",
-    "model/work-order-pilot.schema.json": "839006f5a32a0981d7290be715089695529622df638a44e312f4f3e9e5a85121",
     "model/x2-mounting-interface.json": "54b48a8e8efd3787cb1e6a8a0ff08f1a5bc82bb8f3c863e576187d1e93e9513b",
     "model/x4-mounting-interface.json": "d9e1b6d9e5fe080cf011549f6c1bbd8cbe587943d90ce07e1a1ccc7fce451b6c",
     "model/x6-mounting-interface.json": "3dc0e27922ddf841e8c0ca3e91c27494d721c6231e9e68500409bfa0f70aecc0",
     "ros2_ws/src/solidcraftbot_ros/solidcraftbot_ros/motion.py": "06dfe55366b49dceead90b44e961125ed41fb07850fc59303e6259878400b226",
     "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
-    "scripts/async_transport.py": "a5bfa7995f1c74fcfe83f03c7ecef359d286453d2cf9c546fc040c72fca5f2e4",
-    "scripts/async_transport_adapters.py": "f453f7d1682411ad2b87e351773ca6c94623a60b90efd4bb19acee5d676f09f7",
-    "scripts/async_transport_domain.py": "a5a6bf964a3c5c92fec3e4efc2d91121435b07c17c6d0ec7043f6bf3e5973dd8",
     "scripts/atrium_seating.py": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0",
     "scripts/basic_laboratories.py": "edf3f025d81210a34cd7a316e0e23d1c6449db3e1fb4d83a50f23bb8725474e0",
     "scripts/build_building_fleet_demo.py": "8de7b3f84da384905af063f8663e7079fd3fb3de8c408d62c2ff965c4c7c2f4d",
@@ -487,11 +488,8 @@
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
     "scripts/centrifuge_model.py": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e",
-    "scripts/cutrun_recipe_bindings.py": "9a87e3c2542750d684587c477c9e43ef242956fa78b35877cd66b8817a243c50",
     "scripts/department_monitor_wall.js": "2c9e15ae7418d6ae425a7149c2d842a59193c06aa08b9f65885996bf8faf0944",
     "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05",
-    "scripts/department_order_browser.py": "b3021da264c5faa18a1a0660d3a940ee5f6c6ec786a0a343b91834b592c109d8",
-    "scripts/department_orders_view.py": "6b5a4083dacbeb27bd4e609d0c85bc384ef720c1212bbf8e7c68f8a63c5ad88b",
     "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
     "scripts/extraction_kit_station.py": "fe9f36de4792972e65679b9127c29f2c3b0961ea14d32c4807f985fa97d0e203",
     "scripts/foyer_monitor_wall.py": "ad6638d326eda0505f1296fcf67dbb5af3b7d9073d0549b7596acfdc791560c9",
@@ -508,22 +506,16 @@
     "scripts/lab_layout_model.py": "2a7260ef4884955e6c2a7451a5655d36ad1d32d43f6ea48c9362be6b6e8aae75",
     "scripts/lab_room_model.py": "a8aa368a14ed149caf91256564087cf2487a32496419d76684e9b08fa05cac1e",
     "scripts/lift_fittings.py": "e41caa897213c4eadf6d7cad5a31e9dbce1b52fbd9a8289a92decaac445136d8",
-    "scripts/manual_tasks.py": "f649a3c70a5cf3a539eac6ada82fb2a9f4cccd859461479720366fe3f62de83c",
-    "scripts/manual_workflow.py": "29e12a350133ed7d66abbdcc915b3cf99172fb5f0f0104823f53979f1a41b192",
     "scripts/marker_label.py": "a4df191542b968cf01370fbbadf8b0ed417914f9811ee7720840d64f712e46fd",
-    "scripts/material_evidence.py": "d48cea9d1036fc760cc4d82197c9bb2beb069248617dbd04cd1c29d8acb83292",
-    "scripts/material_ledger.py": "1ed84a40254e36424673c9c2e35ded6be3c7826b294e7949f2275fc27fc89e2a",
     "scripts/microscope_model.py": "1fd57c12c5254bf5609ad204d88f7ccc308267da09fea54a681e9ddd95be6f05",
     "scripts/monitor_camera_registry.py": "aefee896a12abc0ee2bb555ffb969356f22afb47e944d75b8f5f868f98d4006f",
     "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
-    "scripts/rack_slots.py": "2b48e8e2926ddbb6b42993cc7ddfa465bef97b050621e838383b71ac8982c89c",
     "scripts/relative_floorplan.py": "169b646c800e47d3723a28ef9c517fbe082fead7df495e0d326f55ceda2d521b",
     "scripts/robot_cameras.py": "803236969593a6b59f56cd5dfb5e8ec535715f71f843feaa1ef454a469f846bd",
     "scripts/robot_components.py": "f6bebcb97b3246ebc15658f9aa6b4dbab074de5f84e4b6f13c75b125611b1afe",
     "scripts/robot_services.py": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8",
     "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
     "scripts/room_geometry_model.py": "e15bd341defd60198e9a3fa55ea74f0f0a995ca47e9e7bd37fc988c32b9ce711",
-    "scripts/run_work_orders.py": "36f0864721469309802e545d308c3cc687469926785a4f47c991b0a7347c50cb",
     "scripts/sample_motion.py": "c73cae1df6d21db1d59be177ef4c3db3d3e9790eb45cef66dea114f911fa2673",
     "scripts/sample_transport_model.py": "21cf3a2d4a3c7cf0c4544447b68acea9ce3f433a127b09579f2dff053bd7686c",
     "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
@@ -536,7 +528,6 @@
     "scripts/templates/quintic_motion.js": "eb75082765ecb815d1dbd181a4826bad11cda7f197a10407c7ce31965ebaaf30",
     "scripts/tip_collector_model.py": "ad71d7eef5f437d4c7c3b2146529e3f7e035a4b18509e32776e3397e2fc09cca",
     "scripts/tool_paths.py": "3a0d43190e48a544cc7cff70cbeb35d17ff808fa1d76fe6c0c2116bfa49c0952",
-    "scripts/transport_cargo.py": "3083138d244d1a8d72b2fe376655446590411af48c51a3bb10b9a42261e1ee0c",
     "scripts/tube_cam_model.py": "14473f88b72a50a460647a241edc1b536d5043b07bf9250c63fef68bb416fc71",
     "scripts/tube_carrier_model.py": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69",
     "scripts/tube_frame_model.py": "8484c39fdeb5a84963fe0ddaefe49ef357fa8c700adbf1208dadec66d96f12b7",
@@ -548,8 +539,6 @@
     "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097",
     "scripts/walkthrough_world.py": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd",
     "scripts/wall_worktops.py": "be21a91fa1be18b8f46756d07625cfb122ce51f66cb08f0c818cf92436a092e1",
-    "scripts/work_order_sources.py": "6e10d22bdfed54b884b00bdae98a3c179721374956a5f858558753a3613a1b45",
-    "scripts/work_orders.py": "c6a89bbf0519930363f498151ee9c85e787bfb0332fa147f45ca13779395e45e",
     "scripts/worktop_equipment.py": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a",
     "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927"
   },
@@ -561,5 +550,5 @@
     "sha256": "71a30ec1379247ad36d4cfbcfad0774fbb191e89df30bbd4f08594f48c6b0148"
   },
   "url": "https://smoe.github.io/DIYLabBot/",
-  "validation_profile": "checked-native-room-and-retained-published-walkthrough"
+  "validation_profile": "checked-rack-placement-retained-tr01-and-full-browser-regression"
 }

@@ -1,0 +1,63 @@
+{
+  "browser_regression": {
+    "bytes": 50328,
+    "path": "evidence/cf01-racks-tr01-1b6d12a75b4d/browser-check.json",
+    "sha256": "f4d223bcd8a20e2e35843d4962afb80a2aaab5c0036ba3ad9e4daa929952b05c"
+  },
+  "browser_test_reproducibility_patch": {
+    "apply_command": "git apply --unidiff-zero browser-test.patch",
+    "bytes": 1308,
+    "path": "evidence/cf01-racks-tr01-1b6d12a75b4d/browser-test.patch",
+    "sha256": "9ddc49713754636aa16be1afb36c09c904239cced49422516984029fb9ebb68c"
+  },
+  "browser_test_sources_sha256": {
+    "tests/check_building_walkthrough.cjs": "d53a9a7530467c8d436341827bc2d8409e637030b490cac0a1596219f22d0d37",
+    "tests/check_walkthrough_tr01_lap_browser.cjs": "6642d76efc3e9d16f8e4e0c401f04275a93fd2d4b2531fd2b4ac66f08aaf9673"
+  },
+  "collision_scope": "Conservative world-space bounds against the unchanged covered TR01 lap and stationary CF01 and ArmC in the published variant",
+  "format": "solidcraftbot.cf01-racks-pages/1",
+  "html": {
+    "bytes": 54463924,
+    "sha256": "8348a1afde238cd77e05d3e757f91bf566fdf7994559fe8c90f0d6ca90d46434"
+  },
+  "minimum_presented_distances_mm": {
+    "RackCF": 313.0396450203316,
+    "RackCF-ArmC": 64.42862457351335,
+    "RackCF-CF01": 294.71450374563847,
+    "RackCF2": 133.04770127610817,
+    "RackCF2-ArmC": 47.23198905643949,
+    "RackCF2-CF01": 294.71450374563847,
+    "between_racks": 40.0
+  },
+  "native_rack_bodies": 52,
+  "native_racks": {
+    "artifact_sha256": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
+    "report_sha256": "a86ce0acc4aa2beeb02db8919422023ee4cf54bc482d91705c1ac4c95780b91a",
+    "revision": "lab-layout-l01-b59b4cca61a1",
+    "source_sha256": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d"
+  },
+  "previous_html": {
+    "bytes": 53588490,
+    "sha256": "7633104612ab38a70f9e374e5ae5abba7274db42a65f08edf8174e06f2e20f98"
+  },
+  "previous_pages_commit": "57edd0310719c824ccb4ce86d52f077ca98e3e84",
+  "rack_places": {
+    "RackCF": 24,
+    "RackCF2": 24
+  },
+  "required_tr01_clearance_mm": 15.0,
+  "retained_lap_interval_counts": {
+    "RackCF": 622,
+    "RackCF2": 622
+  },
+  "retained_scene_bodies": 6134,
+  "retained_tr01_lap_sha256": "a13be3d0816d95984aa895e10af3818e1c8b68ae87f229750f58a70db6232996",
+  "retained_tr01_native_sha256": "0efd0568040fca263c675b93638df5c49eec97cc1cc9b5de9cf745b9549f534d",
+  "retained_tr01_proof_sha256": "42864d73dd40d5629cb6d81bdb6217376b796ec2f2e432312ad4896e7632953c",
+  "slot_positions_verified": true,
+  "source_commit": "1b6d12a75b4d75138dd6c43813367573d9458644",
+  "tr01_browser_test": {
+    "passed": true,
+    "scope": "Autoplay, pause, replay, backward docking, and live onboard view shown on foyer monitor M01."
+  }
+}

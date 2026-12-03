@@ -1,0 +1,2076 @@
+{
+  "articulation": {
+    "animated": true,
+    "animated_close": true,
+    "busy_rejected": true,
+    "closed_pixel": {
+      "pixel": {
+        "visible": true,
+        "x": 606.1059772698172,
+        "y": 331.8701423970686
+      },
+      "rgba": [
+        197,
+        194,
+        185,
+        255
+      ]
+    },
+    "distant_space_rejected": true,
+    "drag_does_not_activate": true,
+    "focus_loss_during_close": true,
+    "hinge_float32_error_mm": 0.00032609507352373966,
+    "hinge_vertex_error_mm": 0.00032609507352373966,
+    "id": "Kitchen1008.Fridge.Door",
+    "intermediate_angle_deg": 0.013012621494782025,
+    "mouse_open_close": true,
+    "no_object_buttons": true,
+    "open_pixel": {
+      "pixel": {
+        "visible": true,
+        "x": 606.1059772698172,
+        "y": 331.8701423970686
+      },
+      "rgba": [
+        20,
+        29,
+        37,
+        255
+      ]
+    },
+    "reduced_motion": true,
+    "space_open_close": true,
+    "state_preserved_across_viewpoints": true
+  },
+  "browser": {
+    "engine": "chromium",
+    "gpu": {
+      "renderer": "WebKit WebGL",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+      "unmasked_vendor": "Google Inc. (Apple)"
+    },
+    "launch_profile": "metal",
+    "movement_frame_intervals_ms": {
+      "max": 18.399999976158142,
+      "median": 16.600000023841858,
+      "min": 15,
+      "p95": 17.700000047683716,
+      "samples": 99
+    },
+    "version": "158.0.8127.108"
+  },
+  "detail_views": [
+    {
+      "camera": {
+        "eye_mm": [
+          13938.248108070951,
+          6084.7313513513545,
+          14350
+        ],
+        "level_id": "OG3",
+        "pitch_rad": -0.13293183805513553,
+        "yaw_rad": 1.3623088367793224
+      },
+      "controls": "step forward, step right, drag to look back",
+      "id": "phd-entry",
+      "screenshot": "browser-phd-entry.png",
+      "source_body_ids": [
+        "PhD3002_FirstAid_Cabinet",
+        "PhD3002_FirstAid_CrossHorizontal",
+        "PhD3002_FirstAid_CrossVertical",
+        "PhD3002_FirstAid_Door",
+        "PhD3002_FirstAid_GreenPanel"
+      ],
+      "target_mm": [
+        14217.081081066217,
+        7402.704995904996,
+        14169.859131859132
+      ]
+    }
+  ],
+  "elevator": {
+    "active_exit_sides": {
+      "EG": [
+        "inward",
+        "outward"
+      ],
+      "KG": [
+        "inward"
+      ],
+      "OG3": [
+        "outward"
+      ]
+    },
+    "animated_round_trip": true,
+    "busy_rejected": true,
+    "cabin_attached_bodies": [
+      "BuildingLiftCabin",
+      "LiftControlPanel",
+      "LiftFloorButtonRim_KG",
+      "LiftFloorButton_KG",
+      "LiftButtonLabel_KG_0_0",
+      "LiftButtonLabel_KG_0_2",
+      "LiftButtonLabel_KG_1_0",
+      "LiftButtonLabel_KG_1_1",
+      "LiftButtonLabel_KG_2_0",
+      "LiftButtonLabel_KG_3_0",
+      "LiftButtonLabel_KG_3_1",
+      "LiftButtonLabel_KG_4_0",
+      "LiftButtonLabel_KG_4_2",
+      "LiftFloorButtonRim_EG",
+      "LiftFloorButton_EG",
+      "LiftButtonLabel_EG_0_0",
+      "LiftButtonLabel_EG_0_1",
+      "LiftButtonLabel_EG_0_2",
+      "LiftButtonLabel_EG_1_0",
+      "LiftButtonLabel_EG_2_0",
+      "LiftButtonLabel_EG_2_1",
+      "LiftButtonLabel_EG_3_0",
+      "LiftButtonLabel_EG_4_0",
+      "LiftButtonLabel_EG_4_1",
+      "LiftButtonLabel_EG_4_2",
+      "LiftFloorButtonRim_OG1",
+      "LiftFloorButton_OG1",
+      "LiftButtonLabel_OG1_0_1",
+      "LiftButtonLabel_OG1_1_0",
+      "LiftButtonLabel_OG1_1_1",
+      "LiftButtonLabel_OG1_2_1",
+      "LiftButtonLabel_OG1_3_1",
+      "LiftButtonLabel_OG1_4_0",
+      "LiftButtonLabel_OG1_4_1",
+      "LiftButtonLabel_OG1_4_2",
+      "LiftFloorButtonRim_OG2",
+      "LiftFloorButton_OG2",
+      "LiftButtonLabel_OG2_0_0",
+      "LiftButtonLabel_OG2_0_1",
+      "LiftButtonLabel_OG2_0_2",
+      "LiftButtonLabel_OG2_1_2",
+      "LiftButtonLabel_OG2_2_0",
+      "LiftButtonLabel_OG2_2_1",
+      "LiftButtonLabel_OG2_2_2",
+      "LiftButtonLabel_OG2_3_0",
+      "LiftButtonLabel_OG2_4_0",
+      "LiftButtonLabel_OG2_4_1",
+      "LiftButtonLabel_OG2_4_2",
+      "LiftFloorButtonRim_OG3",
+      "LiftFloorButton_OG3",
+      "LiftButtonLabel_OG3_0_0",
+      "LiftButtonLabel_OG3_0_1",
+      "LiftButtonLabel_OG3_0_2",
+      "LiftButtonLabel_OG3_1_2",
+      "LiftButtonLabel_OG3_2_0",
+      "LiftButtonLabel_OG3_2_1",
+      "LiftButtonLabel_OG3_2_2",
+      "LiftButtonLabel_OG3_3_2",
+      "LiftButtonLabel_OG3_4_0",
+      "LiftButtonLabel_OG3_4_1",
+      "LiftButtonLabel_OG3_4_2",
+      "LiftAuxButton0",
+      "LiftAuxButton1",
+      "LiftAuxButton2",
+      "LiftFloorDisplay",
+      "LiftFloorDisplay_LED_0_0",
+      "LiftFloorDisplay_LED_0_1",
+      "LiftFloorDisplay_LED_0_2",
+      "LiftFloorDisplay_LED_1_0",
+      "LiftFloorDisplay_LED_1_1",
+      "LiftFloorDisplay_LED_1_2",
+      "LiftFloorDisplay_LED_2_0",
+      "LiftFloorDisplay_LED_2_1",
+      "LiftFloorDisplay_LED_2_2",
+      "LiftFloorDisplay_LED_3_0",
+      "LiftFloorDisplay_LED_3_1",
+      "LiftFloorDisplay_LED_3_2",
+      "LiftFloorDisplay_LED_4_0",
+      "LiftFloorDisplay_LED_4_1",
+      "LiftFloorDisplay_LED_4_2",
+      "LiftTelephone",
+      "LiftTelephoneReceiver",
+      "LiftTelephoneReceiverBottom",
+      "LiftTelephoneReceiverTop",
+      "LiftCabinSill_outward",
+      "LiftCabinSill_inward",
+      "LiftCabinFloorFinish",
+      "LiftHandrail_South_0",
+      "LiftHandrail_South_0_Bracket0",
+      "LiftHandrail_South_0_Bracket1",
+      "LiftHandrail_South_0_Bracket2",
+      "LiftHandrail_South_1",
+      "LiftHandrail_South_1_Bracket0",
+      "LiftHandrail_South_1_Bracket1",
+      "LiftHandrail_South_1_Bracket2",
+      "LiftHandrail_North_0",
+      "LiftHandrail_North_0_Bracket0",
+      "LiftHandrail_North_0_Bracket1",
+      "LiftHandrail_North_0_Bracket2",
+      "LiftHandrail_North_1",
+      "LiftHandrail_North_1_Bracket0",
+      "LiftHandrail_North_1_Bracket1",
+      "LiftHandrail_North_1_Bracket2"
+    ],
+    "eg_identity": true,
+    "id": "BuildingLift.Cabin.Travel",
+    "intermediate_attachment": {
+      "attached_eye_mm": [
+        11356.756756756757,
+        16068.918918990268,
+        14240.2660709681
+      ],
+      "cabin_value_mm": 12640.2660709681,
+      "camera_mm": [
+        11356.756756756757,
+        16068.918918990266,
+        14240.2660709681
+      ]
+    },
+    "mobile_overlay": true,
+    "native_cabin_count": 1,
+    "office_approach_detour": [
+      {
+        "body_id": "OG3__DoorLeaf_D3_003B",
+        "camera_guard_mm": 151,
+        "classification": "state_dependent",
+        "free_gap_mm": 920.8106994628913,
+        "joint_value": 90,
+        "minimum_pass_clearance_mm": 460.40534973144565,
+        "moving_body_ids": [
+          "OG3__DoorLeaf_D3_003B",
+          "OG3__DoorLeaf_D3_003B_HandleFront",
+          "OG3__DoorLeaf_D3_003B_HandleBack",
+          "OG3__DoorLeaf_D3_003B_ViewingGlass",
+          "OG3__DoorLeaf_D3_003B_ViewingRimFront",
+          "OG3__DoorLeaf_D3_003B_ViewingRimBack"
+        ],
+        "native_camera_segments_clear": true,
+        "native_leaf_projected_interval_mm": {
+          "across": [
+            -499.99980411014076,
+            629.7294668249178
+          ],
+          "along": [
+            3884.1893840108896,
+            4034.189002541163
+          ]
+        },
+        "numerical_allowance_mm": 1,
+        "object_id": "OG3.D3_003B.Door",
+        "opposite_native_walls": [
+          {
+            "across_mm": 1550.5401662878091,
+            "body_id": "OG3__Wall_W057",
+            "origin_mm": [
+              11525.918724060059,
+              8682.08081817627,
+              14350
+            ],
+            "point_mm": [
+              11525.918724060059,
+              9601.89151763916,
+              14350
+            ]
+          },
+          {
+            "across_mm": 1550.5401662878091,
+            "body_id": "OG3__Wall_W057",
+            "origin_mm": [
+              11098.918914794922,
+              8682.08081817627,
+              14350
+            ],
+            "point_mm": [
+              11098.918914794922,
+              9601.89151763916,
+              14350
+            ]
+          },
+          {
+            "across_mm": 1550.5401662878091,
+            "body_id": "OG3__Wall_W057",
+            "origin_mm": [
+              10671.919105529785,
+              8682.08081817627,
+              14350
+            ],
+            "point_mm": [
+              10671.919105529785,
+              9601.89151763916,
+              14350
+            ]
+          }
+        ],
+        "pass_points_mm": [
+          [
+            11525.918724060059,
+            9141.486167907715,
+            14350
+          ],
+          [
+            10671.919105529785,
+            9141.486167907715,
+            14350
+          ]
+        ],
+        "resolution": "detour",
+        "state": "open",
+        "straight_contact_body_id": "OG3__DoorLeaf_D3_003B_ViewingRimFront",
+        "waypoint_tolerance_mm": 200
+      }
+    ],
+    "og3_return_pose": true,
+    "public_boarding": true,
+    "public_frame_call": true,
+    "reduced_motion": true
+  },
+  "html_sha256": "8348a1afde238cd77e05d3e757f91bf566fdf7994559fe8c90f0d6ca90d46434",
+  "interactions": [
+    "keyboard horizontal movement",
+    "keyboard vertical movement",
+    "pointer look",
+    "on-screen movement",
+    "return to viewpoint",
+    "next and previous stops",
+    "building level selector",
+    "native door picking",
+    "mouse click open/close",
+    "Space near doorway",
+    "open/close",
+    "reduced and animated hinge motion",
+    "persistent in-memory scene state",
+    "walk 3.002 through corridor into equipped 3.003",
+    "recipe cabinet door",
+    "prismatic stool lift",
+    "same-frame lab isolation",
+    "native lift frame call",
+    "lift boarding and active exits",
+    "animated OG3–EG–OG3 ride",
+    "latest-master microwave mouse and Space open/close",
+    "pinned office computer and social articulation coverage",
+    "visible malformed-scene error"
+  ],
+  "kitchen3008": {
+    "complete_source_coverage": true,
+    "native_body_count": 140,
+    "room": "R3_008A",
+    "room_door_sweeps": [
+      {
+        "envelope_mm": {
+          "max": [
+            7700.540540540541,
+            14389.729729646486
+          ],
+          "min": [
+            6629.189189230811,
+            13318.378378336756
+          ]
+        },
+        "hinge_mm": [
+          7640.540540540541,
+          14329.729729646486
+        ],
+        "method": "complete quarter-disc bounds with 60 mm leaf allowance",
+        "minimum_clearance_mm": 136.35135130972958,
+        "opening_axis": [
+          -1,
+          0
+        ],
+        "opening_id": "D3_008A"
+      },
+      {
+        "envelope_mm": {
+          "max": [
+            5916.756756756757,
+            14478.91891878811
+          ],
+          "min": [
+            4845.405405447027,
+            13407.56756747838
+          ]
+        },
+        "hinge_mm": [
+          5856.756756756757,
+          14418.91891878811
+        ],
+        "method": "complete quarter-disc bounds with 60 mm leaf allowance",
+        "minimum_clearance_mm": 229.77169878150343,
+        "opening_axis": [
+          -1,
+          0
+        ],
+        "opening_id": "D3_008AB"
+      }
+    ],
+    "scale": 1
+  },
+  "laboratory": {
+    "corridor": "C3_019",
+    "door_route": [
+      "D3_002N",
+      "D3_003B"
+    ],
+    "duplicate_shell": false,
+    "equipment_instances": [
+      {
+        "body_count": 92,
+        "id": "Lab3003.ArmA"
+      },
+      {
+        "body_count": 92,
+        "id": "Lab3003.ArmB"
+      },
+      {
+        "body_count": 92,
+        "id": "Lab3003.ArmC"
+      },
+      {
+        "body_count": 121,
+        "id": "Lab3003.CF01"
+      },
+      {
+        "body_count": 60,
+        "id": "Lab3003.TR01"
+      },
+      {
+        "body_count": 14,
+        "id": "Lab3003.T01"
+      },
+      {
+        "body_count": 26,
+        "id": "Lab3003.RackPair"
+      },
+      {
+        "body_count": 26,
+        "id": "Lab3003.RackManual"
+      },
+      {
+        "body_count": 22,
+        "id": "Lab3003.Balance01"
+      },
+      {
+        "body_count": 28,
+        "id": "Lab3003.Freezer01"
+      },
+      {
+        "body_count": 14,
+        "id": "Lab3003.Fridge01"
+      },
+      {
+        "body_count": 5,
+        "id": "Lab3003.WaterBath01"
+      },
+      {
+        "body_count": 18,
+        "id": "Lab3003.Hood01"
+      },
+      {
+        "body_count": 3,
+        "id": "Lab3003.TS01"
+      },
+      {
+        "body_count": 25,
+        "id": "Lab3003.NanoDrop01"
+      },
+      {
+        "body_count": 20,
+        "id": "Lab3003.Qubit01"
+      },
+      {
+        "body_count": 26,
+        "id": "Lab3003.RackCF"
+      },
+      {
+        "body_count": 26,
+        "id": "Lab3003.RackCF2"
+      }
+    ],
+    "id": "Lab3003",
+    "level": "OG3",
+    "minimum_open_door_bounds_distance_mm": 598.9996078017558,
+    "native_doorway_crossings": [
+      {
+        "aperture_tangent_interval_mm": [
+          -549.9997096334483,
+          550.0002903665518
+        ],
+        "eye_mm": [
+          15058.10797296446,
+          7551.351351351352,
+          14350
+        ],
+        "from_frame": 616,
+        "opening": "D3_002N",
+        "tangent_offset_mm": -0.00013510648750525434,
+        "to_frame": 617,
+        "wall_body_id": "OG3__Wall_W071"
+      },
+      {
+        "aperture_tangent_interval_mm": [
+          -564.8648385158795,
+          564.8646536716207
+        ],
+        "eye_mm": [
+          11719.173303479402,
+          7551.351351351352,
+          14350
+        ],
+        "from_frame": 766,
+        "opening": "D3_003B",
+        "tangent_offset_mm": 35.389519651022056,
+        "to_frame": 767,
+        "wall_body_id": "OG3__Wall_W036"
+      }
+    ],
+    "native_floor_body_ids": [
+      "OG3__Area_R3_002",
+      "OG3__Area_C3_019",
+      "OG3__Area_R3_003"
+    ],
+    "near_door_open_preserved": true,
+    "public_articulations": {
+      "door": "Lab3003.LeftBench.Door1",
+      "reference_matrices_restored": true,
+      "stool": "Lab3003.Stool1.SeatLift"
+    },
+    "public_control_route": [
+      {
+        "label": "office exit",
+        "observed_mm": [
+          15058.107911325638,
+          8007.575351351333,
+          14350
+        ],
+        "target_mm": [
+          15058.108108070948,
+          8051.351351351352,
+          14350
+        ]
+      },
+      {
+        "label": "corridor at laboratory door B",
+        "observed_mm": [
+          11754.497911603992,
+          8050.434262713782,
+          14350
+        ],
+        "target_mm": [
+          11683.78378382838,
+          8051.351351351352,
+          14350
+        ]
+      },
+      {
+        "label": "entry through laboratory door B into the lab",
+        "observed_mm": [
+          11687.268601373858,
+          7100.586503321794,
+          14350
+        ],
+        "target_mm": [
+          11683.78378382838,
+          7051.351351351352,
+          14350
+        ]
+      }
+    ],
+    "rendered_camera_trace": [
+      {
+        "eye_mm": [
+          15058.108108070948,
+          6551.351351351352,
+          14350
+        ],
+        "frame": 559,
+        "time_ms": 10386.100000023842
+      },
+      {
+        "eye_mm": [
+          15058.108100489853,
+          6607.463351351354,
+          14350
+        ],
+        "frame": 600,
+        "time_ms": 11073.800000071526
+      },
+      {
+        "eye_mm": [
+          15058.108092908758,
+          6663.57535135135,
+          14350
+        ],
+        "frame": 601,
+        "time_ms": 11090.600000023842
+      },
+      {
+        "eye_mm": [
+          15058.108085373058,
+          6719.35135135135,
+          14350
+        ],
+        "frame": 602,
+        "time_ms": 11106.300000071526
+      },
+      {
+        "eye_mm": [
+          15058.108077791963,
+          6775.463351351352,
+          14350
+        ],
+        "frame": 603,
+        "time_ms": 11123.600000023842
+      },
+      {
+        "eye_mm": [
+          15058.108070256263,
+          6831.239351351346,
+          14350
+        ],
+        "frame": 604,
+        "time_ms": 11140.200000047684
+      },
+      {
+        "eye_mm": [
+          15058.108062675168,
+          6887.351351351348,
+          14350
+        ],
+        "frame": 605,
+        "time_ms": 11157
+      },
+      {
+        "eye_mm": [
+          15058.108055094073,
+          6943.463351351349,
+          14350
+        ],
+        "frame": 606,
+        "time_ms": 11173.399999976158
+      },
+      {
+        "eye_mm": [
+          15058.108047558373,
+          6999.239351351343,
+          14350
+        ],
+        "frame": 607,
+        "time_ms": 11191.200000047684
+      },
+      {
+        "eye_mm": [
+          15058.10803997728,
+          7055.351351351345,
+          14350
+        ],
+        "frame": 608,
+        "time_ms": 11207.5
+      },
+      {
+        "eye_mm": [
+          15058.108032396185,
+          7111.463351351347,
+          14350
+        ],
+        "frame": 609,
+        "time_ms": 11223.600000023842
+      },
+      {
+        "eye_mm": [
+          15058.10802481509,
+          7167.575351351343,
+          14350
+        ],
+        "frame": 610,
+        "time_ms": 11239.899999976158
+      },
+      {
+        "eye_mm": [
+          15058.10801727939,
+          7223.3513513513435,
+          14350
+        ],
+        "frame": 611,
+        "time_ms": 11256.5
+      },
+      {
+        "eye_mm": [
+          15058.10800974369,
+          7279.127351351344,
+          14350
+        ],
+        "frame": 612,
+        "time_ms": 11273.200000047684
+      },
+      {
+        "eye_mm": [
+          15058.108002117198,
+          7335.575351351341,
+          14350
+        ],
+        "frame": 613,
+        "time_ms": 11291.200000047684
+      },
+      {
+        "eye_mm": [
+          15058.107994581498,
+          7391.351351351342,
+          14350
+        ],
+        "frame": 614,
+        "time_ms": 11307.600000023842
+      },
+      {
+        "eye_mm": [
+          15058.107987000403,
+          7447.463351351344,
+          14350
+        ],
+        "frame": 615,
+        "time_ms": 11324.300000071526
+      },
+      {
+        "eye_mm": [
+          15058.107979419308,
+          7503.57535135134,
+          14350
+        ],
+        "frame": 616,
+        "time_ms": 11340.899999976158
+      },
+      {
+        "eye_mm": [
+          15058.107971883608,
+          7559.351351351341,
+          14350
+        ],
+        "frame": 617,
+        "time_ms": 11358.100000023842
+      },
+      {
+        "eye_mm": [
+          15058.107964302513,
+          7615.463351351342,
+          14350
+        ],
+        "frame": 618,
+        "time_ms": 11373.700000047684
+      },
+      {
+        "eye_mm": [
+          15058.107956766813,
+          7671.239351351336,
+          14350
+        ],
+        "frame": 619,
+        "time_ms": 11390.399999976158
+      },
+      {
+        "eye_mm": [
+          15058.107949185718,
+          7727.351351351338,
+          14350
+        ],
+        "frame": 620,
+        "time_ms": 11406.700000047684
+      },
+      {
+        "eye_mm": [
+          15058.107941604623,
+          7783.463351351339,
+          14350
+        ],
+        "frame": 621,
+        "time_ms": 11424.600000023842
+      },
+      {
+        "eye_mm": [
+          15058.107934023528,
+          7839.5753513513355,
+          14350
+        ],
+        "frame": 622,
+        "time_ms": 11441.600000023842
+      },
+      {
+        "eye_mm": [
+          15058.107926487828,
+          7895.351351351336,
+          14350
+        ],
+        "frame": 623,
+        "time_ms": 11457
+      },
+      {
+        "eye_mm": [
+          15058.107918906733,
+          7951.463351351338,
+          14350
+        ],
+        "frame": 624,
+        "time_ms": 11472.700000047684
+      },
+      {
+        "eye_mm": [
+          15058.107911325638,
+          8007.575351351333,
+          14350
+        ],
+        "frame": 625,
+        "time_ms": 11490
+      },
+      {
+        "eye_mm": [
+          15002.000632778549,
+          8008.303251096835,
+          14350
+        ],
+        "frame": 665,
+        "time_ms": 12157.100000023842
+      },
+      {
+        "eye_mm": [
+          14945.893354231459,
+          8009.031150842338,
+          14350
+        ],
+        "frame": 666,
+        "time_ms": 12172.899999976158
+      },
+      {
+        "eye_mm": [
+          14890.122047412202,
+          8009.75469190673,
+          14350
+        ],
+        "frame": 667,
+        "time_ms": 12190.200000047684
+      },
+      {
+        "eye_mm": [
+          14834.014768865112,
+          8010.482591652232,
+          14350
+        ],
+        "frame": 668,
+        "time_ms": 12206.899999976158
+      },
+      {
+        "eye_mm": [
+          14778.24346204585,
+          8011.206132716625,
+          14350
+        ],
+        "frame": 669,
+        "time_ms": 12223.800000071526
+      },
+      {
+        "eye_mm": [
+          14722.136183498766,
+          8011.934032462127,
+          14350
+        ],
+        "frame": 670,
+        "time_ms": 12240.899999976158
+      },
+      {
+        "eye_mm": [
+          14666.028904951676,
+          8012.661932207629,
+          14350
+        ],
+        "frame": 671,
+        "time_ms": 12257.5
+      },
+      {
+        "eye_mm": [
+          14610.257598132413,
+          8013.385473272022,
+          14350
+        ],
+        "frame": 672,
+        "time_ms": 12272.600000023842
+      },
+      {
+        "eye_mm": [
+          14553.814347857502,
+          8014.117731698637,
+          14350
+        ],
+        "frame": 673,
+        "time_ms": 12290.200000047684
+      },
+      {
+        "eye_mm": [
+          14498.379012766067,
+          8014.836914081919,
+          14350
+        ],
+        "frame": 674,
+        "time_ms": 12306.399999976158
+      },
+      {
+        "eye_mm": [
+          14441.935762491148,
+          8015.569172508533,
+          14350
+        ],
+        "frame": 675,
+        "time_ms": 12323.800000071526
+      },
+      {
+        "eye_mm": [
+          14386.164455671893,
+          8016.292713572925,
+          14350
+        ],
+        "frame": 676,
+        "time_ms": 12341.100000023842
+      },
+      {
+        "eye_mm": [
+          14330.057177124801,
+          8017.020613318427,
+          14350
+        ],
+        "frame": 677,
+        "time_ms": 12356.399999976158
+      },
+      {
+        "eye_mm": [
+          14274.28587030554,
+          8017.74415438282,
+          14350
+        ],
+        "frame": 678,
+        "time_ms": 12372.899999976158
+      },
+      {
+        "eye_mm": [
+          14217.84262003063,
+          8018.476412809434,
+          14350
+        ],
+        "frame": 679,
+        "time_ms": 12390
+      },
+      {
+        "eye_mm": [
+          14162.071313211367,
+          8019.199953873826,
+          14350
+        ],
+        "frame": 680,
+        "time_ms": 12406.700000047684
+      },
+      {
+        "eye_mm": [
+          14105.964034664277,
+          8019.927853619329,
+          14350
+        ],
+        "frame": 681,
+        "time_ms": 12423.200000047684
+      },
+      {
+        "eye_mm": [
+          14050.19272784502,
+          8020.651394683721,
+          14350
+        ],
+        "frame": 682,
+        "time_ms": 12439.300000071526
+      },
+      {
+        "eye_mm": [
+          13994.08544929793,
+          8021.379294429224,
+          14350
+        ],
+        "frame": 683,
+        "time_ms": 12456.300000071526
+      },
+      {
+        "eye_mm": [
+          13938.314142478668,
+          8022.102835493616,
+          14350
+        ],
+        "frame": 684,
+        "time_ms": 12473
+      },
+      {
+        "eye_mm": [
+          13882.206863931584,
+          8022.830735239118,
+          14350
+        ],
+        "frame": 685,
+        "time_ms": 12490.300000071526
+      },
+      {
+        "eye_mm": [
+          13826.099585384494,
+          8023.558634984621,
+          14350
+        ],
+        "frame": 686,
+        "time_ms": 12506.600000023842
+      },
+      {
+        "eye_mm": [
+          13770.328278565232,
+          8024.282176049013,
+          14350
+        ],
+        "frame": 687,
+        "time_ms": 12523.700000047684
+      },
+      {
+        "eye_mm": [
+          13714.221000018148,
+          8025.010075794516,
+          14350
+        ],
+        "frame": 688,
+        "time_ms": 12541.100000023842
+      },
+      {
+        "eye_mm": [
+          13658.449693198885,
+          8025.733616858908,
+          14350
+        ],
+        "frame": 689,
+        "time_ms": 12556.600000023842
+      },
+      {
+        "eye_mm": [
+          13602.006442923966,
+          8026.465875285522,
+          14350
+        ],
+        "frame": 690,
+        "time_ms": 12573
+      },
+      {
+        "eye_mm": [
+          13546.235136104711,
+          8027.189416349915,
+          14350
+        ],
+        "frame": 691,
+        "time_ms": 12590.5
+      },
+      {
+        "eye_mm": [
+          13490.463829285449,
+          8027.912957414306,
+          14350
+        ],
+        "frame": 692,
+        "time_ms": 12606.899999976158
+      },
+      {
+        "eye_mm": [
+          13434.35655073836,
+          8028.6408571598095,
+          14350
+        ],
+        "frame": 693,
+        "time_ms": 12624.100000023842
+      },
+      {
+        "eye_mm": [
+          13378.249272191275,
+          8029.368756905312,
+          14350
+        ],
+        "frame": 694,
+        "time_ms": 12640.5
+      },
+      {
+        "eye_mm": [
+          13322.141993644183,
+          8030.096656650814,
+          14350
+        ],
+        "frame": 695,
+        "time_ms": 12657.100000023842
+      },
+      {
+        "eye_mm": [
+          13266.370686824923,
+          8030.820197715207,
+          14350
+        ],
+        "frame": 696,
+        "time_ms": 12672.899999976158
+      },
+      {
+        "eye_mm": [
+          13210.263408277837,
+          8031.548097460709,
+          14350
+        ],
+        "frame": 697,
+        "time_ms": 12690.800000071526
+      },
+      {
+        "eye_mm": [
+          13154.492101458576,
+          8032.271638525101,
+          14350
+        ],
+        "frame": 698,
+        "time_ms": 12706.5
+      },
+      {
+        "eye_mm": [
+          13098.384822911486,
+          8032.999538270604,
+          14350
+        ],
+        "frame": 699,
+        "time_ms": 12723.399999976158
+      },
+      {
+        "eye_mm": [
+          13042.2775443644,
+          8033.727438016106,
+          14350
+        ],
+        "frame": 700,
+        "time_ms": 12739.899999976158
+      },
+      {
+        "eye_mm": [
+          12986.50623754514,
+          8034.450979080498,
+          14350
+        ],
+        "frame": 701,
+        "time_ms": 12756.600000023842
+      },
+      {
+        "eye_mm": [
+          12930.39895899805,
+          8035.178878826001,
+          14350
+        ],
+        "frame": 702,
+        "time_ms": 12773.200000047684
+      },
+      {
+        "eye_mm": [
+          12874.291680450964,
+          8035.906778571503,
+          14350
+        ],
+        "frame": 703,
+        "time_ms": 12790.5
+      },
+      {
+        "eye_mm": [
+          12818.520373631703,
+          8036.630319635895,
+          14350
+        ],
+        "frame": 704,
+        "time_ms": 12806.200000047684
+      },
+      {
+        "eye_mm": [
+          12762.413095084612,
+          8037.358219381398,
+          14350
+        ],
+        "frame": 705,
+        "time_ms": 12823.600000023842
+      },
+      {
+        "eye_mm": [
+          12706.305816537528,
+          8038.0861191269005,
+          14350
+        ],
+        "frame": 706,
+        "time_ms": 12840.100000023842
+      },
+      {
+        "eye_mm": [
+          12650.198537990438,
+          8038.814018872403,
+          14350
+        ],
+        "frame": 707,
+        "time_ms": 12857.100000023842
+      },
+      {
+        "eye_mm": [
+          12594.427231171176,
+          8039.537559936794,
+          14350
+        ],
+        "frame": 708,
+        "time_ms": 12873.5
+      },
+      {
+        "eye_mm": [
+          12538.319952624091,
+          8040.265459682298,
+          14350
+        ],
+        "frame": 709,
+        "time_ms": 12890.600000023842
+      },
+      {
+        "eye_mm": [
+          12482.548645804829,
+          8040.989000746689,
+          14350
+        ],
+        "frame": 710,
+        "time_ms": 12906.399999976158
+      },
+      {
+        "eye_mm": [
+          12426.10539552991,
+          8041.721259173304,
+          14350
+        ],
+        "frame": 711,
+        "time_ms": 12923.600000023842
+      },
+      {
+        "eye_mm": [
+          12370.334088710655,
+          8042.444800237697,
+          14350
+        ],
+        "frame": 712,
+        "time_ms": 12940
+      },
+      {
+        "eye_mm": [
+          12314.226810163564,
+          8043.172699983199,
+          14350
+        ],
+        "frame": 713,
+        "time_ms": 12957.100000023842
+      },
+      {
+        "eye_mm": [
+          12258.455503344303,
+          8043.896241047591,
+          14350
+        ],
+        "frame": 714,
+        "time_ms": 12973.300000071526
+      },
+      {
+        "eye_mm": [
+          12202.348224797219,
+          8044.624140793094,
+          14350
+        ],
+        "frame": 715,
+        "time_ms": 12990.399999976158
+      },
+      {
+        "eye_mm": [
+          12146.576917977956,
+          8045.347681857485,
+          14350
+        ],
+        "frame": 716,
+        "time_ms": 13006.600000023842
+      },
+      {
+        "eye_mm": [
+          12090.469639430867,
+          8046.075581602988,
+          14350
+        ],
+        "frame": 717,
+        "time_ms": 13024.300000071526
+      },
+      {
+        "eye_mm": [
+          12034.36236088378,
+          8046.80348134849,
+          14350
+        ],
+        "frame": 718,
+        "time_ms": 13040.700000047684
+      },
+      {
+        "eye_mm": [
+          11978.255082336691,
+          8047.531381093993,
+          14350
+        ],
+        "frame": 719,
+        "time_ms": 13057.899999976158
+      },
+      {
+        "eye_mm": [
+          11922.48377551743,
+          8048.254922158385,
+          14350
+        ],
+        "frame": 720,
+        "time_ms": 13074.200000047684
+      },
+      {
+        "eye_mm": [
+          11866.376496970344,
+          8048.982821903887,
+          14350
+        ],
+        "frame": 721,
+        "time_ms": 13092.600000023842
+      },
+      {
+        "eye_mm": [
+          11810.605190151084,
+          8049.70636296828,
+          14350
+        ],
+        "frame": 722,
+        "time_ms": 13107.600000023842
+      },
+      {
+        "eye_mm": [
+          11754.497911603992,
+          8050.434262713782,
+          14350
+        ],
+        "frame": 723,
+        "time_ms": 13124.200000047684
+      },
+      {
+        "eye_mm": [
+          11750.536269116896,
+          7994.462288183624,
+          14350
+        ],
+        "frame": 759,
+        "time_ms": 13724.899999976158
+      },
+      {
+        "eye_mm": [
+          11746.5746266298,
+          7938.490313653472,
+          14350
+        ],
+        "frame": 760,
+        "time_ms": 13740.600000023842
+      },
+      {
+        "eye_mm": [
+          11742.636706552805,
+          7882.853500647447,
+          14350
+        ],
+        "frame": 761,
+        "time_ms": 13757.600000023842
+      },
+      {
+        "eye_mm": [
+          11738.675064065708,
+          7826.881526117289,
+          14350
+        ],
+        "frame": 762,
+        "time_ms": 13775
+      },
+      {
+        "eye_mm": [
+          11734.737143988714,
+          7771.244713111264,
+          14350
+        ],
+        "frame": 763,
+        "time_ms": 13790.899999976158
+      },
+      {
+        "eye_mm": [
+          11730.751779091515,
+          7714.937577056977,
+          14350
+        ],
+        "frame": 764,
+        "time_ms": 13807.800000071526
+      },
+      {
+        "eye_mm": [
+          11726.813859014519,
+          7659.300764050952,
+          14350
+        ],
+        "frame": 765,
+        "time_ms": 13824.300000071526
+      },
+      {
+        "eye_mm": [
+          11722.875938937525,
+          7603.663951044928,
+          14350
+        ],
+        "frame": 766,
+        "time_ms": 13841.399999976158
+      },
+      {
+        "eye_mm": [
+          11718.914296450428,
+          7547.691976514775,
+          14350
+        ],
+        "frame": 767,
+        "time_ms": 13857.800000071526
+      },
+      {
+        "eye_mm": [
+          11714.976376373434,
+          7492.05516350875,
+          14350
+        ],
+        "frame": 768,
+        "time_ms": 13874.700000047684
+      },
+      {
+        "eye_mm": [
+          11711.014733886337,
+          7436.083188978592,
+          14350
+        ],
+        "frame": 769,
+        "time_ms": 13891.200000047684
+      },
+      {
+        "eye_mm": [
+          11707.05309139924,
+          7380.11121444844,
+          14350
+        ],
+        "frame": 770,
+        "time_ms": 13908.399999976158
+      },
+      {
+        "eye_mm": [
+          11703.091448912144,
+          7324.139239918281,
+          14350
+        ],
+        "frame": 771,
+        "time_ms": 13924.899999976158
+      },
+      {
+        "eye_mm": [
+          11699.129806425048,
+          7268.16726538813,
+          14350
+        ],
+        "frame": 772,
+        "time_ms": 13941.300000071526
+      },
+      {
+        "eye_mm": [
+          11695.191886348051,
+          7212.530452382104,
+          14350
+        ],
+        "frame": 773,
+        "time_ms": 13957.399999976158
+      },
+      {
+        "eye_mm": [
+          11691.230243860955,
+          7156.558477851946,
+          14350
+        ],
+        "frame": 774,
+        "time_ms": 13974.399999976158
+      },
+      {
+        "eye_mm": [
+          11687.268601373858,
+          7100.586503321794,
+          14350
+        ],
+        "frame": 775,
+        "time_ms": 13990.600000023842
+      }
+    ],
+    "room": "R3_003",
+    "same_frame_isolation": true,
+    "scope": "Free-camera traversal through native doorway apertures and source floor footprints; physical passability remains unqualified",
+    "tr01_fixture_reset_before_articulation": true,
+    "walking_hint_visible": true
+  },
+  "microscopy": {
+    "bench_support_checked": true,
+    "complete_source_coverage": true,
+    "id": "Microscopy3007",
+    "level": "OG3",
+    "native_body_count": 148,
+    "room": "R3_007",
+    "scale": 1,
+    "source_sha256": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc"
+  },
+  "microwave": {
+    "mouse_open_close": true,
+    "moving_body_ids": [
+      "Kitchen1008_Microwave_Door",
+      "Kitchen1008_Microwave_Window",
+      "Kitchen1008_Microwave_Handle"
+    ],
+    "space_open_close": true
+  },
+  "passed": true,
+  "social_source_coverage": {
+    "articulated_instances": [
+      {
+        "id": "Kitchen1008.Microwave.Door",
+        "moving_body_ids": [
+          "Kitchen1008_Microwave_Door",
+          "Kitchen1008_Microwave_Window",
+          "Kitchen1008_Microwave_Handle"
+        ]
+      },
+      {
+        "id": "Kitchen1008.Kettle.Lid",
+        "moving_body_ids": [
+          "Kitchen1008_Kettle_Lid"
+        ]
+      },
+      {
+        "id": "Kitchen1008.MiniOven.Door",
+        "moving_body_ids": [
+          "Kitchen1008_MiniOven_Door",
+          "Kitchen1008_MiniOven_Window",
+          "Kitchen1008_MiniOven_Handle"
+        ]
+      },
+      {
+        "id": "Kitchen1008.Fridge.Door",
+        "moving_body_ids": [
+          "Kitchen1008_Fridge_Door",
+          "Kitchen1008_Fridge_Handle"
+        ]
+      }
+    ],
+    "catalog_sha256": "1acd1184d238d1011a8bccd948811cc0706c42915907b07aed187553cc7b1440",
+    "furnishings_sha256": "44e6e815dcc920cd25dcf66aa959684d536c9504c7a2cc950d4a45fce8167a98",
+    "office_computers": [
+      {
+        "body_ids": [
+          "PhD1002_Computer0_MonitorCase",
+          "PhD1002_Computer0_MonitorScreen",
+          "PhD1002_Computer0_MonitorStand",
+          "PhD1002_Computer0_MonitorFoot",
+          "PhD1002_Computer0_MiniPC",
+          "PhD1002_Computer0_MiniPCPower"
+        ],
+        "id": "PhD1002.Computer0",
+        "level_id": "OG1"
+      },
+      {
+        "body_ids": [
+          "PhD1002_Computer1_MonitorCase",
+          "PhD1002_Computer1_MonitorScreen",
+          "PhD1002_Computer1_MonitorStand",
+          "PhD1002_Computer1_MonitorFoot",
+          "PhD1002_Computer1_MiniPC",
+          "PhD1002_Computer1_MiniPCPower"
+        ],
+        "id": "PhD1002.Computer1",
+        "level_id": "OG1"
+      },
+      {
+        "body_ids": [
+          "PhD1002_Computer2_MonitorCase",
+          "PhD1002_Computer2_MonitorScreen",
+          "PhD1002_Computer2_MonitorStand",
+          "PhD1002_Computer2_MonitorFoot",
+          "PhD1002_Computer2_MiniPC",
+          "PhD1002_Computer2_MiniPCPower"
+        ],
+        "id": "PhD1002.Computer2",
+        "level_id": "OG1"
+      },
+      {
+        "body_ids": [
+          "PhD1002_Computer3_MonitorCase",
+          "PhD1002_Computer3_MonitorScreen",
+          "PhD1002_Computer3_MonitorStand",
+          "PhD1002_Computer3_MonitorFoot",
+          "PhD1002_Computer3_MiniPC",
+          "PhD1002_Computer3_MiniPCPower"
+        ],
+        "id": "PhD1002.Computer3",
+        "level_id": "OG1"
+      },
+      {
+        "body_ids": [
+          "PhD2002_Computer0_MonitorCase",
+          "PhD2002_Computer0_MonitorScreen",
+          "PhD2002_Computer0_MonitorStand",
+          "PhD2002_Computer0_MonitorFoot",
+          "PhD2002_Computer0_MiniPC",
+          "PhD2002_Computer0_MiniPCPower"
+        ],
+        "id": "PhD2002.Computer0",
+        "level_id": "OG2"
+      },
+      {
+        "body_ids": [
+          "PhD2002_Computer1_MonitorCase",
+          "PhD2002_Computer1_MonitorScreen",
+          "PhD2002_Computer1_MonitorStand",
+          "PhD2002_Computer1_MonitorFoot",
+          "PhD2002_Computer1_MiniPC",
+          "PhD2002_Computer1_MiniPCPower"
+        ],
+        "id": "PhD2002.Computer1",
+        "level_id": "OG2"
+      },
+      {
+        "body_ids": [
+          "PhD2002_Computer2_MonitorCase",
+          "PhD2002_Computer2_MonitorScreen",
+          "PhD2002_Computer2_MonitorStand",
+          "PhD2002_Computer2_MonitorFoot",
+          "PhD2002_Computer2_MiniPC",
+          "PhD2002_Computer2_MiniPCPower"
+        ],
+        "id": "PhD2002.Computer2",
+        "level_id": "OG2"
+      },
+      {
+        "body_ids": [
+          "PhD2002_Computer3_MonitorCase",
+          "PhD2002_Computer3_MonitorScreen",
+          "PhD2002_Computer3_MonitorStand",
+          "PhD2002_Computer3_MonitorFoot",
+          "PhD2002_Computer3_MiniPC",
+          "PhD2002_Computer3_MiniPCPower"
+        ],
+        "id": "PhD2002.Computer3",
+        "level_id": "OG2"
+      },
+      {
+        "body_ids": [
+          "PhD3002_Computer0_MonitorCase",
+          "PhD3002_Computer0_MonitorScreen",
+          "PhD3002_Computer0_MonitorStand",
+          "PhD3002_Computer0_MonitorFoot",
+          "PhD3002_Computer0_MiniPC",
+          "PhD3002_Computer0_MiniPCPower"
+        ],
+        "id": "PhD3002.Computer0",
+        "level_id": "OG3"
+      },
+      {
+        "body_ids": [
+          "PhD3002_Computer1_MonitorCase",
+          "PhD3002_Computer1_MonitorScreen",
+          "PhD3002_Computer1_MonitorStand",
+          "PhD3002_Computer1_MonitorFoot",
+          "PhD3002_Computer1_MiniPC",
+          "PhD3002_Computer1_MiniPCPower"
+        ],
+        "id": "PhD3002.Computer1",
+        "level_id": "OG3"
+      },
+      {
+        "body_ids": [
+          "PhD3002_Computer2_MonitorCase",
+          "PhD3002_Computer2_MonitorScreen",
+          "PhD3002_Computer2_MonitorStand",
+          "PhD3002_Computer2_MonitorFoot",
+          "PhD3002_Computer2_MiniPC",
+          "PhD3002_Computer2_MiniPCPower"
+        ],
+        "id": "PhD3002.Computer2",
+        "level_id": "OG3"
+      },
+      {
+        "body_ids": [
+          "PhD3002_Computer3_MonitorCase",
+          "PhD3002_Computer3_MonitorScreen",
+          "PhD3002_Computer3_MonitorStand",
+          "PhD3002_Computer3_MonitorFoot",
+          "PhD3002_Computer3_MiniPC",
+          "PhD3002_Computer3_MiniPCPower"
+        ],
+        "id": "PhD3002.Computer3",
+        "level_id": "OG3"
+      },
+      {
+        "body_ids": [
+          "Office3009_Computer_MonitorCase",
+          "Office3009_Computer_MonitorScreen",
+          "Office3009_Computer_MonitorStand",
+          "Office3009_Computer_MonitorFoot",
+          "Office3009_Computer_MiniPC",
+          "Office3009_Computer_MiniPCPower"
+        ],
+        "id": "Office3009.Computer",
+        "level_id": "OG3"
+      }
+    ]
+  },
+  "viewpoints": [
+    {
+      "id": "phd",
+      "pixels": {
+        "colors": 149,
+        "geometry_fraction": 0.9994780363176836,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-phd.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "lab",
+      "pixels": {
+        "colors": 292,
+        "geometry_fraction": 0.999780225817972,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-lab.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "microscopy",
+      "pixels": {
+        "colors": 118,
+        "geometry_fraction": 0.999945056454493,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-microscopy.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "kitchen3008",
+      "pixels": {
+        "colors": 175,
+        "geometry_fraction": 0.9997527540452186,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-kitchen3008.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "kitchen",
+      "pixels": {
+        "colors": 164,
+        "geometry_fraction": 0.999780225817972,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-kitchen.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "atrium",
+      "pixels": {
+        "colors": 210,
+        "geometry_fraction": 0.999890112908986,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-atrium.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "seating",
+      "pixels": {
+        "colors": 173,
+        "geometry_fraction": 0.9999725282272465,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-seating.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "seminar",
+      "pixels": {
+        "colors": 161,
+        "geometry_fraction": 0.9993132056811626,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-seminar.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "stairs_kg",
+      "pixels": {
+        "colors": 28,
+        "geometry_fraction": 1,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-stairs_kg.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "stairs_eg",
+      "pixels": {
+        "colors": 58,
+        "geometry_fraction": 1,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-stairs_eg.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "stairs_og1",
+      "pixels": {
+        "colors": 58,
+        "geometry_fraction": 1,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-stairs_og1.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "stairs_og2",
+      "pixels": {
+        "colors": 57,
+        "geometry_fraction": 1,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-stairs_og2.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "stairs_og3",
+      "pixels": {
+        "colors": 44,
+        "geometry_fraction": 1,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-stairs_og3.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "camera-wall",
+      "pixels": {
+        "colors": 103,
+        "geometry_fraction": 1,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-camera-wall.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "tr01-runde",
+      "pixels": {
+        "colors": 321,
+        "geometry_fraction": 0.9998626411362325,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-tr01-runde.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    },
+    {
+      "id": "DepartmentWall.IEGT",
+      "pixels": {
+        "colors": 109,
+        "geometry_fraction": 0.9999725282272465,
+        "gl_error": 0,
+        "gpu": {
+          "renderer": "WebKit WebGL",
+          "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+          "unmasked_vendor": "Google Inc. (Apple)"
+        }
+      },
+      "scene": "building",
+      "screenshot": "browser-DepartmentWall-IEGT.png",
+      "stats": {
+        "display_opacity_overrides": 393,
+        "native_groups": 6178,
+        "opaque_batches": 2075,
+        "transparent_groups": 219,
+        "triangles": 982693
+      }
+    }
+  ]
+}
