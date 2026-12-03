@@ -2,9 +2,37 @@ name: Walkthrough regressions
 on:
   push:
     branches: [master]
-    paths: ['model/**', 'cad/vendor/**', 'scripts/**', 'tests/**', 'requirements/walkthrough-test.*', 'docs/building-furnishings*.json', '.github/workflows/walkthrough.yml']
+    paths:
+      - 'model/**'
+      - 'cad/vendor/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements/walkthrough-test.*'
+      - 'docs/building-furnishings*.json'
+      - 'docs/media/furnishings-gallery/**'
+      - 'docs/media/building-furnishings*.provenance.json'
+      - 'docs/media/front-access-correction.provenance.json'
+      - 'docs/media/kitchen-1-008.png'
+      - 'docs/media/kitchen-fridge-easter-egg.png'
+      - 'docs/media/office-1-002.png'
+      - 'docs/media/office-3-002.png'
+      - '.github/workflows/walkthrough.yml'
   pull_request:
-    paths: ['model/**', 'cad/vendor/**', 'scripts/**', 'tests/**', 'requirements/walkthrough-test.*', 'docs/building-furnishings*.json', '.github/workflows/walkthrough.yml']
+    paths:
+      - 'model/**'
+      - 'cad/vendor/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements/walkthrough-test.*'
+      - 'docs/building-furnishings*.json'
+      - 'docs/media/furnishings-gallery/**'
+      - 'docs/media/building-furnishings*.provenance.json'
+      - 'docs/media/front-access-correction.provenance.json'
+      - 'docs/media/kitchen-1-008.png'
+      - 'docs/media/kitchen-fridge-easter-egg.png'
+      - 'docs/media/office-1-002.png'
+      - 'docs/media/office-3-002.png'
+      - '.github/workflows/walkthrough.yml'
   workflow_dispatch:
 permissions:
   contents: read
