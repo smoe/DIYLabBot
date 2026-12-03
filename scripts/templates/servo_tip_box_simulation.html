@@ -1,0 +1,33 @@
+<div id="tb01-poe-simulation">
+  <style>
+    #tb01-poe-simulation{display:grid;gap:calc(var(--font-size-base)*.75);color:var(--foreground)}
+    #tb01-poe-simulation .tb01-model{display:block;width:100%;height:390px;touch-action:pan-y}
+    #tb01-poe-simulation .tb01-inputs{display:flex;flex-wrap:wrap;gap:calc(var(--font-size-base)*1)}
+    #tb01-poe-simulation .tb01-notes{white-space:pre-wrap}
+    #tb01-poe-simulation [hidden]{display:none}
+    @media(max-width:480px){#tb01-poe-simulation .tb01-model{height:320px}}
+  </style>
+  <div class="viz-row"><span data-status aria-live="polite">Ansicht wird geladen</span><span class="text-small text-muted">TB01 · Simulation</span></div>
+  <canvas class="tb01-model cursor-interaction" role="img" aria-label="Pipettenspitzenbox mit beweglichem Deckel und abnehmbarer Servokassette" aria-describedby="tb01-gesture"></canvas>
+  <div id="tb01-gesture" class="text-small text-muted">Deckel anklicken · Leertaste nach Klick auf das Modell · Ziehen: Ansicht drehen</div>
+  <div class="tb01-inputs">
+    <label class="form-check form-switch"><input class="form-check-input" type="checkbox" data-input="power" checked><span class="form-check-label">PoE-Strom</span></label>
+    <label class="form-check form-switch"><input class="form-check-input" type="checkbox" data-input="link" checked><span class="form-check-label">Ethernet-Daten</span></label>
+    <label class="form-check form-switch"><input class="form-check-input" type="checkbox" data-input="clear" checked><span class="form-check-label">Schließbereich frei</span></label>
+  </div>
+  <div class="viz-controls">
+    <label class="form-label">Störung<select class="form-select" data-input="fault"><option value="none">Keine Störung</option><option value="blocked">Deckel blockiert</option><option value="missing">Endlagensignale fehlen</option><option value="contradictory">Beide Endlagen aktiv</option></select></label>
+    <button class="btn" type="button" data-cassette>Kassette abnehmen</button>
+    <button class="btn" type="button" data-ack hidden>Fehler quittieren</button>
+  </div>
+  <div data-sensors class="text-small" aria-live="polite"></div>
+  <div data-error class="text-small text-destructive" role="alert"></div>
+  <details><summary>Testbefehle und Nachrichten</summary><div class="viz-row"><button class="btn" type="button" data-operate>Deckel betätigen</button><button class="btn" type="button" data-new>Neuer Simulationslauf</button></div><div class="text-small tb01-notes" data-events></div></details>
+</div>
+<script type="application/json" id="tb01-simulation-data">__TB01_DATA__</script>
+<script>
+__TB01_MOTION__
+__TB01_CONTROLLER__
+__TB01_VIEW__
+(function(){const root=document.getElementById('tb01-poe-simulation'),data=JSON.parse(document.getElementById('tb01-simulation-data').textContent);TB01View.mount(root,data.runtime,data.mesh).catch(e=>{root.querySelector('[data-status]').textContent='Ansicht nicht geladen';root.querySelector('[data-error]').textContent=e.message;});})();
+</script>

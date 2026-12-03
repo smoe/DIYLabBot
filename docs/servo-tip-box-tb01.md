@@ -44,6 +44,10 @@ und `cleaning_access`. `command_plan` beschreibt die synthetischen Befehle
 oder abgezogener Kassette abgewiesen. Das ist keine elektrische Verriegelung
 und keine Rückmeldung eines realen Deckels.
 
+Die [interaktive Steuerungssimulation mit Arduino-/PoE-Vorschlag](servo-tip-box-simulation.md)
+ergänzt Bewegung, synthetische Endlagensignale und modellierte Ausfälle,
+ohne die Konstruktion oder ihre Qualifikationsgrenzen zu verändern.
+
 ## Drei Höhen aus derselben Definition
 
 Raster und Spitzenlängen werden aus der unveränderten

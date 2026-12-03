@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"TB01 synthetic controller and modeled Ethernet profile",
+  "type":"object","additionalProperties":false,
+  "required":["format","assembly","variant","motion","controller","network","commands","power_loss_policy","link_loss_policy","qualification"],
+  "properties":{
+    "format":{"const":"solidcraftbot.tb01-simulation/1"},
+    "assembly":{"type":"object","additionalProperties":false,"required":["source","source_sha256"],"properties":{"source":{"const":"model/servo-tip-box-tb01.shared.json"},"source_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}},
+    "variant":{"enum":["tip_10_ul","tip_200_ul","tip_1000_ul"]},
+    "motion":{"type":"object","additionalProperties":false,"required":["velocity_deg_s","acceleration_deg_s2","jerk_deg_s3","qualified"],"properties":{"velocity_deg_s":{"$ref":"#/$defs/positive"},"acceleration_deg_s2":{"$ref":"#/$defs/positive"},"jerk_deg_s3":{"$ref":"#/$defs/positive"},"qualified":{"const":false}}},
+    "controller":{"type":"object","additionalProperties":false,"required":["tick_s","sensor_debounce_s","sensor_tolerance_deg","motion_timeout_s","history_limit"],"properties":{"tick_s":{"type":"number","exclusiveMinimum":0,"maximum":0.02},"sensor_debounce_s":{"$ref":"#/$defs/positive"},"sensor_tolerance_deg":{"$ref":"#/$defs/positive"},"motion_timeout_s":{"$ref":"#/$defs/positive"},"history_limit":{"const":32}}},
+    "network":{"type":"object","additionalProperties":false,"required":["one_way_latency_s","request_validity_s","transport","wire_protocol_proposed","status_path","command_path"],"properties":{"one_way_latency_s":{"$ref":"#/$defs/positive"},"request_validity_s":{"$ref":"#/$defs/positive"},"transport":{"const":"in_memory"},"wire_protocol_proposed":{"const":"HTTP/JSON"},"status_path":{"const":"/api/v1/status"},"command_path":{"const":"/api/v1/commands"}}},
+    "commands":{"const":["open","close","acknowledge"]},
+    "power_loss_policy":{"type":"string","minLength":1},"link_loss_policy":{"type":"string","minLength":1},
+    "qualification":{"type":"object","additionalProperties":false,"required":["hardware","arduino_firmware","real_network","electrical","sterilization"],"properties":{"hardware":{"const":false},"arduino_firmware":{"const":false},"real_network":{"const":false},"electrical":{"const":false},"sterilization":{"const":false}}}
+  },
+  "$defs":{"positive":{"type":"number","exclusiveMinimum":0}}
+}

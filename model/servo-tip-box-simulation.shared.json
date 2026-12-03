@@ -1,0 +1,43 @@
+{
+  "format": "solidcraftbot.tb01-simulation/1",
+  "assembly": {
+    "source": "model/servo-tip-box-tb01.shared.json",
+    "source_sha256": "23d198f487a9aa7d6e893cf485cf3fe9f4d85c3419004c7474071f5c49762d6a"
+  },
+  "variant": "tip_200_ul",
+  "motion": {
+    "velocity_deg_s": 300,
+    "acceleration_deg_s2": 1500,
+    "jerk_deg_s3": 20000,
+    "qualified": false
+  },
+  "controller": {
+    "tick_s": 0.005,
+    "sensor_debounce_s": 0.03,
+    "sensor_tolerance_deg": 0.5,
+    "motion_timeout_s": 1.5,
+    "history_limit": 32
+  },
+  "network": {
+    "one_way_latency_s": 0.025,
+    "request_validity_s": 0.5,
+    "transport": "in_memory",
+    "wire_protocol_proposed": "HTTP/JSON",
+    "status_path": "/api/v1/status",
+    "command_path": "/api/v1/commands"
+  },
+  "commands": [
+    "open",
+    "close",
+    "acknowledge"
+  ],
+  "power_loss_policy": "Disable drive, invalidate in-flight completion, require explicit acknowledgment and a confirmed endpoint; never resume automatically.",
+  "link_loss_policy": "Finish an already accepted locally monitored movement; discard undelivered messages; no automatic command replay.",
+  "qualification": {
+    "hardware": false,
+    "arduino_firmware": false,
+    "real_network": false,
+    "electrical": false,
+    "sterilization": false
+  }
+}
