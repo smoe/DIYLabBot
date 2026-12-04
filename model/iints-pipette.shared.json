@@ -1,7 +1,7 @@
 {
-  "format": "solidcraftbot.iints-pipette/1",
+  "format": "solidcraftbot.iints-pipette/2",
   "id": "SP03",
-  "recipe": "bidirectional_syringe_drive/1",
+  "recipe": "synchronized_dual_screw_syringe_drive/1",
   "status": "Laboratory pipette concept; no manufacturing release",
   "units": {"length": "mm", "volume": "uL"},
   "upstream": {
@@ -18,7 +18,55 @@
     "travel_reserve_per_end_mm": 1,
     "axis_height_mm": 32,
     "capture_home_mm": 62,
-    "available_travel_mm": 50
+    "available_travel_mm": 50,
+    "screw_hand": "right",
+    "gear_train": {
+      "teeth_each": 24,
+      "module_mm": 1,
+      "pressure_angle_deg": 20,
+      "pitch_backlash_mm": 0.18,
+      "face_width_mm": 5
+    },
+    "guides": {
+      "rail_radius_mm": 3,
+      "bushing_length_mm": 10,
+      "bushing_center_distance_mm": 20,
+      "nominal_radial_clearance_mm": 0.05,
+      "right_guide_transverse_relief_mm": 0.2
+    },
+    "right_nut_transverse_clearance_per_side_mm": 0.3,
+    "fit": {
+      "plunger_pad_shim_mm": 0.5,
+      "barrel_flange_shim_mm": 0.6,
+      "nut_shim_stock_mm": 0.5,
+      "nut_trim_left_mm": 0,
+      "nut_trim_right_mm": 0,
+      "left_nut_transverse_clearance_per_side_mm": 0.1,
+      "nut_vertical_clearance_per_side_mm": 0.1
+    }
+  },
+  "tolerance_budget": {
+    "lead_mismatch_example": {
+      "reference_travel_mm": 40,
+      "difference_um": [10, 20]
+    },
+    "measured": {
+      "spindle_axial_endplay_um": null,
+      "nut_reversal_play_um": null,
+      "plunger_capture_reversal_play_um": null,
+      "flange_capture_reversal_play_um": null,
+      "paired_lead_difference_um": null,
+      "guide_friction_coefficient": null,
+      "crosshead_skew_under_load_um": null,
+      "preload_n": null,
+      "available_motor_torque_n_mm": null
+    },
+    "limits": {
+      "axial_reversal_um": null,
+      "left_right_difference_um": null,
+      "transfer_bias_ul": null,
+      "transfer_cv_percent": null
+    }
   },
   "variants": {
     "insulin_syringe": {
@@ -53,12 +101,14 @@
   "qualification": {
     "component_fit_verified": false,
     "dosing_verified": false,
-    "hardware_control_implemented": false
+    "hardware_control_implemented": false,
+    "anti_racking_under_load_verified": false
   },
   "limitations": [
     "Laboratory concept for direct liquid displacement with a dedicated wetted path.",
     "Geometric stroke and step displacement are not a calibrated liquid volume or proof of minimum transfer.",
     "Actual reservoir and syringe external dimensions, fit, flow resistance, dead volume, carryover and calibration are open.",
-    "Native CAD states are static; no timed robotic motion, automatic cartridge exchange or PS01/SP02 installation."
+    "The synchronized drive uses nominal meshing and ideal thread kinematics. Thrust capacity, alignment, reversal backlash and tilt under load are unmeasured.",
+    "Native CAD states represent geometry and kinematics; no timed robotic motion, automatic cartridge exchange or PS01/SP02 installation."
   ]
 }

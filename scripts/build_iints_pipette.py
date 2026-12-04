@@ -15,6 +15,9 @@ import tool_paths
 
 
 VARIANTS = ('insulin_syringe', 'iints_reservoir')
+STROKE = 'PlungerTravel'
+MOTOR = 'MotorRotation'
+SCREWS = ('LeftScrewRotation', 'RightScrewRotation')
 
 
 def read(path):
@@ -28,46 +31,115 @@ def relative(path):
 def source_pins():
     paths = [model.SOURCE, model.SCHEMA, Path(__file__)]
     paths += [model.ROOT/'scripts'/name for name in (
-        'iints_pipette.py', 'build_iints_pipette_freecad.py', 'tool_paths.py',
+        'iints_pipette.py', 'iints_pipette_gears.py', 'build_iints_pipette_freecad.py', 'tool_paths.py',
         'build_tube_carrier.py', 'build_tube_carrier_freecad.py', 'tube_carrier_model.py',
         'build_neutral_freecad.py', 'build_instrument_concepts.py',
-        'build_extraction_kit_station.py', 'robot_spec.py', 'robot_cameras.py',
+        'build_extraction_kit_station.py', 'robot_spec.py', 'robot_cameras.py', 'tube_cam_model.py',
         'freecad/solidcraftbot_freecad.py', 'freecad/persist_station_view.py',
         'freecad/persist_view.py')]
     return {relative(path): model.digest(path) for path in paths}
 
 
 def drive(values):
-    return [{'command': 'joint.drive', 'params': {'joint': joint, 'value': value, 'quiet': True}}
-            for joint, value in values.items()]+[{'command': 'joint.solve', 'params': {}}]
+    return [{'command': 'joint.drive', 'params': {'joint': STROKE, 'value': values[STROKE],
+                                                 'quiet': True}},
+            {'command': 'joint.solve', 'params': {}}]
 
 
-def expected_motion(source, raw_baseline, baseline_values, values):
-    """Translate the measured default shapes by the shared slider motion."""
+def solidcraft_assembly_commands(case, p, source):
+    """Set signed limits and couple the three rotations before moving the slider."""
+    joints = {joint['id']: joint for joint in source['joints']}
+    commands = model.solidcraft_commands(case, p)
+    for row in commands:
+        if row['command'] == 'joint.create':
+            joint = joints[row['params']['name']]
+            if joint['type'] == 'revolute':
+                row['params']['limits'] = [joint['limits_deg']]
+        if row['command'] == 'joint.drive' and row['params']['joint'] != STROKE:
+            raise ValueError('Only the SP03 slider may be directly driven')
+    start = next(index for index, row in enumerate(commands)
+                 if row['command'] in ('joint.drive', 'joint.solve'))
+    commands[start:start] = [
+        {'command': 'joint.motion_link', 'params': {
+            'a': STROKE, 'b': MOTOR, 'ratio': -360/(p['screwLead']*model.drive_ratio(p))}},
+        *[{'command': 'joint.gear', 'params': {
+            'a': MOTOR, 'b': screw, 'ra': p['motorPitchRadius'], 'rb': p['screwPitchRadius']}}
+          for screw in SCREWS],
+    ]
+    return commands
+
+
+def solidcraft_body_motion(source, p, geometry, baseline, baseline_values, values):
+    """Check volume and centroid without predicting rotated bounding boxes."""
     components = {body['id']: body['component'] for body in source['bodies']}
-    result = []
-    for body in raw_baseline['bodies']:
-        component = components[body['name']]
-        before = model.displacement(source, component, baseline_values)
-        after = model.displacement(source, component, values)
-        delta = [new-old for old, new in zip(before, after)]
-        result.append({
-            'body': body['name'],
-            'volume_mm3': body['volume_mm3'],
-            'world_center_of_mass_mm': [a+b for a, b in zip(body['center_of_mass'], delta)],
-            'bbox': {key: [a+b for a, b in zip(body['bbox'][key], delta)]
-                     for key in ('min', 'max')},
-        })
-    return result
+    reference = {body['name']: body for body in baseline['bodies']}
+    actual = geometry['bodies']
+    if len(actual) != len(reference) or {body['name'] for body in actual} != set(reference):
+        raise ValueError('SolidCraft pose has missing or duplicate bodies')
+    checks = []
+    for body in actual:
+        name = body['name']
+        previous = reference[name]
+        expected = model.pose_change_point(source, components[name], previous['center_of_mass'],
+                                           p, baseline_values, values)
+        position_error = math.dist(expected, body['center_of_mass'])
+        volume_error = abs(body['volume_mm3']/previous['volume_mm3']-1)
+        checks.append({'body': name, 'com_error_mm': position_error,
+                       'relative_volume_error': volume_error,
+                       'passed': body['closed'] and position_error < 0.01 and volume_error < 0.001})
+    return checks
+
+
+def solidcraft_joint_motion(source, p, values, drive_result, solve_result, inspected):
+    """Compare unwrapped values and actual world joint frames from the native solve."""
+    joints = {joint['id']: joint for joint in source['joints']}
+    observations = {row['name']: row for row in inspected['joints']}
+    if set(observations) != set(joints) or len(inspected['joints']) != len(joints):
+        raise ValueError('SolidCraft joint inspection does not cover every SP03 joint')
+    zero = model.joint_values(p, 0)
+    checks = []
+    for name, joint in joints.items():
+        row = observations[name]
+        if len(row['values']) != 1 or not row['a']['resolves'] or not row['b']['resolves']:
+            raise ValueError('Missing SolidCraft coordinate or origin for '+name)
+        angular = joint['type'] == 'revolute'
+        unit = 'deg' if angular else 'mm'
+        limits = joint['limits_deg' if angular else 'limits_mm']
+        value = row['values'][0]
+        a = row['a']['frame']
+        b = row['b']['frame']
+        pivot = a['origin']
+        origin = model.pose_change_point(source, joint['child'], pivot, p, zero, values)
+        end = model.pose_change_point(
+            source, joint['child'], [coord+offset for coord, offset in zip(pivot, a['x'])], p,
+            zero, values)
+        expected_x = [coord-base for coord, base in zip(end, origin)]
+        position_error = math.dist(origin, b['origin'])
+        direction_error = math.dist(expected_x, b['x'])
+        axis_error = math.dist(a['z'], b['z'])
+        value_error = abs(value['value']-values[name])
+        passed = (value['unit'] == unit
+                  and math.dist(value['limits'], limits) < 1e-7
+                  and max(value_error, position_error, direction_error, axis_error) < 1e-7
+                  and not row['errors'] and not row['conflicts'])
+        checks.append({'joint': name, 'unit': unit, 'native_value': value['value'],
+                       'expected_value': values[name], 'value_error': value_error,
+                       'origin_error_mm': position_error, 'x_axis_error': direction_error,
+                       'z_axis_error': axis_error,
+                       'links': row['links'], 'passed': passed})
+    passed = (not drive_result.get('held') and not drive_result.get('stopped_by_loop')
+              and not solve_result['errors'] and not solve_result['conflicts']
+              and all(row['passed'] for row in checks))
+    return {'passed': passed, 'joints': checks}
 
 
 def build_solidcraft(args, case, p, source, paths, render_path=None):
-    """Build directly from the shared recipe and examine its saved slider."""
+    """Build directly from the shared recipe and examine its saved coupled drive."""
     commands_path = paths['solidcraft_commands']
     native_path = paths['solidcraft']
     raw_path = paths['solidcraft_measurements']
     write(commands_path, {'source_sha256': model.digest(model.SOURCE),
-                          'commands': model.solidcraft_commands(case, p)})
+                          'commands': solidcraft_assembly_commands(case, p, source)})
     subprocess.run([args.solidcraft_cli, 'run', str(commands_path), '--save', str(native_path),
                     '--out', str(paths['step']), '--json-out', str(raw_path), '--quiet'],
                    check=True, cwd=model.ROOT)
@@ -94,24 +166,26 @@ def build_solidcraft(args, case, p, source, paths, render_path=None):
 
     baseline_values = model.pose(case, p)
     samples = model.samples(case, p)
-    inspection = {'command': 'inspect.interference', 'params': {'bodies': bodies}}
+    interference_command = {'command': 'inspect.interference', 'params': {'bodies': bodies}}
+    joint_command = {'command': 'joint.inspect', 'params': {}}
     probe_commands = [command for sample in samples
-                      for command in drive(sample['values_mm'])+[inspection]]
+                      for command in drive(sample['joint_values'])+[joint_command, interference_command]]
     raw_results = evaluate(probe_commands, 'interference', results=True)
     if not isinstance(raw_results, list) or len(raw_results) != len(probe_commands):
-        raise ValueError('Every SolidCraft slider pose needs one interference result')
-    checks = raw_results[2::3]
+        raise ValueError('Every SolidCraft sample needs a native solve and interference result')
     sample_geometry, sample_checks = {}, []
-    for sample, interference_raw in zip(samples, checks):
-        name, values = sample['id'], sample['values_mm']
+    for sample, driven, solved, joints, collisions in zip(
+            samples, raw_results[0::4], raw_results[1::4], raw_results[2::4], raw_results[3::4]):
+        name, values = sample['id'], sample['joint_values']
         geometry = evaluate(drive(values), name)
-        expected = expected_motion(source, baseline, baseline_values, values)
-        motion = compare(geometry, expected)
-        interference = check_solidcraft_interference([interference_raw], len(bodies))
+        motion = solidcraft_body_motion(source, p, geometry, baseline, baseline_values, values)
+        joint_check = solidcraft_joint_motion(source, p, values, driven, solved, joints)
+        interference = check_solidcraft_interference([collisions], len(bodies))
         sample_geometry[name] = geometry
-        sample_checks.append({**sample, 'passed': interference['passed']
+        sample_checks.append({**sample, 'passed': interference['passed'] and joint_check['passed']
                               and all(row['passed'] for row in motion),
-                              'body_motion': motion, 'interference': interference})
+                              'body_motion': motion, 'joint_motion': joint_check,
+                              'interference': interference})
 
     if render_path is not None:
         script = render_path.with_suffix('.commands.json')
@@ -129,6 +203,12 @@ def build_variant(args, spec, variant, cad, out, renders, persist):
     case = model.case_spec(spec, variant)
     p = model.parameters(case)
     source = model.expanded(case, p)
+    assembly = model.assembly_checks(source)
+    if not assembly['passed']:
+        raise ValueError('Declared assembly geometry fails its source checks')
+    mesh = model.gear_mesh(case, p)
+    if not mesh['passed']:
+        raise ValueError('Declared gear profiles do not clear throughout a tooth period')
     paths = {}
     solidcraft = freecad = presentation = None
     cross = []
@@ -161,6 +241,10 @@ def build_variant(args, spec, variant, cad, out, renders, persist):
                   and all(body['passed'] for pose in cross for body in pose['bodies']),
         'parameters': p,
         'interfaces': source['interfaces'],
+        'nominal_assembly': assembly,
+        'nominal_gear_mesh': mesh,
+        'freecad_axial_seating': freecad['nominal_axial_seating'] if freecad else None,
+        'freecad_cartridge_service': freecad['cartridge_service'] if freecad else None,
         'body_count': len(source['bodies']),
         'freecad_presentation': presentation,
         'freecad_pose_count': len(freecad['samples']) if freecad else None,
@@ -208,9 +292,11 @@ def build(args):
         'backend': args.backend,
         'cross_cad_checked': args.backend == 'both',
         'variants': results,
-        'scope': 'Shared-source native geometry, sampled slider motion and geometric clearance',
+        'scope': 'Shared-source native geometry, synchronized drive poses and geometric clearance',
         'limitations': ['No physical liquid delivery, seal, drive force or dosing measurement.',
                         'Interference checks cover discrete poses within CAD tolerances.',
+                        'FreeCAD checks nominal axial mating area and a straight service lift after holder removal.',
+                        'Threads, rolling elements and assembly fasteners remain abstract.',
                         'STEP comparison checks the saved default pose only.'],
     }
     report_path = out/'build-report.json'

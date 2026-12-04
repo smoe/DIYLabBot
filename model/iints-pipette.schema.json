@@ -3,11 +3,11 @@
   "title": "SP03 IINTS-inspired laboratory syringe pipette",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "id", "recipe", "status", "units", "upstream", "drive", "variants", "qualification", "limitations"],
+  "required": ["format", "id", "recipe", "status", "units", "upstream", "drive", "tolerance_budget", "variants", "qualification", "limitations"],
   "properties": {
-    "format": {"const": "solidcraftbot.iints-pipette/1"},
+    "format": {"const": "solidcraftbot.iints-pipette/2"},
     "id": {"const": "SP03"},
-    "recipe": {"const": "bidirectional_syringe_drive/1"},
+    "recipe": {"const": "synchronized_dual_screw_syringe_drive/1"},
     "status": {"const": "Laboratory pipette concept; no manufacturing release"},
     "units": {"const": {"length": "mm", "volume": "uL"}},
     "upstream": {
@@ -26,14 +26,82 @@
     "drive": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["lead_mm_per_revolution", "full_steps_per_revolution", "travel_reserve_per_end_mm", "axis_height_mm", "capture_home_mm", "available_travel_mm"],
+      "required": ["lead_mm_per_revolution", "full_steps_per_revolution", "travel_reserve_per_end_mm", "axis_height_mm", "capture_home_mm", "available_travel_mm", "screw_hand", "gear_train", "guides", "right_nut_transverse_clearance_per_side_mm", "fit"],
       "properties": {
         "lead_mm_per_revolution": {"$ref": "#/$defs/positive"},
         "full_steps_per_revolution": {"type": "integer", "minimum": 1},
         "travel_reserve_per_end_mm": {"$ref": "#/$defs/positive"},
         "axis_height_mm": {"type": "number", "minimum": 32, "maximum": 45},
         "capture_home_mm": {"type": "number", "minimum": 55, "maximum": 80},
-        "available_travel_mm": {"type": "number", "minimum": 40, "maximum": 65}
+        "available_travel_mm": {"type": "number", "minimum": 40, "maximum": 65},
+        "screw_hand": {"const": "right"},
+        "gear_train": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["teeth_each", "module_mm", "pressure_angle_deg", "pitch_backlash_mm", "face_width_mm"],
+          "properties": {
+            "teeth_each": {"type": "integer", "minimum": 20, "maximum": 40, "multipleOf": 2},
+            "module_mm": {"type": "number", "minimum": 0.8, "maximum": 1.2},
+            "pressure_angle_deg": {"const": 20},
+            "pitch_backlash_mm": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.4},
+            "face_width_mm": {"type": "number", "minimum": 4, "maximum": 6}
+          }
+        },
+        "guides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rail_radius_mm", "bushing_length_mm", "bushing_center_distance_mm", "nominal_radial_clearance_mm", "right_guide_transverse_relief_mm"],
+          "properties": {
+            "rail_radius_mm": {"type": "number", "minimum": 2.8, "maximum": 3.2},
+            "bushing_length_mm": {"type": "number", "minimum": 8, "maximum": 12},
+            "bushing_center_distance_mm": {"type": "number", "minimum": 18, "maximum": 22},
+            "nominal_radial_clearance_mm": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.15},
+            "right_guide_transverse_relief_mm": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.4}
+          }
+        },
+        "right_nut_transverse_clearance_per_side_mm": {"type": "number", "minimum": 0.15, "maximum": 0.5},
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["plunger_pad_shim_mm", "barrel_flange_shim_mm", "nut_shim_stock_mm", "nut_trim_left_mm", "nut_trim_right_mm", "left_nut_transverse_clearance_per_side_mm", "nut_vertical_clearance_per_side_mm"],
+          "properties": {
+            "plunger_pad_shim_mm": {"type": "number", "minimum": 0.25, "maximum": 0.75},
+            "barrel_flange_shim_mm": {"type": "number", "minimum": 0.25, "maximum": 0.75},
+            "nut_shim_stock_mm": {"const": 0.5},
+            "nut_trim_left_mm": {"type": "number", "minimum": -0.25, "maximum": 0.25},
+            "nut_trim_right_mm": {"type": "number", "minimum": -0.25, "maximum": 0.25},
+            "left_nut_transverse_clearance_per_side_mm": {"type": "number", "minimum": 0.05, "maximum": 0.15},
+            "nut_vertical_clearance_per_side_mm": {"type": "number", "minimum": 0.05, "maximum": 0.15}
+          }
+        }
+      }
+    },
+    "tolerance_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lead_mismatch_example", "measured", "limits"],
+      "properties": {
+        "lead_mismatch_example": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reference_travel_mm", "difference_um"],
+          "properties": {
+            "reference_travel_mm": {"$ref": "#/$defs/positive"},
+            "difference_um": {
+              "type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/positive"}
+            }
+          }
+        },
+        "measured": {"const": {
+          "spindle_axial_endplay_um": null, "nut_reversal_play_um": null,
+          "plunger_capture_reversal_play_um": null, "flange_capture_reversal_play_um": null,
+          "paired_lead_difference_um": null, "guide_friction_coefficient": null,
+          "crosshead_skew_under_load_um": null, "preload_n": null, "available_motor_torque_n_mm": null
+        }},
+        "limits": {"const": {
+          "axial_reversal_um": null, "left_right_difference_um": null,
+          "transfer_bias_ul": null, "transfer_cv_percent": null
+        }}
       }
     },
     "variants": {
@@ -46,7 +114,7 @@
       }
     },
     "qualification": {
-      "const": {"component_fit_verified": false, "dosing_verified": false, "hardware_control_implemented": false}
+      "const": {"component_fit_verified": false, "dosing_verified": false, "hardware_control_implemented": false, "anti_racking_under_load_verified": false}
     },
     "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
   },
