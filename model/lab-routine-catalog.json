@@ -1,0 +1,49 @@
+{
+  "format": "solidcraftbot.lab-routine-catalog/1",
+  "routines": [
+    {
+      "id": "Centrifuge",
+      "version": 1,
+      "label": "Zentrifugieren",
+      "parameters": [
+        {"id": "samples", "label": "Proben, Gefäße und ursprüngliche Rackplätze"},
+        {"id": "rcf_x_g", "label": "Relative Zentrifugalbeschleunigung", "unit": "×g"},
+        {"id": "duration_s", "label": "Schleuderzeit", "unit": "s"},
+        {"id": "acceleration_rpm_s", "label": "Gewünschte Hochlauframpe", "unit": "U/min/s", "optional": true},
+        {"id": "braking_rpm_s", "label": "Gewünschte Bremsrampe", "unit": "U/min/s", "optional": true},
+        {"id": "overflow_policy", "label": "Aufteilung bei Überschreiten der Rotorkapazität"}
+      ],
+      "steps": [
+        {"id": "plan_loads", "kind": "verification", "label": "Proben und Chargeneinteilung prüfen"},
+        {"id": "verify_balance", "kind": "verification", "label": "Gesamtgefäßmassen und paarweise Rotorbelegung prüfen"},
+        {"id": "load", "kind": "work", "label": "Rotor beladen und Gefäßsitze bestätigen"},
+        {"id": "interlock", "kind": "synchronization", "label": "Roboterfreigabe und Deckelverriegelung bestätigen"},
+        {"id": "spin", "kind": "work", "label": "Hochlaufen, schleudern und abbremsen"},
+        {"id": "standstill", "kind": "synchronization", "label": "Stillstand und gesicherten Rotor bestätigen"},
+        {"id": "unload", "kind": "work", "label": "Gefäße in ihre ursprünglichen Rackplätze zurückgeben"},
+        {"id": "record", "kind": "verification", "label": "Probenzuordnung und Chargenergebnis abgleichen"}
+      ]
+    },
+    {
+      "id": "SampleTransport",
+      "version": 1,
+      "label": "Probentransport",
+      "parameters": [
+        {"id": "mode", "label": "Transportart als Rack oder Einzelprobe"},
+        {"id": "carrier_id", "label": "Trägerkennung"},
+        {"id": "source_endpoint", "label": "Quellplatz"},
+        {"id": "target_endpoint", "label": "Zielplatz"},
+        {"id": "samples", "label": "Proben, Gefäße und ursprüngliche Rackplätze"},
+        {"id": "temperature", "label": "Anforderung an den Temperaturbereich", "unit": "°C"}
+      ],
+      "steps": [
+        {"id": "bind_payload", "kind": "verification", "label": "Träger, Inhalt, Quell- und Zielplatz prüfen"},
+        {"id": "check_temperature", "kind": "verification", "label": "Temperaturanforderung und verfügbaren Nachweis prüfen"},
+        {"id": "release", "kind": "synchronization", "label": "Träger an der Quelle freigeben, Ziel sichern und Übernahme bestätigen"},
+        {"id": "transfer", "kind": "work", "label": "Proben zum Ziel transportieren"},
+        {"id": "handover", "kind": "synchronization", "label": "Abgabe und Annahme getrennt bestätigen"},
+        {"id": "record", "kind": "verification", "label": "Ort, Gewahrsam und gegebenenfalls Temperaturbelege abgleichen"}
+      ]
+    }
+  ]
+}

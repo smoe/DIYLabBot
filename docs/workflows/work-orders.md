@@ -6,6 +6,56 @@ zuständige Rolle und einen Abschlussbeleg. Ein Workflow verbindet referenzierte
 Routineversionen über ihre Ein- und Ausgänge. Ein Arbeitsauftrag bindet eine
 Routine oder einen Workflow an konkrete Eingaben und erhält eine eigene Kennung.
 
+## Zentrifugieren und Probentransport
+
+Der [Routinenkatalog für die Auftragsplanung](../../model/lab-routine-catalog.json)
+beginnt mit **Zentrifugieren** und **Probentransport**. Ein Workflow kann
+beispielsweise die Anlieferung, das Zentrifugieren und den Weitertransport
+verbinden. Die Freigabe und Annahme eines Trägers sind Synchronisationsschritte
+im Probentransport mit jeweils eigener Bestätigung.
+
+| Routine | Angaben beim Anlegen | Schritte in der Auftragsansicht |
+|---|---|---|
+| Zentrifugieren | Ausgewählte Proben mit Gefäßen und Ursprungsplätzen, RCF in ×g, Schleuderzeit, gewünschte Hochlauf- und Bremsrampe sowie Regel für Überkapazität | Chargeneinteilung, Masse und Rotorbalance, Beladung, Freigaben, Schleudern und Bremsen, Stillstand, Rückgabe und Abgleich |
+| Probentransport | Rack oder Einzelprobe im eigenen Träger, Probenidentitäten, Quelle, Ziel und optional zulässiger Temperaturbereich | Inhalt und Randbedingungen prüfen, Freigabe, Fahrt, Abgabe, Annahme und Belegabgleich |
+
+Beim Anlegen ist die Vorschau auf Aufteilung, übernommene Parameter und
+offene Voraussetzungen beschränkt. Die Auftragsinspektion soll jeden Schritt
+der jeweiligen Charge mit Status, bestätigender Rolle und Beleg anzeigen.
+
+Die CF01-Planung übernimmt die Kapazität aus der Rotorquelle und die
+Vollbeladungsregel aus dem aktuellen Chargenmock. Bei Aufteilung bleiben
+Probenidentitäten und ursprüngliche Rackplätze erhalten. Eine Restcharge,
+die die Vollbeladungsregel des Mocks verletzt, wartet auf einen geeigneten
+Beladungsplan. Gefäßmassen, Auswuchtung und Verriegelung werden vor dem
+Schleudern geprüft. Eine ausdrücklich angeforderte Rampe bleibt offen, bis
+der Stationsvertrag sie unterstützt.
+
+`temperature: null` lässt den Bereich ungebunden. Ein angeforderter Bereich
+in °C braucht zur Ausführung einen geeigneten Träger und dem Auftrag
+zuordenbare Temperaturbelege. Der Einzelprobenplan hält den ursprünglichen
+Rackplatz und den eigenen Träger getrennt fest.
+
+Der Planer erwartet eine JSON-Datei mit `routine_id`, `routine_version` und
+`parameters`. Die Ausgabe führt die Arbeitsschritte mit dem Status `pending`.
+Bei ausgelassenen oder mit `null` erfassten Rampen gilt das im Stationsvertrag
+definierte Modellverhalten.
+
+Jede Probe wird mit `sample_id`, `vessel_id`, `rack_id` und `slot_id`
+ausgewählt. Für die Zentrifuge stehen `sequential_batches` und
+`single_load_required` zur Wahl. Beim Probentransport stehen `rack` und
+`single_sample` zur Wahl. Ein gebundener Temperaturbereich enthält
+`min_deg_c` und `max_deg_c`.
+
+```bash
+python3 scripts/plan_lab_routine.py catalog
+python3 scripts/plan_lab_routine.py plan auftrag.json
+```
+
+Diese Planungsquelle ist lokal verfügbar. Die nachfolgenden Monitor- und
+Journalbeschreibungen beziehen sich auf den bisherigen ausführbaren
+Rack-Übergabepiloten.
+
 ## Teilnehmer und erster Ablauf
 
 | Teilnehmer | Zuordnung | Zuständigkeit im synthetischen Pilot |
