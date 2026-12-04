@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SP03 IINTS-inspired laboratory syringe pipette",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "recipe", "status", "units", "upstream", "drive", "variants", "qualification", "limitations"],
+  "properties": {
+    "format": {"const": "solidcraftbot.iints-pipette/1"},
+    "id": {"const": "SP03"},
+    "recipe": {"const": "bidirectional_syringe_drive/1"},
+    "status": {"const": "Laboratory pipette concept; no manufacturing release"},
+    "units": {"const": {"length": "mm", "volume": "uL"}},
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "revision", "license", "drive_reference", "dimension_reference", "published_reservoir_capacity_ul"],
+      "properties": {
+        "repository": {"type": "string", "format": "uri"},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "license": {"const": "MIT"},
+        "drive_reference": {"type": "string", "format": "uri"},
+        "dimension_reference": {"type": "string", "format": "uri"},
+        "published_reservoir_capacity_ul": {"type": ["null", "number"], "exclusiveMinimum": 0}
+      }
+    },
+    "drive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lead_mm_per_revolution", "full_steps_per_revolution", "travel_reserve_per_end_mm", "axis_height_mm", "capture_home_mm", "available_travel_mm"],
+      "properties": {
+        "lead_mm_per_revolution": {"$ref": "#/$defs/positive"},
+        "full_steps_per_revolution": {"type": "integer", "minimum": 1},
+        "travel_reserve_per_end_mm": {"$ref": "#/$defs/positive"},
+        "axis_height_mm": {"type": "number", "minimum": 32, "maximum": 45},
+        "capture_home_mm": {"type": "number", "minimum": 55, "maximum": 80},
+        "available_travel_mm": {"type": "number", "minimum": 40, "maximum": 65}
+      }
+    },
+    "variants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["insulin_syringe", "iints_reservoir"],
+      "properties": {
+        "insulin_syringe": {"$ref": "#/$defs/syringe"},
+        "iints_reservoir": {"$ref": "#/$defs/syringe"}
+      }
+    },
+    "qualification": {
+      "const": {"component_fit_verified": false, "dosing_verified": false, "hardware_control_implemented": false}
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "syringe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nominal_capacity_ul", "capacity_reference", "capacity_basis", "bore_mm", "bore_basis", "barrel_wall_mm", "outlet"],
+      "properties": {
+        "nominal_capacity_ul": {"$ref": "#/$defs/positive"},
+        "capacity_reference": {"type": "string", "format": "uri"},
+        "capacity_basis": {"type": "string", "minLength": 1},
+        "bore_mm": {"$ref": "#/$defs/positive"},
+        "bore_basis": {"type": "string", "minLength": 1},
+        "barrel_wall_mm": {"$ref": "#/$defs/positive"},
+        "outlet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "length_mm", "outer_diameter_mm", "bore_mm"],
+          "properties": {
+            "kind": {"enum": ["fixed_cannula_envelope", "blunt_lab_nozzle_envelope"]},
+            "length_mm": {"$ref": "#/$defs/positive"},
+            "outer_diameter_mm": {"$ref": "#/$defs/positive"},
+            "bore_mm": {"$ref": "#/$defs/positive"}
+          }
+        }
+      }
+    }
+  }
+}

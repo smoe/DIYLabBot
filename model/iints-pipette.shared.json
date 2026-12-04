@@ -1,0 +1,64 @@
+{
+  "format": "solidcraftbot.iints-pipette/1",
+  "id": "SP03",
+  "recipe": "bidirectional_syringe_drive/1",
+  "status": "Laboratory pipette concept; no manufacturing release",
+  "units": {"length": "mm", "volume": "uL"},
+  "upstream": {
+    "repository": "https://github.com/python35/IINTS",
+    "revision": "014d5104f3427590ffe1de55885b55edb51335a6",
+    "license": "MIT",
+    "drive_reference": "https://github.com/python35/IINTS/blob/014d5104f3427590ffe1de55885b55edb51335a6/README.md",
+    "dimension_reference": "https://github.com/python35/IINTS/blob/014d5104f3427590ffe1de55885b55edb51335a6/mk2/README.md#L131-L142",
+    "published_reservoir_capacity_ul": null
+  },
+  "drive": {
+    "lead_mm_per_revolution": 0.5,
+    "full_steps_per_revolution": 200,
+    "travel_reserve_per_end_mm": 1,
+    "axis_height_mm": 32,
+    "capture_home_mm": 62,
+    "available_travel_mm": 50
+  },
+  "variants": {
+    "insulin_syringe": {
+      "nominal_capacity_ul": 300,
+      "capacity_reference": "https://static.bd.com/assets/product/Documents/Diabetes%20Care%20%28DC%29/DC_Diabetes%20Care_pharmacy-catalog_CT_EN.pdf#page=7",
+      "capacity_basis": "Manufacturer catalog example, BD Veo 324909. Fits and dimensions other than nominal outlet length and gauge are unverified.",
+      "bore_mm": 3.6,
+      "bore_basis": "Illustrative bore, pending measurement of the selected syringe.",
+      "barrel_wall_mm": 0.8,
+      "outlet": {
+        "kind": "fixed_cannula_envelope",
+        "length_mm": 6,
+        "outer_diameter_mm": 0.25,
+        "bore_mm": 0.12
+      }
+    },
+    "iints_reservoir": {
+      "nominal_capacity_ul": 3000,
+      "capacity_reference": "https://origin.medtronicdiabetes.com/products/minimed-780g-insulin-pump-system",
+      "capacity_basis": "Provisional commercial insulin reservoir size class; no IINTS article, capacity or interchangeability established.",
+      "bore_mm": 9.5,
+      "bore_basis": "Published IINTS MK2 design assumption; unmeasured.",
+      "barrel_wall_mm": 1.2,
+      "outlet": {
+        "kind": "blunt_lab_nozzle_envelope",
+        "length_mm": 18,
+        "outer_diameter_mm": 1.6,
+        "bore_mm": 0.8
+      }
+    }
+  },
+  "qualification": {
+    "component_fit_verified": false,
+    "dosing_verified": false,
+    "hardware_control_implemented": false
+  },
+  "limitations": [
+    "Laboratory concept for direct liquid displacement with a dedicated wetted path.",
+    "Geometric stroke and step displacement are not a calibrated liquid volume or proof of minimum transfer.",
+    "Actual reservoir and syringe external dimensions, fit, flow resistance, dead volume, carryover and calibration are open.",
+    "Native CAD states are static; no timed robotic motion, automatic cartridge exchange or PS01/SP02 installation."
+  ]
+}
