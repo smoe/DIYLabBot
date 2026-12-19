@@ -2,7 +2,7 @@
   "browser_capture": {
     "browser": {
       "profile": "metal",
-      "version": "158.0.8127.108"
+      "version": "159.0.8154.113"
     },
     "fridge": {
       "angle_deg": 90,
@@ -44,9 +44,9 @@
     },
     "passed": true,
     "report": {
-      "bytes": 21670,
-      "path": "exports/pipetting-gallery-capture/browser-gallery-report.json",
-      "sha256": "6b53aee88e0ff1d11c14ba7fac4fc49a90692ddcb086cbf6c27c3736e270ec8e"
+      "bytes": 21676,
+      "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
+      "sha256": "c20fa00c7c5925e488ed061448595aee93a4c416ebeca270867efadff796e62f"
     }
   },
   "cross_cad_checked": false,
@@ -111,7 +111,7 @@
         "yaw_rad": 3.141592653589793
       },
       "id": "Kitchen1008",
-      "path": "docs/media/furnishings-gallery/building-stack-7721d5d39fb8/kitchen-1-008.png",
+      "path": "docs/media/furnishings-gallery/building-stack-b121d6c0c76d-r2/kitchen-1-008.png",
       "pixels": [
         1280,
         960
@@ -314,7 +314,7 @@
         "yaw_rad": -1.5707963267948966
       },
       "id": "PhD1002",
-      "path": "docs/media/furnishings-gallery/building-stack-7721d5d39fb8/office-1-002.png",
+      "path": "docs/media/furnishings-gallery/building-stack-b121d6c0c76d-r2/office-1-002.png",
       "pixels": [
         1280,
         960
@@ -461,7 +461,7 @@
         "yaw_rad": -1.5707963267948966
       },
       "id": "PhD3002",
-      "path": "docs/media/furnishings-gallery/building-stack-7721d5d39fb8/office-3-002.png",
+      "path": "docs/media/furnishings-gallery/building-stack-b121d6c0c76d-r2/office-3-002.png",
       "pixels": [
         1280,
         960
@@ -633,7 +633,7 @@
         "yaw_rad": -1.5707963267948966
       },
       "id": "Kitchen1008_EasterEgg",
-      "path": "docs/media/furnishings-gallery/building-stack-7721d5d39fb8/kitchen-fridge-easter-egg.png",
+      "path": "docs/media/furnishings-gallery/building-stack-b121d6c0c76d-r2/kitchen-fridge-easter-egg.png",
       "pixels": [
         1280,
         960
@@ -689,11 +689,11 @@
   ],
   "native_builds": {
     "building": {
-      "native_sha256": "62d6c1ae2078e97099df0f78e01f16e63267226a78aa27cfa367930421400377",
-      "report": "exports/generated/building-stack-7721d5d39fb8/build-report.json",
-      "report_sha256": "42860712033f6a6b8818c2e32f9a9b976ddebffaa612332aaa3f233d69240ecf",
-      "revision": "building-stack-7721d5d39fb8",
-      "source_sha256": "7721d5d39fb8486e5d8346237dc08040dde9aca11c07d7292dbccd31eae00820"
+      "native_sha256": "460a37d30f007a5cc1aae12e52d3e838f7d2dddf5ca68f5ffe4af3789287a6f0",
+      "report": "exports/generated/building-stack-b121d6c0c76d-r2/build-report.json",
+      "report_sha256": "e07fe82d4bdc08789e519e9903aa5e0ea7db45baa9c57a6b3405391cad6ef21b",
+      "revision": "building-stack-b121d6c0c76d-r2",
+      "source_sha256": "b121d6c0c76d011b357e4b0552a1b3d25e7664a64552fd871054553abf7fbdbb"
     },
     "lab": {
       "native_sha256": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
@@ -726,16 +726,16 @@
     "model/basic-laboratory-furnishings.schema.json": "53ceb1b080578437a0ce336069b6c419b7e40c31472f2c38e059c4e0935fccda",
     "model/building-alignment.schema.json": "d2e9bcd2496cff0dc81e7385c343c24fb7ffd6a883ea838ad671c635eb1c985e",
     "model/building-doors.schema.json": "9486b33105d18805f360cc5edd444f303f4d1b5bafeb2d0d13ec935217c6a171",
-    "model/building-doors.shared.json": "7ad1a2afecdbdec768b3015a0c59ff5708b8b80929109fe413abe861eaab09aa",
+    "model/building-doors.shared.json": "915e685d49fa85245fc5eaf8a461dd5c53980a3c7d24c160636467cb91165db8",
     "model/building-exterior.schema.json": "7c1aa6c0f1ebc87574c0330687bdad7711a1d9d98ccdbaa3c13c87740adda804",
-    "model/building-fleet-demo.shared.json": "2eb58966d592b9d8f50ad87cde71f2a3fc02bab0ab14b6a9f51c08171ec4e6c7",
+    "model/building-fleet-demo.shared.json": "8f5e48bc02011b8fa6402273b4165e8ecd9e1994b6e8525fbb72b7405553e5b6",
     "model/building-furnishings.schema.json": "702b942867eeb264a1601419e349071d91179449a73a895a7905a8a75500703c",
-    "model/building-laboratories.schema.json": "dd6b5cf912f15ca20981401521aad7a1c11d54f2737a922234ca550a79c6a862",
+    "model/building-laboratories.schema.json": "4d9f8de83dfb95297680dc06d5f392235b1a9821b5bd666bcc97d009c03490de",
     "model/building-microscopy.schema.json": "e8ed15fb14e7412d68f9993f5fde91abcf7be510abe040f952761d8bb5f3dea9",
     "model/building-stack.schema.json": "52fd82575604078e54f5424d8735560714bd02b0e5282f48aa81e94d2bb36ab1",
-    "model/building-stack.shared.json": "7721d5d39fb8486e5d8346237dc08040dde9aca11c07d7292dbccd31eae00820",
+    "model/building-stack.shared.json": "b121d6c0c76d011b357e4b0552a1b3d25e7664a64552fd871054553abf7fbdbb",
     "model/building-walkthrough.schema.json": "413825e4623787bfe71f3ed6d7a18d215d950248e8d0899a73e409057c63c31d",
-    "model/building-walkthrough.shared.json": "f662eaf2dd265c9fbc9d85b64f2b76dd1e46101a15b333e02937295017c379cd",
+    "model/building-walkthrough.shared.json": "3e64f24000280d89ec4a70b452f8ffb8749d86ec01b01302ddd04f065bf17a7a",
     "model/centrifuge-cf01.shared.json": "6aa27ed610ec202999dc7e28abaf894d7145675a0f429de9cf8870d0eefc367d",
     "model/doors/room-doors.catalog.json": "f912c7ff4fb2936009a83854f12ddabec79c2eb0d46c7ea09de8be015d7378ec",
     "model/environments/l01.geometry.json": "d0c89afd843f352570cac4cb88cadb0eb41bba4048bfd95435139e2284bdf608",
@@ -746,11 +746,11 @@
     "model/equipment/microscopy-3007.json": "59e0f172e09c7b4452be4827cb60d96fb33d5b186acf25268389e050c5e98bb2",
     "model/floor-f03.shared.json": "a430fc8e917f0ee98f30f8a6fa8f8ff0f7f49868d915e771620c6c91d7a877c2",
     "model/foyer-camera-wall.schema.json": "b5c391bc2f1014974f7bd5e7fef2ef111f317933d74e4a5f01a75bd087bd4d38",
-    "model/foyer-camera-wall.shared.json": "141c07e22d69bc5ac8248cfa2274aedaf77eb5c75034e629a0e2577f1b543095",
+    "model/foyer-camera-wall.shared.json": "6b04308c482e16021bdbbc11378e2ca0a028aa112275fcd669f757df5fc36c06",
     "model/foyer-monitor-wall.schema.json": "3b7a25c8a667d92236facd17fe3142b141ec164b60b2206bddea028b8f303d61",
     "model/furnishings.schema.json": "9778d5fffc38c81b5aec191cbf5a9260c6e200751f686ea0d8bc060569a31376",
     "model/furnishings/basic-laboratory.shared.json": "fa5fa071721229ff88de7ca1b1bf68395ed1bd77ab4943412f54894278181796",
-    "model/furnishings/building-laboratories.json": "7848f1bdf5d1176646543984cf1d00491d3663eafb2ad475f270b8a38a35e33a",
+    "model/furnishings/building-laboratories.json": "ff289e91a43e66e58f2fe1adf88e7e3860b98aeb372c9b4162a198ce50f14702",
     "model/furnishings/building-social.json": "44e6e815dcc920cd25dcf66aa959684d536c9504c7a2cc950d4a45fce8167a98",
     "model/furnishings/cf01-reference-bench.json": "f4f2980d7714938162501ad1f8fd617628ebe5afb790be17afa9c745832379a9",
     "model/furnishings/kitchen-3008.json": "c3294f590196b4820f4bd3d5a0a695b5dc2f9bd8de0bf9b1d8cda7e3f7dbadb2",
@@ -778,6 +778,7 @@
     "model/microscope-mi01.schema.json": "048c83064a28d33677a71417d53f5a55ca5c79d2fdf143efab5fe05be602de6c",
     "model/microscope-mi01.shared.json": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc",
     "model/nanodrop-concept.shared.json": "4919cfacf4cd1fb365a7017b98ad914f448b39b3806d73342acc809b2dfb7c02",
+    "model/pcr-cycler-pc01.shared.json": "190a2bca8c6ab12d6771d2b87bcee891f6ac3141125093ae41507a78ed4b41c8",
     "model/qubit-4-concept.shared.json": "f41063a1a0998b46cbea55cf683cd2af7bf931323d0dc0a606bf8c68059f5e71",
     "model/relative-floorplan.schema.json": "f591e71ccf8e06e5a297c37986a20b63a14f9ec76aa046f839129e9cf6d1c9cf",
     "model/robot.json": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd",
@@ -797,7 +798,7 @@
     "ros2_ws/src/solidcraftbot_ros/solidcraftbot_ros/motion.py": "06dfe55366b49dceead90b44e961125ed41fb07850fc59303e6259878400b226",
     "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
     "scripts/atrium_seating.py": "9e3345dcd6b560498099105449a4a443584b876514e1cae8ff4d1c986b0372b0",
-    "scripts/basic_laboratories.py": "630cde4e9e210e2c2e821c345e9fe51275c08611f188f3d989bcdc50f901b6b1",
+    "scripts/basic_laboratories.py": "edf3f025d81210a34cd7a316e0e23d1c6449db3e1fb4d83a50f23bb8725474e0",
     "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
     "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
     "scripts/build_building_walkthrough.py": "897f97c97d1bb7661fcf58ed6944330889f8915cf2eff00ad1693b12edda2118",
@@ -824,8 +825,9 @@
     "scripts/building_guards.py": "297b418ad939086e9130aaa0604a4153e41adb5e79e04f3efbc53812200f3d28",
     "scripts/building_ice_maker.py": "e3558c309b898ad96eb43e83951e45c0f66d332a93abaadf650e0dc48a90ed67",
     "scripts/building_kitchenette.py": "8b289280ac599f3ec90047a4484cab24b346cee7aaf4b297c6c3128679ca39b0",
-    "scripts/building_laboratories.py": "a5ab0b224ee4e7b7cfb6c91a421502c0abdcd22fe18f3e5ad6440a60f159b18c",
+    "scripts/building_laboratories.py": "1ea563fe48486038537c4b90b4a89503a62bae77826fad6fa723146e9bf0dfa4",
     "scripts/building_microscopy.py": "d6ee3f5f872983e7037783fa78447b80265a58af661a537dd47e7bae37567258",
+    "scripts/building_pcr_cyclers.py": "5850dd6b79c010121519dee71aaa1b6c668fecca1802c8ecd2ea770e9921a02e",
     "scripts/building_roof.py": "bc49ed115de7aab0fd6720eb3e4ef5f48a1279639407a0f106056104aac17306",
     "scripts/building_room_labels.py": "a0ddfb72c9f203e8b85f0af5588ec38c586ef8754dd210f64a12caa3a79e88ed",
     "scripts/building_room_signs.py": "f2e0f45e8165ee02c0485aefda5bf1efb6d0d7c7f878524b4681496547223c10",
@@ -889,24 +891,24 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25536,
-      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/build-report.json",
-      "sha256": "ebbc47748498d954d616b0fd1059261444f038bb3605a65709b5e22f0b20309f"
+      "bytes": 25805,
+      "path": "exports/furnishings-walkthrough/build-report.json",
+      "sha256": "7754bdc65fecb2948bc05b2330fda0c50fa3fb36548d5961c71027db6c59cd7e"
     },
     "html": {
-      "bytes": 53588347,
-      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/index.html",
-      "sha256": "a72e44135036c4f16fe3d3cedfe205980ec94228cb47d02bbe24cd850fb3fd82"
+      "bytes": 53629832,
+      "path": "exports/furnishings-walkthrough/index.html",
+      "sha256": "a196f1484fddcf567bcde37f48e1783d5541728ad00ea2ca48446cd0aa5f9a21"
     },
     "manifest": {
-      "bytes": 2973728,
-      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/manifest.json",
-      "sha256": "1588a16afc649e4df9b53f39a706bb69c1e360f39b412ef6deefcd37696b29a2"
+      "bytes": 2979123,
+      "path": "exports/furnishings-walkthrough/manifest.json",
+      "sha256": "8f39ffd800ca1d63b30d1e24b83a4475fcdf17d52f08ac552bf21ce404318647"
     },
     "native_mesh": {
-      "bytes": 51718609,
-      "path": "exports/building-walkthrough/pipetting-stations-gallery-reuse/native-mesh.json",
-      "sha256": "63c0bba04f2bf52ea40e5441bb7b368e0504b53eed79d2b282d7692d11aec01c"
+      "bytes": 51756743,
+      "path": "exports/furnishings-walkthrough/native-mesh.json",
+      "sha256": "f51b863a6608099e6a6fbf1cb30854a1202b68996ce2642e5019bfddccedbdb3"
     }
   }
 }
