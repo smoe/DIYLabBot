@@ -9,7 +9,7 @@
   "sources": {
     "pickup": {
       "source": "model/h02-arm-pickup.scene.json",
-      "source_sha256": "ac3cb3b64163449dbee31093510506c39251deb80a14b44290b76de062001eff"
+      "source_sha256": "862f7829d6c5d42badfc5b42d3bff0acb67e09ebab2f4d9b82d98dd7382b4a1c"
     },
     "rack": {
       "source": "model/guided-tube-rack.shared.json",

@@ -39,10 +39,12 @@
       ],
       "properties": {
         "pickup": {
-          "$ref": "assembly-reference.schema.json"
+          "$ref": "assembly-reference.schema.json",
+          "required": ["source_sha256"]
         },
         "rack": {
-          "$ref": "assembly-reference.schema.json"
+          "$ref": "assembly-reference.schema.json",
+          "required": ["source_sha256"]
         }
       }
     },

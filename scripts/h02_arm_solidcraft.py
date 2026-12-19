@@ -98,6 +98,8 @@ def construct(cli,program,variant,directory,cad,sections):
     commands.extend(drive(program,'closure',1));commands.append({'command':'browser.visibility','params':{'items':hidden,'visible':False}})
     commands.append({'command':'document.metadata.set','params':{'values':{'org.solidcraftbot.h02-arm-pickup':{
         'source':common.relative(getattr(program,'source_path',model.SOURCE)),'source_sha256':model.robot.digest(getattr(program,'source_path',model.SOURCE)),'branch':program.definition['branch'],
+        'robot_revision_sha256':program.definition['robot_revision_sha256'],
+        'robot_source_sha256':program.definition['sources']['robot']['source_sha256'],
         'status':program.definition['status']}}}})
     file=cad/(variant+'.sc');result=run(cli,commands,directory,'build',save=file);raw=measurements(result)
     engine=Session(cli,model.ROOT,directory,file)

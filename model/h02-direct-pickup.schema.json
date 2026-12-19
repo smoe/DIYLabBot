@@ -47,10 +47,12 @@
       "additionalProperties": false,
       "properties": {
         "holder": {
-          "$ref": "assembly-reference.schema.json"
+          "$ref": "assembly-reference.schema.json",
+          "required": ["source_sha256"]
         },
         "gripper": {
-          "$ref": "assembly-reference.schema.json"
+          "$ref": "assembly-reference.schema.json",
+          "required": ["source_sha256"]
         }
       }
     },

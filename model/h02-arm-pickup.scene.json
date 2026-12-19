@@ -1,6 +1,7 @@
 {
-  "format": "solidcraftbot.h02-arm-pickup/1",
+  "format": "solidcraftbot.h02-arm-pickup/2",
   "id": "H02ArmPickup",
+  "robot_revision_sha256": "e4863a4817e8d4e3f6d3a82fd934d17472ebb978e9c24abdea3ef2a57cb75233",
   "sources": {
     "pickup": {
       "source": "model/h02-direct-pickup.scene.json",
@@ -8,7 +9,7 @@
     },
     "robot": {
       "source": "model/robot.json",
-      "source_sha256": "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
+      "source_sha256": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd"
     },
     "motion_limits": {
       "source": "model/cf01-unload-demo.motion.json",

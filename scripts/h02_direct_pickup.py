@@ -20,14 +20,23 @@ evaluate = robot_spec.evaluate
 PARTS = ['DockBase', 'CarrierShell', 'LowerSeat', 'ReferenceTube', 'MouthKeepout']
 
 
+def validate_sources(refs, names):
+    """H02 uses pinned assembly references, including the consumer scene edges."""
+    if not isinstance(refs, dict) or set(refs) != set(names):
+        raise ValueError('Unexpected H02 source set')
+    for ref in refs.values():
+        if not isinstance(ref, dict) or 'source_sha256' not in ref:
+            raise ValueError('H02 requires a source_sha256 for every reference')
+        assembly.validate_reference(ref)
+
+
 def load(path=SOURCE):
     spec = json.loads(Path(path).read_text())
     if set(spec)!=set(json.loads(SCHEMA.read_text())['properties']) or set(spec.get('sources',{}))!={'holder','gripper'}:
         raise ValueError('Explicit supported scene fields and source references required')
     if spec['format'] != 'solidcraftbot.h02-direct-pickup/1' or spec['units'] != {'length':'mm','angle':'deg','time':'s'}:
         raise ValueError('Typed direct-pickup scene required')
-    for ref in spec['sources'].values():
-        assembly.validate_reference(ref)
+    validate_sources(spec['sources'], ('holder', 'gripper'))
     if spec['holder_parts'] != PARTS or spec['variants'] != ['V15','V20']:
         raise ValueError('Both H02 variants and explicit passive parts required')
     expected = {(x,y) for x in [-1,0,1] for y in [-1,0,1]}-{(0,0)}

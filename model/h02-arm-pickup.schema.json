@@ -6,6 +6,7 @@
   "required": [
     "format",
     "id",
+    "robot_revision_sha256",
     "sources",
     "arm_fixture",
     "branch",
@@ -19,7 +20,7 @@
   ],
   "properties": {
     "format": {
-      "const": "solidcraftbot.h02-arm-pickup/1"
+      "const": "solidcraftbot.h02-arm-pickup/2"
     },
     "id": {
       "const": "H02ArmPickup"
@@ -30,6 +31,10 @@
         "angle": "deg",
         "time": "s"
       }
+    },
+    "robot_revision_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "sources": {
       "type": "object",
@@ -53,6 +58,7 @@
           ]
         },
         "robot": {
+          "properties": {"source": {"const": "model/robot.json"}},
           "allOf": [
             {
               "$ref": "assembly-reference.schema.json"

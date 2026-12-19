@@ -1,0 +1,141 @@
+name: H02 rack transfer and robot revisions
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/h02.yml'
+      - '.gitattributes'
+      - 'model/**'
+      - 'cad/vendor/**'
+      - 'scripts/**'
+      - 'ros2_ws/**'
+      - 'tests/**'
+      - 'docs/robot-revision-inventory.json'
+      - 'requirements/walkthrough-test.*'
+  pull_request:
+    paths:
+      - '.github/workflows/h02.yml'
+      - '.gitattributes'
+      - 'model/**'
+      - 'cad/vendor/**'
+      - 'scripts/**'
+      - 'ros2_ws/**'
+      - 'tests/**'
+      - 'docs/robot-revision-inventory.json'
+      - 'requirements/walkthrough-test.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h02-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisions-and-motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned schema validators
+        run: python -m pip install --require-hashes -r requirements/walkthrough-test.lock
+      - name: Check revision inventory without regenerating it
+        run: python scripts/report_robot_revision_inventory.py --check
+      - name: Require each source and motion suite without skips
+        run: |
+          for suite in robot_revision robot_revision_inventory h02_revision h02_direct_pickup \
+            h02_arm_pickup h02_rack_transfer ps01_logistics_geometry; do
+            python scripts/check_walkthrough_regressions.py --pattern "test_${suite}.py" \
+              --report "exports/ci/h02/${suite}.json" || exit 1
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h02-tests-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          path: exports/ci/h02/
+
+  freecad-transfer:
+    needs: revisions-and-motion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      QT_QPA_PLATFORM: offscreen
+      FREECAD_APPIMAGE_URL: https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-Linux-x86_64-py311.AppImage
+      FREECAD_APPIMAGE_SHA256: f6dc6ba676e5ac96a565ebc8d657232f94c6158e85b4352141bd1a46f6b43434
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare verified FreeCAD runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output freecad.AppImage "$FREECAD_APPIMAGE_URL"
+          printf '%s  freecad.AppImage\n' "$FREECAD_APPIMAGE_SHA256" | sha256sum --check --strict
+          chmod +x freecad.AppImage
+          ./freecad.AppImage --appimage-extract > /dev/null
+          cat > freecad-python <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          root="$(dirname "$(readlink -f "$0")")/squashfs-root"
+          export PYTHONPATH="$root/usr/lib"
+          export PYTHONNOUSERSITE=1
+          exec "$root/AppRun" python "$@"
+          SH
+          chmod +x freecad-python
+          ./freecad-python -c 'import FreeCAD, Part; print(FreeCAD.Version()); assert FreeCAD.Version()[:3] == ["1", "1", "4"]'
+          printf 'SOLIDCRAFTBOT_FREECAD_PYTHON=%s\n' "$RUNNER_TEMP/freecad-python" >> "$GITHUB_ENV"
+      - name: Build and verify the full H02 transfer in FreeCAD
+        run: python scripts/build_h02_arm_pickup.py --backend freecad --transfer --no-render
+      - name: Require source-bound native evidence for both tube variants
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from build_extraction_kit_station import verify_pins
+          from build_h02_arm_pickup import sources
+          from h02_rack_transfer import Program
+
+          def read(path):
+              return json.loads(Path(path).read_text())
+
+          program = Program()
+          report = read('cad/h02-rack-transfer/shared-build-report.json')
+          assert report['passed'] and report['backends'] == 'freecad'
+          assert report['source_files_sha256'] == sources(program)
+          assert report['robot_revision_sha256'] == program.definition['robot_revision_sha256']
+          assert [case['variant'] for case in report['cases']] == program.local_scene['variants']
+          artifacts = report['artifact_sha256']
+          verify_pins(artifacts)
+          for case in report['cases']:
+              assert case['freecad_report'] in artifacts
+              native = read(case['freecad_report'])
+              assert case['passed'] and native['passed'] and native['pins'] == report['source_files_sha256']
+              assert native['local_audit'] in artifacts and native['continuous_audit'] in artifacts
+              assert read(native['local_audit'])['passed'] and native['negative_control']['rejected_by_continuous_audit']
+              poses = [p['state'] for p in native['poses']]
+              assert poses == ['approach', 'grasp', 'transfer', 'seated', 'released', 'clear']
+              assert all(p['file'] in artifacts for p in native['poses'])
+              assert {c['body'] for c in native['support_contacts'] if c['passed']} == {'Selected_ReferenceTube', 'CarriedEnvelope'}
+              audit = read(native['continuous_audit'])
+              phases = {i['phase'] for i in audit['continuous_intervals']}
+              assert audit['passed'] and phases == {'approach', 'closure', 'extraction', 'release', 'withdraw'}
+              print(case['variant'], audit['pair_count'], 'pairs,', audit['native_pose_count'], 'native poses')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h02-freecad-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+          path: exports/generated/h02-rack-transfer-*/**/*.json

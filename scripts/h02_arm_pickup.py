@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import assembly_model as assembly
 import robot_spec as robot
+import robot_revision
 import h02_direct_pickup as local
 import centrifuge_robot_pickup as pickup
 import sample_motion as sm
@@ -21,8 +22,18 @@ J=sm.Jet
 def validate(s):
     if set(s)!=set(json.loads(SCHEMA.read_text())['properties']) or s['units']!={'length':'mm','angle':'deg','time':'s'}:
         raise ValueError('Explicit typed arm-pickup fields required')
-    if s['format']!='solidcraftbot.h02-arm-pickup/1' or s['branch']!='planar_positive_elbow' or s['timing_profile']!='limit_driven_s_curve':raise ValueError('Unsupported arm pickup')
-    for ref in s['sources'].values():assembly.validate_reference(ref)
+    if s['format']!='solidcraftbot.h02-arm-pickup/2' or s['branch']!='planar_positive_elbow' or s['timing_profile']!='limit_driven_s_curve':raise ValueError('Unsupported arm pickup')
+    local.validate_sources(s['sources'], ('pickup', 'robot', 'motion_limits'))
+    # The native arm builder stamps robot.SPEC. Its bytes must match the verified snapshot.
+    ref = s['sources']['robot']
+    if ref['source'] != robot_revision.FAMILY or assembly.validate_reference(ref) != robot.SPEC:
+        raise ValueError('H02 requires the canonical arm source')
+    if assembly.validate_reference(s['sources']['pickup']) != local.SOURCE:
+        raise ValueError('H02 requires the direct pickup scene')
+    revision = s['robot_revision_sha256']
+    if not isinstance(revision, str) or len(revision) != 64:
+        raise ValueError('H02 requires a full robot revision digest')
+    robot_revision.resolve_robot_revision(revision, source_sha256=ref['source_sha256'])
     if s['arm_fixture']['yaw_deg']!=0 or s['arm_fixture']['position_mm'][0]!=0 or s['arm_fixture']['position_mm'][1]>=0 or s['arm_fixture']['position_mm'][2]!=0:
         raise ValueError('This analytic branch requires a level base behind the origin on -Y')
     if any(type(v) not in (int,float) or not math.isfinite(v) or v<=0 for v in s['clearance_mm'].values()):raise ValueError('Positive clearance margins required')

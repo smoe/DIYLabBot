@@ -16,7 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "model/robot.json"
 OUTPUT = "docs/robot-revision-inventory.json"
-REVIEW_BASE = "7537f9e4a1f3adecb6217faa64aabcbdc231f68a"
+REVIEW_BASE = "fc33baf793d3bfd9997a8a6057d4578ec3d604cb"
 HISTORICAL_SHA256 = "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
 
 # Evidence is intentionally narrow: changed code requires another source review,
@@ -34,13 +34,15 @@ REVIEWED_CONTEXTS = (
     },
     {
         "id": "h02-validation-build-and-native-metadata",
-        "classification": "historical_mixed",
-        "models": ["model/h02-arm-pickup.scene.json", "model/h02-rack-transfer.scene.json"],
-        "finding": "H02's historical arm pin fails against the current alias before Program can load it. Build dependency collection repeats generic validation. The FreeCAD adapter builds program.arm, but the shared native builder stamps and checks current robot.SPEC hashes. A source-only historical resolver would not repair this native chain; historical native use remains unsupported without separate adaptation and new evidence.",
+        "classification": "current",
+        "models": ["model/h02-arm-pickup.scene.json", "model/h02-rack-transfer.scene.json", "model/ps01-logistics.motion.json"],
+        "finding": "H02 verifies the full robot revision and requires its snapshot to match the pinned current robot.SPEC before loading the arm. Both native adapters record the revision. The transfer pins the arm scene, and PS01 pins the transfer for its sample limits. This current-source path does not qualify older CAD evidence.",
         "evidence": {
-            "scripts/h02_arm_pickup.py": ["for ref in s['sources'].values():assembly.validate_reference(ref)", "self.arm=robot.load(assembly.validate_reference(s['sources']['robot']))"],
-            "scripts/build_h02_arm_pickup.py": ["*[model.assembly.validate_reference(r) for r in program.definition['sources'].values()]", "paths.update(model.assembly.validate_reference(r) for r in program.transfer['sources'].values())"],
-            "scripts/build_h02_arm_freecad.py": ["doc=arm_native.build(program.arm,cad/'arm-source.FCStd')"],
+            "scripts/h02_arm_pickup.py": ["robot_revision.resolve_robot_revision(revision, source_sha256=ref['source_sha256'])", "assembly.validate_reference(ref) != robot.SPEC", "self.arm=robot.load(assembly.validate_reference(s['sources']['robot']))"],
+            "scripts/h02_rack_transfer.py": ["base.local.validate_sources(d['sources'], ('pickup', 'rack'))"],
+            "scripts/build_h02_arm_pickup.py": ["*[model.assembly.validate_reference(r) for r in program.definition['sources'].values()]", "paths.update(model.assembly.validate_reference(r) for r in program.transfer['sources'].values())", "revision.source_path"],
+            "scripts/build_h02_arm_freecad.py": ["doc=arm_native.build(program.arm,cad/'arm-source.FCStd')", "doc.Controller.SpecSHA256 != program.definition['sources']['robot']['source_sha256']"],
+            "scripts/h02_arm_solidcraft.py": ["model.robot.solidcraft_commands(program.arm", "'robot_revision_sha256':program.definition['robot_revision_sha256']"],
             "scripts/build_neutral_freecad.py": ["controller.SpecSHA256=model.digest(model.SPEC)", 'result={"spec_sha256":model.digest(model.SPEC)', "if doc.Controller.SpecSHA256!=model.digest(model.SPEC):"],
         },
     },

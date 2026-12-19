@@ -82,7 +82,7 @@ class Program(base.Program):
         if not 0<=d['route']['release_yaw_deg']<=90:raise ValueError('Unsupported release yaw')
         if len(d['rack_instance']['position_mm'])!=3 or any(not math.isfinite(x) for x in d['rack_instance']['position_mm']):raise ValueError('Finite rack placement required')
         if d['route']['clock']!='shared_s_curve_joint_scaled' or not 0<=d['route']['time_weight']<=8:raise ValueError('Unsupported clock metric')
-        for ref in d['sources'].values():base.assembly.validate_reference(ref)
+        base.local.validate_sources(d['sources'], ('pickup', 'rack'))
         if base.assembly.validate_reference(d['sources']['pickup'])!=base.SOURCE:raise ValueError('Existing H02 arm source required')
         if d['events']!={'grasp_confirmation':'test_fixture','rack_support_confirmation':'test_fixture'}:raise ValueError('Explicit synthetic grasp/support observations required')
         self.rack_definition=json.loads(base.assembly.validate_reference(d['sources']['rack']).read_text());r=d['rack_instance']

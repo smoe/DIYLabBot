@@ -124,15 +124,19 @@ class RobotRevisionInventoryTests(unittest.TestCase):
         report = inventory.inventory()
         contexts = {item["id"]: item for item in report["reviewed_consumer_contexts"]}
         h02 = contexts["h02-validation-build-and-native-metadata"]
-        self.assertEqual(h02["classification"], "historical_mixed")
-        self.assertIn("historical native use remains unsupported", h02["finding"])
+        self.assertEqual(h02["classification"], "current")
+        arm = next(row for row in report["direct_references"]
+                   if row["file"] == "model/h02-arm-pickup.scene.json")
+        self.assertEqual(arm["classification"], h02["classification"])
+        self.assertEqual(arm["pin_fields"]["source_sha256"], report["current_source"]["raw_sha256"])
+        self.assertTrue(any(e["file"] == "scripts/h02_arm_solidcraft.py" for e in h02["evidence"]))
         self.assertTrue(any(e["file"] == "scripts/build_neutral_freecad.py" for e in h02["evidence"]))
         self.assertIn("tr01-workcell-and-l01-instances", contexts)
         self.assertIn("analytics-tools-workspace-and-native-context", contexts)
         self.assertIn("mb01-unpinned-arm-load", contexts)
         self.assertIn("water-practice-current-default-and-old-transitive-pins", contexts)
         historical = {r["file"] for r in report["direct_references"] if r["classification"] == "historical_mixed"}
-        self.assertEqual(historical, {"model/h02-arm-pickup.scene.json", "model/tr01-l01-workcell.protocol.json",
+        self.assertEqual(historical, {"model/tr01-l01-workcell.protocol.json",
                                       "model/analytics-tools.shared.json", "model/equipment/analytics-workspace.json"})
         self.assertNotIn("historical_consistent", {r["classification"] for r in report["direct_references"]})
 

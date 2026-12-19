@@ -25,6 +25,14 @@ def sources(program):
                  'robot_components.py','robot_cameras.py','servo_mounting_design.py','x6_mounting_design.py','sample_motion.py',
                  'solidcraft_vendor.py','tool_paths.py','freecad/solidcraftbot_freecad.py','freecad/persist_station_view.py','freecad/persist_view.py']:
         paths.add(model.ROOT/'scripts'/name)
+    catalog = model.ROOT / model.robot_revision.CATALOG
+    revision = model.robot_revision.resolve_robot_revision(
+        program.definition['robot_revision_sha256'],
+        source_sha256=program.definition['sources']['robot']['source_sha256'])
+    entry = json.loads(catalog.read_bytes())['revisions'][revision.alias]
+    paths.update([catalog, revision.source_path, model.ROOT / entry['type'],
+                  model.ROOT / 'scripts/robot_revision.py'])
+    paths.update(model.ROOT / name for name in (*entry['dependencies_sha256'], *entry['producers_sha256']))
     library=robot_components.library(program.arm);paths.add(model.ROOT/program.arm['vendor_library']['path'])
     for part in library['parts'].values():
         for field in ['interface_spec','interface_check']:
@@ -182,6 +190,7 @@ def build(args):
             'solidcraft_report':common.relative(directory/'solidcraft-report.json') if sc_report else None,'cross_cad_comparisons':comparison}
         cases.append(case_report);common.write(out/'cases-progress.json',cases);common.verify_pins(pins)
     report={'format':'solidcraftbot.h02-arm-pickup-build/1','revision':revision,'passed':True,'backends':args.backend,'source_files_sha256':pins,
+        'robot_revision_sha256':program.definition['robot_revision_sha256'],
         'analytic_reach_and_motion':analysis,'vendor_preparation':vendor_report,'cases':cases,'limitations':getattr(program,'transfer',program.definition)['limitations'],
         'collision_scope':'Continuous under the recorded allowed-collision matrix; no hardware or formal floating-point certificate'}
     artifacts={common.relative(p):model.robot.digest(p) for p in [*cad.rglob('*.FCStd'),*cad.rglob('*.sc'),*out.rglob('*.json'),*render.glob('*.png')] if p.is_file()}

@@ -41,7 +41,10 @@ def main(case_path):
         'step':None,'freecad_report':common.relative(directory/'local-freecad.json')}
     common.write(directory/'holder.case.json',local_case);h02_native.build(directory/'holder.case.json')
     doc=arm_native.build(program.arm,cad/'arm-source.FCStd');motion_native.set_angles(doc,[0]*6)
-    for name,value in [('H02SceneSource',common.relative(getattr(program,'source_path',model.SOURCE))),('H02SceneSHA256',model.robot.digest(getattr(program,'source_path',model.SOURCE)))]:
+    if doc.Controller.SpecSHA256 != program.definition['sources']['robot']['source_sha256']:
+        raise ValueError('Native arm source differs from the H02 revision')
+    for name,value in [('H02RobotRevisionSHA256',program.definition['robot_revision_sha256']),
+                       ('H02SceneSource',common.relative(getattr(program,'source_path',model.SOURCE))),('H02SceneSHA256',model.robot.digest(getattr(program,'source_path',model.SOURCE)))]:
         doc.Controller.addProperty('App::PropertyString',name,'H02 source');setattr(doc.Controller,name,value)
     doc.Robot.Placement.Base=App.Vector(*program.definition['arm_fixture']['position_mm']);doc.recompute()
     records=[];objects={};styles=[];hidden=set()

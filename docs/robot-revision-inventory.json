@@ -1,7 +1,7 @@
 {
   "format": "solidcraftbot.robot-revision-inventory/1",
   "derived": true,
-  "review_baseline_commit": "7537f9e4a1f3adecb6217faa64aabcbdc231f68a",
+  "review_baseline_commit": "fc33baf793d3bfd9997a8a6057d4578ec3d604cb",
   "scope": {
     "model_glob": "model/**/*.json",
     "excluded_subtree": "model/history/",
@@ -25,12 +25,12 @@
     "provenance": "docs/line-ending-migration.json robot entry new_sha256 and Git blob 6a25eeb:model/robot.json; historical byte identity only"
   },
   "summary": {
-    "direct_occurrences": 17,
-    "direct_files": 15,
+    "direct_occurrences": 18,
+    "direct_files": 16,
     "classification_counts": {
-      "current": 7,
-      "historical_mixed": 4,
-      "unpinned": 6
+      "current": 8,
+      "historical_mixed": 3,
+      "unpinned": 7
     }
   },
   "direct_references": [
@@ -106,9 +106,17 @@
       "occurrence": "value",
       "role": "source_reference",
       "pin_fields": {
-        "source_sha256": "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
+        "source_sha256": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd"
       },
-      "classification": "historical_mixed"
+      "classification": "current"
+    },
+    {
+      "file": "model/h02-arm-pickup.schema.json",
+      "json_pointer": "/properties/sources/properties/robot/properties/source/const",
+      "occurrence": "value",
+      "role": "schema_path_constraint",
+      "pin_fields": {},
+      "classification": "unpinned"
     },
     {
       "file": "model/joint-bearings-holding.json",
@@ -221,34 +229,53 @@
     },
     {
       "id": "h02-validation-build-and-native-metadata",
-      "classification": "historical_mixed",
+      "classification": "current",
       "models": [
         "model/h02-arm-pickup.scene.json",
-        "model/h02-rack-transfer.scene.json"
+        "model/h02-rack-transfer.scene.json",
+        "model/ps01-logistics.motion.json"
       ],
-      "finding": "H02's historical arm pin fails against the current alias before Program can load it. Build dependency collection repeats generic validation. The FreeCAD adapter builds program.arm, but the shared native builder stamps and checks current robot.SPEC hashes. A source-only historical resolver would not repair this native chain; historical native use remains unsupported without separate adaptation and new evidence.",
+      "finding": "H02 verifies the full robot revision and requires its snapshot to match the pinned current robot.SPEC before loading the arm. Both native adapters record the revision. The transfer pins the arm scene, and PS01 pins the transfer for its sample limits. This current-source path does not qualify older CAD evidence.",
       "evidence": [
         {
           "file": "scripts/h02_arm_pickup.py",
-          "sha256": "b44f467ee4934a6969428cb9321e3498273266951529e225540118306cf69d78",
+          "sha256": "640171eb99410ced9504c4ad0d12a89d4f654236a44f473c4f2f87061635ca2f",
           "required_snippets": [
-            "for ref in s['sources'].values():assembly.validate_reference(ref)",
+            "robot_revision.resolve_robot_revision(revision, source_sha256=ref['source_sha256'])",
+            "assembly.validate_reference(ref) != robot.SPEC",
             "self.arm=robot.load(assembly.validate_reference(s['sources']['robot']))"
           ]
         },
         {
+          "file": "scripts/h02_rack_transfer.py",
+          "sha256": "5525e57b503b29d8a47ba6706cdeaea83505f2b21685913304ce33fa6acc81b6",
+          "required_snippets": [
+            "base.local.validate_sources(d['sources'], ('pickup', 'rack'))"
+          ]
+        },
+        {
           "file": "scripts/build_h02_arm_pickup.py",
-          "sha256": "3df483b743fe6269aecf7c80e9f46816ad6918adb804686cb240f747dec9d58c",
+          "sha256": "2c1784321bce349052e77b828721bbb73b2e0b834d7ae8a42d93e1c581c444bf",
           "required_snippets": [
             "*[model.assembly.validate_reference(r) for r in program.definition['sources'].values()]",
-            "paths.update(model.assembly.validate_reference(r) for r in program.transfer['sources'].values())"
+            "paths.update(model.assembly.validate_reference(r) for r in program.transfer['sources'].values())",
+            "revision.source_path"
           ]
         },
         {
           "file": "scripts/build_h02_arm_freecad.py",
-          "sha256": "49873bc14c92e7eaf130559f84c33f04dc8a75b089221a958c4bc763a0072ca7",
+          "sha256": "561ad939cdcedd2a976af9176a00ad16adce2045553afda6321a274b32852850",
           "required_snippets": [
-            "doc=arm_native.build(program.arm,cad/'arm-source.FCStd')"
+            "doc=arm_native.build(program.arm,cad/'arm-source.FCStd')",
+            "doc.Controller.SpecSHA256 != program.definition['sources']['robot']['source_sha256']"
+          ]
+        },
+        {
+          "file": "scripts/h02_arm_solidcraft.py",
+          "sha256": "20a380e2c596907d47c68ea202122c44817afac911cd229f6dfefe6475e4e579",
+          "required_snippets": [
+            "model.robot.solidcraft_commands(program.arm",
+            "'robot_revision_sha256':program.definition['robot_revision_sha256']"
           ]
         },
         {
@@ -262,8 +289,9 @@
         }
       ],
       "model_sha256": {
-        "model/h02-arm-pickup.scene.json": "1519ae36ef1e2842f08d0cf25f4bbf059fd4e9d22fbe0b9bd81bf3ffe556662b",
-        "model/h02-rack-transfer.scene.json": "81e7a1cf9e72b3683a11ca6fb26adf33de0709b72870401ebf60117eaecfa3dc"
+        "model/h02-arm-pickup.scene.json": "862f7829d6c5d42badfc5b42d3bff0acb67e09ebab2f4d9b82d98dd7382b4a1c",
+        "model/h02-rack-transfer.scene.json": "798abedff146882d94a8c45be68b74fc308118878112627b688631dadda85217",
+        "model/ps01-logistics.motion.json": "54cc36792dd5ea20f23a4dc6226f38c1ae30be46543180c7d100827ea2bce5cf"
       }
     },
     {
@@ -294,8 +322,8 @@
         }
       ],
       "model_sha256": {
-        "model/tr01-l01-workcell.protocol.json": "5810721c8b8304c7c53b3b4ddf0787ef2c5aea5dd6b27809aa86a5bf84b8a6f0",
-        "model/lab-layout-l01.shared.json": "953a32f28782681f4caaadfaee9143b6fb0a01a7ca5e6db37a1909d3d994a247"
+        "model/tr01-l01-workcell.protocol.json": "4115f649f0ce542eecf4f710b357925e72bd029fc1c2ac5a80e5c49b74925c03",
+        "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d"
       }
     },
     {
@@ -329,7 +357,7 @@
       "model_sha256": {
         "model/analytics-tools.shared.json": "39a930958184872c67344942e6a02377f23a174518589bb111cea7a98b720cae",
         "model/equipment/analytics-workspace.json": "777771e9d0dbe4455e06174df5d3a3fad2e67e5a9b5b494e919f72ff3b2e5873",
-        "model/two-arm-analytics.shared.json": "e923fbb7d402bc88a595252cdfbb519492e0e5f66860bb23d564013e6808e8cf"
+        "model/two-arm-analytics.shared.json": "fe05ee8978f6bbdec5a0a91eae5846bcca6cce5b79816f6c97efc2e87d7bfa20"
       }
     },
     {
@@ -359,9 +387,9 @@
         }
       ],
       "model_sha256": {
-        "model/equipment/cf01-workspace.json": "7f73ac895134cc06e7abd3ef268ed9b65f46381b026f84b483e286ee722d65e4",
-        "model/synthetic-cf01-workspace.shared.json": "f4c190cebe4e9f5d6e002619d4e52ec47787e5b1d230c9810b4cf75578876093",
-        "model/centrifuge-cf01.robot-pickup.shared.json": "6354a924ffa50795af5958841e6b62d4fb81fe9070122d727bf96316ebac21cc"
+        "model/equipment/cf01-workspace.json": "1830fc72810fae68d81e7fdce827bc3aa3cfa1bc10e34c16ddb8599c0544339f",
+        "model/synthetic-cf01-workspace.shared.json": "a0c536182479acb786d9a4800e31455336f14140ae2aff9a881e8eceb7fd465a",
+        "model/centrifuge-cf01.robot-pickup.shared.json": "21825a23adf44f3968f701efa0e948b4470d18cf8207d18654608496b7b3459f"
       }
     },
     {
@@ -418,9 +446,9 @@
         }
       ],
       "model_sha256": {
-        "model/water-practice-l01.motion.json": "54462a30ec3949857c35a7dacf1357921ab90c737bf9f279e8cdb03666e2ad64",
+        "model/water-practice-l01.motion.json": "517dfc632f1abc005ba1712811f5a79cd1799dc8c17088a987d72159cf5ad938",
         "model/analytics-tools.shared.json": "39a930958184872c67344942e6a02377f23a174518589bb111cea7a98b720cae",
-        "model/tr01-l01-workcell.protocol.json": "5810721c8b8304c7c53b3b4ddf0787ef2c5aea5dd6b27809aa86a5bf84b8a6f0"
+        "model/tr01-l01-workcell.protocol.json": "4115f649f0ce542eecf4f710b357925e72bd029fc1c2ac5a80e5c49b74925c03"
       }
     }
   ],

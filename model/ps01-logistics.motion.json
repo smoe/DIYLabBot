@@ -11,7 +11,7 @@
   },
   "sample_limits": {
     "source": "model/h02-rack-transfer.scene.json",
-    "source_sha256": "64858268c165d86e9494280b683dd5cf67cf9ee3120d3c61c094c4f133b7f747"
+    "source_sha256": "798abedff146882d94a8c45be68b74fc308118878112627b688631dadda85217"
   },
   "vehicle_limits": {
     "source": "model/tr01-l01.motion.json",

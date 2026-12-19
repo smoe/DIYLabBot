@@ -638,11 +638,21 @@ Git-Checkout wiederherstellen.
 Die [abgeleitete Bestandsaufnahme](robot-revision-inventory.json) dokumentiert
 direkte Armreferenzen und die relevanten indirekten Lesepfade. Sie kann mit
 `python3 scripts/report_robot_revision_inventory.py --check` geprüft werden.
-Die alten Pins insbesondere bei H02, TR01 und Analytik sind als Befunde erfasst.
-H02s Szenenvalidierung, Kinematik und native Herkunftsangabe brauchen für eine
-spätere Umstellung dieselbe aufgelöste Armrevision. Die allgemeine
-Baugruppenreferenz und bestehende Generatoren verwenden bislang ihren
-bisherigen Ladeweg.
+Die [H02-Armszene](../model/h02-arm-pickup.scene.json) bindet in Version 2
+die vollständige Revisionsprüfsumme von `arm_nobrake@R0` und die Rohbytes
+von `model/robot.json`. Nur wenn Archiv und aktuelle Armquelle übereinstimmen,
+verwenden Kinematik und beide CAD-Adapter diesen Arm. Die Racktransferszene
+bindet die Armszene. PS01 bezieht daraus seine Probengrenzen. Bei einem
+Revisionswechsel diese Kette und die Bewegungsprüfung gemeinsam erneuern.
+Die älteren Armverweise von TR01 und Analytik bleiben im Inventar ausgewiesen.
+
+Die [H02-CI](../.github/workflows/h02.yml) prüft das Inventar ohne
+Neuerzeugung, die Revisionsauflösung, die drei Szenen und den PS01-Verweis.
+Jede Testsuite muss Tests finden und ohne Überspringen abschließen.
+Anschließend baut FreeCAD beide Gefäßformen und prüft beim
+[Racktransfer](h02-rack-transfer.md) die gesamte Bahn einschließlich der
+Hindernisprobe. Der lokale Vergleich beider CAD-Modelle bleibt ein eigener
+Lauf mit `python3 scripts/build_h02_arm_pickup.py --transfer --backend both --no-render`.
 
 Die R0-Prüfungen decken Quellen, Kinematik, CAD-Befehlslisten und Steuerdaten
 ohne CAD ab. Native CAD-/ROS-Builds sowie Geometrie-, Kollisions-, Bewegungs-,
