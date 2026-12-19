@@ -658,7 +658,8 @@ Die R0-Prüfungen decken Quellen, Kinematik, CAD-Befehlslisten und Steuerdaten
 ohne CAD ab. Native CAD-/ROS-Builds sowie Geometrie-, Kollisions-, Bewegungs-,
 Hardware- und Sicherheitsqualifikation bleiben getrennte Nachweise. Die
 [Lager- und Haltekonzepte](joint-bearings-holding.md) verbleiben in ihrer
-dokumentierten Konzeptphase.
+dokumentierten Konzeptphase. Für externe Messungen an SP03, H02 und der
+Schulter J2 gibt es [Messskizzen und Auswertungen für Trockenversuche](pruefstaende.md).
 
 
 ### Synthetic CF01 composition

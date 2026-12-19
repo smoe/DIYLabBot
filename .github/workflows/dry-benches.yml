@@ -1,0 +1,53 @@
+name: Dry bench measurements
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/dry-benches.yml'
+      - '.gitattributes'
+      - 'model/**'
+      - 'cad/vendor/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'ros2_ws/**'
+      - 'ROADMAP.md'
+      - 'docs/joint-bearings-holding.report.json'
+      - 'requirements/walkthrough-test.*'
+  pull_request:
+    paths:
+      - '.github/workflows/dry-benches.yml'
+      - '.gitattributes'
+      - 'model/**'
+      - 'cad/vendor/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'ros2_ws/**'
+      - 'ROADMAP.md'
+      - 'docs/joint-bearings-holding.report.json'
+      - 'requirements/walkthrough-test.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-measurements:
+    # The tracked J2 report compares serialized floating-point results on macOS.
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned schema validators
+        run: python -m pip install --require-hashes -r requirements/walkthrough-test.lock
+      - name: Check mechanical sources and synthetic observations without skips
+        run: |
+          for suite in joint_load_math joint_bearings_holding joint_bench iints_pipette sp03_bench h02_bench; do
+            python scripts/check_walkthrough_regressions.py --pattern "test_${suite}.py" \
+              --report "exports/ci/benches/${suite}.json" || exit 1
+          done

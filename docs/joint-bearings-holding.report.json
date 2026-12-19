@@ -3,7 +3,7 @@
   "derived": true,
   "status": "proposal_pending_owner_decision",
   "phase": 1,
-  "source_sha256": "7bbd36162a9e6360f27aadc8b1bfc1622bd396bb9a692443caa90eb99d457506",
+  "source_sha256": "80fdb8d6148b32c86387b0e850642dadbb7b519329e748a4d9aeabdbb2375f73",
   "source_files_sha256": {
     "model/robot.json": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd",
     "model/actuator-selection.json": "c1fa98452af47f02aa2f7dc5534b34f5886106a6a2064a6237822734910bb900",
@@ -15,7 +15,7 @@
     "model/x2-mounting-interface.json": "54b48a8e8efd3787cb1e6a8a0ff08f1a5bc82bb8f3c863e576187d1e93e9513b",
     "model/x4-mounting-interface.json": "d9e1b6d9e5fe080cf011549f6c1bbd8cbe587943d90ce07e1a1ccc7fce451b6c",
     "model/x6-mounting-interface.json": "3dc0e27922ddf841e8c0ca3e91c27494d721c6231e9e68500409bfa0f70aecc0",
-    "ROADMAP.md": "5fdc7c4b8c80cdb3636abd9bfec1736c750156e1cedcb5e7ce0c4eb23b3ce30a",
+    "ROADMAP.md": "835d52ba9e73b6551d08e22c0fa76d495f9a93991eb5690a7178ff15853df7a4",
     "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/vendor-document-1.pdf": "7568346b16edb1d297cf6f67aca3d71f3551a7743ad71c6c00ceed2f6a584f11",
     "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/vendor-document-2.pdf": "66d2e63668eff87b2e5761ab2a344170ca0544e478bc79ec0da6315914043b9b",
     "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/vendor-document-1.pdf": "151d6cfc286e95899e7d2009677fedbc37d65af804aa17be21021acfd68cbd8b",
