@@ -88,8 +88,8 @@ class StationRuntime:
         self.sim._trip('RecoveryRequired')
         self.sim.execute('stop')
 
-    def _checkpoint(self):
-        if self.store_fault:
+    def _checkpoint(self, *, after_stop=False):
+        if self.store_fault and not after_stop:
             return
         try:
             self.store.checkpoint(self.snapshot())
@@ -189,6 +189,20 @@ class StationRuntime:
                 self.needs_reconciliation = True
         self._finish(request, 'succeeded', {'lock_released': True, 'process_recovery_required': self.needs_reconciliation})
 
+    def stop_without_intent(self, *, disk_failed=False):
+        """Brake an authorized request even if it cannot own a journal row."""
+        moving = self.sim.rpm != 0 or (self.sim.run or {}).get('phase') in {'running', 'braking'}
+        if not disk_failed:  # _disk_failed has already requested braking.
+            self.sim.execute('stop')
+        if moving:
+            self.needs_reconciliation = True
+            try:
+                self._checkpoint(after_stop=True)
+            except ControlError:
+                # _checkpoint latched the disk fault. Preserve the request error.
+                return 'Controlled stop requested. Checkpoint failed, recovery required.'
+        return 'Controlled stop requested.'
+
     def invoke(self, name, args, principal, request_id=None, execution_uuid=None):
         self.tick()
         if name in {'status', 'rotation_feedback'}:
@@ -213,16 +227,21 @@ class StationRuntime:
                 if value > maximum:
                     raise ControlError('InvalidArgument', 'Value above declared bound: ' + key)
         if name == 'stop':
-            # A journal fault must never prevent the priority controlled stop.
             try:
                 self._begin(request_id, name, args, principal)
+            except StoreError as error:
+                raise StoreError(f'{error}. {self.stop_without_intent()}') from error
             except ControlError as error:
-                if error.code == 'PersistenceFailure':
-                    self.sim.execute('stop')
-                raise
+                disk_failed = error.code == 'PersistenceFailure'
+                reason = 'Could not persist stop intent' if disk_failed else str(error)
+                message = self.stop_without_intent(disk_failed=disk_failed)
+                raise ControlError(error.code, f'{reason}. {message}') from error
             self.sim.execute('stop')
             result = {'success': True, 'state': self.status()}
-            self._finish(request_id, 'succeeded', result)
+            try:
+                self._finish(request_id, 'succeeded', result)
+            except ControlError as error:
+                raise ControlError(error.code, 'Controlled stop requested. Could not persist stop outcome.') from error
             return result
         if self.store_fault:
             raise ControlError('PersistenceFailure', 'Journal unavailable; process motion refused')

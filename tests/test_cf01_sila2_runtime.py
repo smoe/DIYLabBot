@@ -154,6 +154,98 @@ class RuntimeTests(unittest.TestCase):
         self.runtime.tick()
         self.assertEqual(self.runtime.poll(execution)['phase'], 'succeeded')
 
+    def start_rotor(self):
+        self.load_rotor()
+        request = str(uuid.uuid4())
+        self.runtime.invoke('start', {'rcf_x_g': 100., 'duration_s': 5.}, 'operator',
+                            request, str(uuid.uuid4()))
+        self.now = 1.
+        self.runtime.tick()
+        self.assertGreater(self.runtime.sim.rpm, 0)
+        return request
+
+    def journal(self):
+        return self.runtime.store.db.execute('SELECT * FROM intents ORDER BY request_id').fetchall()
+
+    def assert_rejected_stop(self, identifier, code=None):
+        before = self.journal()
+        with self.assertRaises(ControlError if code else StoreError) as caught:
+            self.runtime.invoke('stop', {}, 'operator', identifier)
+        if code:
+            self.assertEqual(caught.exception.code, code)
+        self.assertIn('stop requested', str(caught.exception))
+        self.assertEqual(self.journal(), before)
+        self.assertTrue(self.runtime.needs_reconciliation)
+        if not self.runtime.store_fault:
+            checkpoint = self.runtime.store.read_snapshot()
+            self.assertTrue(checkpoint['needs_reconciliation'])
+            self.assertIsNotNone(checkpoint['backend']['stopping'])
+        self.assertEqual(self.runtime.status()['run_phase'], 'braking')
+        self.assertFalse(self.runtime.status()['standstill_confirmed'])
+        self.now += self.runtime.sim.spec['mechanisms']['braking']['simulation_stop_s'] + .01
+        self.assertTrue(self.runtime.status()['standstill_confirmed'])
+        self.assertTrue(self.runtime.status()['parking_brake_held'])
+        self.assertEqual(self.runtime.sim.rpm, 0)
+        self.assertEqual(self.journal(), before)
+
+    def test_uppercase_stop_brakes_without_rewriting_the_identifier(self):
+        self.start_rotor()
+        self.assert_rejected_stop('ABCDEF01-1234-4567-89AB-ABCDEF012345')
+
+    def test_malformed_stop_brakes(self):
+        self.start_rotor()
+        self.assert_rejected_stop('not a UUID')
+
+    def test_missing_stop_identifier_brakes(self):
+        self.start_rotor()
+        self.assert_rejected_stop(None)
+
+    def test_stop_reusing_start_preserves_the_pending_intent(self):
+        self.assert_rejected_stop(self.start_rotor(), 'DuplicateRequest')
+
+    def test_stop_reusing_a_completed_intent_preserves_its_result(self):
+        self.start_rotor()
+        self.assert_rejected_stop(self.runtime.store.db.execute(
+            "SELECT request_id FROM intents WHERE status='succeeded' LIMIT 1").fetchone()[0], 'DuplicateRequest')
+
+    def test_journal_failure_during_spin_still_brakes(self):
+        self.start_rotor()
+        with patch.object(self.runtime.store, 'begin', side_effect=OSError('disk unavailable')):
+            self.assert_rejected_stop(str(uuid.uuid4()), 'PersistenceFailure')
+        self.assertTrue(self.runtime.store.read_snapshot()['needs_reconciliation'])
+
+    def test_checkpoint_failure_does_not_mask_rejected_stop_or_prevent_braking(self):
+        self.start_rotor()
+        with patch.object(self.runtime.store, 'checkpoint', side_effect=OSError('disk unavailable')):
+            self.assert_rejected_stop('malformed')
+        self.assertTrue(self.runtime.store_fault)
+
+    def test_result_write_failure_still_reports_stop_request(self):
+        self.start_rotor()
+        with patch.object(self.runtime.store, 'finish', side_effect=OSError('disk unavailable')):
+            with self.assertRaisesRegex(ControlError, 'stop requested') as caught:
+                self.runtime.invoke('stop', {}, 'operator', str(uuid.uuid4()))
+        self.assertEqual(caught.exception.code, 'PersistenceFailure')
+        self.assertEqual(self.runtime.status()['run_phase'], 'braking')
+        self.assertTrue(self.runtime.needs_reconciliation)
+        self.now += self.runtime.sim.spec['mechanisms']['braking']['simulation_stop_s'] + .01
+        self.assertTrue(self.runtime.status()['standstill_confirmed'])
+        self.assertEqual(self.runtime.sim.rpm, 0)
+
+    def test_invalid_identifier_at_rest_does_not_lock_the_station(self):
+        before = self.journal()
+        with self.assertRaisesRegex(StoreError, 'stop requested'):
+            self.runtime.invoke('stop', {}, 'operator', 'invalid')
+        self.assertFalse(self.runtime.needs_reconciliation)
+        self.assertEqual(self.journal(), before)
+        self.assertEqual(self.runtime.sim.events[-1]['kind'], 'CF01.stop')
+        with self.assertRaises(StoreError):
+            self.runtime.invoke('index', {'slot': 1}, 'operator', 'invalid', str(uuid.uuid4()))
+        self.assertEqual(self.journal(), before)
+        self.assertIsNone(self.runtime.sim.indexed_slot)
+        self.execute('index', slot=1)
+        self.assertEqual(self.runtime.sim.indexed_slot, 1)
+
     def test_disk_failure_prevents_motion_but_not_controlled_stop(self):
         before = self.runtime.sim.indexed_slot
         with patch.object(self.runtime.store, 'begin', side_effect=OSError('disk unavailable')):

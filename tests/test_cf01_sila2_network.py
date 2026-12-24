@@ -173,6 +173,63 @@ class NetworkTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(self.application._ticker)
         self.assertFalse(self.application._ticker.done())
 
+    async def check_rejected_stop(self, identifiers):
+        from sila.client import DefinedExecutionError, InvalidMetadata
+        observer = await self.login('observer', 'test-only-observer-password')
+        lock = await self.lock()
+        await self.load_rotor(lock)
+        feature = self.client.CentrifugeControl
+        execution = await feature.RunCentrifuge(RcfXG=100., DurationS=10.,
+                                               metadata=[self.auth, lock, await self.intent()])
+        await asyncio.sleep(.15)
+        runtime = self.application.runtime
+        self.assertGreater(runtime.sim.rpm, 0)
+        # Send the actual empty Stop request over TLS, including when the SDK's
+        # high-level client would reject missing metadata before the RPC.
+        service = self.application.feature
+        method = f'/{service.fully_qualified_identifier.rpc_package}.{service.identifier}/Stop'
+        async def stop(token):
+            return await self.client._make_unary_request(method, metadata=[token, *identifiers], command=True)
+        with self.assertRaises(DefinedExecutionError) as denied:
+            await stop(observer)
+        self.assertEqual(denied.exception.identifier, 'InvalidAccessToken')
+        self.assertEqual(runtime.status()['run_phase'], 'running')
+        self.assertFalse(runtime.needs_reconciliation)
+        before = runtime.store.pending()
+        with self.assertRaises(InvalidMetadata) as rejected:
+            await stop(self.auth)
+        self.assertIn('stop requested', str(rejected.exception))
+        self.assertEqual(runtime.store.pending(), before)
+        self.assertTrue(runtime.store.read_snapshot()['needs_reconciliation'])
+        state = (await feature.GetStatus(metadata=[self.auth, lock])).State
+        self.assertEqual(state.RunPhase, 'braking')
+        self.assertFalse(state.StandstillConfirmed)
+        with self.assertRaises(DefinedExecutionError):
+            await wait_for_execution(execution, runtime.sim.spec['mechanisms']['braking']['simulation_stop_s'] + 3)
+        state = (await feature.GetStatus(metadata=[self.auth, lock])).State
+        self.assertTrue(state.StandstillConfirmed)
+        self.assertTrue(state.ParkingBrakeHeld)
+        self.assertEqual(runtime.sim.rpm, 0)
+
+    async def test_authorized_stop_with_uppercase_identifier(self):
+        upper = await self.client.CentrifugeControl.RequestIdentifier.from_native(
+            self.client, 'ABCDEF01-1234-4567-89AB-ABCDEF012345')
+        await self.check_rejected_stop([upper])
+
+    async def test_authorized_stop_without_identifier(self):
+        await self.check_rejected_stop([])
+
+    async def test_authorized_stop_with_two_identifiers(self):
+        await self.check_rejected_stop([await self.intent(), await self.intent()])
+
+    async def test_repeated_identifier_headers_cannot_index(self):
+        from sila.client import InvalidMetadata
+        lock = await self.lock()
+        with self.assertRaises(InvalidMetadata):
+            await self.client.CentrifugeControl.IndexRotor(Slot=2, metadata=[
+                self.auth, lock, await self.intent(), await self.intent()])
+        self.assertIsNone(self.application.runtime.sim.indexed_slot)
+
     async def test_cancellation_ack_precedes_confirmed_stop_and_execution_error(self):
         from sila.client import DefinedExecutionError
         lock = await self.lock()

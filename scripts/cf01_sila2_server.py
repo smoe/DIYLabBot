@@ -1,5 +1,6 @@
 """TLS SiLA 2 transport over the existing CF01 core, without hardware I/O."""
 import asyncio
+from contextlib import contextmanager
 import contextvars
 import datetime
 import os
@@ -16,6 +17,31 @@ from cf01_sila2_auth import Access
 from cf01_sila2_runtime import StationRuntime
 from cf01_sila2_store import StoreError
 from centrifuge_control import ControlError
+
+REQUEST_REPEATED = contextvars.ContextVar('cf01_repeated_request', default=False)
+
+
+async def dispatch_command(command, dispatch, request, context):
+    # The SDK turns invocation metadata into a dict. Preserve multiplicity
+    # before that conversion, but defer rejection until after authorization.
+    header = command.feature.metadata['RequestIdentifier'].rpc_header()
+    count = sum(key == header for key, _ in context.invocation_metadata() or ())
+    token = REQUEST_REPEATED.set(count > 1)
+    try:
+        return await dispatch(request, context)
+    finally:
+        REQUEST_REPEATED.reset(token)
+
+
+class StationCommand(UnobservableCommand):
+    async def execute_rpc_handler(self, request, context):
+        return await dispatch_command(self, super().execute_rpc_handler, request, context)
+
+
+class StationObservableCommand(ObservableCommand):
+    async def initiate_rpc_handler(self, request, context):
+        return await dispatch_command(self, super().initiate_rpc_handler, request, context)
+
 
 FACTORIES = {'unobservable_command_factory': UnobservableCommand, 'observable_command_factory': ObservableCommand,
              'unobservable_property_factory': UnobservableProperty, 'observable_property_factory': ObservableProperty,
@@ -62,7 +88,9 @@ class CF01Server:
                 if ref['identifier'] == 'SiLAService':
                     continue  # SDK supplies the mandatory service and live feature list.
                 self.standard[ref['identifier']] = parsed((contract.ROOT / ref['source']).read_text(encoding='utf-8-sig'))
-            self.feature = parsed(contract.feature())
+            self.feature = Feature.from_definition(contract.feature(), {
+                **FACTORIES, 'unobservable_command_factory': StationCommand,
+                'observable_command_factory': StationObservableCommand})
             self.observation = parsed(contract.simulation_feature())
             all_features = {str(f.fully_qualified_identifier) for f in [self.feature, self.observation, *self.standard.values()]}
             self.access = Access(users, self.runtime.store.server_uuid, all_features)
@@ -119,6 +147,16 @@ class CF01Server:
         if isinstance(error, StoreError):
             raise InvalidMetadata(str(error)) from error
         raise UndefinedExecutionError('Operation failed; inspect CF01 status and recovery journal') from error
+
+    @contextmanager
+    def _request_errors(self, handler, principal):
+        try:
+            yield
+        except InvalidMetadata as error:
+            if handler.identifier != 'Stop' or principal is None:
+                raise
+            message = self.runtime.stop_without_intent()
+            raise InvalidMetadata(f'{error}. {message}', metadata=error.metadata) from error
 
     def _bind(self):
         authentication = self.standard['AuthenticationService']
@@ -179,6 +217,15 @@ class CF01Server:
         request_metadata.affects = [str(c.fully_qualified_identifier) for c in self.feature.commands.values()
                                     if c.identifier not in {'GetStatus', 'GetRotationFeedback'}]
         request_metadata.function = staticmethod(lambda value, handler: None)
+        read_request = request_metadata.from_buffer.__func__
+
+        async def checked_request(cls, handler, supplied=None):
+            with self._request_errors(handler, PRINCIPAL.get()):
+                if REQUEST_REPEATED.get():
+                    raise InvalidMetadata('Exactly one RequestIdentifier metadatum required')
+                return await read_request(cls, handler, supplied)
+
+        request_metadata.from_buffer = classmethod(checked_request)
 
         async def lock_server(metadata, LockIdentifier, Timeout):
             try:
@@ -257,10 +304,12 @@ class CF01Server:
 
     def _operation(self, source):
         async def invoke(metadata, command_execution=None, **parameters):
+            handler = self.feature.commands[source['name']]
+            principal = self.access.authorize(metadatum(metadata, 'AccessToken'), handler)
+            with self._request_errors(handler, principal):
+                request_id = None if source['id'] in {'status', 'rotation_feedback'} else metadatum(metadata, 'RequestIdentifier')
             arguments = {name: parameters[contract.base.camel(name)] for name in source['arguments']}
-            request_id = None if source['id'] in {'status', 'rotation_feedback'} else metadatum(metadata, 'RequestIdentifier')
             execution_id = command_execution.command_execution_uuid if command_execution is not None else None
-            principal = self.access.authorize(metadatum(metadata, 'AccessToken'))
             try:
                 self.runtime.invoke(source['id'], arguments, principal, request_id, execution_id)
                 if source['observable']:

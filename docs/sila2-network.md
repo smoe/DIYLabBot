@@ -62,10 +62,20 @@ core's boot-scoped process ownership and watchdog. A standard lease expiry or
 unsafe unlock requests controlled stopping and leaves process reconciliation
 latched. It does not free uncertain vessels or robot responsibility.
 
-`RequestIdentifier` is a UUID identifying one state-changing CF01 intent. The
-station journal commits that intent before executing its effect. Reusing an ID
-is rejected without repeating the command, including after restart. Result and
-checkpoint updates are atomic. A dedicated SQLite exclusive transaction fences
+`RequestIdentifier` must be a single, unique UUID in canonical lowercase
+hyphenated form. The server never normalizes it. The station journal commits
+the intent before its effect. Reuse never replays or overwrites the original
+intent or result, including after restart.
+
+An authorized `Stop` still requests controlled braking if the identifier is
+missing, repeated, malformed or already used, or if the journal write fails.
+The error reports the stop request. Confirm standstill and the holding brake
+separately. An unjournaled interruption of a run or rotation requires
+reconciliation and a checkpoint when storage is available. Invalid metadata
+at rest alone does not latch recovery. Unauthorized requests have no effect.
+Other commands still require valid, fresh identifiers.
+
+Result and checkpoint updates are atomic. A dedicated SQLite exclusive transaction fences
 the entire server process, independently of ordinary station writes; a stale
 PID or expired timer cannot steal a live server's store.
 The journal retains canonical command arguments as well as their fingerprint,
@@ -152,6 +162,21 @@ synthetic workflow clock; the new read-only path does not bypass that guard.
 ## Deutsch: Bedienung und Grenzen
 
 Schritt für Schritt mit Beispieldateien und tatsächlich beobachteten Ausgaben: [Tutorial: SiLA-2-Schnittstelle des CF01-Simulators](tutorial-cf01-sila2.md).
+
+Jede zustandsändernde CF01-Anforderung benötigt genau einen neuen
+`RequestIdentifier` als kanonische UUID in Kleinschreibung mit Bindestrichen.
+Der Server wandelt Großbuchstaben weder um noch verwendet er alte Aufträge
+erneut. Bei fehlender Berechtigung bleibt auch ein Stopp wirkungslos.
+
+Ein autorisierter `Stop` fordert die kontrollierte Bremsung auch dann an,
+wenn die Kennung fehlt, mehrfach übermittelt wurde, ungültig oder schon
+vergeben ist oder das Journal die Absicht nicht speichern kann. Die
+Fehlermeldung bestätigt nur die Stoppanforderung. Stillstand und Haltebremse
+müssen getrennt beobachtet werden. Die frühere Journalabsicht und ihr Ergebnis
+bleiben erhalten. Unterbricht der Stopp ohne eigene Journalabsicht einen Lauf
+oder eine Drehung, verlangt die Station einen Abgleich und schreibt bei
+verfügbarem Speicher einen Prüfpunkt. Eine fehlerhafte Kennung bei ruhender
+Station allein löst keine Sperre aus.
 
 Abhängigkeiten in einer eigenen Python-Umgebung installieren:
 
