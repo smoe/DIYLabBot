@@ -496,7 +496,7 @@ class GlyphBundleContractTests(unittest.TestCase):
 
 
 class DefaultRoomSignAcceptanceTests(unittest.TestCase):
-    def test_all_eighty_known_corridor_doors_keep_fitted_signs_without_silent_loss(self):
+    def test_corridor_signs_cover_78_doors_and_exclude_open_stair_access(self):
         spec = building.load();p = building.parameters(spec)
         data = building.interfaces(spec, p);view = data['room_signs']
         plans = {level['id']: building.level_plan(spec, level['id']) for level in spec['levels']}
@@ -515,9 +515,13 @@ class DefaultRoomSignAcceptanceTests(unittest.TestCase):
                          and (level_id, area['id']) in names]
                 if len(adjacent) == 2 and len(halls) == len(rooms) == 1:
                     expected[level_id, opening['id']] = (level_id, rooms[0]['id'])
-        self.assertEqual(len(expected), 80)
+        self.assertEqual(len(expected), 78)
         actual = {(row['level_id'], row['opening_id']): row for row in view['signs']}
-        self.assertEqual(len(view['signs']), 80)
+        self.assertEqual(len(view['signs']), 78)
+        for level, door in (('EG', 'D0_020'), ('OG3', 'D3_028')):
+            self.assertIn('W104', building.stair_open_side_walls(spec, level, boundary='open_entry'))
+            self.assertNotIn(door, {o['id'] for o in plans[level]['openings'] if o['kind'] == 'door'})
+            self.assertNotIn((level, door), actual)
         self.assertEqual(set(actual), set(expected))
         self.assertEqual({key[0] for key in actual}, {level['id'] for level in spec['levels']})
         for key, row in actual.items():

@@ -66,7 +66,7 @@ class SyntheticWorkspaceTests(unittest.TestCase):
                 return d
             with self.subTest(changes=changes),patch.object(workspace,'read',side_effect=fixture),self.assertRaises(ValueError):workspace.load()
 
-    def test_previous_geometry_preclear_motion_and_station_timing_are_preserved(self):
+    def test_preclear_motion_and_station_timing_follow_the_revised_pusher_stroke(self):
         expected=json.loads((workspace.ROOT/'tests/fixtures/cf01-before-workspace.json').read_text())
         scene=pickup.load()
         self.assertEqual(scene['rack']['slot_order'],'row_major')
@@ -74,10 +74,22 @@ class SyntheticWorkspaceTests(unittest.TestCase):
             actual=scene[key]
             if key=='rack':actual={k:v for k,v in actual.items() if k!='slot_order'}
             self.assertGeometryClose(actual,expected[key],key)
+        # Only the approach gap changed. The tube travel remains in mm,
+        # including during the simultaneous return of the tube and pusher.
+        presented=max((s['station'] for s in expected['samples']),key=lambda pose:pose['Lift'])
+        old_stroke=presented['Lift']
+        old_gap=old_stroke-presented['TubeLift']
+        current_gap=pickup.cf.parameters(pickup.cf.load())['park_gap']
+        new_stroke=old_stroke-old_gap+current_gap
+        self.assertEqual((old_gap,current_gap,old_stroke,new_stroke),(12,28,28,44))
+        for sample in expected['samples']:
+            pose=sample['station']
+            pose['Lift']=pose['TubeLift']+(pose['Lift']-pose['TubeLift'])*current_gap/old_gap
         actual=pickup.trajectory(scene)['samples'];clear=scene['checks']['robot_clear_confirmed_s']
         self.assertGeometryClose([s for s in actual if s['time_s']<=clear],
                                  [s for s in expected['samples'] if s['time_s']<=clear],'preclear_samples')
         previous={s['time_s']:s['station'] for s in expected['samples']}
+        self.assertEqual(max(s['station']['Lift'] for s in actual),new_stroke)
         for sample in actual:self.assertGeometryClose(sample['station'],previous[sample['time_s']],'station')
 
     def test_leading_scene_has_references_instead_of_duplicate_bank_and_device_coordinates(self):

@@ -51,8 +51,13 @@ class NativeSolidCraftTests(unittest.TestCase):
             sections[str(ROOT/self.library['parts']['RMD-X6-P20-60-E']['sections']['housing']['step'])]={
                 'step':str(step),'sha256':robot.digest(step),'body_names':['VendorHousingPart%02d'%(i+1) for i in range(7)]}
             with patch.dict(sys.modules,{'FreeCAD':None,'Part':None}):commands,manifest=native.construction(self.scene,sections)
-            self.assertEqual(len(manifest),223)
-            names=[n for b in manifest for n in b['names']];self.assertEqual(len(names),241);self.assertEqual(len(set(names)),241)
+            self.assertEqual(len(manifest),222)
+            ids={body['id'] for body in manifest}
+            for camera in ('C_scene', 'C_tip'):
+                self.assertIn(f'Arm.{camera}_mount_2_PROVISIONAL',ids)
+            for retired in ('PowerCord','CordCoupler','CordStrainRelief'):
+                self.assertNotIn(retired,ids)
+            names=[n for b in manifest for n in b['names']];self.assertEqual(len(names),240);self.assertEqual(len(set(names)),240)
             self.assertEqual(len(next(b for b in manifest if b['id']=='Arm.A1_housing')['names']),4)
             self.assertEqual(len(next(b for b in manifest if b['id']=='Arm.A4_housing')['names']),3)
             self.assertEqual(len(next(b for b in manifest if b['id']=='Arm.A2_housing')['names']),7)
