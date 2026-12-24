@@ -661,7 +661,6 @@ class Controller(local.LocalController):
             if clock is not None and(strict and not self._admissible(clock,self.y)[0]or not accept(clock)):
                 clock=None
             if clock is None:
-                rejected=[]
                 closing=max(self._zone_cap_at(self.y),self.settings['maximum_obstacle_closing_speed_mm_s'])
                 rows=_scalar_stop_catalogue(round(self.v,5),round(self.a,5),self.limits['acceleration'],self.limits['jerk'],closing)
                 for row in rows:
@@ -676,14 +675,11 @@ class Controller(local.LocalController):
                         if strict and not self._admissible(candidate,self.y)[0]:continue
                         if not accept(candidate):continue
                         clock=candidate;clock._bf01_origin=self.y;break
-                    if all(bound[F[1]]['min'][0]>=-1e-8 for bound in bounds):rejected.append(candidate)
-                if clock is None:
-                    # Independent absolute derivative bounds can reject a
-                    # valid correlated Cartesian PVA, especially in a short
-                    # cabin curve. Only the actual quantized exported curve
-                    # may accept such a candidate; all source limits, zones
-                    # and the no-stop rule still apply without wider padding.
-                    for candidate in rejected:
+                    # A failed independent enclosure can hide a valid correlated
+                    # Cartesian stop. Check this candidate's exact export before
+                    # qualifying later catalogue rows. The same observation and
+                    # complete-prefix callback must also accept it.
+                    if all(bound[F[1]]['min'][0]>=-1e-8 for bound in bounds):
                         valid,actual=self._admissible(candidate,self.y)
                         if valid and self._stop_observation_margin(candidate)>=0 and accept(candidate):
                             clock=candidate;clock._bf01_origin=self.y

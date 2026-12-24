@@ -342,6 +342,27 @@ class ControllerTests(unittest.TestCase):
         self.assertTrue(c._admissible(clock,c.y)[0])
         self.assertTrue(any(row['kind']=='exact_stop_fallback'for row in c.profile_checks))
 
+    def test_first_exact_curved_stop_requires_its_continuation_callback(self):
+        # Four millimetres before the bend, the first valid Cartesian stop
+        # finishes sooner than the first one certified by independent bounds.
+        c=self.controller(motion.Path([[0,0],[2000,0],[2000,1800]],trim_mm=75),zone_caps=[(0,300)])
+        c.y=1921.;c.v=30.;c.a=0.;c.mode='driving';c.plan=None
+        attempts=[]
+        def refuse(clock):
+            attempts.append(clock.points)
+            return False
+        with self.assertRaisesRegex(RuntimeError,'No bounded'):
+            c._checked_brake(strict=True,candidate_ok=refuse)
+        self.assertTrue(attempts)
+        self.assertIsNone(c._brake_cache)
+        stop=c._checked_brake(strict=True)
+        self.assertEqual(stop.points,attempts[0])
+        self.assertLess(stop.times[-1],.450)
+        self.assertLess(stop.points[-1][F[0]][0],6.75)
+        self.assertTrue(c._admissible(stop,c.y)[0])
+        self.assertGreaterEqual(c._stop_observation_margin(stop),0)
+        self.assertTrue(any(row['kind']=='exact_stop_fallback'for row in c.profile_checks))
+
     def test_short_own_goal_suffix_is_a_last_validated_budget_bound_stop(self):
         points=[[8725.,16475.],[9281.219033984651,16475.],
             [9281.219033984651,16190.370669571663],[8611.321545995319,16190.370669571663],

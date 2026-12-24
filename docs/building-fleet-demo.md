@@ -647,6 +647,11 @@ Die 1-ms-Ausgabe wird auf Geschwindigkeit, Beschleunigung und Ruck geprüft.
 Der Regler prüft anschließend für jeden gefahrenen Schritt den aktuellen Scan
 und eine vollständige Bremsung. Die Anzeige spielt weiterhin höchstens mit 1×.
 
+Wenn die getrennten Ableitungsgrenzen eine Bremsung in der Kurve nicht
+bestätigen, prüft der Regler die quantisierte kartesische Bahn dieses
+Kandidaten, bevor er den nächsten betrachtet. Auch dann müssen die
+Beobachtungsgrenzen und die Prüfung des gesamten Folgeschritts erfüllt sein.
+
 | Abschnitt auf BF06s erster Route | Bisherige Modellzeit | Neue geplante Modellzeit |
 | --- | ---: | ---: |
 | Erster Bogen, 103° | 21,29 s | 10,87 s |
@@ -660,9 +665,11 @@ zulässige Bremsung nach dem nächsten Schritt fand. Die gewählte Kurvenuhr
 lässt deshalb Reserve für die Beschleunigungs- und Ruckanteile beim Bremsen
 in der Kurve. In Räumen und Türen gilt weiterhin die Zonengrenze von 0,30 m/s.
 Eine separate Prüfung umfasste alle 28 Bögen und jeweils 80 mm vor und nach
-jedem Bogen. An allen 4.637 Kontrollzeitpunkten im 50-ms-Raster fand der
-Regler eine zulässige Anschlussbremsung mit einem frischen, freien Scan.
-Die größte dafür erforderliche Sichtweite betrug 9,31 m.
+jedem Bogen. An allen 4.637 Kontrollzeitpunkten des nominalen 50-ms-Rasters
+(Phase 0) fand der Regler bei synthetisch freier Sicht eine zulässige
+Anschlussbremsung. Die größte erforderliche Sichtweite betrug 9,31 m im
+Kurvenabschnitt mit der Kennung 23. Die Stichproben decken mögliche
+Zeitverschiebungen nach einem C2-Anschluss nicht ab.
 Der vollständige Nominalverlauf bestand aus 1.084 Knoten. Die 33 Prüfintervalle
 erfüllten die native projizierte Abstands-, Boden- und Heimplatzprüfung mit
 1 mm zusätzlicher Reserve. Die berechnete Abweichung der Fahrzeughülle zwischen
