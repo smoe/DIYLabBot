@@ -3,6 +3,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import l01_opposing_traffic as traffic
 
+@unittest.skipUnless((traffic.ROOT/'cad/tr01-workcell/shared-build-report.json').exists(),
+                     'Missing cad/tr01-workcell/shared-build-report.json; build the native TR01 workcell first')
 class OpposingTraffic(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

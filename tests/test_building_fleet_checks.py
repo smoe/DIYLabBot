@@ -45,7 +45,9 @@ def legacy_scan_source(source):
 
 class ExportChecks(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):cls.source=model.load()
+    def setUpClass(cls):
+        (model.ROOT / 'exports').mkdir(exist_ok=True)
+        cls.source = model.load()
 
     def test_actual_between_node_dynamics_ignore_summary_flags(self):
         car=trajectory('BF01',[point(0,0),point(1,1500)])

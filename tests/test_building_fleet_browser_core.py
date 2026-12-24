@@ -13,6 +13,7 @@ import build_building_fleet_browser as bundle
 
 class OriginalCoreTests(unittest.TestCase):
     def setUp(self):
+        (bundle.ROOT / 'exports').mkdir(exist_ok=True)
         self.temporary = tempfile.TemporaryDirectory(dir=bundle.ROOT / 'exports')
         self.addCleanup(self.temporary.cleanup)
         self.directory = Path(self.temporary.name)

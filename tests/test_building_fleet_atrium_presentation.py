@@ -14,6 +14,10 @@ import walkthrough_world as world
 
 
 class AtriumPresentationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        (fleet.ROOT / 'exports').mkdir(exist_ok=True)
+
     def test_opt_in_overlay_adds_presentation_pins_without_changing_world(self):
         with tempfile.TemporaryDirectory(dir=fleet.ROOT / 'exports') as directory:
             directory = Path(directory)

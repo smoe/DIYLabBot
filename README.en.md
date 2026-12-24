@@ -94,4 +94,8 @@ python3 scripts/build_models.py --ros2
 
 Source and kinematics tests run without CAD; checks of CAD/ROS outputs that have not yet been generated are skipped. FreeCAD and the SolidCraft CLI must be installed locally to build the models. [tool_paths.py](scripts/tool_paths.py) describes runtime options and environment variables.
 
+The [Python CI workflow](.github/workflows/test-suite.yml) is configured for pull requests, pushes to `master` and manual runs. It discovers all `tests/test_*.py` files and starts a separate Python 3.13 process for each. Most tests run on Linux, while the J2 report comparison runs on macOS. A dedicated job checks the SiLA 2 simulators over local TLS/gRPC connections. Artifacts include logs and JSON reports listing skipped tests. Empty suites, unexpected skips and stale entries in the [exception list](requirements/test-skips.json) fail the run.
+
+To compare results locally in a fresh clone, install dependencies in a virtual environment with `python3.13 -m pip install --require-hashes -r requirements/sila2-test.lock` and run `SOLIDCRAFTBOT_SILA_NETWORK_TESTS=1 python3.13 scripts/run_test_suite.py`. Skipped checks provide no evidence for native CAD or ROS outputs, optional tools or the .NET client. The separate CAD and ROS checks retain their own scope. These checks do not qualify physical equipment, laboratory networks or biological procedures.
+
 Model sources, generators, runtime code, tests and documentation are versioned. Native CAD files and complete verification reports are generated locally; their current file paths are listed in the respective build reports. Selected images and demos remain in the repository as traceable snapshots of the model.

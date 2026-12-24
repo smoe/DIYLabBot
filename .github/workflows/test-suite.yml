@@ -1,0 +1,73 @@
+name: Python test suite
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.group }} / ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [linux]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        include:
+          - group: macos
+            shard: 1
+            count: 1
+            runner: macos-15
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        if: matrix.group == 'linux'
+        with:
+          node-version: '22'
+      - run: python -m pip install --require-hashes -r requirements/sila2-test.lock
+      - name: Run each selected file in a separate process
+        run: >-
+          python scripts/run_test_suite.py --group ${{ matrix.group }}
+          --shard ${{ matrix.shard }} --shards ${{ matrix.count || 12 }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-${{ matrix.group }}-${{ matrix.shard }}
+          path: exports/ci/full/
+          if-no-files-found: error
+          retention-days: 7
+
+  sila:
+    name: SiLA 2 with loopback TLS/gRPC
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --require-hashes -r requirements/sila2-test.lock
+      - name: Require SiLA network tests
+        env:
+          SOLIDCRAFTBOT_SILA_NETWORK_TESTS: '1'
+        run: python scripts/run_test_suite.py --group sila
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-sila
+          path: exports/ci/full/
+          if-no-files-found: error
+          retention-days: 7

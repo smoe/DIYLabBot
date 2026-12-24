@@ -3,9 +3,14 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import l01_fleet_handoffs as fleet
 
+REPORT = fleet.ROOT/'cad/tr01-workcell/shared-build-report.json'
+
+@unittest.skipUnless(REPORT.exists(),
+                     'Missing cad/tr01-workcell/shared-build-report.json; build the native TR01 workcell first')
 class FleetHandoffs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        fleet.workcell.floor.verify(json.loads(REPORT.read_text())['source_files_sha256'])
         cls.result=fleet.derive();cls.program=json.loads((fleet.ROOT/cls.result['workcell_report']['files']['program']).read_text());cls.kin={name:fleet.workcell.actor_source(cls.program['definition'],name)[2] for name in cls.program['actors']}
     def cargo_matrix(self,state,i):
         owner=state['owners'][i]
