@@ -62,15 +62,16 @@ class ProposalMediaTests(unittest.TestCase):
         self.assertIs(current['original_photographs_included'], False)
         self.assertTrue(current['limitations'])
 
-    def test_public_evidence_binds_current_sources_and_producers(self):
+    def test_public_evidence_binds_archived_front_access_sources_and_producers(self):
         self.assertEqual(self.proof['format'], 'solidcraftbot.building-stack-media/1')
         self.assertEqual(self.current['format'], 'solidcraftbot.front-access-media/1')
+        self.assertEqual(self.current['prepared_on'], '2026-11-16')
         self.check_digest(self.current_ref['path'], self.current_ref['sha256'])
         self.assertEqual(self.project(self.current_ref['path']).stat().st_size, self.current_ref['bytes'])
         self.assertEqual(self.current_ref['image_ids'], ['overview', 'lab_3_003'])
         self.assertIs(self.current_ref['top_level_native_binding_is_historical'], True)
-        # Original top-level pins describe their archived revision, rather than
-        # silently being rebound to today's five-body site update.
+        # Both sets of source pins describe archived revisions. Check their
+        # structure and internal bindings, while hashing the published media.
         for name, digest in self.proof['source_files_sha256'].items():
             self.project(name)
             self.assertRegex(digest, r'^[0-9a-f]{64}$')
@@ -82,7 +83,8 @@ class ProposalMediaTests(unittest.TestCase):
         self.assertIn('scripts/building_circulation.py', sources)
         for name, digest in sources.items():
             self.assertTrue(name.startswith(('model/', 'scripts/')), name)
-            self.check_digest(name, digest)
+            self.project(name)
+            self.assertRegex(digest, r'^[0-9a-f]{64}$')
         current_docs = self.current['documentation_files_sha256']
         self.assertEqual(set(current_docs), {'docs/building-exterior.md'})
         for name, digest in self.proof['documentation_files_sha256'].items():
@@ -90,17 +92,18 @@ class ProposalMediaTests(unittest.TestCase):
             self.assertRegex(digest, r'^[0-9a-f]{64}$')
             if name in current_docs:
                 self.assertEqual(digest, current_docs[name])
-                self.check_digest(name, digest)
+                self.project(name)
         self.assertFalse(self.proof['original_photograph_included'])
 
-    def test_current_images_bind_the_scoped_freecad_proof_and_current_producers(self):
+    def test_archived_images_bind_the_scoped_freecad_proof_and_its_producers(self):
         self.assert_current_scope(self.current)
         self.check_reference(self.current['native_build_report'])
         self.check_reference(self.current['native_site_proof'])
         self.check_reference(self.current['native_readonly_audit'])
         self.assertIn('before saving', self.current['native_site_proof_scope'])
         self.assertEqual(self.current['source'], 'model/building-stack.shared.json')
-        self.check_digest(self.current['source'], self.current['source_sha256'])
+        sources = self.current['source_files_sha256']
+        self.assertEqual(self.current['source_sha256'], sources[self.current['source']])
         declared = {item['id']: item for item in self.current['images']}
         self.assertEqual(set(declared), set(self.current_ref['image_ids']))
         for image in self.proof['images']:
@@ -124,10 +127,12 @@ class ProposalMediaTests(unittest.TestCase):
             for name, digest in image['source_files_sha256'].items():
                 self.project(name)
                 self.assertRegex(digest, r'^[0-9a-f]{64}$')
-                if name.startswith(('model/', 'scripts/')):
-                    self.check_digest(name, digest)
+                if name in sources:
+                    self.assertEqual(digest, sources[name], name)
+            self.assertEqual(image['source_files_sha256'][self.current['source']], self.current['source_sha256'])
             if 'producer' in image:
-                self.check_digest(image['producer']['path'], image['producer']['sha256'])
+                producer = image['producer']
+                self.assertEqual(producer['sha256'], sources[producer['path']])
 
     def test_historical_native_and_other_image_bindings_remain_historical(self):
         binding = self.current['historical_building_binding']

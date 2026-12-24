@@ -217,8 +217,12 @@ zugeordnet und belegen diese neue Laborbindung oder Aufzugfahrt nicht.
 
 ## Ansichten für den Antrag
 
-Die folgenden Gesamtbilder bleiben Momentaufnahmen ihrer in der Provenienz
-gebundenen Revisionen. Die korrigierten Arbeitsplätze und Atrium-Sitzgruppen
+Die Gesamtansicht und die Markierung von Labor 3.003 zeigen den
+[historischen Stand vom 16. November 2026](media/front-access-correction.provenance.json).
+Der Nachweis zur damaligen Änderung umfasst fünf Geländekörper und den
+Vergleich der 1.933 übrigen Körper. Er gilt nur für diese Revision.
+Die weiteren Bilder behalten ihren jeweils dokumentierten Stand.
+Die korrigierten Arbeitsplätze und Atrium-Sitzgruppen
 zeigen die aktuellen [Möbelbilder](building-furnishings.md),
 [Sitznischenbilder](atrium-seating.md) und der [Browserrundgang](building-walkthrough.md).
 

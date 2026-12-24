@@ -81,6 +81,10 @@ Schillingallee 69 als Standort.
 
 ## Ansichten und Aufbau
 
+Die Gesamtansicht zeigt die am 16. November 2026 dokumentierte Korrektur
+der Eingangsflächen. Die zugehörigen Prüfungen gelten ausschließlich für
+diesen historischen Modellstand.
+
 ![Gebäude mit Glasfront und Gelände](media/building-stack-overview.png)
 
 ![Foyer-Glasfront im gemeinsamen Modell](media/building-stack-front.png)
@@ -165,7 +169,7 @@ angeschlagen: Die Außentür öffnet nach außen, die Atriumtür zum Logistikrau
 Die gemeinsame [Türquelle](building-doors.md#logistikraum-im-erdgeschoss)
 führt diese Ausnahmen mit der bestätigten fensterlosen Ausführung.
 
-## Gerade Eingangsflächen und durchgehende rote Flanken
+## Gerade Eingangsflächen und durchgehende rote Flanken am 16. November 2026
 
 Die Eigentümerkorrektur vom 15. November 2026 führt Straße und Gehweg vor dem
 Eingang als gerade, zusammenhängende Bänder über den gesamten dargestellten
@@ -179,9 +183,8 @@ Die roten Eingangsflanken waren bereits im nativen Modell über alle vier
 oberirdischen Geschosse korrekt gebunden. Die Labor-Markierungsansicht darf
 diese Fassaden beim Aufhellen der oberen Innenwände nicht mit ausblenden:
 `render_building_stack_highlight.py` erhält deren explizite Farbe und volle
-Deckkraft. Die neuen Gesamtbilder verwenden die geprüften nativen
-FreeCAD-Flächen im WebGL-Renderer; sie sind keine neuen vollständigen
-SolidCraft-Gebäudeaufbauten.
+Deckkraft. Die beiden damaligen Ansichten beruhen auf den im WebGL-Renderer
+dargestellten FreeCAD-Flächen dieser Revision.
 
 Nur die fünf Gelände-Körper wurden für diese Korrektur neu erzeugt. Der
 lokale Bericht bindet fünf exakte FreeCAD-/SolidCraft-STEP-Vergleiche,
@@ -196,7 +199,8 @@ historischer Beleg und wird nicht als vollständige Bytegleichheit nach dem
 Wiederöffnen ausgegeben. Die unveränderten Gebäudeprüfungen werden übernommen;
 ein vollständiger CAD-übergreifender Gebäudeaufbau wurde nicht wiederholt.
 Die [Bildprovenienz](media/front-access-correction.provenance.json) trennt
-aktuelle Bilder, native Prüfungen und ältere historische Gesamtbilder.
+die beiden historischen Bilder und ihre damaligen nativen Prüfungen von
+den älteren Gesamtbildern.
 Die obersten Quellenpins und die native Zusammenfassung in
 `building-stack.provenance.json` bleiben dem dort genannten historischen Stand
 zugeordnet. Der Verweis `current_front_access_correction` bindet ausdrücklich
