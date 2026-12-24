@@ -61,6 +61,41 @@ class ModelGalleryCoverageTests(unittest.TestCase):
         self.write_source('cf01-sila2.shared.json',profile)
         self.assertTrue(self.check()['passed'])
 
+    def test_selective_resume_requires_the_reviewed_catalog_and_unchanged_sources(self):
+        catalog=gallery.read(gallery.CATALOG)
+        entries=catalog['entries']
+        self.assertEqual(list(gallery.reviewed_images(gallery.CATALOG,entries)),['robot'])
+        self.assertFalse(gallery.reviewed_images(gallery.CATALOG,[dict(entries[0],caption='Different')]))
+        alternate=self.root/'alternate.json'
+        alternate.write_text(json.dumps(catalog)+'  ')
+        with self.assertRaisesRegex(ValueError,'exact original catalog'):
+            gallery.reviewed_images(alternate,entries)
+        self.write_source('robot.json',{'format':'test.robot/2'})
+        self.assertFalse(gallery.reviewed_images(gallery.CATALOG,entries))
+
+    def test_selective_resume_rejects_modified_images_and_pending_reviews(self):
+        entries=gallery.read(gallery.CATALOG)['entries']
+        (self.gallery/entries[0]['image']).write_text('modified')
+        self.assertFalse(gallery.reviewed_images(gallery.CATALOG,entries))
+        proof=gallery.read(gallery.PROVENANCE)
+        proof['visual_review']['passed']=False
+        gallery.PROVENANCE.write_text(json.dumps(proof))
+        with self.assertRaisesRegex(ValueError,'reviewed gallery'):
+            gallery.reviewed_images(gallery.CATALOG,entries)
+
+    def test_changed_dependency_or_producer_forces_real_regeneration(self):
+        proof=gallery.read(gallery.PROVENANCE)
+        record=proof['images'][0]
+        entries=gallery.read(gallery.CATALOG)['entries']
+        for field in ('dependency_files_sha256','producer_files_sha256'):
+            with self.subTest(field=field):
+                old=record.get(field,{})
+                record[field]={'model/robot.json':'0'*64}
+                gallery.PROVENANCE.write_text(json.dumps(proof))
+                self.assertFalse(gallery.reviewed_images(gallery.CATALOG,entries))
+                self.assertFalse(gallery.reusable(entries[0],record))
+                record[field]=old
+
     def test_unknown_geometry_source_still_requires_an_image(self):
         self.write_source('new-station.shared.json',{'format':'test.geometry/1','bodies':[]})
         with self.assertRaisesRegex(ValueError,'Model source without image: .*new-station.shared.json'):
@@ -118,6 +153,20 @@ class LibraryBuildVersionTests(unittest.TestCase):
 
 
 class ExistingModelGalleryTests(unittest.TestCase):
+    def test_social_diagram_uses_the_shared_doctoral_office_layout(self):
+        entry=next(e for e in gallery.read(gallery.CATALOG)['entries'] if e['id']=='building-social')
+        diagram,_=gallery.diagram(entry)
+        for level in (1,2,3):
+            self.assertIn(f'{level}.002: 4 Arbeitsplätze',diagram)
+
+    def test_source_diagrams_match_their_reviewed_images(self):
+        for entry in gallery.read(gallery.CATALOG)['entries']:
+            if entry['render'].get('view') in ('room_equipment', 'lab_equipment', 'laboratory',
+                                              'fleet', 'syringes', 'pipetting', 'tip_supply'):
+                with self.subTest(view=entry['id']):
+                    svg,_=gallery.diagram(entry)
+                    self.assertEqual(svg.encode(),(gallery.DIRECTORY/entry['image']).read_bytes())
+
     def test_repository_gallery_checks_without_rendering_or_artifact_changes(self):
         paths=[gallery.CATALOG,gallery.PROVENANCE,gallery.DIRECTORY/'README.md']
         paths.extend((gallery.DIRECTORY/'images').glob('*'))

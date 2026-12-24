@@ -63,6 +63,14 @@ def checked_case(family,case='default'):
                   'build_source_sha256':report['source_sha256'],'source_equivalence':equivalence},item
 
 
+def hide_view_cones(arm_path):
+    """Keep the physical cameras and mounts in frame without wide helper cones."""
+    cones=[op['body'] for link in robot.expanded(robot.load(arm_path))['links']
+           for op in link['recipe'] if op.get('role')=='viewing_cone']
+    commands=[{'command':'browser.visibility','params':{'items':cones,'visible':False}}] if cones else []
+    return commands, cones
+
+
 def input_for(entry):
     render=entry['render'];kind=render['kind'];commands=[];evidence={}
     if kind=='tapestation':
@@ -147,16 +155,18 @@ def input_for(entry):
         if not report['passed'] or report['spec_sha256']!=sha(ROOT/'model/robot.json'):raise ValueError('Rebuild current robot first')
         model=project(report['artifacts']['solidcraft'])
         if sha(model)!=report['artifact_sha256']['solidcraft']:raise ValueError('Changed robot CAD')
-        cones=[op['body'] for link in robot.expanded(robot.load())['links'] for op in link['recipe'] if op.get('role')=='viewing_cone']
-        # Wide observation cones otherwise dominate auto-framing and hide the arm.
-        commands=[{'command':'browser.visibility','params':{'items':cones,'visible':False}}] if cones else []
+        commands,cones=hide_view_cones(ROOT/'model/robot.json')
         return model,commands,None,{'build_report':rel(path),'build_report_sha256':sha(path),'build_passed':True,'hidden_visual_bodies':cones}
     if kind=='state':
         path=ROOT/'cad'/render['family']/'shared-build-report.json';report=read(path)
         if not report['passed'] or report['source_sha256']!=sha(ROOT/entry['sources'][0]):raise ValueError('Rebuild mobile base first')
+        arm=project(read(ROOT/entry['sources'][0])['arm_source'])
+        if sha(arm)!=report['arm_sha256']:raise ValueError('Mobile base arm revision changed')
+        commands,cones=hide_view_cones(arm)
         state=next(s for s in report['states'] if s['id']==render['state']);model=project(state['solidcraft'])
         if not state['passed'] or sha(model)!=state['sha256']['solidcraft']:raise ValueError('Changed mobile model')
-        return model,commands,None,{'build_report':rel(path),'build_report_sha256':sha(path),'build_passed':True,'state':state['id']}
+        return model,commands,None,{'build_report':rel(path),'build_report_sha256':sha(path),'build_passed':True,
+                                    'state':state['id'],'hidden_visual_bodies':cones}
     if kind=='checked-render':
         path=ROOT/'cad'/render['family']/'render-manifest.json';manifest=read(path);model=project(manifest['model'])
         if manifest['source_sha256']!=sha(ROOT/entry['sources'][0]) or sha(model)!=manifest['model_sha256']:raise ValueError('Stale checked render')
@@ -249,6 +259,16 @@ def svg_document(title,content,width=1150,height=850):
 
 def diagram(entry):
     view=entry['render']['view'];text=lambda x,y,t,size=20:f'<text x="{x}" y="{y}" font-size="{size}">{html.escape(str(t))}</text>'
+    if view in ('room_equipment', 'lab_equipment', 'laboratory', 'fleet', 'syringes', 'pipetting', 'tip_supply'):
+        import gallery_schematics as charts
+        data={s.removeprefix('model/').removesuffix('.json').removesuffix('.shared'):read(project(s))
+              for s in entry['sources']}
+        content=charts.render(view,data)
+        producers=[Path(__file__),Path(charts.__file__)]
+        if view=='tip_supply':producers.append(ROOT/'scripts/tip_supply_model.py')
+        return svg_document(entry['title'],content,940,470),{
+            'representation':'Source-derived schematic. No native CAD, motion or operational qualification.',
+            'producer_files_sha256':{rel(path):sha(path) for path in producers}}
     if view=='kit_storage':
         import kit_storage_model as storage
         spec=storage.load(ROOT/entry['sources'][0]);data=storage.interfaces(spec,storage.parameters(spec))
@@ -328,7 +348,9 @@ def diagram(entry):
         text.append('<text x="360" y="555" font-size="15">Schematisch · Maße, Masse und Schutzklassen nicht qualifiziert</text></g></svg>')
         return ''.join(text),{'representation':'Shared two-type door catalog, with a separate basement steel material profile; illustrative proportions','producer_files_sha256':{rel(Path(__file__)):sha(__file__)},'original_image_embedded':False}
     if view=='building_social':
-        source=read(ROOT/entry['sources'][0]); kitchen=next(room for room in source['rooms'] if room['room']=='1.008')
+        import building_furnishings as furnishings
+        rooms=furnishings.resolve_rooms(read(ROOT/entry['sources'][0])['rooms'])
+        kitchen=next(room for room in rooms if room['room']=='1.008')
         parts=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 740"><rect width="780" height="740" fill="#f4f6f7"/><g font-family="sans-serif" fill="#243747"><text x="30" y="35" font-size="22">Küche 1.008 · Einrichtung</text><text x="390" y="100" font-size="20">Denk- und Schreibbereiche</text>']
         parts.append('<g transform="translate(35 60) scale(.095)"><rect width="3200" height="6500" fill="white" stroke="#a5b1b9" stroke-width="12"/>')
         dimensions={'desk':(1400,700,'#d9b987'),'kitchen_run':(2400,640,'#cf4c26'),'wet_kitchen_run':(2400,640,'#cf4c26'),'fridge':(560,550,'#d8dfdf')}
@@ -339,11 +361,11 @@ def diagram(entry):
             elif kind in ('office_chair','dining_chair'):
                 parts.append(f'<circle cx="{x}" cy="{y}" r="210" fill="#354b82"/>')
         parts.append('</g>')
-        for index,room in enumerate(source['rooms'][1:]):
+        for index,room in enumerate(r for r in rooms if r['recipe']=='office'):
             desks=sum(item['type']=='desk' for item in room['instances'])
             parts.append(f'<text x="390" y="{160+index*70}" font-size="18">{room["room"]}: {desks} '+('Arbeitsplatz' if desks==1 else 'Arbeitsplätze')+'</text>')
         parts.append('<text x="390" y="500" font-size="15">Pinguin mit Teetasse im Kühlschrank</text><text x="30" y="710" font-size="15">Schematischer Plan · Maße und Arbeitsplatzanzahlen angenommen</text></g></svg>')
-        return ''.join(parts),{'representation':'Source-derived local kitchen furnishing plan and assumed office desk counts; not calibrated building geometry','original_image_embedded':False,'producer_files_sha256':{rel(Path(__file__)):sha(__file__)}}
+        return ''.join(parts),{'representation':'Source-derived local kitchen furnishing plan and assumed office desk counts; not calibrated building geometry','original_image_embedded':False,'producer_files_sha256':{rel(path):sha(path) for path in (Path(__file__),Path(furnishings.__file__))}}
     if view=='building_stack':
         import building_stack as stack
         import render_building_stack_section as section
@@ -442,7 +464,7 @@ def diagram(entry):
             for identity,station in program['definition']['stations'].items():
                 sx,sy=point(*station['park_xy_mm'])
                 content+=f'<rect x="{sx-13}" y="{sy-17}" width="26" height="34" rx="5" fill="#f9fafb" stroke="#35566e" stroke-width="2"/>'
-                content+=text(sx+18 if identity=='CF01' else sx-22,sy-23,identity,15)
+                content+=text(sx+22,sy+5,identity,15)
             motion_evidence={'motion_report':rel(report_path),'motion_report_sha256':sha(report_path),
                              'motion_program_sha256':sha(program_path),'route_display':'Projected exported C2 pose curves and source parking reference points; diagram is not the clearance proof'}
         palette={'arm':'#2d6e94','centrifuge':'#ba873a','transporter':'#4c876b','tube_rack':'#826ba0','tip_collector':'#b86b50',
@@ -453,20 +475,24 @@ def diagram(entry):
                 'analytical_balance':'Analysenwaage','fridge_4c':'Kühlschrank +4 °C','freezer_minus20':'Gefrierschrank −20 °C',
                 'water_bath_13l':'Wasserbad 13 l','fume_hood_1200':'Abzug 1200 mm',
                 'tapestation':'TapeStation (manuell)','nanodrop':'NanoDrop','qubit':'Qubit'}
-        legend_step=min(53,600/len(layout_spec['instances']))
+        # Each key has two lines. Extend the page rather than squeezing the labels.
+        legend_step=43
+        markers=''
         for i,item in enumerate(layout_spec['instances'],1):
             x,y,z=layout.xyz(item['xyz'],lp);sx,sy=point(x,y);color=palette[item['asset']]
             angle=math.radians(item['yaw_deg']);dx,dy=math.cos(angle),-math.sin(angle)
             ex,ey=sx+27*dx,sy+27*dy;bx,by=sx+19*dx,sy+19*dy
             content+=f'<path d="M {sx} {sy} L {ex} {ey}" stroke="{color}" stroke-width="2.5"/>'
             content+=f'<polygon points="{ex},{ey} {bx-4*dy},{by+4*dx} {bx+4*dy},{by-4*dx}" fill="{color}"/>'
-            content+=f'<circle cx="{sx}" cy="{sy}" r="14" fill="{color}"/>'
-            content+=f'<text x="{sx}" y="{sy+5}" text-anchor="middle" font-size="14" fill="white">{i}</text>'
-            content+=f'<circle cx="815" cy="{170+i*legend_step}" r="13" fill="{color}"/>'
-            content+=f'<text x="815" y="{175+i*legend_step}" text-anchor="middle" font-size="14" fill="white">{i}</text>'
-            content+=text(840,175+i*legend_step,item['id'],19)+text(840,196+i*legend_step,labels[item['asset']]+' · Z '+str(round(z))+' mm',13)
-        content+=text(40,830,'Symbole sind keine Bauraum- oder Kollisionshüllen. Ausrichtungspfeile folgen der Quelle.',16)
-        return svg_document(entry['title'],content,height=865),{'representation':'Source-derived current floor/worktop outline and device-reference-point plan; not a full CAD assembly render','instances':len(layout_spec['instances']),**motion_evidence}
+            markers+=f'<circle cx="{sx}" cy="{sy}" r="11" fill="{color}"/>'
+            markers+=f'<text x="{sx}" y="{sy+4}" text-anchor="middle" font-size="13" fill="white">{i}</text>'
+            row=95+(i-1)*legend_step
+            content+=f'<circle cx="790" cy="{row+4}" r="13" fill="{color}"/>'
+            content+=f'<text x="790" y="{row+9}" text-anchor="middle" font-size="14" fill="white">{i}</text>'
+            content+=text(815,row,item['id'],18)+text(815,row+18,labels[item['asset']]+' · Z '+str(round(z))+' mm',15)
+        content+=markers+text(40,830,'Symbole sind keine Bauraum- oder Kollisionshüllen. Ausrichtungspfeile folgen der Quelle.',16)
+        height=max(865,100+len(layout_spec['instances'])*legend_step)
+        return svg_document(entry['title'],content,height=height),{'representation':'Source-derived current floor/worktop outline and device-reference-point plan; not a full CAD assembly render','instances':len(layout_spec['instances']),**motion_evidence}
     raise ValueError(view)
 
 
@@ -524,6 +550,8 @@ def reusable(entry,record):
     path=DIRECTORY/entry['image']
     if record.get('image')!=entry['image'] or not path.exists() or sha(path)!=record['image_sha256']:return False
     if record['source_files_sha256']!={s:sha(ROOT/s) for s in entry['sources']}:return False
+    if record.get('dependency_files_sha256')!=dependencies(entry):return False
+    if any(sha(project(p))!=h for p,h in record.get('producer_files_sha256',{}).items()):return False
     if 'pixels' in entry['render'] and list(struct.unpack('>II',path.read_bytes()[16:24]))!=entry['render']['pixels']:return False
     if entry['render']['kind']=='diagram':
         content,_=diagram(entry)
@@ -533,6 +561,29 @@ def reusable(entry,record):
     if entry['render']['kind'] in ('library-case','room','lab-layout') and evidence.get('camera')!=record.get('camera'):return False
     if image:return sha(image)==record.get('reused_render_sha256')
     return commands==record.get('commands')
+
+
+def reviewed_images(catalog_path, entries):
+    """Keep identical reviewed records without requiring unrelated archived CAD builds."""
+    proof=read(PROVENANCE)
+    if not proof['visual_review']['passed'] or sha(catalog_path)!=proof['catalog_sha256']:
+        raise ValueError('A reviewed gallery and its exact original catalog are required')
+    old={e['id']:e for e in read(catalog_path)['entries']}
+    records={r['id']:r for r in proof['images']}
+    if len(records)!=len(proof['images']) or records.keys()!=old.keys():
+        raise ValueError('Review records do not match the previous catalog')
+    kept={}
+    for entry in entries:
+        key=entry['id']
+        if old.get(key)!=entry:continue
+        record=records[key]
+        path=DIRECTORY/entry['image']
+        if (record['image']==entry['image'] and path.is_file() and sha(path)==record['image_sha256']
+                and record['source_files_sha256']=={p:sha(project(p)) for p in entry['sources']}
+                and record['dependency_files_sha256']==dependencies(entry)
+                and all(sha(project(p))==h for p,h in record.get('producer_files_sha256',{}).items())):
+            kept[key]=record
+    return kept
 
 
 def portable_record(record):
@@ -617,18 +668,24 @@ def check(require_review=True):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true')
     parser.add_argument('--resume',action='store_true',help='Reuse only previews whose image, sources, CAD inputs and view commands still match')
+    parser.add_argument('--reviewed-catalog',type=Path,help='With --resume, retain unchanged published records from this verified catalog and rebuild every changed entry')
     tool_paths.add_tool_arguments(parser,freecad=False)
     args=parser.parse_args();tool_paths.resolve_tool_arguments(parser,args,required=not args.check)
     if args.check:check();return
+    if args.reviewed_catalog and not args.resume:parser.error('--reviewed-catalog requires --resume')
     WORK.mkdir(parents=True,exist_ok=True);records=[]
-    previous={r['id']:r for r in read(WORK/'progress.json')} if args.resume and (WORK/'progress.json').exists() else {}
-    for entry in read(CATALOG)['entries']:
+    entries=read(CATALOG)['entries']
+    kept=reviewed_images(args.reviewed_catalog,entries) if args.reviewed_catalog else {}
+    previous={r['id']:r for r in read(WORK/'progress.json')} if args.resume and not args.reviewed_catalog and (WORK/'progress.json').exists() else {}
+    for entry in entries:
         cached=previous.get(entry['id'])
-        if cached and reusable(entry,cached):
-            cached['dependency_files_sha256']=dependencies(entry);records.append(cached)
-        else:records.append(render_entry(entry,args.solidcraft_cli))
-        records[-1]=portable_record(records[-1])
-        print('Prepared '+entry['id'],flush=True)
+        if entry['id'] in kept:
+            records.append(kept[entry['id']])
+            print('Retained '+entry['id'],flush=True)
+        else:
+            record=cached if cached and reusable(entry,cached) else render_entry(entry,args.solidcraft_cli)
+            records.append(portable_record(record))
+            print('Prepared '+entry['id'],flush=True)
         (WORK/'progress.json').write_text(json.dumps(records,indent=2)+'\n')
     provenance={'format':'solidcraftbot.curated-model-gallery/1','prepared_on':datetime.now(ZoneInfo('Europe/Berlin')).date().isoformat(),'catalog_sha256':sha(CATALOG),
                 'render_generator':rel(Path(__file__)),'render_generator_sha256':sha(__file__),

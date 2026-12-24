@@ -55,6 +55,12 @@ bauen und prüfen. Anschließend mit SolidCraft CLI vom Projektstamm aus:
 python3 scripts/render_model_gallery.py
 ```
 
+Für eine Teilaktualisierung die zuletzt geprüfte `catalog.json` vor der
+Bearbeitung lokal sichern. Mit `--resume --reviewed-catalog <Datei>` prüft
+der Renderer diese Fassung gegen die veröffentlichte Provenienz. Er übernimmt
+einen geprüften Eintrag nur bei unverändertem Katalogeintrag, Bild, Quellen,
+Abhängigkeiten und gebundenen Erzeugern. Geänderte Ansichten entstehen neu.
+
 Der Renderer nutzt die geprüften lokalen Build-Berichte und kopiert bewusst
 wiederverwendete, bereits geprüfte Ansichten. Er erzeugt keine neuen führenden
 Modelldefinitionen. Nach dem Lauf alle Bilder sichten und die visuelle Prüfung

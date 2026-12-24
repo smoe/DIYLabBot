@@ -32,7 +32,7 @@ L01 besitzt eine vorläufige Raumgeometrie. Die synthetische Umgebung ist ausdr�
 | Modell | Modell | Modell |
 | --- | --- | --- |
 | **L01 · Raumgeometrie**<br><a href="images/l01-geometry.png"><img src="images/l01-geometry.png" alt="L01 · Raumgeometrie" width="270"></a><br>Raumhülle, Fenster und Betonstütze. Die Maße sind vorläufig.<br>[Quelle](../../model/environments/l01.geometry.json) · [Details](../../docs/lab-room-l01.md) | **Synthetischer unbegrenzter Raum**<br><a href="images/unbounded-space.svg"><img src="images/unbounded-space.svg" alt="Synthetischer unbegrenzter Raum" width="270"></a><br>Symbolische Darstellung: Die Quelle erzeugt keinen Raumkörper und keine künstliche Raumgrenze.<br>[Quelle](../../model/environments/synthetic-unbounded.json) · [Details](../../ARCHITECTURE.md) | **F03 · relative Mehrraumgeometrie**<br><a href="images/floor-f03.svg"><img src="images/floor-f03.svg" alt="F03 · relative Mehrraumgeometrie" width="270"></a><br>Manuell abgeleitete Raumkonturen, Flure und Türpositionen. Nur Vektorgeometrie; Originalfoto privat. Maßstab, unklare Nebenbereiche und Passierbarkeit bleiben offen.<br>[Quelle](../../model/floor-f03.shared.json) · [Details](../../docs/floorplan-f03.md) |
-| **Keller und vier Geschosse · vertikaler Austausch**<br><a href="images/building-stack.svg"><img src="images/building-stack.svg" alt="Keller und vier Geschosse · vertikaler Austausch" width="270"></a><br>Eigene Keller- und EG-Raumquellen, drei Obergeschosse und Glasgewölbe. Fotoabgeleitete Glasfront, holzfarbene Raumtüren und offene Metallgeländer. Dünne grüne Rasenmarkierung, graue Zufahrt und Bürgersteig auf EG-Höhe ordnen den Keller unterirdisch ein; opake Betonflanken und unterbrochene seitliche Fensterbänder folgen den Fotos; Maße und Höhen bleiben Annahmen. Deckungsgleiche Außenkonturen bei festem Treppen- und Aufzugskern. Der lokale Browser-Rundgang verbindet Doktorandenraum, eingerichtetes Labor 3.003, Küche, Atrium, Kernbereich und bedienbaren Aufzug im gemeinsamen Gebäuderahmen; die Einpassung bleibt unvermessen. Je eine offene Sitzgruppe im 1.–3. OG liegt im Kernbereich (NorthCore) mit Geländer; der westliche WC-Bereich bleibt erhalten.<br>[Quelle 1](../../model/building-stack.shared.json) · [Quelle 2](../../model/basement-kg.shared.json) · [Quelle 3](../../model/building-walkthrough.shared.json) · [Quelle 4](../../model/furnishings/building-laboratories.json) · [Quelle 5](../../model/furniture/social.articulations.json) · [Details](../../docs/building-stack.md) | **EG · Seminarraum, Foyer und WC**<br><a href="images/ground-floor-eg.svg"><img src="images/ground-floor-eg.svg" alt="EG · Seminarraum, Foyer und WC" width="270"></a><br>Eigene manuelle EG-Vektorableitung mit gemeinsamen Kernreferenzen; äußere Metalltreppe neben22. Bildorientierung an F03 angeglichen, Maße unkalibriert. Originalfoto privat.<br>[Quelle](../../model/ground-floor-eg.shared.json) · [Details](../../docs/ground-floor-eg.md) | **Raumtüren · rundes Guckfenster und Stahl**<br><a href="images/room-doors.svg"><img src="images/room-doors.svg" alt="Raumtüren · rundes Guckfenster und Stahl" width="270"></a><br>Zwei gemeinsame Geometrietypen: mit rundem Guckfenster oder ohne Fenster. Keller mit schwerem Stahlprofil; die linke Verbindung 3.002–3.001 verwendet das fensterlose Profil als Glastür. Maße und Masse bleiben unqualifiziert.<br>[Quelle 1](../../model/building-doors.shared.json) · [Quelle 2](../../model/doors/room-doors.catalog.json) · [Details](../../docs/building-doors.md) |
+| **Keller und vier Geschosse · vertikaler Austausch**<br><a href="images/building-stack-current.svg"><img src="images/building-stack-current.svg" alt="Keller und vier Geschosse · vertikaler Austausch" width="270"></a><br>Eigene Keller- und EG-Raumquellen, drei Obergeschosse und Glasgewölbe. Fotoabgeleitete Glasfront, holzfarbene Raumtüren und offene Metallgeländer. Dünne grüne Rasenmarkierung, graue Zufahrt und Bürgersteig auf EG-Höhe ordnen den Keller unterirdisch ein; opake Betonflanken und unterbrochene seitliche Fensterbänder folgen den Fotos; Maße und Höhen bleiben Annahmen. Deckungsgleiche Außenkonturen bei festem Treppen- und Aufzugskern. Der lokale Browser-Rundgang verbindet Doktorandenraum, eingerichtetes Labor 3.003, Küche, Atrium, Kernbereich und bedienbaren Aufzug im gemeinsamen Gebäuderahmen; die Einpassung bleibt unvermessen. Je eine offene Sitzgruppe im 1.–3. OG liegt im Kernbereich (NorthCore) mit Geländer; der westliche WC-Bereich bleibt erhalten.<br>[Quelle 1](../../model/building-stack.shared.json) · [Quelle 2](../../model/basement-kg.shared.json) · [Quelle 3](../../model/building-walkthrough.shared.json) · [Quelle 4](../../model/furnishings/building-laboratories.json) · [Quelle 5](../../model/furniture/social.articulations.json) · [Details](../../docs/building-stack.md) | **EG · Seminarraum, Foyer und WC**<br><a href="images/ground-floor-eg.svg"><img src="images/ground-floor-eg.svg" alt="EG · Seminarraum, Foyer und WC" width="270"></a><br>Eigene manuelle EG-Vektorableitung mit gemeinsamen Kernreferenzen; äußere Metalltreppe neben22. Bildorientierung an F03 angeglichen, Maße unkalibriert. Originalfoto privat.<br>[Quelle](../../model/ground-floor-eg.shared.json) · [Details](../../docs/ground-floor-eg.md) | **Raumtüren · rundes Guckfenster und Stahl**<br><a href="images/room-doors.svg"><img src="images/room-doors.svg" alt="Raumtüren · rundes Guckfenster und Stahl" width="270"></a><br>Zwei gemeinsame Geometrietypen: mit rundem Guckfenster oder ohne Fenster. Keller mit schwerem Stahlprofil; die linke Verbindung 3.002–3.001 verwendet das fensterlose Profil als Glastür. Maße und Masse bleiben unqualifiziert.<br>[Quelle 1](../../model/building-doors.shared.json) · [Quelle 2](../../model/doors/room-doors.catalog.json) · [Details](../../docs/building-doors.md) |
 
 
 <a id="moebeltypen"></a>
@@ -70,6 +70,14 @@ Die Möbeltypen werden mehrfach aufgestellt. Die Raumkomposition bindet die Quel
 Schematischer Küchenplan aus der fotoinspirierten Möblierung und angenommene Büroarbeitsplätze. Die ungeteilte Küche 1.008 umfasst die drei referenzierten Teilflächen; ihre Tische sind am Außenfenster ausgerichtet. In 3.002 bilden wandbündige Tischplatten ein U mit freier linker Glastür zu 3.001. Im Kernbereich (NorthCore) steht im 1.–3. OG je ein weißer elliptischer Tisch mit vier Stühlen. Native Ansichten und Kühlschrank-Easter-Egg in der Dokumentation.
 
 [Quelle 1](../../model/furnishings/building-social.json) · [Quelle 2](../../model/furniture/social.catalog.json) · [Details](../../docs/building-furnishings.md)
+
+### Foyer, Seminarraum und Küche
+
+[![Foyer, Seminarraum und Küche](images/room-equipment.svg)](images/room-equipment.svg)
+
+Die Monitorwand, die Tischreihen im Seminarraum und die Küchenzeile in 3.008 sind getrennte schematische Ausschnitte. Pro Reihe ist ein Beispieltisch dargestellt.
+
+[Quelle 1](../../model/foyer-camera-wall.shared.json) · [Quelle 2](../../model/equipment/foyer-monitor-wall.json) · [Quelle 3](../../model/furnishings/seminar-eg10.json) · [Quelle 4](../../model/furnishings/kitchen-3008.json) · [Quelle 5](../../model/furniture/kitchenette.catalog.json) · [Quelle 6](../../model/equipment/kitchen-3008.json) · [Details](../../docs/building-furnishings.md)
 
 
 
@@ -119,6 +127,30 @@ Drei referenzierte Sechsachsarme auf zwei Bänken: CF01 links, Handhabung und Pi
 
 [Quelle](../../model/tapestation.shared.json) · [Details](../../docs/tapestation.md)
 
+### Mikroskop, Eisbereiter und Thermocycler
+
+[![Mikroskop, Eisbereiter und Thermocycler](images/lab-equipment.svg)](images/lab-equipment.svg)
+
+Das Mikroskop steht nach Modellvorgabe mittig auf dem Tisch in 3.007. Der Vergleich rechts zeigt die Grundflächen zweier weiterer Geräte unabhängig von ihrer Raumzuordnung.
+
+[Quelle 1](../../model/microscope-mi01.shared.json) · [Quelle 2](../../model/furnishings/microscopy-3007.json) · [Quelle 3](../../model/equipment/microscopy-3007.json) · [Quelle 4](../../model/ice-maker-im01.shared.json) · [Quelle 5](../../model/pcr-cycler-pc01.shared.json) · [Details](../../docs/microscope-mi01.md)
+
+### Laborbänke und Zentrifuge in 3.003
+
+[![Laborbänke und Zentrifuge in 3.003](images/laboratory.svg)](images/laboratory.svg)
+
+Das linke Schema zeigt das Grundprinzip der Bankaufstellung. Rechts ist die simulierte Belegung des Rotors im Labor 3.003 mit der Variante von ArmC dargestellt.
+
+[Quelle 1](../../model/furnishings/basic-laboratory.shared.json) · [Quelle 2](../../model/lab3003-armc-variant.shared.json) · [Quelle 3](../../model/lab3003-cf01-cycle.shared.json) · [Quelle 4](../../model/centrifuge-cf01.shared.json) · [Details](../../docs/building-furnishings.md)
+
+### Pipettierplatz PS01 und Materialübergabe
+
+[![Pipettierplatz PS01 und Materialübergabe](images/pipetting.svg)](images/pipetting.svg)
+
+Die Draufsicht zeigt die Bezugspunkte der Aufstellung und die vorgesehenen Übergabeplätze. Die Verbindung der Stationen ist eine synthetische Zuordnung.
+
+[Quelle 1](../../model/synthetic-pipetting-workspace.shared.json) · [Quelle 2](../../model/furnishings/pipetting-reference-bench.json) · [Quelle 3](../../model/equipment/pipetting-workspace.json) · [Quelle 4](../../model/pipetting-station-ps01.shared.json) · [Quelle 5](../../model/pipetting-labware.shared.json) · [Quelle 6](../../model/labware-transfer.shared.json) · [Quelle 7](../../model/ps01-logistics.shared.json) · [Details](../../docs/pipetting-station-ps01.md)
+
 
 
 <a id="baugruppen"></a>
@@ -127,16 +159,13 @@ Drei referenzierte Sechsachsarme auf zwei Bänken: CF01 links, Handhabung und Pi
 
 Diese Konstruktionen lassen sich in realen und synthetischen Aufstellungen referenzieren. Parameter und Gelenke bleiben in ihrer jeweiligen gemeinsamen Quelle.
 
-**Spitzenversorgung · 10/200/1000 µl:** Drei belegte Eppendorf-Artikel als Varianten einer gemeinsamen Quelle, mit 96 Platz-IDs in zwölf logischen Achterstreifen und expliziter Voll-/Teil-/Leerbelegung. Maß- und Rasterdefinition; native Spitzen-/Boxkörper und T01-Passung bleiben mangels vollständiger Maße offen. [Quelle](../../model/tip-supply.shared.json) · [Referenzinstanzen](../../model/tip-supply.instances.json) · [Maßbelege und Prüfgrenzen](../tip-supply.md).
-
-**Pipettierstation PS01:** Neun belegbare Deckplätze mit getrennten Pipettier- und Transportarmen, 96-Well-Platte, Reservoiren und Spitzenversorgung. Der Parallelgreifer trägt Boxen, Platten und Racks auf einheitlichen Trägern. Allgemeine Protokollplaner prüfen Mengen, Ressourcen und Labware-Ziele; native statische Aufstellung und ideale Flüssigkeitsvolumina werden separat abgeleitet. [Stationsquelle](../../model/pipetting-station-ps01.shared.json) · [96-Well-Protokoll](../../model/pipetting-matrix-96.protocol.json) · [Aufbau und Prüfgrenzen](../pipetting-station-ps01.md).
-
 | Modell | Modell | Modell |
 | --- | --- | --- |
 | **Sechsachsiger Laborarm**<br><a href="images/robot.png"><img src="images/robot.png" alt="Sechsachsiger Laborarm" width="270"></a><br>Arm mit registrierten Servos, Montageplatten und zwei provisorischen Kameras. Die weiten Sichtkegel sind für diese Übersicht ausgeblendet.<br>[Quelle](../../model/robot.json) · [Details](../../docs/design.md) | **Mobile Armbasis MB01**<br><a href="images/mobile-base.png"><img src="images/mobile-base.png" alt="Mobile Armbasis MB01" width="270"></a><br>Der referenzierte Arm auf einer manuell versetzbaren, abgestützten Basis.<br>[Quelle](../../model/mobile-base-mb01.shared.json) · [Details](../../docs/mobile-base-mb01.md) | **Deckelstation C01**<br><a href="images/cap-station.png"><img src="images/cap-station.png" alt="Deckelstation C01" width="270"></a><br>Gemeinsame Stationskonstruktion für geführte Gefäß- und Deckelhandhabung.<br>[Quelle](../../model/tube-station-c01.shared.json) · [Details](../../docs/tube-station-c01.md) |
 | **Spitzenabwurf T01**<br><a href="images/tip-collector.png"><img src="images/tip-collector.png" alt="Spitzenabwurf T01" width="270"></a><br>Abstreifgabel mit drei beschrifteten Nuten und Auffangbehälter.<br>[Quelle](../../model/tip-collector-t01.shared.json) · [Details](../../docs/tip-collector-t01.md) | **Zentrifuge CF01**<br><a href="images/centrifuge.png"><img src="images/centrifuge.png" alt="Zentrifuge CF01" width="270"></a><br>Rotor, geneigte Probenaufnahmen, Deckelmechanik und Übergabestelle.<br>[Quelle](../../model/centrifuge-cf01.shared.json) · [Details](../../docs/centrifuge-cf01.md) | **Gefäßträger H01**<br><a href="images/carrier.png"><img src="images/carrier.png" alt="Gefäßträger H01" width="270"></a><br>Die Varianten für 1,5 und 2,0 ml werden gemeinsam gezeigt.<br>[Quelle](../../model/tube-carrier-h01.shared.json) · [Details](../../docs/tube-carrier-h01.md) |
 | **Offener Gefäßrahmen H02**<br><a href="images/frame.png"><img src="images/frame.png" alt="Offener Gefäßrahmen H02" width="270"></a><br>Offener Rahmen mit Sicht auf das Gefäß; Flüssigkeit ist eine illustrative Referenz.<br>[Quelle](../../model/tube-frame-h02.shared.json) · [Details](../../docs/tube-frame-h02.md) | **Kurvenantrieb H03 · historischer Vergleich**<br><a href="images/cam.png"><img src="images/cam.png" alt="Kurvenantrieb H03 · historischer Vergleich" width="270"></a><br>Historischer motorloser Vergleichsentwurf mit Kurven, Rollenfolgern und Verriegelung. Aktuelle Richtung: direkter Gefäßgriff aus passiven Haltern und kooperierende Roboter.<br>[Quelle](../../model/tube-cam-h03.shared.json) · [Details](../../docs/tube-cam-h03.md) | **Geführtes Probenrack**<br><a href="images/guided-rack.png"><img src="images/guided-rack.png" alt="Geführtes Probenrack" width="270"></a><br>Eigenständige Rackquelle mit zwölf geführten, am Boden abgestützten Probenplätzen. Das Bild blendet Probe und Greifer aus.<br>[Quelle](../../model/guided-tube-rack.shared.json) · [Details](../../docs/centrifuge-cf01-robot-pickup.md) |
-| **NanoDrop · Hebel und Tropfenmessfläche**<br><a href="images/nanodrop-concept.png"><img src="images/nanodrop-concept.png" alt="NanoDrop · Hebel und Tropfenmessfläche" width="270"></a><br>Eigenständiges Anschauungsmodell mit schwenkbarem Hebel, ebenen Messsäulen und separatem 1,5-µl-Tropfen. Maße und Optik unqualifiziert.<br>[Quelle](../../model/nanodrop-concept.shared.json) · [Details](../../docs/instrument-concepts.md) | **Qubit · Einzelröhrchenkammer**<br><a href="images/qubit-4-concept.png"><img src="images/qubit-4-concept.png" alt="Qubit · Einzelröhrchenkammer" width="270"></a><br>Eigenständiges Anschauungsmodell mit Display, einzelner Messkammer, Referenzröhrchen und Klappdeckel. Keine geprüfte Gerätegeometrie.<br>[Quelle](../../model/qubit-4-concept.shared.json) · [Details](../../docs/instrument-concepts.md) |  |
+| **NanoDrop · Hebel und Tropfenmessfläche**<br><a href="images/nanodrop-concept.png"><img src="images/nanodrop-concept.png" alt="NanoDrop · Hebel und Tropfenmessfläche" width="270"></a><br>Eigenständiges Anschauungsmodell mit schwenkbarem Hebel, ebenen Messsäulen und separatem 1,5-µl-Tropfen. Maße und Optik unqualifiziert.<br>[Quelle](../../model/nanodrop-concept.shared.json) · [Details](../../docs/instrument-concepts.md) | **Qubit · Einzelröhrchenkammer**<br><a href="images/qubit-4-concept.png"><img src="images/qubit-4-concept.png" alt="Qubit · Einzelröhrchenkammer" width="270"></a><br>Eigenständiges Anschauungsmodell mit Display, einzelner Messkammer, Referenzröhrchen und Klappdeckel. Keine geprüfte Gerätegeometrie.<br>[Quelle](../../model/qubit-4-concept.shared.json) · [Details](../../docs/instrument-concepts.md) | **Spritzenantriebe SP01 bis SP03**<br><a href="images/syringes.svg"><img src="images/syringes.svg" alt="Spritzenantriebe SP01 bis SP03" width="270"></a><br>Nennvolumen der Spritzen im Vergleich. SP02 trägt die Pumpe am Arm. SP03 koppelt die seitlichen Spindeln über ein Getriebe.<br>[Quelle 1](../../model/syringe-pipette.shared.json) · [Quelle 2](../../model/arm-syringe.shared.json) · [Quelle 3](../../model/spatial-hose-carrier.shared.json) · [Quelle 4](../../model/iints-pipette.shared.json) · [Details](../../docs/iints-pipette.md) |
+| **Spitzen und Servobox TB01**<br><a href="images/tip-supply.svg"><img src="images/tip-supply.svg" alt="Spitzen und Servobox TB01" width="270"></a><br>Modellmaße der drei Spitzenvarianten, Traybelegung und Regeltakt der simulierten Box. Die Darstellung belegt keine mechanische Passung.<br>[Quelle 1](../../model/tip-supply.shared.json) · [Quelle 2](../../model/servo-tip-box-tb01.shared.json) · [Quelle 3](../../model/servo-tip-box-simulation.shared.json) · [Details](../../docs/servo-tip-box-tb01.md) |  |  |
 
 
 <a id="bibliotheken"></a>
@@ -201,6 +230,14 @@ Schematischer Zustandsplan: derselbe geschlossene K01-Träger entweder am Regalp
 
 [Quelle 1](../../model/kit-storage-s01.shared.json) · [Quelle 2](../../model/furnishings/kit-storage-s01.json) · [Details](../../docs/synthetic-storage-s01.md)
 
+### BF01 · Flottenprofil und Sichtfeld
+
+[![BF01 · Flottenprofil und Sichtfeld](images/fleet.svg)](images/fleet.svg)
+
+Die Skizze zählt aktive Fahrzeuge im Verhältnis zu den Modellplätzen. Sie zeigt die Taktung und den Sichtkegel einer Transporterkamera. Die Symbole bilden keine Stellplatzkarte.
+
+[Quelle 1](../../model/building-fleet-demo.shared.json) · [Quelle 2](../../model/building-fleet-l01-route.shared.json) · [Quelle 3](../../model/building-fleet-patrol.shared.json) · [Quelle 4](../../model/building-fleet-browser.shared.json) · [Quelle 5](../../model/building-fleet-browser-python.shared.json) · [Quelle 6](../../model/tr01-awareness-camera.shared.json) · [Details](../../docs/building-fleet-demo.md)
+
 
 
 ## Herkunft und Aktualisierung
@@ -233,6 +270,12 @@ bauen und prüfen. Anschließend mit SolidCraft CLI vom Projektstamm aus:
 ```sh
 python3 scripts/render_model_gallery.py
 ```
+
+Für eine Teilaktualisierung die zuletzt geprüfte `catalog.json` vor der
+Bearbeitung lokal sichern. Mit `--resume --reviewed-catalog <Datei>` prüft
+der Renderer diese Fassung gegen die veröffentlichte Provenienz. Er übernimmt
+einen geprüften Eintrag nur bei unverändertem Katalogeintrag, Bild, Quellen,
+Abhängigkeiten und gebundenen Erzeugern. Geänderte Ansichten entstehen neu.
 
 Der Renderer nutzt die geprüften lokalen Build-Berichte und kopiert bewusst
 wiederverwendete, bereits geprüfte Ansichten. Er erzeugt keine neuen führenden

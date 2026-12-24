@@ -294,7 +294,11 @@
       "render": {
         "kind": "state",
         "family": "mobile-base-mb01",
-        "state": "working"
+        "state": "working",
+        "pixels": [
+          750,
+          525
+        ]
       },
       "caption": "Der referenzierte Arm auf einer manuell versetzbaren, abgestützten Basis.",
       "documentation": "docs/mobile-base-mb01.md"
@@ -342,7 +346,11 @@
       "render": {
         "kind": "case",
         "family": "centrifuge-cf01",
-        "case": "default"
+        "case": "default",
+        "pixels": [
+          750,
+          525
+        ]
       },
       "caption": "Rotor, geneigte Probenaufnahmen, Deckelmechanik und Übergabestelle.",
       "documentation": "docs/centrifuge-cf01.md"
@@ -757,7 +765,7 @@
         "model/furnishings/building-laboratories.json",
         "model/furniture/social.articulations.json"
       ],
-      "image": "images/building-stack.svg",
+      "image": "images/building-stack-current.svg",
       "render": {
         "kind": "diagram",
         "view": "building_stack"
@@ -813,7 +821,7 @@
       },
       "caption": "Schematischer Küchenplan aus der fotoinspirierten Möblierung und angenommene Büroarbeitsplätze. Die ungeteilte Küche 1.008 umfasst die drei referenzierten Teilflächen; ihre Tische sind am Außenfenster ausgerichtet. In 3.002 bilden wandbündige Tischplatten ein U mit freier linker Glastür zu 3.001. Im Kernbereich (NorthCore) steht im 1.–3. OG je ein weißer elliptischer Tisch mit vier Stühlen. Native Ansichten und Kühlschrank-Easter-Egg in der Dokumentation.",
       "documentation": "docs/building-furnishings.md",
-      "description": "Küche 1.008, Doktorandenbüros 1.002/2.002/3.002 und Büro 3.009; unkalibrierte Einpassung in die Gebäudevorlage."
+      "description": "Küche 1.008, Doktorandenbüros 1.002/2.002/3.002 und Arbeitsplatz in 3.008B. Unkalibrierte Einpassung in die Gebäudevorlage."
     },
     {
       "id": "room-doors",
@@ -831,6 +839,139 @@
       "caption": "Zwei gemeinsame Geometrietypen: mit rundem Guckfenster oder ohne Fenster. Keller mit schwerem Stahlprofil; die linke Verbindung 3.002–3.001 verwendet das fensterlose Profil als Glastür. Maße und Masse bleiben unqualifiziert.",
       "documentation": "docs/building-doors.md",
       "description": "Große Räume an beiden äußeren Zeichnungsseiten und Doktorandenbüros mit Guckfenstern; Küchen und Büroausnahmen ohne. Stahl-Materialvariante für KG, Glas-Materialvariante für die linke Verbindung 3.002–3.001 auf OG3."
+    },
+    {
+      "id": "room-equipment",
+      "title": "Foyer, Seminarraum und Küche",
+      "group": "moeblierung",
+      "sources": [
+        "model/foyer-camera-wall.shared.json",
+        "model/equipment/foyer-monitor-wall.json",
+        "model/furnishings/seminar-eg10.json",
+        "model/furnishings/kitchen-3008.json",
+        "model/furniture/kitchenette.catalog.json",
+        "model/equipment/kitchen-3008.json"
+      ],
+      "image": "images/room-equipment.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "room_equipment"
+      },
+      "caption": "Die Monitorwand, die Tischreihen im Seminarraum und die Küchenzeile in 3.008 sind getrennte schematische Ausschnitte. Pro Reihe ist ein Beispieltisch dargestellt.",
+      "documentation": "docs/building-furnishings.md"
+    },
+    {
+      "id": "lab-equipment",
+      "title": "Mikroskop, Eisbereiter und Thermocycler",
+      "group": "ausstattung",
+      "sources": [
+        "model/microscope-mi01.shared.json",
+        "model/furnishings/microscopy-3007.json",
+        "model/equipment/microscopy-3007.json",
+        "model/ice-maker-im01.shared.json",
+        "model/pcr-cycler-pc01.shared.json"
+      ],
+      "image": "images/lab-equipment.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "lab_equipment"
+      },
+      "caption": "Das Mikroskop steht nach Modellvorgabe mittig auf dem Tisch in 3.007. Der Vergleich rechts zeigt die Grundflächen zweier weiterer Geräte unabhängig von ihrer Raumzuordnung.",
+      "documentation": "docs/microscope-mi01.md"
+    },
+    {
+      "id": "laboratory",
+      "title": "Laborbänke und Zentrifuge in 3.003",
+      "group": "ausstattung",
+      "sources": [
+        "model/furnishings/basic-laboratory.shared.json",
+        "model/lab3003-armc-variant.shared.json",
+        "model/lab3003-cf01-cycle.shared.json",
+        "model/centrifuge-cf01.shared.json"
+      ],
+      "image": "images/laboratory.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "laboratory"
+      },
+      "caption": "Das linke Schema zeigt das Grundprinzip der Bankaufstellung. Rechts ist die simulierte Belegung des Rotors im Labor 3.003 mit der Variante von ArmC dargestellt.",
+      "documentation": "docs/building-furnishings.md"
+    },
+    {
+      "id": "fleet",
+      "title": "BF01 · Flottenprofil und Sichtfeld",
+      "group": "ablaeufe",
+      "sources": [
+        "model/building-fleet-demo.shared.json",
+        "model/building-fleet-l01-route.shared.json",
+        "model/building-fleet-patrol.shared.json",
+        "model/building-fleet-browser.shared.json",
+        "model/building-fleet-browser-python.shared.json",
+        "model/tr01-awareness-camera.shared.json"
+      ],
+      "image": "images/fleet.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "fleet"
+      },
+      "caption": "Die Skizze zählt aktive Fahrzeuge im Verhältnis zu den Modellplätzen. Sie zeigt die Taktung und den Sichtkegel einer Transporterkamera. Die Symbole bilden keine Stellplatzkarte.",
+      "documentation": "docs/building-fleet-demo.md"
+    },
+    {
+      "id": "syringes",
+      "title": "Spritzenantriebe SP01 bis SP03",
+      "group": "baugruppen",
+      "sources": [
+        "model/syringe-pipette.shared.json",
+        "model/arm-syringe.shared.json",
+        "model/spatial-hose-carrier.shared.json",
+        "model/iints-pipette.shared.json"
+      ],
+      "image": "images/syringes.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "syringes"
+      },
+      "caption": "Nennvolumen der Spritzen im Vergleich. SP02 trägt die Pumpe am Arm. SP03 koppelt die seitlichen Spindeln über ein Getriebe.",
+      "documentation": "docs/iints-pipette.md"
+    },
+    {
+      "id": "pipetting",
+      "title": "Pipettierplatz PS01 und Materialübergabe",
+      "group": "ausstattung",
+      "sources": [
+        "model/synthetic-pipetting-workspace.shared.json",
+        "model/furnishings/pipetting-reference-bench.json",
+        "model/equipment/pipetting-workspace.json",
+        "model/pipetting-station-ps01.shared.json",
+        "model/pipetting-labware.shared.json",
+        "model/labware-transfer.shared.json",
+        "model/ps01-logistics.shared.json"
+      ],
+      "image": "images/pipetting.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "pipetting"
+      },
+      "caption": "Die Draufsicht zeigt die Bezugspunkte der Aufstellung und die vorgesehenen Übergabeplätze. Die Verbindung der Stationen ist eine synthetische Zuordnung.",
+      "documentation": "docs/pipetting-station-ps01.md"
+    },
+    {
+      "id": "tip-supply",
+      "title": "Spitzen und Servobox TB01",
+      "group": "baugruppen",
+      "sources": [
+        "model/tip-supply.shared.json",
+        "model/servo-tip-box-tb01.shared.json",
+        "model/servo-tip-box-simulation.shared.json"
+      ],
+      "image": "images/tip-supply.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "tip_supply"
+      },
+      "caption": "Modellmaße der drei Spitzenvarianten, Traybelegung und Regeltakt der simulierten Box. Die Darstellung belegt keine mechanische Passung.",
+      "documentation": "docs/servo-tip-box-tb01.md"
     }
   ],
   "groups": [
