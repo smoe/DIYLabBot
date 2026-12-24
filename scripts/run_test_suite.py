@@ -54,13 +54,16 @@ def inventory(names):
     return policy
 
 
-def optional_tool_present(name):
+def optional_tool_present(test_id):
     # These three capabilities vary between clean hosts. A present tool requires a pass.
-    if name == 'test_building_fleet_browser_bytecode.py':
+    if test_id == ('test_building_fleet_browser_bytecode.CheckedImportCacheTests.'
+                   'test_checked_source_hash_and_original_readable_file_are_both_preserved'):
         return shutil.which('python3.14')
-    if name == 'test_dna_evidence.py':
+    if test_id == ('test_dna_evidence.DnaEvidenceTests.'
+                   'test_render_check_and_byte_semantic_or_missing_output_mutations'):
         return all(shutil.which(tool) for tool in ('swiftc', 'ffmpeg', 'ffprobe'))
-    if name == 'test_lab_transport_courier_ui.py':
+    if test_id == ('test_lab_transport_courier_ui.CourierBrowserTests.'
+                   'test_explicit_role_actions_and_persistent_exact_retry_in_chromium'):
         module = Path('/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright')
         chrome = Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
         return (shutil.which('node') and (os.getenv('SOLIDCRAFTBOT_PLAYWRIGHT') or module.is_dir())
@@ -86,13 +89,13 @@ def worker(name, allowed, output):
     result, report = run_pattern(ROOT / 'tests', name, resultclass=FileResult)
     errors = []
     remaining = allowed.copy()
-    if optional_tool_present(name):
-        for key in result.success_ids:
-            remaining.pop(key, None)
+    for key in result.success_ids.intersection(allowed):
+        if optional_tool_present(key):
+            remaining.pop(key)
     if not result.testsRun:
         errors.append('No tests ran')
     for test, reason in result.skipped:
-        if remaining.pop(test.id(), None) != reason or optional_tool_present(name):
+        if remaining.pop(test.id(), None) != reason or optional_tool_present(test.id()):
             errors.append(f'Unexpected skip: {test.id()} ({reason})')
     errors.extend(f'Stale skip: {key}' for key in remaining)
     for error in errors:

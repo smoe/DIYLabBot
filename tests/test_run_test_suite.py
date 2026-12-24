@@ -65,6 +65,21 @@ class Example(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(message, summary['files'][0]['policy_errors'][0])
 
+    def test_optional_tool_does_not_excuse_stale_entries_for_sibling_tests(self):
+        name = 'test_building_fleet_browser_bytecode.py'
+        policy = runner.inventory(path.name for path in (ROOT / 'tests').glob('test_*.py'))[name]
+        optional, = policy
+        sibling = optional.rpartition('.')[0] + '.test_unrelated'
+        source = f"""import shutil, unittest
+shutil.which = lambda tool: '/bin/python3.14'
+class CheckedImportCacheTests(unittest.TestCase):
+    def {optional.rpartition('.')[2]}(self): pass
+    def test_unrelated(self): pass
+"""
+        process, summary = self.invoke({name: source}, {**policy, sibling: 'obsolete'})
+        self.assertEqual(process.returncode, 1)
+        self.assertEqual(summary['files'][0]['policy_errors'], [f'Stale skip: {sibling}'])
+
     def test_removed_module_blank_reason_and_empty_selection_are_invalid(self):
         for allowed in ({'test_removed.Example.test_optional': 'native'}, {'test_x.Example.test_optional': ' '}):
             result, _ = self.invoke({'test_x.py': ''}, allowed)
