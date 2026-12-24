@@ -64,10 +64,9 @@ def optional_tool_present(test_id):
         return all(shutil.which(tool) for tool in ('swiftc', 'ffmpeg', 'ffprobe'))
     if test_id == ('test_lab_transport_courier_ui.CourierBrowserTests.'
                    'test_explicit_role_actions_and_persistent_exact_retry_in_chromium'):
-        module = Path('/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright')
-        chrome = Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-        return (shutil.which('node') and (os.getenv('SOLIDCRAFTBOT_PLAYWRIGHT') or module.is_dir())
-                and (os.getenv('SOLIDCRAFTBOT_CHROME') or chrome.is_file()))
+        # Discovery already loaded the selected test module in this worker.
+        from test_lab_transport_courier_ui import browser_tools
+        return all(browser_tools())
     return False
 
 

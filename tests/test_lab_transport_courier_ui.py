@@ -10,15 +10,19 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def browser_tools():
+    module = os.environ.get('SOLIDCRAFTBOT_PLAYWRIGHT')
+    bundled = Path('/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright')
+    if not module and bundled.is_dir(): module = str(bundled)
+    chrome = os.environ.get('SOLIDCRAFTBOT_CHROME')
+    installed = Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+    if not chrome and installed.is_file(): chrome = str(installed)
+    return shutil.which('node'), module, chrome
+
+
 class CourierBrowserTests(unittest.TestCase):
     def test_explicit_role_actions_and_persistent_exact_retry_in_chromium(self):
-        node = shutil.which('node')
-        module = os.environ.get('SOLIDCRAFTBOT_PLAYWRIGHT')
-        bundled = Path('/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright')
-        if not module and bundled.is_dir(): module = str(bundled)
-        chrome = os.environ.get('SOLIDCRAFTBOT_CHROME')
-        installed = Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
-        if not chrome and installed.is_file(): chrome = str(installed)
+        node, module, chrome = browser_tools()
         if not node or not module or not chrome:
             self.skipTest('Node, Playwright and Chromium required; configure SOLIDCRAFTBOT_PLAYWRIGHT/SOLIDCRAFTBOT_CHROME')
         (ROOT / 'exports').mkdir(exist_ok=True)
