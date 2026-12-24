@@ -644,7 +644,14 @@ von `model/robot.json`. Nur wenn Archiv und aktuelle Armquelle übereinstimmen,
 verwenden Kinematik und beide CAD-Adapter diesen Arm. Die Racktransferszene
 bindet die Armszene. PS01 bezieht daraus seine Probengrenzen. Bei einem
 Revisionswechsel diese Kette und die Bewegungsprüfung gemeinsam erneuern.
-Die älteren Armverweise von TR01 und Analytik bleiben im Inventar ausgewiesen.
+Die TR01-Arbeitszelle, die Analytikwerkzeuge und die Analytikaufstellung
+binden wie die Wasserübung die Armquelle von `arm_nobrake@R0`. Gegenüber
+`6a25eeb` haben sich ausschließlich die beiden Kamerarezepte und drei
+Kameraparameter geändert. Die Freiraumprüfung muss je Kamera Gehäuse,
+Objektiv und alle drei Halterungskörper berücksichtigen. Der Sichtkegel
+dient der Darstellung. Frühere CAD-, Bahn-, Boden- und Freiraumnachweise
+gelten weiter nur für ihre jeweiligen Modellstände. Ohne neuen nativen
+Prüflauf bleibt der jeweilige Nachweis offen.
 
 Die [H02-CI](../.github/workflows/h02.yml) prüft das Inventar ohne
 Neuerzeugung, die Revisionsauflösung, die drei Szenen und den PS01-Verweis.

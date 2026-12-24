@@ -106,11 +106,28 @@ class AnalyticalConceptTests(unittest.TestCase):
         for identity, state in self.states.items():
             commands, manifest = model.arm_commands(self.spatial['devices'][identity], state, {})
             self.assertFalse(any(c['command'].startswith('joint.') for c in commands))
+            self.assertEqual({b['source_body'] for b in manifest if b['source_body'].startswith(('C_tip_', 'C_scene_'))},
+                             {camera + suffix for camera in ('C_tip', 'C_scene')
+                              for suffix in ('_body_ENVELOPE', '_lens_ENVELOPE', '_mount_0_PROVISIONAL',
+                                             '_mount_1_PROVISIONAL', '_mount_2_PROVISIONAL')})
             body_sets.append({n for b in manifest for n in b['names']})
             parameter_sets.append({c['params']['name'] for c in commands if c['command'] == 'parameters.add'})
             self.assertEqual(len([c for c in commands if c['command'] == 'occurrence.move']), 7)
         self.assertFalse(body_sets[0] & body_sets[1])
         self.assertFalse(parameter_sets[0] & parameter_sets[1])
+
+    def test_physical_cameras_are_not_flange_or_adjacent_joint_exclusions(self):
+        indices = {link['id']: i for i, link in enumerate(robot.load()['links'])}
+        for identity in self.states:
+            flange = dict(instance=identity, arm=identity, link='L6_BareFlange', camera=False)
+            wrist = dict(flange, link='L5_WristPitch')
+            camera = dict(flange, camera=True)
+            tool = dict(instance=identity+'Tool', tool_for=identity)
+            for other in (wrist, tool):
+                self.assertFalse(model.check_clearance_pair(flange, other, indices))
+                self.assertTrue(model.check_clearance_pair(camera, other, indices))
+                self.assertTrue(model.check_clearance_pair(other, camera, indices))
+            self.assertFalse(model.check_clearance_pair(camera, flange, indices))
 
     def test_bad_pins_and_unsupported_scene_fields_are_rejected(self):
         real_read = model.read
@@ -146,6 +163,9 @@ class AnalyticalNativeEvidenceTests(unittest.TestCase):
         for kind, checksum in report['artifact_sha256'].items():
             self.assertEqual(robot.digest(ROOT/report['files'][kind]), checksum)
         self.assertFalse(report['geometry_validation']['collisions'])
+        cameras = report['geometry_validation']['physical_camera_links_per_arm']
+        self.assertEqual(cameras['C_tip_mount_2_PROVISIONAL'], 'L6_BareFlange')
+        self.assertEqual(cameras['C_scene_mount_2_PROVISIONAL'], 'L1_Turret')
         self.assertTrue(all(s['passed'] for s in report['geometry_validation']['support_checks']))
         self.assertTrue(all(c['passed'] for c in report['instance_cross_cad']))
         self.assertEqual({i for i in report['arm_states']}, {'QC.Handle', 'QC.Pipette'})

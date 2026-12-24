@@ -66,11 +66,15 @@ def main(context_path):
     source = assembly.load_instance(robot, arm_item['source'], arm_item.get('overrides'))
     path = assembly.resolve_artifact({**arm_item['source'], 'report': 'exports/generated/build-report.json'})
     upstream = App.openDocument(str(path))
+    if upstream.Controller.SpecSHA256 != arm_item['source']['source_sha256']:
+        raise ValueError('Analytical arm source differs from the native arm')
     for name, value in arm_item['overrides'].items():
         setattr(upstream.ModelParameters, name, value)
     upstream.recompute()
     home = robot.forward(source)
     arm_records = []
+    cameras = {op['body']: link['id'] for link in robot.expanded(source)['links'] for op in link['recipe']
+               if op.get('role') in {'camera_envelope', 'camera_mount'}}
     for obj in motion.features(upstream):
         if getattr(obj, 'ModelRole', '') == 'viewing_cone':
             continue
@@ -79,12 +83,14 @@ def main(context_path):
         color, opacity = motion.source_color(robot.appearances(source), obj.SourceBody, obj.RigidLink)
         arm_records.append((obj.SourceBody, obj.RigidLink, shape,
                             {'color': '#'+''.join('%02x'%round(v*255) for v in color), 'opacity': opacity}))
+    if {name: link for name, link, _, _ in arm_records if name in cameras} != cameras:
+        raise ValueError('Missing or misplaced physical camera part in analytical arm')
     App.closeDocument(upstream.Name)
     for identity, state in states.items():
         for name, link, baseline, look in arm_records:
             shape = baseline.copy()
             shape.Placement = placement(state['world_links'][link]).multiply(shape.Placement)
-            add(identity, identity+'.'+name, shape, look, arm=identity, link=link)
+            add(identity, identity+'.'+name, shape, look, arm=identity, link=link, camera=name in cameras)
     bench = spatial['bench']
     add('AnalyticsBench', 'AnalyticsBench', primitive(numeric_shape(bench['operations'][0]['shape'], {})), bench['bodies'][0]['appearance'])
 
@@ -158,14 +164,7 @@ def main(context_path):
     collisions, exact = [], 0
     for i, a in enumerate(records):
         for b in records[i+1:]:
-            if a['instance'] == b['instance']:
-                if a.get('arm') and a.get('link') and b.get('link') and abs(indices[a['link']]-indices[b['link']]) > 1:
-                    pass
-                else:
-                    continue
-            if not (a['instance'].startswith('QC.') or b['instance'].startswith('QC.') or 'AnalyticsBench' in {a['instance'], b['instance']}):
-                continue
-            if any(x.get('tool_for') == y.get('arm') and y.get('link') == 'L6_BareFlange' for x, y in [(a, b), (b, a)]):
+            if not model.check_clearance_pair(a, b, indices):
                 continue
             if not all(a['bbox']['min'][j] < b['bbox']['max'][j]-1e-7 and b['bbox']['min'][j] < a['bbox']['max'][j]-1e-7 for j in range(3)):
                 continue
@@ -189,7 +188,8 @@ def main(context_path):
     report = {'passed': not collisions and all(s['passed'] for s in supports), 'instance_metrics': metrics,
               'collisions': collisions, 'support_checks': supports, 'exact_overlap_tests': exact,
               'freecad': str(path.relative_to(model.ROOT)), 'presentation': presentation,
-              'scope': 'One static concept pose; includes tool/fixture and nonadjacent analytical-arm intersections. Internal rigid assemblies and adjacent joints excluded. No cooperative motion, dosing or mechanical qualification.'}
+              'physical_camera_links_per_arm': cameras,
+              'scope': 'One static concept pose, including analytical-arm cameras against other links and tools. Internal rigid assemblies, other adjacent joints and intended tool/flange contacts excluded. No cooperative motion, dosing or mechanical qualification.'}
     (out/'freecad-validation.json').write_text(json.dumps(report, indent=2)+'\n')
     App.closeDocument(doc.Name)
     print(json.dumps({'passed': report['passed'], 'collisions': collisions, 'support_checks': supports}), flush=True)

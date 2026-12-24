@@ -14,6 +14,18 @@ class WorkcellContract(unittest.TestCase):
         self.assertEqual(len(source['joints']),6)
         self.assertIsNone(self.s['actors']['ArmDNA']['source_instance'])
         self.assertEqual(kin.p['upper_len'],200)
+    def test_all_actors_use_the_current_physical_camera_bodies(self):
+        reference=m.floor.robot.expanded(m.floor.robot.load())
+        def camera_bodies(arm):
+            return {op['body']:(link['id'],op['primitive']) for link in arm['links'] for op in link['recipe']
+                    if op.get('role') in {'camera_envelope','camera_mount'}}
+        expected=camera_bodies(reference)
+        self.assertEqual(len(expected),10)
+        for camera in ('C_scene','C_tip'):
+            self.assertIn(camera+'_mount_2_PROVISIONAL',expected)
+        for actor in self.s['actors']:
+            source,_,_=m.actor_source(self.s,actor)
+            self.assertEqual(camera_bodies(m.floor.robot.expanded(source)),expected,actor)
     def test_cargo_targets_derived_from_station_racks(self):
         for station in self.s['stations']:
             bench,car=m.grip(self.s,station)

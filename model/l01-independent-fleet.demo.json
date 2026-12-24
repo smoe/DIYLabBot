@@ -3,7 +3,7 @@
   "mode": "synthetic_display_only",
   "serial_source": {
     "source": "model/l01-fleet-handoffs.demo.json",
-    "source_sha256": "4a9c092817826e1a0f69770f5129fa97fd1dbb6df18e4ac68df007955ec77498"
+    "source_sha256": "2642342f36f9bca0640eae34254e3114bc1c42120b1bf6b9db3184d3abdbbb0d"
   },
   "controller": {
     "integration_step_s": 0.05,

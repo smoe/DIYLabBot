@@ -4,7 +4,7 @@
   "mode": "planning_only",
   "setup": {
     "source": "model/pipetting-station-ps01.setup.json",
-    "source_sha256": "6d6ebdd687feaaca2310e526ab39aab04e043e0fa3cf9a3e07bdb9d4092ec0ea"
+    "source_sha256": "f1b44b1147eec0ee48411fc8f637e9aa32cb1d6e91b0ee073129a80366db11c0"
   },
   "coordination": {
     "shared_zone": "PS01.Deck",

@@ -37,7 +37,7 @@
     },
     "l01_route": {
       "path": "model/building-fleet-l01-route.shared.json",
-      "sha256": "5f82a52c809d50ce70a03cb3081ce18b17f89cacf39ed04e3d345f76291e17bc"
+      "sha256": "60d11770eac7f1f32770c1b1f383a9c170ddc925fc9129896d582946ccb247cc"
     },
     "lift_geometry": {
       "path": "scripts/lift_fittings.py",

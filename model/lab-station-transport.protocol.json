@@ -21,7 +21,7 @@
     },
     "analytics": {
       "source": "model/synthetic-analytics-workspace.shared.json",
-      "source_sha256": "dfae9eb57b9bb1267f4a10cba9aef9f7aa57b65de9c38c7e52f7eb5c846e1982"
+      "source_sha256": "fecea62ca764b03420dc3aca23c0309ee575b342c3e6bd7df1072792ad4b1fb8"
     },
     "tapestation": {
       "source": "model/tapestation.shared.json",

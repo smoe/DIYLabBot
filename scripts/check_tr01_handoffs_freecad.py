@@ -22,11 +22,21 @@ def main():
     program=json.loads((root/build['files']['program']).read_text())
     if program['workcell_sha256']!=m.floor.robot.digest(m.SOURCE):raise ValueError('Stale workcell program')
     layout=json.loads((root/'cad/lab-layout-l01/shared-build-report.json').read_text())
-    arm=App.openDocument(str((root/layout['files']['freecad']).parent/'assets/ArmA_source.FCStd'))
+    arm_path=(root/layout['files']['freecad']).parent/'assets/ArmA_source.FCStd'
+    if build['source_files_sha256'].get(str(arm_path.relative_to(root))) != m.floor.robot.digest(arm_path):
+        raise ValueError('Workcell and handoff check require the same native arm')
+    arm=App.openDocument(str(arm_path))
+    if arm.Controller.SpecSHA256 != s['arm_source']['source_sha256']:
+        raise ValueError('Workcell source differs from the native arm')
     source=m.floor.robot.load(m.floor.assembly.validate_reference(s['arm_source']));ref=m.floor.robot.forward(source,geo.angles(arm));local={}
+    cameras={op['body']:link['id'] for link in m.floor.robot.expanded(source)['links'] for op in link['recipe']
+             if op.get('role') in {'camera_envelope','camera_mount'}}
+    included={}
     for obj in geo.features(arm):
         if getattr(obj,'ModelRole','')=='viewing_cone':continue
         local.setdefault(obj.RigidLink,[]).append(native.moved(geo.world_shape(obj),m.floor.robot.inverse(ref[obj.RigidLink])))
+        if obj.SourceBody in cameras:included[obj.SourceBody]=obj.RigidLink
+    if included!=cameras:raise ValueError('Missing or misplaced physical camera part in moving arm')
     local={link:Part.makeCompound(shapes) for link,shapes in local.items()}
     local_bounds={link:floor_check.box(shape) for link,shape in local.items()}
     def transformed_box(bounds,matrix):
@@ -34,6 +44,8 @@ def main():
         return {'min':[min(p[i] for p in points) for i in range(3)],'max':[max(p[i] for p in points) for i in range(3)]}
     doc=App.openDocument(str(root/build['files']['freecad']))
     static=[(o.Label,geo.world_shape(o)) for o in doc.Objects if hasattr(o,'Shape') and not o.Shape.isNull() and '_view_CONE' not in o.Label]
+    required={actor+'.'+name for actor in set(s['actors'])|set(s.get('parked_instances',{})) for name in cameras}
+    if required-{name for name,_ in static}:raise ValueError('Missing physical camera part in parked workcell')
     car=App.openDocument(str(root/build['files']['vehicle']))
     car_shapes=[(o.SourceBody,geo.world_shape(o)) for o in geo.features(car) if o.SourceBody not in ('TransportCover',s['cargo_slot_body'])]
     active=next(geo.world_shape(o) for o in geo.features(car) if o.SourceBody==s['cargo_slot_body'])
@@ -97,6 +109,7 @@ def main():
                 result={'station':station,'direction':direction,'phase':phase,'passed':not failures,'sample_count':len(times),'maximum_step_s':dt,'native_intersection_queries':queries,'failures':failures[:15]}
                 checks.append(result);print(json.dumps(result),flush=True)
     result={'format':'solidcraftbot.tr01-handoff-clearance/1','passed':all(c['passed'] for c in checks),'checks':checks,
+        'physical_camera_links_per_arm':cameras,
         'scope':'Discrete full native moving arm/tool/carried tube versus other parked arms, stationary devices, racks, adjacent tubes and docked open vehicle; no self-collision or continuous interval clearance certificate',
         'excluded_contacts':['L0_Base to its own Mount support'],
         'source_sha256':program['workcell_sha256']}

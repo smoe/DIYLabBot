@@ -22,7 +22,7 @@
     },
     "tool_envelope": {
       "source": "model/analytics-tools.shared.json",
-      "source_sha256": "39a930958184872c67344942e6a02377f23a174518589bb111cea7a98b720cae",
+      "source_sha256": "738f725034630a6e44a41ac59ab06a8fd266da2b0875318ea3a36500544d873b",
       "case": "pipette"
     }
   },

@@ -8,7 +8,7 @@
     },
     "fleet": {
       "source": "model/building-fleet-demo.shared.json",
-      "source_sha256": "d7aa06e86da12fe97ade43989275cd20e6db954a8698d08f526f12d08960f02c"
+      "source_sha256": "a74d7ea77ab1f4f4850fd164170e45ded2513377c338e44481b665246af5cff7"
     }
   },
   "settings": {

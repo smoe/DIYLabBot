@@ -16,7 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "model/robot.json"
 OUTPUT = "docs/robot-revision-inventory.json"
-REVIEW_BASE = "fc33baf793d3bfd9997a8a6057d4578ec3d604cb"
+REVIEW_BASE = "64c27010f47b8d15d4f273231ec7c22977643328"
 HISTORICAL_SHA256 = "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
 
 # Evidence is intentionally narrow: changed code requires another source review,
@@ -48,22 +48,24 @@ REVIEWED_CONTEXTS = (
     },
     {
         "id": "tr01-workcell-and-l01-instances",
-        "classification": "historical_mixed",
+        "classification": "current",
         "models": ["model/tr01-l01-workcell.protocol.json", "model/lab-layout-l01.shared.json"],
-        "finding": "TR01 validates its historical arm_source even when an actor later obtains its arm from current L01 instances. New actors fall back to the explicit arm_source. These paths mix current layout binding and an older arm pin; the inventory does not make them one historical revision.",
+        "finding": "TR01 validates arm_source before resolving the L01 instances. ArmA and ArmC use the layout asset, while ArmDNA uses arm_source. Both paths pin the current robot. The discrete handoff check requires the physical camera bodies on the moving and parked arms. A source match alone cannot renew any native clearance evidence.",
         "evidence": {
             "scripts/tr01_workcell.py": ["for key in ('layout','floor_motion','arm_source','tool_reference','limits_reference'):floor.assembly.validate_reference(s[key])", "source=floor.layout.instance_source(layout,original) if original else floor.robot.load(floor.assembly.validate_reference(s['arm_source']))"],
             "scripts/lab_layout_model.py": ["assembly.validate_reference(ref)", "assembly.resolve_artifact(ref)", "return assembly.load_instance(provider(kind),s['assets'][key],overrides,parameters(s))"],
+            "scripts/check_tr01_handoffs_freecad.py": ["arm.Controller.SpecSHA256 != s['arm_source']['source_sha256']", "if included!=cameras:", "if required-{name for name,_ in static}:"],
         },
     },
     {
         "id": "analytics-tools-workspace-and-native-context",
-        "classification": "historical_mixed",
+        "classification": "current",
         "models": ["model/analytics-tools.shared.json", "model/equipment/analytics-workspace.json", "model/two-arm-analytics.shared.json"],
-        "finding": "Both the analytical tool mount and analytical workspace arm carry the old arm pin. Tool validation, corner-post construction and arm instances pass through generic validation. The concept build additionally obtains the vendor library from the current CF01 pickup composition. Fixing one mount reference would not qualify or consistently migrate this complete chain.",
+        "finding": "Both the analytical tool mount and the workspace arm pin the current robot. Tool validation, corner-post construction and arm instances use generic reference validation. The concept build obtains its vendor library from the CF01 pickup composition. The static native check includes camera bodies against adjacent links and the tool and does not qualify motion.",
         "evidence": {
             "scripts/analytics_concept.py": ["assembly.validate_reference(spec['robot_mount'])", "arm = robot.load(assembly.validate_reference(spec['robot_mount']))", "variants = [assembly.load_instance(robot, v['source'], v.get('overrides')) for v in arms.values()]"],
             "scripts/build_analytics_concept.py": ["scene = pickup.load()", "library = robot_components.library(pickup.arm_source(scene))"],
+            "scripts/build_analytics_concept_freecad.py": ["upstream.Controller.SpecSHA256 != arm_item['source']['source_sha256']", "if not model.check_clearance_pair(a, b, indices):"],
         },
     },
     {
@@ -86,10 +88,10 @@ REVIEWED_CONTEXTS = (
         },
     },
     {
-        "id": "water-practice-current-default-and-old-transitive-pins",
-        "classification": "historical_mixed",
+        "id": "water-practice-current-default-and-transitive-pins",
+        "classification": "current",
         "models": ["model/water-practice-l01.motion.json", "model/analytics-tools.shared.json", "model/tr01-l01-workcell.protocol.json"],
-        "finding": "Water practice pins the current robot in its input map but kinematics calls robot.load() without an explicit reference. Its analytics/TR01 dependencies still contain older robot pins. A separate named L01 context-equivalence check strips source_sha256 fields and compares default geometry/poses; that limited equivalence is not historical robot resolution or renewed native/motion qualification.",
+        "finding": "Water practice verifies its input map and loads the default robot for kinematics. Its direct robot pin and the pins in the referenced analytical tools and TR01 workcell match the current robot. The separate default L01 room and pose comparison cannot certify arm geometry, tool clearance or motion.",
         "evidence": {
             "scripts/water_practice_l01.py": ["if digest(ROOT/ref['source']) != ref['source_sha256']:", "arm = robot.load()", "kit = read(ROOT/'model/analytics-tools.shared.json')"],
             "scripts/water_practice_context.py": ["if k!='source_sha256'", "if set(changed)-EQUIVALENCE_CANDIDATES:", "Default room geometry and all layout poses only; not parameter variants"],

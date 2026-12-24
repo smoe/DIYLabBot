@@ -3,7 +3,7 @@
   "mode": "synthetic_geometry_only",
   "logistics": {
     "source": "model/ps01-logistics.shared.json",
-    "source_sha256": "f91d6243f8ceacd23d8d3d68565b94da45881423ddd8ebfaaf410c038c7f2fc1"
+    "source_sha256": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5"
   },
   "arm_limits": {
     "source": "model/cf01-unload-demo.motion.json",

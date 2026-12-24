@@ -1,7 +1,7 @@
 {
   "format": "solidcraftbot.robot-revision-inventory/1",
   "derived": true,
-  "review_baseline_commit": "fc33baf793d3bfd9997a8a6057d4578ec3d604cb",
+  "review_baseline_commit": "64c27010f47b8d15d4f273231ec7c22977643328",
   "scope": {
     "model_glob": "model/**/*.json",
     "excluded_subtree": "model/history/",
@@ -28,8 +28,7 @@
     "direct_occurrences": 18,
     "direct_files": 16,
     "classification_counts": {
-      "current": 8,
-      "historical_mixed": 3,
+      "current": 11,
       "unpinned": 7
     }
   },
@@ -56,9 +55,9 @@
       "occurrence": "value",
       "role": "source_reference",
       "pin_fields": {
-        "source_sha256": "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
+        "source_sha256": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd"
       },
-      "classification": "historical_mixed"
+      "classification": "current"
     },
     {
       "file": "model/arm-syringe.shared.json",
@@ -76,9 +75,9 @@
       "occurrence": "value",
       "role": "source_reference",
       "pin_fields": {
-        "source_sha256": "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
+        "source_sha256": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd"
       },
-      "classification": "historical_mixed"
+      "classification": "current"
     },
     {
       "file": "model/equipment/cf01-workspace.json",
@@ -176,9 +175,9 @@
       "occurrence": "value",
       "role": "source_reference",
       "pin_fields": {
-        "source_sha256": "2fa84f95044690321ab774a1af807c404ee0e77a98b7770d5402f45313afa8e7"
+        "source_sha256": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd"
       },
-      "classification": "historical_mixed"
+      "classification": "current"
     },
     {
       "file": "model/water-practice-l01.motion.json",
@@ -291,17 +290,17 @@
       "model_sha256": {
         "model/h02-arm-pickup.scene.json": "862f7829d6c5d42badfc5b42d3bff0acb67e09ebab2f4d9b82d98dd7382b4a1c",
         "model/h02-rack-transfer.scene.json": "798abedff146882d94a8c45be68b74fc308118878112627b688631dadda85217",
-        "model/ps01-logistics.motion.json": "54cc36792dd5ea20f23a4dc6226f38c1ae30be46543180c7d100827ea2bce5cf"
+        "model/ps01-logistics.motion.json": "3eba511c6d3ef4be417ac82740fe8d1e8d2aed83cb52d4ac62b6b4a2f7baf4d5"
       }
     },
     {
       "id": "tr01-workcell-and-l01-instances",
-      "classification": "historical_mixed",
+      "classification": "current",
       "models": [
         "model/tr01-l01-workcell.protocol.json",
         "model/lab-layout-l01.shared.json"
       ],
-      "finding": "TR01 validates its historical arm_source even when an actor later obtains its arm from current L01 instances. New actors fall back to the explicit arm_source. These paths mix current layout binding and an older arm pin; the inventory does not make them one historical revision.",
+      "finding": "TR01 validates arm_source before resolving the L01 instances. ArmA and ArmC use the layout asset, while ArmDNA uses arm_source. Both paths pin the current robot. The discrete handoff check requires the physical camera bodies on the moving and parked arms. A source match alone cannot renew any native clearance evidence.",
       "evidence": [
         {
           "file": "scripts/tr01_workcell.py",
@@ -319,26 +318,35 @@
             "assembly.resolve_artifact(ref)",
             "return assembly.load_instance(provider(kind),s['assets'][key],overrides,parameters(s))"
           ]
+        },
+        {
+          "file": "scripts/check_tr01_handoffs_freecad.py",
+          "sha256": "67f1b6f6ca4fd19ded5b5986feb419ba3d0b556b5ae1d7745f6efaed890e03e7",
+          "required_snippets": [
+            "arm.Controller.SpecSHA256 != s['arm_source']['source_sha256']",
+            "if included!=cameras:",
+            "if required-{name for name,_ in static}:"
+          ]
         }
       ],
       "model_sha256": {
-        "model/tr01-l01-workcell.protocol.json": "4115f649f0ce542eecf4f710b357925e72bd029fc1c2ac5a80e5c49b74925c03",
+        "model/tr01-l01-workcell.protocol.json": "10e24dba9b53ee20cfafd8f894e795fcf3b49f53f6765666216cd190286fbb8d",
         "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d"
       }
     },
     {
       "id": "analytics-tools-workspace-and-native-context",
-      "classification": "historical_mixed",
+      "classification": "current",
       "models": [
         "model/analytics-tools.shared.json",
         "model/equipment/analytics-workspace.json",
         "model/two-arm-analytics.shared.json"
       ],
-      "finding": "Both the analytical tool mount and analytical workspace arm carry the old arm pin. Tool validation, corner-post construction and arm instances pass through generic validation. The concept build additionally obtains the vendor library from the current CF01 pickup composition. Fixing one mount reference would not qualify or consistently migrate this complete chain.",
+      "finding": "Both the analytical tool mount and the workspace arm pin the current robot. Tool validation, corner-post construction and arm instances use generic reference validation. The concept build obtains its vendor library from the CF01 pickup composition. The static native check includes camera bodies against adjacent links and the tool and does not qualify motion.",
       "evidence": [
         {
           "file": "scripts/analytics_concept.py",
-          "sha256": "dfa9092ebd26dda2fbe292f10223d1f05483624bdce4e423d77380ae9d50985a",
+          "sha256": "2c522e16efe1de5d75c9df3b003e731f8c43791f379fb22e90e8e67fec579a6f",
           "required_snippets": [
             "assembly.validate_reference(spec['robot_mount'])",
             "arm = robot.load(assembly.validate_reference(spec['robot_mount']))",
@@ -352,12 +360,20 @@
             "scene = pickup.load()",
             "library = robot_components.library(pickup.arm_source(scene))"
           ]
+        },
+        {
+          "file": "scripts/build_analytics_concept_freecad.py",
+          "sha256": "31218ba9aa1426e39fc808ed123a6e4d823b4a0d7a4acad4b21d27a27d1dfc8b",
+          "required_snippets": [
+            "upstream.Controller.SpecSHA256 != arm_item['source']['source_sha256']",
+            "if not model.check_clearance_pair(a, b, indices):"
+          ]
         }
       ],
       "model_sha256": {
-        "model/analytics-tools.shared.json": "39a930958184872c67344942e6a02377f23a174518589bb111cea7a98b720cae",
-        "model/equipment/analytics-workspace.json": "777771e9d0dbe4455e06174df5d3a3fad2e67e5a9b5b494e919f72ff3b2e5873",
-        "model/two-arm-analytics.shared.json": "fe05ee8978f6bbdec5a0a91eae5846bcca6cce5b79816f6c97efc2e87d7bfa20"
+        "model/analytics-tools.shared.json": "738f725034630a6e44a41ac59ab06a8fd266da2b0875318ea3a36500544d873b",
+        "model/equipment/analytics-workspace.json": "60a3a9c151fb465ebdf4c91319bea4fc93e95ba9c0e977f036abb2c980e7ad15",
+        "model/two-arm-analytics.shared.json": "f37819e6e038d029a7a17527641317dcd83e680c10a1b7bbcafe758ae57f2d0a"
       }
     },
     {
@@ -417,14 +433,14 @@
       }
     },
     {
-      "id": "water-practice-current-default-and-old-transitive-pins",
-      "classification": "historical_mixed",
+      "id": "water-practice-current-default-and-transitive-pins",
+      "classification": "current",
       "models": [
         "model/water-practice-l01.motion.json",
         "model/analytics-tools.shared.json",
         "model/tr01-l01-workcell.protocol.json"
       ],
-      "finding": "Water practice pins the current robot in its input map but kinematics calls robot.load() without an explicit reference. Its analytics/TR01 dependencies still contain older robot pins. A separate named L01 context-equivalence check strips source_sha256 fields and compares default geometry/poses; that limited equivalence is not historical robot resolution or renewed native/motion qualification.",
+      "finding": "Water practice verifies its input map and loads the default robot for kinematics. Its direct robot pin and the pins in the referenced analytical tools and TR01 workcell match the current robot. The separate default L01 room and pose comparison cannot certify arm geometry, tool clearance or motion.",
       "evidence": [
         {
           "file": "scripts/water_practice_l01.py",
@@ -446,9 +462,9 @@
         }
       ],
       "model_sha256": {
-        "model/water-practice-l01.motion.json": "517dfc632f1abc005ba1712811f5a79cd1799dc8c17088a987d72159cf5ad938",
-        "model/analytics-tools.shared.json": "39a930958184872c67344942e6a02377f23a174518589bb111cea7a98b720cae",
-        "model/tr01-l01-workcell.protocol.json": "4115f649f0ce542eecf4f710b357925e72bd029fc1c2ac5a80e5c49b74925c03"
+        "model/water-practice-l01.motion.json": "6a9fb064f6def2b00256de169793515226f7c669b87805035ce92607c795b300",
+        "model/analytics-tools.shared.json": "738f725034630a6e44a41ac59ab06a8fd266da2b0875318ea3a36500544d873b",
+        "model/tr01-l01-workcell.protocol.json": "10e24dba9b53ee20cfafd8f894e795fcf3b49f53f6765666216cd190286fbb8d"
       }
     }
   ],

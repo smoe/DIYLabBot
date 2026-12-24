@@ -278,6 +278,21 @@ def namespace(commands, identity, parameters, names):
     return result, mapping
 
 
+def check_clearance_pair(a, b, indices):
+    """Keep camera parts in the static arm, adjacent-link and tool checks."""
+    if a['instance'] == b['instance']:
+        if not (a.get('arm') and a.get('link') and b.get('link')):
+            return False
+        distance = abs(indices[a['link']] - indices[b['link']])
+        return distance > 1 or (distance == 1 and (a['camera'] or b['camera']))
+    if not any(r['instance'].startswith('QC.') or r['instance'] == 'AnalyticsBench' for r in (a, b)):
+        return False
+    for tool, arm in ((a, b), (b, a)):
+        if tool.get('tool_for') == arm.get('arm') and arm.get('link') == 'L6_BareFlange':
+            return arm['camera']
+    return True
+
+
 def arm_commands(item, state, sections):
     arm = assembly.load_instance(robot, item['source'], item.get('overrides'))
     expanded = robot.expanded(arm)

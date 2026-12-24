@@ -20,7 +20,7 @@
     },
     "equipment": {
       "source": "model/equipment/analytics-workspace.json",
-      "source_sha256": "777771e9d0dbe4455e06174df5d3a3fad2e67e5a9b5b494e919f72ff3b2e5873"
+      "source_sha256": "60a3a9c151fb465ebdf4c91319bea4fc93e95ba9c0e977f036abb2c980e7ad15"
     }
   }
 }

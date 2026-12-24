@@ -120,7 +120,7 @@ class RobotRevisionInventoryTests(unittest.TestCase):
             self.assertTrue(any(r["file"] == type_file and r["json_pointer"] == "/family"
                                 and r["role"] == "type_family_reference" for r in rows))
 
-    def test_contexts_cover_h02_native_metadata_and_all_known_mixed_consumers(self):
+    def test_contexts_cover_h02_native_metadata_and_current_arm_consumers(self):
         report = inventory.inventory()
         contexts = {item["id"]: item for item in report["reviewed_consumer_contexts"]}
         h02 = contexts["h02-validation-build-and-native-metadata"]
@@ -131,13 +131,19 @@ class RobotRevisionInventoryTests(unittest.TestCase):
         self.assertEqual(arm["pin_fields"]["source_sha256"], report["current_source"]["raw_sha256"])
         self.assertTrue(any(e["file"] == "scripts/h02_arm_solidcraft.py" for e in h02["evidence"]))
         self.assertTrue(any(e["file"] == "scripts/build_neutral_freecad.py" for e in h02["evidence"]))
-        self.assertIn("tr01-workcell-and-l01-instances", contexts)
-        self.assertIn("analytics-tools-workspace-and-native-context", contexts)
-        self.assertIn("mb01-unpinned-arm-load", contexts)
-        self.assertIn("water-practice-current-default-and-old-transitive-pins", contexts)
-        historical = {r["file"] for r in report["direct_references"] if r["classification"] == "historical_mixed"}
-        self.assertEqual(historical, {"model/tr01-l01-workcell.protocol.json",
-                                      "model/analytics-tools.shared.json", "model/equipment/analytics-workspace.json"})
+        self.assertEqual(contexts["mb01-unpinned-arm-load"]["classification"], "unpinned")
+        for key in ("tr01-workcell-and-l01-instances", "analytics-tools-workspace-and-native-context",
+                    "water-practice-current-default-and-transitive-pins"):
+            self.assertEqual(contexts[key]["classification"], "current", key)
+        expected = {"model/tr01-l01-workcell.protocol.json", "model/lab-layout-l01.shared.json",
+                    "model/analytics-tools.shared.json", "model/equipment/analytics-workspace.json",
+                    "model/water-practice-l01.motion.json"}
+        arms = [r for r in report["direct_references"] if r["file"] in expected and r["occurrence"] == "value"]
+        self.assertEqual({r["file"] for r in arms}, expected)
+        for row in arms:
+            self.assertEqual(row["classification"], "current", row)
+            self.assertEqual(row["pin_fields"]["source_sha256"], report["current_source"]["raw_sha256"], row)
+        self.assertNotIn("historical_mixed", report["summary"]["classification_counts"])
         self.assertNotIn("historical_consistent", {r["classification"] for r in report["direct_references"]})
 
     def test_changed_reviewed_code_requires_fresh_review(self):
