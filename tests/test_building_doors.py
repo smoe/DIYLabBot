@@ -10,6 +10,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
 import building_doors as doors
 from building_fleet_support import _clip_convex
+from building_laboratories import primitive_points
 import building_stack as building
 import relative_floorplan as floor
 from walkthrough_mechanisms import room_doors
@@ -28,6 +29,18 @@ def _rotate_footprint(points, hinge, angle):
     c,s=math.cos(angle),math.sin(angle)
     return [[hinge[0]+c*(x-hinge[0])-s*(y-hinge[1]),hinge[1]+s*(x-hinge[0])+c*(y-hinge[1])]
             for x,y in points]
+
+
+def _quarter_turn_bounds(points, hinge, sign):
+    """Bound each XY coordinate continuously from the native open pose to closed."""
+    def peak(a, b):
+        # a*cos(t) + b*sin(t) on [0, pi/2] peaks at an endpoint or along (a,b).
+        return math.hypot(a, b) if a > 0 and b > 0 else max(a, b)
+
+    relative = [(x-hinge[0], y-hinge[1]) for x, y in points]
+    coordinates = ([(x, sign*y) for x, y in relative], [(y, -sign*x) for x, y in relative])
+    return [(origin-max(peak(-a, -b) for a, b in terms), origin+max(peak(a, b) for a, b in terms))
+            for origin, terms in zip(hinge, coordinates)]
 
 
 def _wall_strips(plan, parameters):
@@ -72,6 +85,44 @@ class DoorTests(unittest.TestCase):
         glass=self.bindings['OG3__D3_002_001']
         self.assertEqual((glass['type'],glass['material']),('plain','glass'))
         self.assertTrue(glass['full_leaf_glazing'])
+
+    def test_lower_doctoral_office_door_sweeps_clear_jambs_and_furniture(self):
+        expanded = building.expanded(self.spec, self.p)
+        shapes = {op['body']: op['shape'] for op in expanded['operations'] if op['action'] == 'create'}
+        profile = json.loads((ROOT/'model/building-walkthrough.shared.json').read_bytes())['mechanisms']['room_doors']
+        for level in ('OG1', 'OG2'):
+            plan = building.level_plan(self.spec, level)
+            selected = {key: v for key, v in self.bindings.items()
+                        if v['level_id'] == level and 'R3_002' in v['area_ids']}
+            interface = {'levels': self.data['levels'], 'exterior': {'door_bindings': selected}}
+            objects = room_doors(profile, interface, expanded, {level: plan}, self.p, 1600)
+            self.assertEqual({obj['opening_id'] for obj in objects}, {'D3_002N', 'D3_002_001'})
+            # Project all positive furniture solids regardless of height, including chair bases.
+            obstacles = list(_wall_strips(plan, self.p))
+            wall_count = len(obstacles)
+            for prefix in ('PhD'+level[-1]+'002_', 'Lab'+level[-1]+'001_'):
+                furniture = [(op['body'], primitive_points(op['shape'])) for op in expanded['operations']
+                             if op['body'].startswith(prefix) and op['action'] != 'cut']
+                self.assertTrue(furniture, prefix)
+                obstacles.extend(furniture)
+            bounds = [(name, [(min(axis), max(axis)) for axis in zip(*points)]) for name, points in obstacles]
+            for obj in objects:
+                leaf = selected[level+'__'+obj['opening_id']]
+                target = 'R3_002' if obj['opening_id'] == 'D3_002N' else 'R3_001'
+                placement = leaf['placement']
+                self.assertEqual(placement['opens_into'], target)
+                self.assertEqual(placement['hinge_wall_offset_mm'], self.p['display_thickness']/2)
+                self.assertEqual(obj['states'], {'closed': 0, 'open': 90})
+                self.assertEqual(obj['reference_state'], 'open')
+                self.assertTrue({leaf['leaf_body_id']+suffix for suffix in ('', '_HandleFront', '_HandleBack')}
+                                <= set(obj['moving_body_ids']))
+                joint = obj['joint']
+                for body in obj['moving_body_ids']:
+                    sweep = _quarter_turn_bounds(_footprint(shapes[body]), joint['origin_mm'][:2], joint['axis'][2])
+                    for index, (name, box) in enumerate(bounds):
+                        # Allow contact at the jamb, require a positive gap to furniture.
+                        gap = max(max(a-hi, lo-b) for (lo, hi), (a, b) in zip(sweep, box))
+                        self.assertGreater(gap, -1e-6 if index < wall_count else 1e-6, (body, name, sweep, box))
 
     def test_kitchen_and_owner_office_remain_plain(self):
         for level,area in [('OG1','R3_008A'),('OG3','R3_008A')]:

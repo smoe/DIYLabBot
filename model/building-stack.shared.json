@@ -20,7 +20,7 @@
     },
     "furnishings": {
       "source": "model/furnishings/building-social.json",
-      "source_sha256": "44e6e815dcc920cd25dcf66aa959684d536c9504c7a2cc950d4a45fce8167a98"
+      "source_sha256": "7706dab056c4419b4821457eec60ad1f4b99a74814b3c6aad9056a671fba3f2f"
     },
     "laboratories": {
       "source": "model/furnishings/building-laboratories.json",
@@ -380,7 +380,7 @@
     "door_leaf_mm": 40,
     "doors": {
       "source": "model/building-doors.shared.json",
-      "source_sha256": "915e685d49fa85245fc5eaf8a461dd5c53980a3c7d24c160636467cb91165db8"
+      "source_sha256": "ddf4155d2851f89be90180053ab2b92c7c11a1a6e48e70665badc39de4b41a04"
     },
     "guard_boundaries": [
       "W068",
@@ -634,6 +634,8 @@
     {
       "id": "DoctorLabConnection",
       "levels": [
+        "OG1",
+        "OG2",
         "OG3"
       ],
       "area_overrides": {},
@@ -641,7 +643,7 @@
       "disabled_openings": [
         "D3_002_003"
       ],
-      "basis": "Owner correction: the connection from doctoral room 3.002 goes to laboratory 3.001 on the left when looking from the corridor entrance toward the window; the erroneous right-side opening is closed on OG3 only."
+      "basis": "Owner confirms that all three doctoral offices have only the left-side connection to the adjoining .001 room when looking towards the window. The right wall to .003 is continuous."
     },
     {
       "id": "Kitchen3008RearFacade",

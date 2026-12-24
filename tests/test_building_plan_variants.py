@@ -17,13 +17,17 @@ class PlanVariantTests(unittest.TestCase):
         cls.source = json.loads(stack.SOURCE.read_text())
         cls.plan = stack.templates(cls.source)[0]
 
-    def test_only_og3_loses_the_erroneous_right_door(self):
+    def test_doctoral_offices_keep_only_the_left_and_corridor_doors(self):
+        self.assertIn('D3_002_003', {o['id'] for o in self.plan['openings']})
         for level in ('OG1', 'OG2', 'OG3'):
             plan = stack.apply_plan_variants(self.source, self.plan, level)
             names = {opening['id'] for opening in plan['openings']}
             self.assertIn('D3_002_001', names)
             self.assertIn('D3_002N', names)
-            self.assertEqual('D3_002_003' in names, level != 'OG3')
+            self.assertNotIn('D3_002_003', names)
+            right = next(w for w in plan['walls'] if w['id'] == 'W070')
+            self.assertEqual(right['kind'], 'wall')
+            self.assertFalse(any(o['wall'] == right['id'] for o in plan['openings']))
 
     def test_restroom_areas_boundaries_and_doors_remain_as_drawn(self):
         protected = {'R3_011', 'R3_012', 'CoreGap'}

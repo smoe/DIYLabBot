@@ -52,14 +52,15 @@ class TypewideArticulationTests(unittest.TestCase):
         building, fixture_ref, source, interface, expanded = self.social_fixture(type_id)
         original_read = articulation.read
         def read(ref):
-            if ref == fixture_ref:
-                return source
             if ref == self.ref and profile is not None:
                 return profile
             return original_read(ref)
-        with mock.patch.object(articulation, 'read', side_effect=read):
-            return articulation.compile_objects(self.ref, [], building, {'display_scale': 1},
+        with (mock.patch.object(articulation, 'read', side_effect=read),
+              mock.patch.object(furnishings, 'read', return_value=source) as read_layout):
+            objects = articulation.compile_objects(self.ref, [], building, {'display_scale': 1},
                 interface, expanded, {'OG1': rectangle_plan()}, 1600)
+        read_layout.assert_called_once_with(fixture_ref)
+        return objects
 
     def test_second_fridge_gets_its_joint_without_an_instance_request(self):
         objects = self.derive_social()

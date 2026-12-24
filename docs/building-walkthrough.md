@@ -353,14 +353,13 @@ Gebäudebezug. Der Türgraph liefert die Verbindung Büro–Flur–Labor getrenn
 der Geometrie. Das sind Voraussetzungen für spätere Materialtransfers; T2/T3,
 logische Endpunkte und Transporterbahnen werden dadurch nicht angebunden.
 
-Im Doktorandenraum 3.002 bilden die Tischplatten an beiden Längsseiten und vor
-dem Fenster eine durchgehende U-förmige Arbeitsfläche mit Wandkontakt. Die
-Glastür zu Labor **3.001** liegt beim Blick vom Flureingang zum Fenster links;
-ihre Öffnung bleibt frei. Die frühere rechte Verbindung zu 3.003 ist in dieser
-Geschossvariante geschlossen. Der Erste-Hilfe-Kasten ist rechts innen neben
-der Flurtür verankert. Diese Anordnung folgt der Nutzerbeschreibung;
-Abmessungen und Möbelhöhen sind weiterhin Darstellannahmen. Die übrigen
-Doktorandenräume behalten ihre bisherige Möblierung.
+In den Doktorandenbüros **1.002, 2.002 und 3.002** bilden die Arbeitsplatten
+an beiden Längsseiten und am Fenster ein U mit vier Arbeitsplätzen. Wer vom
+Flur zum Fenster blickt, sieht links die Tür zum jeweiligen Labor **.001**.
+In 3.002 ist sie verglast, in 1.002 und 2.002 hat sie ein Rundfenster.
+Rechts verläuft die Wand zu **.003** durchgehend. Der Erste-Hilfe-Kasten
+hängt innen rechts neben der Flurtür. Die [Möblierungsdokumentation](building-furnishings.md)
+beschreibt die gemeinsame Anordnung und die Prüfung der Türbewegungen.
 
 Der [Kernbereich am Atrium](atrium-seating.md) liegt in der unnummerierten
 Fläche `NorthCore`, gegenüber von 3.002 auf der anderen Seite des Atriums.

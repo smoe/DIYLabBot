@@ -64,6 +64,58 @@
   "opening_overrides": [
     {
       "level_id": "OG1",
+      "opening_id": "D3_002N",
+      "type": "round_window",
+      "material": "wood",
+      "pose": {
+        "approach_from": "R3_002",
+        "hinge_side": "left",
+        "opens_into": "R3_002",
+        "hinge_mount": "swing_side_wall_face"
+      },
+      "basis": "Preserve the doctoral office door direction and jamb. Mount the hinge at the wall face to clear the jamb during the swing (presentation assumption)."
+    },
+    {
+      "level_id": "OG1",
+      "opening_id": "D3_002_001",
+      "type": "round_window",
+      "material": "wood",
+      "pose": {
+        "approach_from": "R3_002",
+        "hinge_side": "left",
+        "opens_into": "R3_001",
+        "hinge_mount": "swing_side_wall_face"
+      },
+      "basis": "Preserve the doctoral office door direction and jamb. Mount the hinge at the wall face to clear the jamb during the swing (presentation assumption)."
+    },
+    {
+      "level_id": "OG2",
+      "opening_id": "D3_002N",
+      "type": "round_window",
+      "material": "wood",
+      "pose": {
+        "approach_from": "R3_002",
+        "hinge_side": "left",
+        "opens_into": "R3_002",
+        "hinge_mount": "swing_side_wall_face"
+      },
+      "basis": "Preserve the doctoral office door direction and jamb. Mount the hinge at the wall face to clear the jamb during the swing (presentation assumption)."
+    },
+    {
+      "level_id": "OG2",
+      "opening_id": "D3_002_001",
+      "type": "round_window",
+      "material": "wood",
+      "pose": {
+        "approach_from": "R3_002",
+        "hinge_side": "left",
+        "opens_into": "R3_001",
+        "hinge_mount": "swing_side_wall_face"
+      },
+      "basis": "Preserve the doctoral office door direction and jamb. Mount the hinge at the wall face to clear the jamb during the swing (presentation assumption)."
+    },
+    {
+      "level_id": "OG1",
       "opening_id": "D3_021_018",
       "type": "plain",
       "material": "glass",

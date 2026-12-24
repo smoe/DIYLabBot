@@ -28,32 +28,30 @@ Die Aufstellung soll den Bereich an der Raumtür für den Schrankzugang frei
 halten. Reale Zugänglichkeit und vollständige Türschwenkbereiche benötigen
 einen eigenen Nachweis.
 
-![Küche 1.008, Browseransicht der nativen schematischen Möblierung](media/furnishings-gallery/building-stack-b121d6c0c76d-r2/kitchen-1-008.png)
+![Küche 1.008, Browseransicht der nativen schematischen Möblierung](media/furnishings-gallery/building-stack-b19254652714-r2/kitchen-1-008.png)
 
 Das aktuelle Küchenbild stammt aus dem geprüften Browserrundgang des
 integrierten FreeCAD-Modells. Es zeigt den offenen Raum mit der Tischgruppe
 am Außenfenster; ältere Ansichten dokumentieren die vorherige Raumabtrennung
 und Darstellungseinpassung.
 
-Die Doktorandenbüros **1.002 und 2.002** enthalten je vier angenommene
-Schreibtische mit Bürostühlen; **3.009** einen Arbeitsplatz. Für **3.002** ist
-eine durchgehende U-Arbeitsfläche bestätigt: bündig an beiden Längswänden und
-an der schrägen Fensterwand, mit freier linker Glastür zum Labor **3.001**.
-Die vier bisherigen `Desk`-IDs bezeichnen jetzt Arbeitsplattenmodule: einen
-durchgehenden rechten Lauf, zwei durch die linke Tür getrennte Abschnitte und
-das Fensterstück. Das Fensterstück besitzt beide Ecken; die Seiten schließen
-ohne Spalt oder überlagerte Platten daran an. Vier Stühle sowie Maße, Höhen,
-Stützenabstände und der Abstand zu den Türpfosten bleiben ausdrückliche
-Darstellungsannahmen. Die Tischanordnung in 1.002 und 2.002 bleibt unverändert.
+Die Doktorandenbüros **1.002, 2.002 und 3.002** haben je vier Arbeitsplätze
+mit Bürostühlen. Die beiden unteren Büros übernehmen über `layout_from` die
+Einrichtung von `PhD3002`. Die vier `Desk`-Module bilden ein U. Vom Flur aus
+gesehen verläuft die rechte Arbeitsplatte durchgehend bis zur Fensterwand.
+Links bleibt zwischen zwei Platten die Verbindung zum jeweiligen Labor
+**.001** frei. Die Platte an der schrägen Fensterwand reicht in beide Ecken.
+Die seitlichen Platten schließen bündig an. **3.009** hat einen Arbeitsplatz.
 
 Alle 13 Büroarbeitsplätze erhalten je einen Bildschirm mit Standfuß und einen
 kleinen Mini-PC. Der gemeinsame Typ `office_computer` beschreibt die Teile
 einmalig; jede Instanz referenziert über `worktop_anchor` ihre Tischplatte und
 zwei relative Positionsanteile. Höhe, Ausrichtung und Raumskalierung werden
 aus der tatsächlich erzeugten Platte abgeleitet. Die Auswertung weist Geräte
-zurück, die über deren Rand ragen. In 3.002 liegen zwei Sets auf dem langen
-linken Lauf sowie je eines rechts und am Fenster; das kurze Stück hinter der
-Glastür bleibt frei. Gerätemaße und Ausstattung sind Darstellungsannahmen.
+zurück, die über deren Rand ragen. In den drei Doktorandenbüros stehen
+je zwei Rechner rechts, einer links und einer am Fenster. Das kurze Stück
+neben der Verbindungstür bleibt frei. Gerätemaße und Ausstattung sind
+Darstellungsannahmen.
 Die aktuellen Bürobilder zeigen die eingerichteten Arbeitsplätze.
 
 Der Erste-Hilfe-Kasten ist als eigener portabler Möbeltyp beschrieben. Seine Platzierung
@@ -64,22 +62,25 @@ Koordinate. Die Fassade am gegenüberliegenden schmalen Raumende ist der
 Fensterbezug der lokalen Tischanordnung. Fenstermaße und zusätzliche
 Bestandsdetails werden dadurch nicht erfunden.
 
-Die Plattenlängen folgen den inneren Wandflächen und den tatsächlichen
-Türintervallen des wirksamen OG3-Grundrisses. Der frühere rechte Durchgang ist
-dort geschlossen. Ein nomineller Pfostenabstand von 60 mm ist eine
-Darstellungsannahme und wird einmal mit der Raumdarstellung skaliert.
-Türöffnungen und die dargestellten offenen Türblätter müssen frei bleiben;
-ein vollständiger Türschwenkbereich oder eine reale Bewegungsfreigabe ist
-damit nicht geprüft.
+Die Plattenlängen folgen den inneren Wandflächen und den Türöffnungen des
+jeweiligen Geschosses. Die rechte Wand zu **.003** ist in allen drei Büros
+geschlossen. Die nominellen 60 mm Abstand der linken Platten zum Türpfosten,
+die Stuhlpositionen und die Möbelmaße sind Darstellungsannahmen.
 
-![Doktorandenraum 3.002 mit wandbündiger U-Arbeitsfläche und freier linker Glastür](media/furnishings-gallery/building-stack-b121d6c0c76d-r2/office-3-002.png)
+Für 1.002 und 2.002 prüft der Geometrietest den gesamten 90°-Schwenkbereich
+der Flur- und Verbindungstüren einschließlich Griffen und Rundfenstern.
+Er vergleicht die umschließenden Rechtecke der Bewegung mit den Wänden und
+den Möbeln in Büro und Nachbarlabor. Die Prüfung gilt für das Modell.
+Die realen Scharnierpositionen sind nicht vermessen.
+
+![Doktorandenraum 3.002 mit wandbündiger U-Arbeitsfläche und freier linker Glastür](media/furnishings-gallery/building-stack-b19254652714-r2/office-3-002.png)
 
 Die aktuelle Ansicht stammt aus dem geprüften Browserrundgang: native
 FreeCAD-BReps wurden tesselliert und im Browser dargestellt. Sie zeigt den
 Blick vom Eingang zur Fensterwand. Der Bildnachweis verbindet die
 FreeCAD-Datei, den HTML-Export und die geprüfte Kamerastellung.
-Das [Büro 1.002](media/furnishings-gallery/building-stack-b121d6c0c76d-r2/office-1-002.png)
-zeigt die angenommene Vierergruppe mit Monitoren und Mini-PCs.
+Das [Büro 1.002](media/furnishings-gallery/building-stack-b19254652714-r2/office-1-002.png)
+zeigt dieselbe U-Anordnung mit Monitoren und Mini-PCs.
 
 ## Anlieferung im Erdgeschoss
 
@@ -107,7 +108,7 @@ Welche der auf den Fotos sichtbaren Unterbaueinheiten tatsächlich der
 Kühlschrank ist, bleibt unbestätigt. Der frühere SolidCraft-Ausschnitt mit
 ausgeblendeter Tür bleibt als historische Detailansicht erhalten.
 
-![Easter Egg hinter der geöffneten Kühlschranktür](media/furnishings-gallery/building-stack-b121d6c0c76d-r2/kitchen-fridge-easter-egg.png)
+![Easter Egg hinter der geöffneten Kühlschranktür](media/furnishings-gallery/building-stack-b19254652714-r2/kitchen-fridge-easter-egg.png)
 
 ## Bildnachweise der Möbelgalerie
 
@@ -242,9 +243,9 @@ Gebäudekomposition. Er deckt Küche, Kernbereich und den benannten Kontext ab.
 Ein vollständiges aktuelles SolidCraft-Gebäudemodell oder ein neuer
 STEP-Quervergleich wurde dafür nicht erzeugt. Die beiden Raumansichten sind
 über das aktuelle FreeCAD-Modell, den HTML-Export und eine erneut geprüfte
-Fünf-Blickpunkte-Browsersitzung gebunden. Nur das Bild von Büro 1.002 bleibt
-erhalten: Für dessen 72 Körper sind die Operationen und Darstellungen mit
-der historischen Quelle und ihrem ursprünglichen Generator exakt gleich.
+Fünf-Blickpunkte-Browsersitzung gebunden. Damals blieb das Bild von Büro 1.002
+erhalten, weil alle 72 Körper mit der früheren Fassung übereinstimmten.
+Diese Aufnahme zeigt noch die Einrichtung vor dem Umbau zur U-Arbeitsfläche.
 
 Die [historische Bildprovenienz](media/building-furnishings.provenance.json)
 bindet die damaligen Ansichten an ihre Quellen, nativen Revisionen und

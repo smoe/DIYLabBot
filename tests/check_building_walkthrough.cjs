@@ -87,7 +87,8 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
     assert(lab.body_ids.every(id=>!model.isolation.body_ids.includes(id)),
       'Isolating L01 must not reveal furniture from other laboratories');
   }
-  for(const room of socialSource.rooms)for(const instance of room.instances){
+  const layouts = new Map(socialSource.rooms.map(room => [room.id, room.instances]));
+  for(const room of socialSource.rooms)for(const instance of layouts.get(room.layout_from ?? room.id)){
     const parts=socialCatalog.types[instance.type];
     const prefix=room.id+'_'+instance.id+'_';
     if(instance.type==='office_computer'){
@@ -110,8 +111,10 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
       socialObjectCoverage.push({id:identity,moving_body_ids:expected});
     }
   }
-  assert.equal(officeComputerCoverage.filter(instance=>instance.id.startsWith('PhD3002.')).length,4,
-    'The corrected doctoral room retains its four source-defined workstations');
+  for (const id of ['PhD1002', 'PhD2002', 'PhD3002']) {
+    assert.equal(officeComputerCoverage.filter(instance => instance.id.startsWith(id+'.')).length, 4,
+      id+': the shared office layout has four workstations');
+  }
   assert(officeComputerCoverage.some(instance=>instance.id==='Office3009.Computer'),
     'The latest master office workstation remains in the building');
   const microscopy=model.microscopy;

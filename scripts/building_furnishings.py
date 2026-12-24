@@ -14,7 +14,30 @@ ROOT = Path(__file__).resolve().parents[1]
 def read(ref):
     import json
     path = assembly.validate_reference(ref, root=ROOT)
-    return json.loads(path.read_text())
+    source = json.loads(path.read_text())
+    if source.get('format') == 'solidcraftbot.building-furnishings/1':
+        source['rooms'] = resolve_rooms(source['rooms'])
+    return source
+
+
+def resolve_rooms(rooms):
+    """Reuse one office layout, resolving its anchors on each destination floor."""
+    by_id = {room['id']: room for room in rooms}
+    if len(by_id) != len(rooms):
+        raise ValueError('Duplicate furnishing room ID')
+    resolved = []
+    for room in rooms:
+        if 'layout_from' not in room:
+            resolved.append(room)
+            continue
+        template = by_id.get(room['layout_from'])
+        if (set(room) != {'id', 'room', 'level', 'template_areas', 'recipe', 'layout_from'}
+                or template is None or 'layout_from' in template
+                or template['recipe'] != 'office' or room['recipe'] != 'office'
+                or template['template_areas'] != room['template_areas']):
+            raise ValueError('Expected a direct office layout reference with matching template areas')
+        resolved.append({**copy.deepcopy(template), **room})
+    return resolved
 
 
 def dependencies(ref):
