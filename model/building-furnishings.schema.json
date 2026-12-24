@@ -50,13 +50,23 @@
           "room",
           "level",
           "template_areas",
-          "recipe",
-          "local_extent_mm",
-          "yaw_deg",
-          "instances"
+          "recipe"
         ],
+        "if": {"required": ["layout_from"]},
+        "then": {
+          "properties": {
+            "recipe": {"const": "office"},
+            "local_extent_mm": false,
+            "yaw_deg": false,
+            "instances": false,
+            "layout_basis": false,
+            "window_anchor": false
+          }
+        },
+        "else": {"required": ["local_extent_mm", "yaw_deg", "instances"]},
         "additionalProperties": false,
         "properties": {
+          "layout_from": {"type": "string", "minLength": 1},
           "id": {
             "type": "string"
           },

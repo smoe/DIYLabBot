@@ -66,7 +66,7 @@ class FurnishingsTests(unittest.TestCase):
             self.assertEqual(sum(id.startswith(room+'_Chair') and id.endswith('_Seat') for id in ids),4)
         self.assertIn('Office3009_Desk_Top', ids)
 
-    def test_phd3002_desks_follow_both_long_sides_and_the_window_end(self):
+    def test_doctoral_desks_follow_both_long_sides_and_the_window_end(self):
         source=furniture.read(self.spec['sources']['furnishings'])
         room=next(room for room in source['rooms'] if room['room']=='3.002')
         desks=[item for item in room['instances'] if item['type']=='desk']
@@ -78,8 +78,45 @@ class FurnishingsTests(unittest.TestCase):
         self.assertEqual(window[0]['wall_span']['wall_id'],'W072')
         self.assertTrue(all(item['wall_span']['back_gap_mm']==0 for item in desks))
         self.assertIn('presentation assumptions',room['layout_basis'])
-        self.assertTrue(all(item['type']!='first_aid_cabinet' for other in source['rooms']
-                            if other['room']!='3.002' for item in other['instances']))
+        cabinets = [r['room'] for r in source['rooms'] for item in r['instances']
+                    if item['type'] == 'first_aid_cabinet']
+        self.assertEqual(cabinets, ['1.002', '2.002', '3.002'])
+
+    def test_doctoral_layout_is_instanced_at_each_floor_height(self):
+        def local_shapes(room):
+            prefix = room['id']+'_'
+            result = {}
+            for op in self.result['operations']:
+                if not op['body'].startswith(prefix):
+                    continue
+                shape = copy.deepcopy(op['shape'])
+                z = room['origin_mm'][2]
+                if 'offset' in shape:
+                    shape['offset'] = round(shape['offset']-z, 6)
+                else:
+                    shape['origin'][2] = round(shape['origin'][2]-z, 6)
+                result[op['id'][len(prefix):]] = shape
+            return result
+
+        offices = {room['id']: room for room in self.result['rooms']}
+        reference = offices['PhD3002']
+        for identity in ('PhD1002', 'PhD2002'):
+            room = offices[identity]
+            self.assertEqual(room['wall_spans'], reference['wall_spans'])
+            self.assertEqual(local_shapes(room), local_shapes(reference))
+            self.assertEqual([item['support_instance'] for item in room['worktop_equipment']],
+                             ['Desk0', 'Desk1', 'Desk0', 'Desk3'])
+
+    def test_office_layout_reference_requires_one_matching_definition(self):
+        raw = json.loads((stack.ROOT/self.spec['sources']['furnishings']['source']).read_text())
+        rooms = {r['id']: r for r in raw['rooms']}
+        for identity in ('PhD1002', 'PhD2002'):
+            self.assertEqual(rooms[identity]['layout_from'], 'PhD3002')
+            self.assertNotIn('instances', rooms[identity])
+        for change in ({'layout_from': 'missing'}, {'layout_from': 'PhD2002'},
+                       {'template_areas': ['R3_003']}, {'instances': []}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                furniture.resolve_rooms([{**rooms['PhD1002'], **change}, rooms['PhD2002'], rooms['PhD3002']])
 
     def test_first_aid_is_inside_to_the_right_of_the_actual_corridor_door(self):
         room=next(room for room in self.result['rooms'] if room['room']=='3.002')
@@ -157,7 +194,7 @@ class FurnishingsTests(unittest.TestCase):
                 lo,hi=bounds[a];blo,bhi=bounds[b]
                 if min(min(hi[k],bhi[k])-max(lo[k],blo[k]) for k in range(3))>1e-5:
                     self.assertEqual(room,other_room,(a,b))
-                    if instance.startswith('Desk') and other_instance.startswith('Desk') and room=='PhD3002':
+                    if instance.startswith('Desk') and other_instance.startswith('Desk') and room in ('PhD1002','PhD2002','PhD3002'):
                         sa=next(op['shape'] for op in self.result['operations'] if op['body']==a and op['action']=='create')
                         sb=next(op['shape'] for op in self.result['operations'] if op['body']==b and op['action']=='create')
                         points=sa['points'];polygon=sb['points']

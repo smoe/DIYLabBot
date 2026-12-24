@@ -149,7 +149,11 @@ const {chromium}=require(process.argv[3]||'playwright');
       await clickObject(id,'closed');
       if(id===outer)await command(id,'open');
     }
-    for(const room of [objects.get('OG3.D3_002N.Door'),objects.get('OG3.D3_002_001.Door'),
+    const officeDoors = ['OG1','OG2','OG3'].flatMap(level => {
+      assert(!objects.has(level+'.D3_002_003.Door'), level+': continuous right wall');
+      return ['D3_002N','D3_002_001'].map(opening => objects.get(level+'.'+opening+'.Door'));
+    });
+    for(const room of [...officeDoors,
       objects.get('OG3.D3_008A.Door'),objects.get('OG3.D3_008AB.Door'),rooms.find(o=>o.level_id==='KG')]){
       await command(room.id,'close');await clickObject(room.id,'open');
       await page.locator('#walkthrough-canvas').focus();await page.keyboard.press('Space');await settled(room.id,'closed');

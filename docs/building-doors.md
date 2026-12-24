@@ -36,6 +36,12 @@ geografische Nordrichtung und keine neue verlässliche Labornutzung abgeleitet.
   `glass`. Dieser ausdrückliche Bezug hat Vorrang vor den automatischen
   Raum-/Beschriftungsregeln. Andere Geschosse behalten ihre Auswahl.
 
+In den drei Doktorandenbüros bleibt die rechte Wand zu **.003** geschlossen.
+In 1.002 und 2.002 öffnet sich die Flurtür ins Büro und die linke
+Verbindungstür ins Nachbarlabor. Die Scharnierachsen liegen im Modell an
+der Wandfläche auf der Seite, zu der das Blatt aufschwingt. Diese Annahme
+hält die Türblätter beim Öffnen frei vom Pfosten.
+
 Die linke Öffnung grenzt in der geometrischen F03-Vorlage an `R3_001` und
 verbindet nach der Eigentümerbestätigung vom 14. November 2026
 Doktorandenraum 3.002 mit Labor 3.001. Das separat dargestellte detaillierte

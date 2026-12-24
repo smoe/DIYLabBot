@@ -10,6 +10,7 @@ import string
 
 import assembly_model as assembly
 import atrium_seating
+import building_furnishings
 import relative_floorplan as floor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,7 +139,7 @@ def compile_objects(ref, objects, building, parameters, interface, expanded, pla
     validate_requests(objects)
     source = read(ref)
     catalog = validate(source)
-    furnishings = read(building['sources']['furnishings'])
+    furnishings = building_furnishings.read(building['sources']['furnishings'])
     require(source['catalog'] == furnishings['catalog'], 'Articulation and furnishings catalog pins must match')
     rooms=list(furnishings['rooms']);room_reports=list(interface['furnishings']['rooms'])
     if interface.get('kitchenette'):

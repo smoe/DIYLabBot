@@ -23,7 +23,7 @@ class WallWorktopTests(unittest.TestCase):
         cls.catalog = furniture.read(cls.source['catalog'])
         cls.room = next(r for r in cls.source['rooms'] if r['id']=='PhD3002')
         cls.effective = copy.deepcopy(cls.plan)
-        # Explicit fixture for the owner's OG3-only closed right boundary.
+        # All three offices use the same closed right boundary.
         cls.effective['openings'] = [o for o in cls.plan['openings'] if o['id']!='D3_002_003']
         cls.scale = 0.8819000819000824
 
