@@ -22,7 +22,11 @@ class MechanismTests(unittest.TestCase):
 
     def test_every_native_room_leaf_and_its_hardware_move_once(self):
         rooms = [o for o in self.objects.values() if o.get('mechanism') == 'room_door']
-        self.assertEqual(len(rooms), 133)
+        self.assertEqual(len(rooms), 131)
+        for level in ('OG1', 'OG2', 'OG3'):
+            self.assertNotIn(f'{level}.D3_002_003.Door', self.objects)
+            for opening in ('D3_002N', 'D3_002_001'):
+                self.assertEqual(self.objects[f'{level}.{opening}.Door']['mechanism'], 'room_door')
         for passage in self.program['open_passages']:
             self.assertNotIn(passage['level_id']+'.'+passage['opening_id']+'.Door',self.objects)
         self.assertNotIn('OG3.D3_009.Door',self.objects)
