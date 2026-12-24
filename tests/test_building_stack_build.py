@@ -188,10 +188,12 @@ class BuildingNativeEvidenceTests(unittest.TestCase):
             expected_z.add(contract['monitor_wall']['id']+'_ForeignBounds')
         signs=contract.get('room_signs',{}).get('signs',[])
         expected_z|={sign['id']+'_RoomHeight'for sign in signs}
-        self.assertEqual(len(signs),80)
+        self.assertEqual(len(signs),78)
+        self.assertTrue({'D0_020','D3_028'}.isdisjoint(sign['opening_id'] for sign in signs))
         self.assertIs(contract['room_signs']['signage_qualified'],False)
         sign_bodies=[name for sign in signs for name in sign['body_ids']]
-        self.assertEqual(len(sign_bodies),160);self.assertEqual(len(set(sign_bodies)),160)
+        self.assertEqual(len(sign_bodies),2*len(signs))
+        self.assertEqual(len(set(sign_bodies)),len(sign_bodies))
         self.assertEqual(set(contract['room_signs']['body_ids']),set(sign_bodies))
         level_by_id={level['id']:level for level in contract['levels']}
         self.assertEqual({sign['level_id']for sign in signs},set(level_by_id))
