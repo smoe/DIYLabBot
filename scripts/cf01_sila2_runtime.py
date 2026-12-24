@@ -191,9 +191,11 @@ class StationRuntime:
 
     def stop_without_intent(self, *, disk_failed=False):
         """Brake an authorized request even if it cannot own a journal row."""
-        moving = self.sim.rpm != 0 or (self.sim.run or {}).get('phase') in {'running', 'braking'}
         if not disk_failed:  # _disk_failed has already requested braking.
             self.sim.execute('stop')
+        # Stop synchronizes the process clock. A run may have reached
+        # standstill between the last ticker observation and this request.
+        moving = self.sim.rpm != 0 or (self.sim.run or {}).get('phase') in {'running', 'braking'}
         if moving:
             self.needs_reconciliation = True
             try:

@@ -200,6 +200,18 @@ class RuntimeTests(unittest.TestCase):
         self.start_rotor()
         self.assert_rejected_stop(None)
 
+    def test_metadata_rejection_after_natural_standstill_does_not_latch_recovery(self):
+        self.start_rotor()
+        # A rejected RPC may arrive before the next periodic tick.
+        self.now = self.runtime.sim.run['ends_s']
+        self.runtime.touch('owner-lock', 'operator')
+        self.assertEqual(self.runtime.status()['run_phase'], 'braking')
+        self.now += self.runtime.sim.spec['mechanisms']['braking']['simulation_stop_s'] + .01
+        self.runtime.stop_without_intent()
+        self.assertEqual(self.runtime.status()['run_phase'], 'completed')
+        self.assertTrue(self.runtime.status()['standstill_confirmed'])
+        self.assertFalse(self.runtime.needs_reconciliation)
+
     def test_stop_reusing_start_preserves_the_pending_intent(self):
         self.assert_rejected_stop(self.start_rotor(), 'DuplicateRequest')
 
