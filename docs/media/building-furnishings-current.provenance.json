@@ -44,9 +44,9 @@
     },
     "passed": true,
     "report": {
-      "bytes": 22630,
+      "bytes": 22607,
       "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
-      "sha256": "b20569c49f661effce7c70aba0b4ca2f3f73fde74618a2b0a4173346230e2d1d"
+      "sha256": "812e348af87b1d50ceb9c9c1cd812b830f14eba85dade7465717656dd1e67110"
     }
   },
   "cross_cad_checked": false,
@@ -715,7 +715,7 @@
   "native_builds": {
     "building": {
       "native_sha256": "bf54dd36bf0824fcd54df9d407f075100ba9563512895efe233e9d80644ab6ab",
-      "report": "exports/generated/building-stack-b19254652714-r2/build-report.json",
+      "report": "cad/building-stack/shared-build-report.json",
       "report_sha256": "c537d268d0025807164750f66f36d3f47a9a730457fb4042a6cfeccd8bdff0e6",
       "revision": "building-stack-b19254652714-r2",
       "source_sha256": "b19254652714ecddee36dd88a20810949a1b48840d993ae67fc6dbe16b119d45"
@@ -753,7 +753,7 @@
     "model/building-doors.schema.json": "9486b33105d18805f360cc5edd444f303f4d1b5bafeb2d0d13ec935217c6a171",
     "model/building-doors.shared.json": "ddf4155d2851f89be90180053ab2b92c7c11a1a6e48e70665badc39de4b41a04",
     "model/building-exterior.schema.json": "7c1aa6c0f1ebc87574c0330687bdad7711a1d9d98ccdbaa3c13c87740adda804",
-    "model/building-fleet-demo.shared.json": "d7aa06e86da12fe97ade43989275cd20e6db954a8698d08f526f12d08960f02c",
+    "model/building-fleet-demo.shared.json": "a74d7ea77ab1f4f4850fd164170e45ded2513377c338e44481b665246af5cff7",
     "model/building-furnishings.schema.json": "4de332c1eef72eac5c6199e5aeff6e600d29af7bb062fdb49d0bbb8cf2283b6c",
     "model/building-laboratories.schema.json": "4d9f8de83dfb95297680dc06d5f392235b1a9821b5bd666bcc97d009c03490de",
     "model/building-microscopy.schema.json": "e8ed15fb14e7412d68f9993f5fde91abcf7be510abe040f952761d8bb5f3dea9",
@@ -771,7 +771,7 @@
     "model/equipment/microscopy-3007.json": "59e0f172e09c7b4452be4827cb60d96fb33d5b186acf25268389e050c5e98bb2",
     "model/floor-f03.shared.json": "a430fc8e917f0ee98f30f8a6fa8f8ff0f7f49868d915e771620c6c91d7a877c2",
     "model/foyer-camera-wall.schema.json": "b5c391bc2f1014974f7bd5e7fef2ef111f317933d74e4a5f01a75bd087bd4d38",
-    "model/foyer-camera-wall.shared.json": "3940f247cfedfbc3f2c522298746ba9b7f3685927dddb2280c2786a45fec9348",
+    "model/foyer-camera-wall.shared.json": "beea0349f391ee8fdbaf9f26590abbbd70dc4d31b24b086ef253f69b80a23c38",
     "model/foyer-monitor-wall.schema.json": "3b7a25c8a667d92236facd17fe3142b141ec164b60b2206bddea028b8f303d61",
     "model/furnishings.schema.json": "9778d5fffc38c81b5aec191cbf5a9260c6e200751f686ea0d8bc060569a31376",
     "model/furnishings/basic-laboratory.shared.json": "fa5fa071721229ff88de7ca1b1bf68395ed1bd77ab4943412f54894278181796",
@@ -916,24 +916,24 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25805,
+      "bytes": 25759,
       "path": "exports/furnishings-walkthrough/build-report.json",
-      "sha256": "46d5cb3d087eb32e2162940297d998d8ae02a8ba0d9cdd5c782bc5dcea1c4ea9"
+      "sha256": "df2665eecb1b78435a0bb049a0b2b120df72dfe05395461378a4fb3d4c58e0f4"
     },
     "html": {
-      "bytes": 53643210,
+      "bytes": 53643164,
       "path": "exports/furnishings-walkthrough/index.html",
-      "sha256": "405cfce3cba167c1bbcb33b34b65a49a9edd715359cdce315c628a81b8ba5e34"
+      "sha256": "a69cb2eeb002c4d05f5bb8b615257271a805f116a19612f83673ed097c06b06c"
     },
     "manifest": {
-      "bytes": 2992265,
+      "bytes": 2992219,
       "path": "exports/furnishings-walkthrough/manifest.json",
-      "sha256": "ddf075b0ca14f570e0b17614787b3e108e65c630d302a00f66f597e0a4d50496"
+      "sha256": "a62597a4a0ea3f747c0ae60b74094a2376dea9f876b8a0298b040a9eec420111"
     },
     "native_mesh": {
-      "bytes": 51762627,
+      "bytes": 51762604,
       "path": "exports/furnishings-walkthrough/native-mesh.json",
-      "sha256": "6cbe1ee1fb5f60d9380677458618dbbc27d1839cf83f3b03eceffff366fd48e1"
+      "sha256": "02a794723f5edd076c08a40c5cd8eae8641a3875df5bb773e9ffbb67bc797d02"
     }
   }
 }
