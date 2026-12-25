@@ -1,0 +1,28 @@
+{
+  "format": "solidcraftbot.lt01-asymmetric-rack/1",
+  "id": "LT01.SplitUndergripRack",
+  "mode": "static_concept",
+  "sources": {
+    "handling": {
+      "source": "model/labware-transfer.shared.json",
+      "source_sha256": "c0e42864123cfec64db210d3cbf4725cdf960bf38014c583a4a8c99dbcb18cbc"
+    },
+    "vehicle_nest": {
+      "source": "model/ps01-logistics.shared.json",
+      "source_sha256": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5"
+    }
+  },
+  "split_geometry": {
+    "pad_centres": "outer_rack_columns",
+    "pad_length": "half_inherited_finger_depth",
+    "bridge_thickness": "inherited_finger_thickness"
+  },
+  "required_functions": [
+    "positive_upper_capture",
+    "positive_longitudinal_capture",
+    "rack_to_carrier_lock",
+    "tube_retention",
+    "vehicle_holding_and_bay_release_after_confirmed_grip",
+    "destination_support_before_grip_release"
+  ]
+}

@@ -198,6 +198,35 @@ Racktransport **58,804 s**, Wiedergabefaktor **1×**. Manuelle Haubenhandhabung
 und unbekannte Rückmeldezeiten kommen hinzu. Die HTML-Datei enthält alle
 Darstellungsdaten lokal; ihre Abtastung ist selbst kein Kollisionsnachweis.
 
+## Rackvariante für einseitige Beladung
+
+Für den Ganzrack-Transfer referenziert die [LT01-Variante](../model/lt01-asymmetric-rack.shared.json)
+das geführte Zwölfer-Rack, den LT01-Träger und die vorhandene TR01-Aufnahme.
+Rack- und Platzkennungen bleiben erhalten. Am Greifer tragen zwei getrennte
+Untergriffe pro Backe die Last. Ihre Lage orientiert sich an den äußeren
+Probenspalten. Die Auflage liegt unter dem Träger und lässt die Röhrchen
+für die nachfolgende Handhabung zugänglich.
+
+Die mittige LT01-Auflage reicht in Längsrichtung bis ±20 mm, die äußersten
+Gefäßachsen bis ±36 mm. Die vier versetzten Untergriffe erweitern die
+projizierte Auflage auf ±46 mm. Der kleinste rechnerische Abstand der
+nominalen Gefäßachsen zu ihrem Rand beträgt für Voll-, Rand-, Reihen-,
+Spalten- und Eckbelegung 10 mm. Der geometrische Schließhub ist gegen den
+beladenen Träger, die TR01-Aufnahme und die belegte Nachbarbucht geprüft.
+Dieser statische Nachweis setzt einen aufrechten Träger und einen
+bestätigten Schwerpunkt des leeren Rack-Träger-Verbunds voraus.
+Rückhaltung gegen Abheben, Längsverschiebung und Verdrehen sowie zulässige
+Werkzeugkräfte und -momente benötigen eigene Nachweise. Für eine neue
+beladene Bahn gelten die bestehenden Geschwindigkeits-, Beschleunigungs-,
+Ruck- und Orientierungsprüfungen.
+
+Die Variante ist ein statisches Konzept. Für einen späteren Transfer muss
+der Roboter vor dem Entriegeln am stehenden TR01 den sicheren Griff
+bestätigen. Der Empfänger muss die Auflage am reservierten Zielplatz
+bestätigen, bevor der Greifer öffnet. Erst die bestätigte Übergabe und
+die leere Aufnahme dürfen das Fahrzeug freigeben. Die Schutzbedingungen
+am Dock gelten während der Übergabe.
+
 ## Prüfgrenzen
 
 Die CAD-freien Tests prüfen Rücktransportidentitäten, alle drei Spitzenklassen,
