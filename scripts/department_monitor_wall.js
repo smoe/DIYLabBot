@@ -1,15 +1,25 @@
 /* Department displays in the local synthetic work-order walkthrough. */
 const DepartmentMonitorWall = (() => {
-  const titles = {orders:'Laufende Aufträge',new_order:'Neuer Auftrag',routines:'Routinen'};
+  const titles = {orders:'Laufende Aufträge',new_order:'Neuer Auftrag',routines:'Routinen',human_station:'Arbeitsstation'};
+  const stationQueues = [
+    ['processing','In Bearbeitung'],['waiting_for_processing','Wartet auf Bearbeitung'],
+    ['ready_for_pickup','Wartet auf Abholung'],['awaiting_station_receipt','Zur Annahme'],
+    ['incoming','Erwartete Lieferungen'],['reconciliation_required','Abgleich erforderlich']
+  ];
+  const materialLabels = {reagent:'Verbrauchsmaterial',sample:'Probe',control:'Kontrolle'};
   const states = {
     requested:'Angelegt',released:'Für Transport freigegeben',transporting:'Unterwegs',
     awaiting_acceptance:'Wartet auf Annahme',reconciliation_required:'Abgleich erforderlich',
     awaiting_reconciled_acceptance:'Wartet auf Annahme nach Abgleich',
     completed:'Abgeschlossen',completed_after_reconciliation:'Nach Abgleich abgeschlossen',
-    cancelled_reconciled:'Abgeglichen beendet'
+    cancelled_reconciled:'Abgeglichen beendet',
+    awaiting_station_receipt:'Annahme durch die Station ausstehend',waiting_for_processing:'Wartet auf Bearbeitung',
+    processing:'In menschlicher Bearbeitung',ready_for_pickup:'Wartet auf Abholung'
   };
   const advanceLabels={release:'Rack freigeben',transport:'Synthetischen Transport ausführen',
-    accept:'Annahme bestätigen'};
+    accept:'Annahme bestätigen',pickup:'Abholtransport ausführen',
+    station_receive:'Lieferung übernehmen',station_start:'Bearbeitung beginnen',
+    station_finish:'Bearbeitung abschließen und zur Abholung freigeben'};
   const stepStates = {pending:'Offen',completed:'Abgeschlossen',ready:'Bereit',
     reserved:'Reserviert',in_progress:'In Arbeit',held:'Gesperrt',
     reconciled:'Abgeglichen',closed_without_delivery:'Ohne Lieferung beendet'};
@@ -68,9 +78,11 @@ const DepartmentMonitorWall = (() => {
       return invoke({operation,department_id,...(args?{arguments:args}:{})});
     };
   }
-  function localBackend(operation,department,args){
-    const url='/__department_orders/'+encodeURIComponent(department);
-    const options=operation==='read'?{cache:'no-store',signal:AbortSignal.timeout(4000)}:
+  function localBackend(operation,scope,args){
+    const station=operation.endsWith('_station');
+    const url=(station?'/__human_stations/':'/__department_orders/')+encodeURIComponent(scope)+
+      (operation==='advance'?'/advance':'');
+    const options=operation.startsWith('read')?{cache:'no-store',signal:AbortSignal.timeout(4000)}:
       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args),
         signal:AbortSignal.timeout(6000)};
     return fetch(url,options).then(async response=>{
@@ -115,15 +127,31 @@ const DepartmentMonitorWall = (() => {
     let pending=null;
     let advancing=null;
 
+    const snapshotKey=wall=>wall.station_id?'station:'+wall.station_id:wall.department_id;
+    function paintStation(ctx,data){
+      for(const [index,[phase,label]] of stationQueues.slice(0,3).entries()){
+        const rows=data.queues[phase],y=87+49*index;
+        ctx.font='600 19px system-ui';ctx.fillStyle='#bde8d8';
+        ctx.fillText(label+' · '+rows.length,26,y,width-48);
+        ctx.font='17px system-ui';ctx.fillStyle='#fffdf2';
+        const ids=rows.flatMap(row=>row.materials.map(item=>item.id));
+        ctx.fillText(ids.length?ids.join(' · '):'—',26,y+22,width-48);
+      }
+      ctx.font='16px system-ui';ctx.fillStyle='#bde8d8';
+      const reconciliation=data.queues.reconciliation_required.length;
+      ctx.fillText(data.available_slots.length+' freie Plätze · '+data.queues.awaiting_station_receipt.length+' zur Annahme · '+
+        data.queues.incoming.length+' erwartet'+(reconciliation?' · '+reconciliation+' im Abgleich':''),26,244,width-48);
+    }
+
     function paint(wall,monitor){
       const {surface,ctx,texture}=monitors.get(monitor.id);
-      const data=snapshots.get(wall.department_id);
+      const data=snapshots.get(snapshotKey(wall));
       ctx.fillStyle='#10282a';ctx.fillRect(0,0,width,height);
       ctx.fillStyle='#5eaba0';ctx.fillRect(0,0,9,height);
       ctx.font='600 19px system-ui';ctx.fillStyle='#bde8d8';
       ctx.fillText(wall.label+' · '+wall.floor_label,26,41,width-48);
       ctx.font='bold 32px system-ui';ctx.fillStyle='#fffdf2';
-      ctx.fillText(titles[monitor.role],26,92,width-48);
+      if(monitor.role!=='human_station'||!data?.queues)ctx.fillText(titles[monitor.role],26,92,width-48);
       ctx.font='22px system-ui';
       if(monitor.role==='orders'&&data?.orders){
         const open=data.orders.filter(row=>!['completed','completed_after_reconciliation','cancelled_reconciled'].includes(row.status));
@@ -132,6 +160,8 @@ const DepartmentMonitorWall = (() => {
           ctx.font='18px system-ui';
           ctx.fillText(row.order_id+' · '+(states[row.status]||row.status),26,181+i*27,width-48);
         }
+      }else if(monitor.role==='human_station'&&data?.queues){
+        paintStation(ctx,data);
       }else if(monitor.role==='routines'){
         for(const [i,row] of wall.routines.slice(0,2).entries())ctx.fillText(row.label,26,143+i*32,width-48);
       }else if(monitor.role==='new_order'&&data?.write_enabled){
@@ -141,7 +171,7 @@ const DepartmentMonitorWall = (() => {
       const status=monitor.role==='routines'?'Synthetischer Pilot':
         data?.error?'Journalzugriff unterbrochen':demo?'Browser-Demo · synthetisch':!backend?'Lokale Vorschau':
         !data?'Journal wird geladen':data.write_enabled?'Lokales Pilotjournal':'Journal · Lesezugriff';
-      ctx.fillText(status,26,257,width-48);
+      ctx.fillText(status,26,monitor.role==='human_station'?273:257,width-48);
       gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,surface);
@@ -176,10 +206,11 @@ const DepartmentMonitorWall = (() => {
         for(const row of data.orders){
           const item=element('li');
           item.append(element('strong',row.order_id),element('span',row.plan_label+' · '+(states[row.status]||row.status)));
+          if(row.station_id)item.append(element('span','Station '+row.station_id+' · '+row.rack_id));
           const steps=element('span',row.steps.map(step=>step.routine_id+' '+step.routine_version+
             ' ('+(stepStates[step.status]||step.status)+')').join(' → '));
           item.append(steps);
-          if(demo&&row.next_step&&advanceLabels[row.next_step]){
+          if(data.write_enabled&&row.next_step&&advanceLabels[row.next_step]){
             const action=element('button',advanceLabels[row.next_step]);
             action.type='button';action.className='quiet-button';
             action.disabled=Boolean(advancing?.sending);
@@ -189,6 +220,39 @@ const DepartmentMonitorWall = (() => {
           list.append(item);
         }
         content.append(list);
+      }
+    }
+    function showStation(data,wall){
+      content.replaceChildren();
+      if(!data?.queues){
+        content.append(element('p',backend?'Der Stationsstatus wird geladen.':'Der Stationsstatus ist im Monitorserver verfügbar.'));
+        return;
+      }
+      content.append(element('p',data.available_slots.length+' freie Übergabeplätze'));
+      for(const [phase,label] of stationQueues){
+        const section=element('section'),rows=data.queues[phase];
+        if(!rows.length&&['awaiting_station_receipt','incoming','reconciliation_required'].includes(phase))continue;
+        section.dataset.stationQueue=phase;
+        section.append(element('h3',label+' · '+rows.length));
+        if(rows.length){
+          const list=element('ul');list.className='department-order-list';
+          for(const row of rows){
+            const item=element('li');
+            item.dataset.orderId=row.order_id;
+            item.append(element('strong',row.order_id+' · '+row.rack_id),
+              element('span',row.materials.map(material=>
+                materialLabels[material.kind]+' '+material.id).join(' · ')));
+            if(row.slot_id)item.append(element('span',row.slot_id+(row.pickup_dispatched?' · Abholung beauftragt':'')));
+            if(data.write_enabled&&row.next_step){
+              const button=element('button',advanceLabels[row.next_step]);
+              button.type='button';button.className='quiet-button';button.disabled=Boolean(advancing?.sending);
+              button.addEventListener('click',()=>advanceOrder(wall,row));item.append(button);
+            }
+            list.append(item);
+          }
+          section.append(list);
+        }
+        content.append(section);
       }
     }
     function showRoutines(wall){
@@ -211,7 +275,8 @@ const DepartmentMonitorWall = (() => {
     function showForm(data){
       const permitted=Boolean(data?.write_enabled);
       if(!form){
-        const node=element('form'),name=element('input'),plan=element('select'),rack=element('select');
+        const node=element('form'),name=element('input'),plan=element('select'),rack=element('select'),
+          station=element('select'),stationLabel=element('label','Menschliche Station');
         const submit=element('button','Auftrag anlegen');
         name.required=true;name.maxLength=160;name.pattern='[A-Za-z0-9_.\\-]{1,160}';
         name.name='order_id';name.placeholder='z. B. IEGT.Rack.01';
@@ -219,23 +284,32 @@ const DepartmentMonitorWall = (() => {
         for(const [label,field] of [['Auftragskennung',name],['Routine oder Workflow',plan],['Testrack',rack]]){
           const wrapper=element('label',label);wrapper.append(field);node.append(wrapper);
         }
+        stationLabel.append(station);node.append(stationLabel);
+        for(const field of [plan,rack])field.addEventListener('change',updatePanel);
         node.append(submit);node.addEventListener('submit',submitOrder);
         content.replaceChildren(node);
-        form={name,plan,rack,submit};
+        form={name,plan,rack,station,stationLabel,submit};
       }
-      const {name,plan,rack,submit}=form;
+      const {name,plan,rack,station,stationLabel,submit}=form;
       addOptions(plan,(data?.create_options?.plans||[]).map(row=>[row.routine_id||'',row.label]),plan.value);
       addOptions(rack,(data?.create_options?.racks||[]).map(row=>[row.rack_id,row.label]),rack.value);
+      const stations=data?.create_options?.stations||[];
+      const allowed=data?.create_options?.racks.find(row=>row.rack_id===rack.value)?.station_ids||[];
+      addOptions(station,[['','Direkter Transport'],...stations.filter(row=>allowed.includes(row.id))
+        .map(row=>[row.id,row.label])],plan.value?'':station.value);
       const busy=pending?.sending===true;
       name.disabled=plan.disabled=rack.disabled=!permitted||busy;
+      stationLabel.hidden=!stations.length;
+      station.disabled=!permitted||busy||Boolean(plan.value);
       submit.disabled=!permitted||busy||!plan.options.length||!rack.options.length;
     }
     function updatePanel(){
       if(!selected)return;
-      const {monitor,wall}=selected,data=snapshots.get(wall.department_id);
+      const {monitor,wall}=selected,data=snapshots.get(snapshotKey(wall));
       if(monitor.role==='routines'){showRoutines(wall);return;}
       if(monitor.role==='orders')showOrders(data,wall);
       if(monitor.role==='new_order')showForm(data);
+      if(monitor.role==='human_station')showStation(data,wall);
       connection.textContent=data?.error?(demo?'Das Browser-Journal ist momentan nicht erreichbar.':
         'Das lokale Journal ist momentan nicht erreichbar.'):
         demo?'Synthetischer Lauf in dieser Browser-Sitzung.':
@@ -243,18 +317,19 @@ const DepartmentMonitorWall = (() => {
         data&&!data.write_enabled&&monitor.role==='new_order'?'Diese Sitzung hat Lesezugriff.':'';
     }
     async function refresh(wall){
-      if(!backend||updates.has(wall.department_id))return;
-      updates.set(wall.department_id,true);
+      const key=snapshotKey(wall);
+      if(!backend||updates.has(key))return;
+      updates.set(key,true);
       let snapshot;
       try{
-        snapshot=await backend('read',wall.department_id);
+        snapshot=await backend(wall.station_id?'read_station':'read',wall.station_id||wall.department_id);
       }catch{
         snapshot={error:true,write_enabled:false};
       }finally{
-        updates.delete(wall.department_id);
+        updates.delete(key);
       }
-      if(JSON.stringify(snapshot)===JSON.stringify(snapshots.get(wall.department_id)))return;
-      snapshots.set(wall.department_id,snapshot);
+      if(JSON.stringify(snapshot)===JSON.stringify(snapshots.get(key)))return;
+      snapshots.set(key,snapshot);
       for(const monitor of wall.monitors)paint(wall,monitor);
       if(selected?.wall===wall)updatePanel();
       requestRender();
@@ -262,9 +337,10 @@ const DepartmentMonitorWall = (() => {
     async function submitOrder(event){
       event.preventDefault();
       const {wall}=selected;
-      if(!snapshots.get(wall.department_id)?.write_enabled||pending?.sending)return;
+      if(!snapshots.get(snapshotKey(wall))?.write_enabled||pending?.sending)return;
       const values={order_id:form.name.value.trim(),rack_id:form.rack.value};
       if(form.plan.value)values.routine_id=form.plan.value;
+      if(!form.plan.value&&form.station.value)values.station_id=form.station.value;
       const fingerprint=JSON.stringify([wall.department_id,values]);
       if(pending?.fingerprint!==fingerprint){
         pending={fingerprint,request_id:'Department.'+crypto.randomUUID(),sending:false};
@@ -290,7 +366,7 @@ const DepartmentMonitorWall = (() => {
     }
     async function advanceOrder(wall,row){
       if(advancing?.sending)return;
-      const signature=JSON.stringify([wall.department_id,row.order_id,row.next_step]);
+      const signature=JSON.stringify([snapshotKey(wall),row.order_id,row.next_step]);
       if(advancing?.signature!==signature){
         advancing={signature,request_id:'Department.Step.'+crypto.randomUUID()};
       }
@@ -298,13 +374,14 @@ const DepartmentMonitorWall = (() => {
       request.sending=true;
       updatePanel();notice.textContent='Routineschritt wird ausgeführt …';
       try{
-        await backend('advance',wall.department_id,{order_id:row.order_id,step:row.next_step,
+        await backend(wall.station_id?'advance_station':'advance',wall.station_id||wall.department_id,
+          {order_id:row.order_id,step:row.next_step,
           request_id:request.request_id});
         advancing=null;
-        if(selected?.wall===wall&&selected.monitor.role==='orders')notice.textContent='';
+        if(selected?.wall===wall)notice.textContent='';
         await refresh(wall);
       }catch(error){
-        if(selected?.wall===wall&&selected.monitor.role==='orders')notice.textContent=error.message;
+        if(selected?.wall===wall)notice.textContent=error.message;
       }finally{
         request.sending=false;
         if(selected?.wall===wall)updatePanel();

@@ -8,17 +8,20 @@ import sys
 from threading import Lock
 
 import async_transport_domain as transport
-from department_orders_view import DepartmentView, RequestError, order_summary, owner, request_key
+from department_orders_view import (DepartmentView, NEXT_STEP, RequestError, advance_order, advance_station,
+                                    order_summary, owner, request_key, station_snapshot)
 from manual_tasks import Journal, TaskError, digest, encoded
 from run_async_transport import parse_json
 from run_material_lifecycle import runtime_path
-from work_order_sources import ROOT, SOURCE, load_definition
+from work_order_sources import HUMAN_STATION_SOURCE, ROOT, SOURCE, load_definition
 from work_orders import WorkOrders
 
 
 HOST = '127.0.0.1'
 MAX_BODY = 4096
 DEPARTMENT_PATH = re.compile(r'/__department_orders/([A-Za-z0-9_.-]{1,160})')
+ADVANCE_PATH = re.compile(r'/__department_orders/([A-Za-z0-9_.-]{1,160})/advance')
+STATION_PATH = re.compile(r'/__human_stations/([A-Za-z0-9_.-]{1,160})')
 
 
 class DepartmentOrders:
@@ -36,6 +39,8 @@ class DepartmentOrders:
             raise TaskError('Existing work-order journal required')
         definition = None
         if mode == 'create' and preview_profile_sha256 is not None:
+            if profile is None and digest(HUMAN_STATION_SOURCE.read_bytes()) == preview_profile_sha256:
+                profile = HUMAN_STATION_SOURCE
             definition = load_definition(profile or SOURCE)
             self._check_profile(definition)
         with Journal(self.store) as journal:
@@ -56,7 +61,28 @@ class DepartmentOrders:
         with self.lock, Journal(self.store) as journal:
             state = WorkOrders(journal, self.run_id, self.session).state
             self._check_profile(state['definition'])
-            return DepartmentView(state, department_id).snapshot(self._can_write(state))
+            demo_stations = bool(state['definition'].get('stations'))
+            snapshot = DepartmentView(state, department_id).snapshot(self._can_write(state), include_finished=demo_stations)
+            if demo_stations:
+                for order in snapshot['orders']:
+                    order['next_step'] = NEXT_STEP.get(order['status'])
+            return snapshot
+
+    def read_station(self, station_id):
+        with self.lock, Journal(self.store) as journal:
+            state = WorkOrders(journal, self.run_id, self.session).state
+            self._check_profile(state['definition'])
+            return station_snapshot(state, station_id, self._can_write(state))
+
+    def advance(self, scope_id, body, *, station=False):
+        with self.lock, Journal(self.store) as journal:
+            flow = WorkOrders(journal, self.run_id, self.session)
+            state = flow.state
+            self._check_profile(state['definition'])
+            if not self._can_write(state) or not state['definition'].get('stations'):
+                raise RequestError(403, 'The pilot journal is read-only for this action')
+            action = advance_station if station else advance_order
+            return action(flow, scope_id, body)
 
     def request(self, department_id, body):
         with self.lock, Journal(self.store) as journal:
@@ -110,14 +136,19 @@ class DepartmentMonitorHandler(BaseHTTPRequestHandler):
             if not write and self.path == '/' and self.server.html is not None:
                 self._send(200, self.server.html, 'text/html; charset=utf-8')
                 return
-            match = DEPARTMENT_PATH.fullmatch(self.path)
-            if match is None:
-                raise RequestError(404, 'Unknown local resource')
-            department_id = match.group(1)
-            if write:
-                result = self.server.orders.request(department_id, self._read_request())
+            department = DEPARTMENT_PATH.fullmatch(self.path)
+            advance = ADVANCE_PATH.fullmatch(self.path) if write else None
+            station = STATION_PATH.fullmatch(self.path)
+            if station:
+                result = (self.server.orders.advance(station[1], self._read_request(advance=True), station=True)
+                          if write else self.server.orders.read_station(station[1]))
+            elif advance:
+                result = self.server.orders.advance(advance[1], self._read_request(advance=True))
+            elif department:
+                result = (self.server.orders.request(department[1], self._read_request())
+                          if write else self.server.orders.read(department[1]))
             else:
-                result = self.server.orders.read(department_id)
+                raise RequestError(404, 'Unknown local resource')
         except RequestError as error:
             self._json(error.status, {'error': str(error)})
         except transport.DomainError as error:
@@ -135,7 +166,7 @@ class DepartmentMonitorHandler(BaseHTTPRequestHandler):
                 or self.headers.get('Sec-Fetch-Site') in {'cross-site', 'same-site'}):
             raise RequestError(403, 'Same-origin request required')
 
-    def _read_request(self):
+    def _read_request(self, *, advance=False):
         if self.headers.get_all('Transfer-Encoding'):
             raise RequestError(400, 'Request transfer encoding is unsupported')
         lengths = self.headers.get_all('Content-Length', [])
@@ -151,8 +182,12 @@ class DepartmentMonitorHandler(BaseHTTPRequestHandler):
             if len(raw) != length:
                 raise ValueError('Incomplete body')
             body = parse_json(raw.decode('utf-8'))
-            if (not isinstance(body, dict) or not {'request_id', 'order_id'} <= body.keys()
-                    or not body.keys() <= {'request_id', 'order_id', 'routine_id', 'rack_id'}):
+            required = {'request_id', 'order_id'}
+            optional = {'routine_id', 'rack_id', 'station_id'}
+            if advance:
+                required = {*required, 'step'}
+                optional = set()
+            if not isinstance(body, dict) or not required <= body.keys() <= required | optional:
                 raise ValueError('Unexpected request fields')
             for value in body.values():
                 transport.ident(value)

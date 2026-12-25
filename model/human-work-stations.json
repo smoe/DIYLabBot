@@ -1,0 +1,47 @@
+{
+  "format": "solidcraftbot.human-work-stations/1",
+  "id": "SYN.HumanStationWorkOrders",
+  "base": {
+    "source": "model/work-order-pilot.json",
+    "source_sha256": "b4353577d5dfbd5bcd3138e5249f1a7218e1300df33fbd67dc4abb317de0ddf2"
+  },
+  "site_id": "BMFZ",
+  "stations": [
+    {
+      "id": "TS01",
+      "label": "TapeStation · Labor 3.003",
+      "department_id": "IEGT",
+      "level_id": "OG3",
+      "area_id": "R3_003",
+      "operator_principal": "SYN.TapeStation.Operator",
+      "slots": ["S1", "S2", "S3"],
+      "material_kinds": ["sample"],
+      "display": {
+        "wall_id": "W070",
+        "fraction": 0.5,
+        "viewpoint_setback_mm": 1000,
+        "viewpoint_eye_height_mm": 1600
+      }
+    },
+    {
+      "id": "DeliveryEG04",
+      "label": "Anlieferung · EG",
+      "department_id": "IEGT",
+      "level_id": "EG",
+      "area_id": "R0_004",
+      "operator_principal": "SYN.Delivery.Operator",
+      "slots": ["S1", "S2"],
+      "material_kinds": ["reagent"],
+      "display": {
+        "wall_id": "EW031",
+        "fraction": 0.5,
+        "viewpoint_setback_mm": 1000,
+        "viewpoint_eye_height_mm": 1600
+      }
+    }
+  ],
+  "fixtures": [
+    {"rack_id": "SYN.Assist.Rack03", "place_id": "S3", "material_kind": "sample"},
+    {"rack_id": "SYN.Assist.Supplies01", "place_id": "S4", "material_kind": "reagent"}
+  ]
+}

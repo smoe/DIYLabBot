@@ -1,6 +1,13 @@
-"""Department scope and order projections shared by the synthetic front ends."""
-from manual_tasks import digest, encoded
-from work_orders import FINISHED
+"""Department scope, station queues and synthetic order actions for both front ends."""
+import async_transport_domain as transport
+from async_transport_adapters import HumanTeleportMock, RobotTeleportMock
+from manual_tasks import TaskError, digest, encoded
+from work_orders import FINISHED, STATION_ACTIONS, _domain, _station_arguments, station_materials, station_slots
+
+
+NEXT_STEP = {'requested': 'release', 'released': 'transport', 'ready_for_pickup': 'pickup',
+             'awaiting_acceptance': 'accept', 'awaiting_reconciled_acceptance': 'accept'}
+STEP_OPERATION = {'release': 'release', 'transport': 'dispatch', 'pickup': 'dispatch_pickup', 'accept': 'accept'}
 
 
 def request_key(department_id, request_id):
@@ -19,13 +26,20 @@ def owner(state):
 
 def order_summary(order):
     plan = order['plan']
-    return {
+    result = {
         'order_id': order['order_id'], 'status': order['status'],
         'plan_label': f"{plan['id']}/{plan['version']}", 'rack_id': order['parameters']['rack_id'],
         'steps': [{'id': step['id'], 'routine_id': step['routine_id'],
                    'routine_version': step['routine_version'], 'status': order['steps'][step['id']]['status']}
                   for step in plan['steps']],
     }
+    if station := order.get('station'):
+        result['station_id'] = station['id']
+    return result
+
+
+def actionable_summary(order):
+    return {**order_summary(order), 'next_step': NEXT_STEP.get(order['status'])}
 
 
 class DepartmentView:
@@ -41,6 +55,7 @@ class DepartmentView:
         release_step = next(step for step in self.workflow['steps'] if step['id'] == 'release')
         self.release = self.routines[(release_step['routine_id'], release_step['routine_version'])]
         self.source_endpoints = departments[self.release['department_id']]['endpoint_ids']
+        self.definition = definition
 
     def owns_step(self, steps):
         return any(self.routines[(step['routine_id'], step['routine_version'])]['department_id'] == self.department_id
@@ -67,9 +82,20 @@ class DepartmentView:
         plans = self.plans()
         orders = self.state['orders'].values() if include_finished else self.active()
         orders = [order_summary(order) for order in orders if self.owns_step(order['plan']['steps'])]
+        racks = [{'rack_id': rack, 'label': rack} for rack in self.source_racks()] if plans else []
+        options = {'plans': plans, 'racks': racks}
+        if self.definition.get('stations'):
+            queue = _domain(self.state)
+            stations = [station for station in self.definition['stations'].values()
+                        if station['department_id'] == self.department_id]
+            options['stations'] = [{'id': row['id'], 'label': row['label']} for row in stations]
+            for row in racks:
+                kinds = {item['kind'] for item in station_materials(queue, row['rack_id'])}
+                row['station_ids'] = [spec['id'] for spec in stations if kinds <= set(spec['material_kinds'])]
+                if kinds == {'reagent'}:
+                    row['label'] += ' · Verbrauchsmaterial'
         return {'department_id': self.department_id, 'write_enabled': write_enabled, 'orders': orders,
-                'create_options': {'plans': plans, 'racks': [{'rack_id': rack, 'label': rack}
-                                                               for rack in self.source_racks()] if plans else []}}
+                'create_options': options}
 
     def request_arguments(self, body, previous):
         rack_id = body.get('rack_id', self.state['definition']['pilot']['rack_id'])
@@ -79,13 +105,130 @@ class DepartmentView:
         parameters = {'order_id': body['order_id'], 'rack_id': rack_id}
         if routine_id is not None:
             parameters['routine_id'] = routine_id
+        if 'station_id' in body:
+            station = self.definition.get('stations', {}).get(body['station_id'])
+            if routine_id is not None or station is None or station['department_id'] != self.department_id:
+                raise RequestError(403, 'The department cannot request this human station')
+            parameters['station_id'] = station['id']
         if previous is not None:
             saved = previous['arguments']
             if previous['operation'] != 'request' or {key: value for key, value in saved.items()
-                                                      if key != 'source_endpoint'} != parameters:
+                                                      if key not in {'source_endpoint', 'target_endpoint', 'agent_id'}} != parameters:
                 raise RequestError(409, 'Request identifier already used for different arguments')
             return saved
         endpoint = self.source_racks().get(rack_id)
         if endpoint is None:
             raise RequestError(409, 'Rack is not available at a compatible source endpoint')
-        return {**parameters, 'source_endpoint': endpoint}
+        parameters['source_endpoint'] = endpoint
+        if 'station_id' in parameters:
+            queue = _domain(self.state)
+            accept = self.workflow['steps'][-1]
+            destination = self.routines[(accept['routine_id'], accept['routine_version'])]['department_id']
+            target = next(row for row in self.definition['departments'] if row['id'] == destination)
+            claimed = {order['parameters']['target_endpoint'] for order in self.active()
+                       if order['plan']['kind'] == 'workflow'}
+            available = [point for point in station_slots(queue, target) if point not in claimed]
+            if not available:
+                raise RequestError(409, 'No available destination for the station pickup')
+            parameters['target_endpoint'] = available[0]
+            parameters['agent_id'] = next(row['id'] for row in queue['definition']['agents'] if row['kind'] == 'robot')
+        return parameters
+
+
+def station_snapshot(state, station_id, write_enabled):
+    """Project the same journal for the work screen and the synthetic dispatcher."""
+    spec = state['definition'].get('stations', {}).get(transport.ident(station_id))
+    if spec is None:
+        raise RequestError(404, 'Unknown human station')
+    queue = _domain(state)
+    phases = ('incoming', 'awaiting_station_receipt', 'waiting_for_processing', 'processing',
+              'ready_for_pickup', 'reconciliation_required')
+    groups = {phase: [] for phase in phases}
+    action_for = {phase: action for action, phase in STATION_ACTIONS.items()}
+    pickup_requests = []
+    for order in state['orders'].values():
+        work = order.get('station')
+        if not work or work['id'] != station_id:
+            continue
+        rack = order['parameters']['rack_id']
+        status = order['status']
+        job = queue['jobs'].get(work['pickup_job_id'])
+        place = queue['rack_placements'][rack]
+        at_station = place.get('endpoint_id') == work['endpoint_id'] and place['kind'] == 'endpoint'
+        if status in {'requested', 'released'} or status == 'transporting' and job is None:
+            phase = 'incoming'
+        elif status == 'transporting' and at_station:
+            phase = 'ready_for_pickup'
+        elif status == 'cancelled_reconciled' and at_station:
+            phase = 'reconciliation_required'
+        elif status in groups:
+            phase = status
+        else:
+            continue
+        row = {'order_id': order['order_id'], 'rack_id': rack, 'slot_id': work['endpoint_id'],
+               'materials': station_materials(queue, rack), 'next_step': action_for.get(status),
+               'pickup_dispatched': job is not None}
+        groups[phase].append(row)
+        if status == 'ready_for_pickup':
+            pickup_requests.append({**_station_arguments(order), 'source_endpoint': work['endpoint_id'],
+                                    'target_endpoint': order['parameters']['target_endpoint']})
+    return {'station_id': spec['id'], 'label': spec['label'], 'write_enabled': write_enabled,
+            'available_slots': station_slots(queue, spec), 'queues': groups, 'pickup_requests': pickup_requests}
+
+
+def advance_station(flow, station_id, args):
+    transport.exact(args, 'request_id order_id step', 'human station action')
+    step = transport.ident(args['step'])
+    transport.require(step in STATION_ACTIONS, 'Unsupported human station action')
+    state = flow.state
+    order = state['orders'].get(transport.ident(args['order_id']))
+    transport.require(order is not None and order.get('station', {}).get('id') == transport.ident(station_id),
+                      'Order is outside this human station')
+    transport.require(order['release'] is not None, 'Station action needs a manifest')
+    spec = state['definition']['stations'][station_id]
+    key = 'Station.' + digest(encoded([station_id, transport.ident(args['request_id'])]).encode())
+    flow.act(step, spec['operator_principal'], key, **_station_arguments(order))
+    return {'request_id': args['request_id'], 'order': actionable_summary(flow.state['orders'][order['order_id']])}
+
+
+def advance_order(flow, department_id, args):
+    transport.exact(args, 'request_id order_id step', 'synthetic order advance')
+    request_id, order_id, step = (transport.ident(args[k]) for k in ('request_id', 'order_id', 'step'))
+    operation = STEP_OPERATION.get(step)
+    if operation is None:
+        raise TaskError('Unknown browser workflow step')
+    state = flow.state
+    view = DepartmentView(state, transport.ident(department_id))
+    order = state['orders'].get(order_id)
+    if order is None or not view.owns_step(order['plan']['steps']):
+        raise TaskError('Order is outside this department')
+    key = 'BrowserAdvance.' + digest(encoded([department_id, request_id]).encode())
+    previous = state['requests'].get(key)
+    if previous is not None:
+        if previous['operation'] != operation or previous['arguments']['order_id'] != order_id:
+            raise TaskError('Request identifier already used for a different order step')
+    else:
+        if NEXT_STEP.get(order['status']) != step:
+            raise TaskError('Work order is not ready for this step')
+        _apply_demo_step(flow, state, order, key, step, operation)
+        order = flow.state['orders'][order_id]
+    return {'request_id': request_id, 'order': actionable_summary(order)}
+
+
+def _apply_demo_step(flow, state, order, key, step, operation):
+    order_id = order['order_id']
+    if step == 'release':
+        endpoint = order['parameters']['source_endpoint']
+        source = next(row['principal'] for row in state['definition']['transport_definition']['endpoints'] if row['id'] == endpoint)
+        flow.act(operation, source, key, order_id=order_id)
+    elif step in {'transport', 'pickup'}:
+        flow.act(operation, owner(state), key, order_id=order_id)
+        envelope = flow.envelope(order_id)
+        adapter = {'human': HumanTeleportMock, 'robot': RobotTeleportMock}[envelope['agent_kind']]
+        for record in adapter(envelope['agent_id']).submit(envelope):
+            arguments = {name: value for name, value in record['args'].items() if name != 'job_id'}
+            flow.act(record['operation'], record['principal'], record['request_id'], order_id=order_id, **arguments)
+    else:
+        envelope = flow.envelope(order_id)
+        flow.act(operation, envelope['target_principal'], key, order_id=order_id,
+                 endpoint_id=envelope['target_endpoint'], rack_id=envelope['rack_id'], manifest=envelope['manifest'])

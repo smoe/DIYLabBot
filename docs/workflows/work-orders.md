@@ -262,3 +262,44 @@ Schrittkennung, Belegung, erwartete Freigabe und Folgefenster aus
 derselben Quelle. Der Dienst muss bestätigte Freigaben, Prognosen und
 fehlende oder veraltete Statusdaten unterscheiden. Die lokale Vorschau
 liest weiterhin direkt aus der Modelluhr.
+
+## Menschlich bediente Stationen
+
+Der [Stationspilot](../../model/human-work-stations.json) ergänzt
+`HumanStationHandover/1` um einen Zwischenhalt im selben Auftrag. Der
+synthetische Transport stellt das gebundene Rack an einem reservierten
+Übergabeplatz ab. Die Person bestätigt am Stationsmonitor die Annahme,
+den Arbeitsbeginn und den Abschluss. Die Abschlussquittung gibt dasselbe
+Rack mit unverändertem Inhaltsmanifest zur Abholung frei. Abholung,
+Weitertransport und Annahme am endgültigen Ziel verwenden die bestehenden
+T1-Rollenquittungen. Bei einem unterbrochenen Transport zeigt das Journal
+den Abgleich an und hält die Zuordnung zum Rack.
+
+Die TapeStation in Labor 3.003 nimmt im Pilot Probentracks entgegen. Ihr
+Monitor befindet sich im Labor an `W070`. Die Anlieferung in EG Raum 4
+nimmt synthetisches Verbrauchsmaterial in einem geschlossenen Reagenzgebinde
+entgegen. Dort hängt der Monitor an `EW031`. Der Vorschau-Export prüft
+Auflage und Freiraum beider Monitorhüllen am vorhandenen Gebäudemesh.
+
+**Neuer Auftrag** bietet beim vollständigen Workflow eine zum Testrack
+passende menschliche Station an. **Laufende Aufträge** zeigt den Zustell-
+und Abholschritt. An beiden Arbeitsstationen zeigen die Monitore die
+Material- und Rackkennungen getrennt nach **In Bearbeitung**,
+**Wartet auf Bearbeitung** und **Wartet auf Abholung**. Erwarteter Zulauf,
+offene Annahmen und freie Übergabeplätze sind ebenfalls sichtbar. Der Klick
+auf den Monitor öffnet die vollständige Liste und die Stationsaktionen.
+
+Der lokale Monitorserver liefert dieselbe Stationsansicht unter
+`/__human_stations/TS01` und `/__human_stations/DeliveryEG04`.
+Die Liste `pickup_requests` enthält freigegebene Rackkennung, Auftragskennung,
+Quellplatz, Zielplatz und Manifestprüfsumme für den Transport. Ein
+Transport kann den nächsten Auftrag an diesen Angaben auswählen und der
+Transportkern prüft die Freigabe und Platzbelegung bei der Vergabe erneut.
+Der Rundgang führt Zustellung und Abholung über den synthetischen T1-Adapter
+aus. Die BF01-Darstellung nutzt ihre separat geprüften Fahrwege.
+
+Der Vorschau-Export und der Build der Browser-Demos aktivieren den
+Stationspiloten mit `--profile model/human-work-stations.json`.
+Beim Start mit `--create` erkennt der lokale Monitorserver das Profil
+anhand des Vorschauberichts. Ohne Profilangabe gilt beim Export weiterhin
+der bisherige Übergabepilot.
