@@ -83,6 +83,20 @@ class ServoTipBoxTests(unittest.TestCase):
         for name in ('ServoEnvelope','DriveKey','CableAndPlug','CaptiveScrew'):
             self.assertIn(component[name],spec['removal']['removed_components'])
 
+    def test_quick_release_keeps_wiring_and_magnet_on_the_removed_module(self):
+        spec,p=self.case();src=box.expanded(spec,p)
+        self.assertEqual(p['releaseTravel'],4)
+        self.assertEqual(spec['removal']['electrical_connections_to_box'],0)
+        self.assertFalse(spec['removal']['requires_tools'])
+        self.assertFalse(spec['removal']['requires_thread_rotation'])
+        self.assertNotIn('isolate_power_and_unplug',spec['removal']['sequence'])
+        bodies={b['id']:b for b in src['bodies']}
+        self.assertEqual(bodies['RetainerMagnet']['component'],'Cassette')
+        self.assertEqual(bodies['CaptiveScrew']['role'],'captive_thumb_pull_pin')
+        self.assertEqual(box.interfaces(spec,p)['retention']['withdrawn_pin_to_rail_clearance_mm'],1.5)
+        self.assertIsNone(spec['reuse']['qualified_cycle_count'])
+        self.assertIsNone(spec['retention']['magnet_holding_force_n'])
+
     def test_open_lid_moves_behind_the_last_tip_row(self):
         spec,p=self.case()
         src=box.expanded(spec,p);opened=box.pose(spec,p,'open')

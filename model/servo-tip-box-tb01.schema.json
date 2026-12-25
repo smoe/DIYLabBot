@@ -4,11 +4,11 @@
   "title": "TB01 own tip box with detachable servo drive",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "id", "recipe", "status", "units", "tip_source", "variants", "default_variant", "dimension_bindings", "parameters", "poses", "default_pose", "removal", "servo_reference", "materials", "qualification", "limitations"],
+  "required": ["format", "id", "recipe", "status", "units", "tip_source", "variants", "default_variant", "dimension_bindings", "parameters", "poses", "default_pose", "removal", "servo_reference", "materials", "qualification", "limitations", "retention", "reuse"],
   "properties": {
     "format": {"const": "solidcraftbot.servo-tip-box/1"},
     "id": {"const": "TB01"},
-    "recipe": {"const": "external_slide_off_servo_and_keyed_lid/1"},
+    "recipe": {"const": "external_slide_off_servo_and_keyed_lid/2"},
     "status": {"type": "string", "minLength": 1},
     "units": {"const": {"length": "mm", "angle": "deg"}},
     "tip_source": {"type": "object", "additionalProperties": false, "required": ["source", "source_sha256"], "properties": {"source": {"const": "model/tip-supply.shared.json"}, "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
@@ -18,10 +18,12 @@
     "parameters": {"type": "object", "minProperties": 19, "additionalProperties": {"$ref": "#/$defs/parameter"}},
     "poses": {"type": "object", "required": ["closed", "open", "released", "detached", "cleaning_access"], "additionalProperties": {"$ref": "#/$defs/pose"}},
     "default_pose": {"enum": ["closed", "open", "released", "detached", "cleaning_access"]},
-    "removal": {"type": "object", "required": ["direction", "sequence", "coupling_clear_after_mm", "removed_components", "remaining_components", "sterile_boundary"], "properties": {"direction": {"const": [-1, 0, 0]}, "coupling_clear_after_mm": {"const": 4.5}, "removed_components": {"const": ["Cassette", "ServoOutputLink", "Retainer"]}, "remaining_components": {"const": ["Base", "Lid"]}}},
+    "removal": {"type": "object", "required": ["direction", "sequence", "coupling_clear_after_mm", "removed_components", "remaining_components", "sterile_boundary", "electrical_connections_to_box", "requires_tools", "requires_thread_rotation"], "properties": {"direction": {"const": [-1, 0, 0]}, "coupling_clear_after_mm": {"const": 4.5}, "removed_components": {"const": ["Cassette", "ServoOutputLink", "Retainer"]}, "remaining_components": {"const": ["Base", "Lid"]}, "electrical_connections_to_box": {"const": 0}, "requires_tools": {"const": false}, "requires_thread_rotation": {"const": false}}},
+    "retention": {"type": "object", "required": ["type", "positive_lock", "detent", "automatic_latching", "magnet_vendor_selected", "magnet_holding_force_n", "qualified"], "properties": {"type": {"const": "captive_thumb_pull_pin"}, "automatic_latching": {"const": false}, "magnet_vendor_selected": {"const": false}, "magnet_holding_force_n": {"type": "null"}, "qualified": {"const": false}}},
+    "reuse": {"type": "object", "required": ["intent", "electronics_removal", "box_electrical_parts", "autoclave_cycle", "qualified_cycle_count"], "properties": {"box_electrical_parts": {"const": 0}, "autoclave_cycle": {"type": "null"}, "qualified_cycle_count": {"type": "null"}}},
     "servo_reference": {"type": "object", "required": ["url", "checked_on", "geometry_status", "shaft_frame_measured", "continuous_torque_nm"], "properties": {"shaft_frame_measured": {"const": false}, "continuous_torque_nm": {"type": "null"}}},
     "materials": {"type": "object", "required": ["remaining", "removed", "sterilization_qualified", "reference_only", "reference_scope"], "properties": {"sterilization_qualified": {"const": false}}},
-    "qualification": {"type": "object", "additionalProperties": false, "required": ["tip_fit", "reload_compatibility", "servo_mount", "hardware_actuation", "sterilization"], "properties": {"tip_fit": {"const": false}, "reload_compatibility": {"const": false}, "servo_mount": {"const": false}, "hardware_actuation": {"const": false}, "sterilization": {"const": false}}},
+    "qualification": {"type": "object", "additionalProperties": false, "required": ["tip_fit", "reload_compatibility", "servo_mount", "hardware_actuation", "sterilization", "latch_retention", "reuse_cycles"], "properties": {"tip_fit": {"const": false}, "reload_compatibility": {"const": false}, "servo_mount": {"const": false}, "hardware_actuation": {"const": false}, "sterilization": {"const": false}, "latch_retention": {"const": false}, "reuse_cycles": {"const": false}}},
     "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
   },
   "$defs": {

@@ -1,7 +1,7 @@
 {
   "format": "solidcraftbot.servo-tip-box/1",
   "id": "TB01",
-  "recipe": "external_slide_off_servo_and_keyed_lid/1",
+  "recipe": "external_slide_off_servo_and_keyed_lid/2",
   "status": "Own parametric concept; no manufacturing or sterilization release",
   "units": {"length": "mm", "angle": "deg"},
   "tip_source": {"source": "model/tip-supply.shared.json", "source_sha256": "2729acb38f7d3dd06753e6c5ef083ae9f516daecf02543dcb6fdd8ab8f01d0f4"},
@@ -20,7 +20,7 @@
     "lidGap": {"expression": 0.6, "unit": "mm", "range": [0.5, 1], "description": "Closed rim clearance; not a seal"},
     "lidOpen": {"expression": 110, "unit": "deg", "range": [100, 115], "description": "Lid and engaged servo output travel"},
     "detachTravel": {"expression": 60, "unit": "mm", "range": [55, 80], "description": "Full lateral withdrawal of the complete servo cartridge"},
-    "releaseTravel": {"expression": 8, "unit": "mm", "range": [8, 8], "description": "Captive thumb screw axial release"},
+    "releaseTravel": {"expression": 4, "unit": "mm", "range": [4, 4], "description": "Straight thumb-pull travel of the captive cross-pin; no thread rotation"},
     "length": {"expression": "spanX+2*(edgeMargin+wall)", "unit": "mm", "range": [115, 135], "description": "Box length derived from referenced grid"},
     "width": {"expression": "spanY+2*(edgeMargin+wall)", "unit": "mm", "range": [79, 99], "description": "Box width derived from referenced grid"},
     "seatZ": {"expression": "tipLength+base+bottomClearance", "unit": "mm", "range": [40, 90], "description": "Assumed tip mouth and insert seat plane"},
@@ -39,11 +39,16 @@
   "default_pose": "open",
   "removal": {
     "direction": [-1, 0, 0], "coupling_clear_after_mm": 4.5,
-    "sequence": ["close", "isolate_power_and_unplug", "release_captive_screw", "withdraw_cartridge"],
+    "sequence": ["close", "inhibit_servo_drive", "pull_captive_thumb_pin", "withdraw_cartridge"],
     "removed_components": ["Cassette", "ServoOutputLink", "Retainer"],
     "remaining_components": ["Base", "Lid"],
-    "sterile_boundary": "The drive cartridge and keyed coupling remain external; no drive hole enters the tip cavity."
+    "sterile_boundary": "The drive cartridge and keyed coupling remain external; no drive hole enters the tip cavity.",
+    "electrical_connections_to_box": 0,
+    "requires_tools": false,
+    "requires_thread_rotation": false
   },
+  "retention": {"type": "captive_thumb_pull_pin", "positive_lock": "cross_pin_through_fixed_rail", "detent": "keeper_magnet_in_removable_cassette", "automatic_latching": false, "magnet_vendor_selected": false, "magnet_holding_force_n": null, "qualified": false, "pin_material": "Candidate ferromagnetic steel, outside the autoclaved box; grade and coating unselected."},
+  "reuse": {"intent": "Repeated refilling and autoclaving of the passive box, insert and lid", "electronics_removal": "Before every cleaning/autoclave cycle; wiring remains with the removed module and external controller", "box_electrical_parts": 0, "autoclave_cycle": null, "qualified_cycle_count": null},
   "servo_reference": {
     "manufacturer": "TowerPro", "article": "MG90S", "url": "https://towerpro.com.tw/product/mg90s-3/", "checked_on": "2026-12-03",
     "nominal_body_mm": [22.8, 12.2, 28.5], "nominal_mass_g": 13.4,
@@ -55,17 +60,18 @@
   },
   "materials": {
     "remaining": "Candidate autoclave-grade PP for box, lid and insert; stainless hinge pin and retaining clip. Actual grades and cycle qualification pending.",
-    "removed": "Servo, horn adapter, cartridge, captive screw, clamp pads, cable and plug leave as one assembly.",
+    "removed": "Servo, horn adapter, cartridge, captive thumb pin, keeper magnet, clamp pads, cable and plug leave together. No electrical connector is mounted on the passive box.",
     "sterilization_qualified": false,
     "reference_only": "https://www.eppendorf.com/product-media/doc/en/8194448/Eppendorf_Consumables_Instructions-use_epTIPS-Box-20_epTIPS-Box-20.pdf",
     "reference_scope": "Manufacturer instructions concern its commercial Box 2.0, not this new box or the modified assembly."
   },
-  "qualification": {"tip_fit": false, "reload_compatibility": false, "servo_mount": false, "hardware_actuation": false, "sterilization": false},
+  "qualification": {"tip_fit": false, "reload_compatibility": false, "servo_mount": false, "hardware_actuation": false, "sterilization": false, "latch_retention": false, "reuse_cycles": false},
   "limitations": [
     "Own box and insert dimensions are design choices, not measurements of Eppendorf packaging. The original source's unknown packaging dimensions remain null.",
     "No complete tip solids or real tip capture fit. Only referenced nominal slot frames and native insert access are checked.",
     "The servo is an explicit reference envelope; actual shaft, horn, clamp preload and cable routing need a sample.",
     "Sampled native positions do not prove continuous swept clearance, manufactured fits, torque margin, sterility or safety.",
-    "Commands describe a synthetic mechanism only; no PWM, robot, network or inventory interface."
+    "Commands describe a synthetic mechanism only; no PWM, robot, network or inventory interface.",
+    "Thumb-pin fits, magnetic detent force, repeated latch wear and repeated autoclave cycles are design intentions, not qualified hardware results."
   ]
 }

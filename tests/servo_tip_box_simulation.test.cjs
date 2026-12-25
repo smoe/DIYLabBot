@@ -7,22 +7,58 @@ const {Simulation}=require('../scripts/servo_tip_box_simulation.js');
 function ready(){return new Simulation(data).advance(.15);}
 function finish(s,action){s.send(action);s.advance(1.1);return s;}
 
-test('open/close finish only after the actual simulated end sensors',()=>{
+test('open/close finish only after measured output feedback, without lid switches',()=>{
   const s=ready();s.send('open');s.advance(.1);assert.equal(s.device.status().lid_state,null);
   s.advance(1);assert.equal(s.device.known,'open');assert.equal(s.device.status().last_command.phase,'completed');
   finish(s,'close');assert.equal(s.angle,0);assert.equal(s.device.known,'closed');
 });
 test('a blocked plant cannot complete from commanded servo angle',()=>{
   const s=ready();s.blocked=true;s.send('open');s.advance(2);
-  assert.equal(s.angle,0);assert.equal(s.device.fault,'endstop_timeout');assert.equal(s.device.status().last_command.phase,'failed');
+  assert.equal(s.angle,0);assert.equal(s.device.fault,'position_timeout');assert.equal(s.device.status().last_command.phase,'failed');
 });
-test('missing end feedback during a movement fails',()=>{
+test('missing position feedback stops the motor and fails the movement',()=>{
   const s=ready();s.send('open');s.advance(.2);s.sensorFault='missing';s.advance(2);
-  assert.ok(Math.abs(s.angle-data.parameters.lidOpen)<1e-8);assert.equal(s.device.fault,'endstop_timeout');
+  assert.ok(s.angle<data.parameters.lidOpen);assert.equal(s.device.fault,'feedback_missing');assert.equal(s.device.motor,false);
 });
-test('contradictory end signals latch a fault until explicit acknowledgment',()=>{
-  const s=ready();s.sensorFault='contradictory';s.advance(.1);assert.equal(s.device.fault,'contradictory_sensors');
+test('invalid measured angles latch a fault until explicit acknowledgment',()=>{
+  const s=ready();s.sensorFault='invalid';s.advance(.1);assert.equal(s.device.fault,'feedback_invalid');
   s.sensorFault='none';s.advance(.1);assert.ok(s.device.fault);finish(s,'acknowledge');assert.equal(s.device.fault,null);
+});
+test('a frozen feedback packet cannot confirm a movement',()=>{
+  const s=ready();s.send('open');s.advance(.2);s.sensorFault='stale';s.advance(.3);
+  assert.equal(s.device.fault,'feedback_stale');assert.equal(s.device.motor,false);
+});
+test('one frozen target sample cannot confirm the end of movement',()=>{
+  const s=ready();s.send('open');
+  for(let i=0;i<200&&!s.device.sensors.open;i++)s.advance(.005);
+  assert.equal(s.device.sensors.open,true);
+  s.sensorFault='stale';s.advance(.15);
+  assert.equal(s.device.fault,'feedback_stale');
+  assert.equal(s.device.status().last_command.phase,'failed');
+});
+test('acknowledgment requires a fresh series of endpoint samples',()=>{
+  const s=ready();s.setPower(false);s.setPower(true);s.advance(.005);
+  s.sensorFault='stale';s.advance(.04);
+  const response=s.device.receive({boot_id:s.device.bootId,seq:1,id:'ack',action:'acknowledge',deadline_s:1});
+  assert.equal(response.reason,'reference_required');
+  assert.equal(s.device.status().lid_state,null);
+});
+test('endstop booleans and a commanded angle cannot forge output feedback',()=>{
+  const s=ready();s.device.tick(s.time+.01,{present:true,retained:true,clear:true,closed:false,open:true});
+  assert.equal(s.device.known,null);assert.equal(s.device.fault,'feedback_missing');
+});
+test('nonfinite, future and rolled-back measurement stamps are rejected',()=>{
+  for(const feedback of [{angle_deg:NaN,sampled_at_s:.16},{angle_deg:0,sampled_at_s:10},{angle_deg:0,sampled_at_s:0}]){
+    const s=ready();s.device.tick(.16,{present:true,retained:true,clear:true,feedback});
+    assert.equal(s.device.fault,'feedback_invalid');assert.equal(s.device.known,null);
+  }
+});
+test('output feedback explicitly cannot detect a broken downstream coupling',()=>{
+  const s=ready();s.couplingBroken=true;finish(s,'open');
+  assert.equal(s.angle,0);assert.equal(s.device.known,'open');
+  assert.equal(s.device.status().lid_observation,'inferred_from_retained_intact_coupling');
+  assert.equal(data.profile.feedback.independent_lid_confirmation,false);
+  assert.throws(()=>s.operatorCassette(),/schließen/);
 });
 test('accepted movement continues locally while Ethernet is disconnected',()=>{
   const s=ready();s.send('open');s.advance(.1);s.setLink(false);s.advance(1);

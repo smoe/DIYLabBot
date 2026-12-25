@@ -1,0 +1,39 @@
+{
+  "format": "solidcraftbot.tb01-stability/1",
+  "assembly": {"source": "model/servo-tip-box-tb01.shared.json", "source_sha256": "b567a7628e685449fd31e93d71d305c073adfe875d3c49ad94c30d0f618ff6f9"},
+  "gravity_m_s2": 9.80665,
+  "support": "Full flat box floor, derived from assembly length and width; cartridge provides no floor support",
+  "tip_load": "empty",
+  "external_loads": "No hand, robot or cable pull; cable strain relief on the bench is required",
+  "static_angle_step_deg": 0.25,
+  "motion_time_step_s": 0.001,
+  "minimum_screening_margin_mm": 5,
+  "materials_g_cm3": {
+    "box_polymer": {"nominal": 0.90, "min": 0.88, "max": 0.92},
+    "cassette_polymer": {"nominal": 1.20, "min": 1.00, "max": 1.30},
+    "steel": {"nominal": 7.80, "min": 7.60, "max": 8.00},
+    "magnet": {"nominal": 7.50, "min": 7.00, "max": 7.60},
+    "horn_polymer": {"nominal": 1.40, "min": 1.20, "max": 1.45},
+    "pad": {"nominal": 1.20, "min": 1.00, "max": 1.30}
+  },
+  "body_materials": {
+    "Box": "box_polymer", "Insert": "box_polymer", "LidPlate": "box_polymer",
+    "CassetteHousing": "cassette_polymer", "HingePin": "steel", "PinClip": "steel",
+    "CaptiveScrew": "steel", "RetainerMagnet": "magnet", "DriveKey": "horn_polymer",
+    "ClampPadL": "pad", "ClampPadR": "pad"
+  },
+  "body_mass_g": {
+    "ServoEnvelope": {"nominal": 13.4, "min": 12, "max": 25},
+    "CableAndPlug": {"nominal": 5, "min": 2, "max": 8}
+  },
+  "lid_upper_mass_from": "interfaces.sizing.lid_design_mass_kg",
+  "assumptions": [
+    "Material densities and mass intervals are screening assumptions, not measured grades or hardware weights.",
+    "The existing 50 g lid design load also bounds the lid mass; its mass distribution scales with the native lid solid.",
+    "The servo envelope center and normalized inertia represent its mass distribution; no internal motor/gear inertia is modeled.",
+    "PoE splitter, Arduino, Ethernet interface and additional cable weight stay on the bench, outside the cartridge mass budget.",
+    "The opening and closing motion uses the current simulation PVA curve at playback factor one.",
+    "Cartridge withdrawal is hand-supported; the detached cartridge is not treated as a floating attached load."
+  ],
+  "qualification": {"measured_mass": false, "dynamic_stability": false, "friction": false, "hardware": false}
+}

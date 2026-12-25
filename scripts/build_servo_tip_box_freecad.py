@@ -89,7 +89,9 @@ def build(variant,output,report,step=None):
     shapes={o.SourceBody:native.motion.world_shape(o)for o in objects}
     distances=[{'removed':a.SourceBody,'remaining':b.SourceBody,
                 **separation(shapes[a.SourceBody],shapes[b.SourceBody])}for a in removed for b in remaining]
-    detach={'passed':len(removed)==7 and len(remaining)==5 and min(row['proven_distance_mm']for row in distances)>5,
+    expected_removed={b['id']for b in source['bodies']if b['component']in spec['removal']['removed_components']}
+    expected_remaining={b['id']for b in source['bodies']if b['component']in spec['removal']['remaining_components']}
+    detach={'passed':{o.SourceBody for o in removed}==expected_removed and {o.SourceBody for o in remaining}==expected_remaining and min(row['proven_distance_mm']for row in distances)>5,
             'removed_bodies':[o.SourceBody for o in removed],'remaining_bodies':[o.SourceBody for o in remaining],
             'minimum_proven_distance_mm':min(row['proven_distance_mm']for row in distances),'distances':distances}
     print('Checked complete drive removal: '+str(detach['passed']),flush=True)

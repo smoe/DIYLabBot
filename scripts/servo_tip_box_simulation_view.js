@@ -100,14 +100,15 @@
     const reduced=global.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const label={ready:'Bereit',opening:'Öffnet',closing:'Schließt',initializing:'Initialisiert',fault:'Fehler',detached:'Servokassette gelöst',reference_required:'Endlage unbestätigt',power_off:'Ohne Spannung'};
     const reasons={offline:'Keine Verbindung.',synchronizing:'Verbindung wird abgeglichen.',busy:'Bewegung läuft bereits.',workspace_occupied:'Schließbereich belegt.',
-      cassette_not_retained:'Servokassette ist nicht verriegelt.',endstop_timeout:'Endlage nicht rechtzeitig bestätigt.',contradictory_sensors:'Beide Endlagen melden gleichzeitig.',
+      cassette_not_retained:'Servokassette ist nicht verriegelt.',position_timeout:'Zielwinkel nicht rechtzeitig erreicht.',
+      feedback_missing:'Servo-Rückmeldung fehlt.',feedback_stale:'Servo-Rückmeldung ist veraltet.',feedback_invalid:'Servo-Rückmeldung ist ungültig.',
       fault_requires_acknowledgment:'Fehler zuerst quittieren.',reference_required:'Keine bestätigte Endlage. Für diesen Versuch einen neuen Simulationslauf starten.',
       power_recovery:'Nach Spannungsrückkehr bewusst quittieren; keine automatische Fortsetzung.',cassette_lost:'Servokassette während der Bewegung gelöst.'};
     const inputs=Object.fromEntries(['power','link','clear','fault'].map(n=>[n,root.querySelector('[data-input="'+n+'"]')]));
     function remember(){if(global.openai?.setWidgetState)global.openai.setWidgetState({modelContent:{simulation:'TB01',power:current.power,link:current.link,workspace_clear:current.clear,fault:current.sensorFault==='none'?(current.blocked?'blocked':'none'):current.sensorFault},privateContent:null}).catch(()=>{});}
     function apply(saved){if(saved?.simulation!=='TB01')return;inputs.power.checked=saved.power!==false;inputs.link.checked=saved.link!==false;inputs.clear.checked=saved.workspace_clear!==false;inputs.fault.value=saved.fault||'none';change(false);}
     function change(save=true){current.setPower(inputs.power.checked);if(current.link!==inputs.link.checked)current.setLink(inputs.link.checked);current.clear=inputs.clear.checked;
-      current.blocked=inputs.fault.value==='blocked';current.sensorFault=['missing','contradictory'].includes(inputs.fault.value)?inputs.fault.value:'none';if(save)remember();}
+      current.blocked=inputs.fault.value==='blocked';current.sensorFault=['missing','stale','invalid'].includes(inputs.fault.value)?inputs.fault.value:'none';if(save)remember();}
     Object.values(inputs).forEach(el=>el.addEventListener('change',()=>change()));
     function operate(){current.send(current.client.status?.lid_state==='open'?'close':'open');remember();}
     root.querySelector('[data-operate]').addEventListener('click',operate);
@@ -128,7 +129,7 @@
       const d=current.client.status,s=d?.sensors||{},phase=!current.power?'Ohne PoE-Strom':!current.link?'Datenverbindung getrennt':d?(label[d.phase]||d.phase):'Verbindung wird abgeglichen';
       const text=phase+' · '+(d?.lid_state==='open'?'Deckel offen':d?.lid_state==='closed'?'Deckel geschlossen':'Stellung unbestätigt');
       if(text!==lastText){root.querySelector('[data-status]').textContent=text;lastText=text;}
-      const info='Endlage zu: '+(s.closed?'ja':'nein')+' · offen: '+(s.open?'ja':'nein')+' · Kassette: '+(s.present&&s.retained?'verriegelt':'gelöst');
+      const info='Servo-Istwinkel: '+(s.feedback_valid?s.feedback.angle_deg.toFixed(1)+'°':'unbestätigt')+' · Kassette: '+(s.present&&s.retained?'verriegelt':'gelöst')+' · Deckellage über intakte Kupplung abgeleitet';
       root.querySelector('[data-sensors]').textContent=d?info:'Keine aktuelle Rückmeldung';
       const error=d?.fault||current.client.response?.reason;
       if(error&&error!==live){root.querySelector('[data-error]').textContent=reasons[error]||error;live=error;}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TB01 empty-box mass and stability screening assumptions",
+  "type": "object", "additionalProperties": false,
+  "required": ["format", "assembly", "gravity_m_s2", "support", "tip_load", "external_loads", "static_angle_step_deg", "motion_time_step_s", "minimum_screening_margin_mm", "materials_g_cm3", "body_materials", "body_mass_g", "lid_upper_mass_from", "assumptions", "qualification"],
+  "properties": {
+    "format": {"const": "solidcraftbot.tb01-stability/1"},
+    "assembly": {"type": "object", "additionalProperties": false, "required": ["source", "source_sha256"], "properties": {"source": {"const": "model/servo-tip-box-tb01.shared.json"}, "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+    "gravity_m_s2": {"$ref": "#/$defs/positive"},
+    "support": {"type": "string", "minLength": 1},
+    "tip_load": {"const": "empty"},
+    "external_loads": {"type": "string", "minLength": 1},
+    "static_angle_step_deg": {"$ref": "#/$defs/positive"},
+    "motion_time_step_s": {"$ref": "#/$defs/positive"},
+    "minimum_screening_margin_mm": {"$ref": "#/$defs/positive"},
+    "materials_g_cm3": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/interval"}},
+    "body_materials": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "minLength": 1}},
+    "body_mass_g": {"type": "object", "additionalProperties": {"$ref": "#/$defs/interval"}},
+    "lid_upper_mass_from": {"const": "interfaces.sizing.lid_design_mass_kg"},
+    "assumptions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "qualification": {"type": "object", "additionalProperties": false, "required": ["measured_mass", "dynamic_stability", "friction", "hardware"], "properties": {"measured_mass": {"const": false}, "dynamic_stability": {"const": false}, "friction": {"const": false}, "hardware": {"const": false}}}
+  },
+  "$defs": {
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "interval": {"type": "object", "additionalProperties": false, "required": ["nominal", "min", "max"], "properties": {"nominal": {"$ref": "#/$defs/positive"}, "min": {"$ref": "#/$defs/positive"}, "max": {"$ref": "#/$defs/positive"}}}
+  }
+}
