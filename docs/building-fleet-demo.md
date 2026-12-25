@@ -434,8 +434,13 @@ Die Zustellung erfolgt nach 50 ms. Ein neuer Fahrtbeleg prüft den vollständige
 Schritt samt Bremskurve gegen genau den Scan, der am geprüften Schrittende
 höchstens 450 ms alt ist. Innerhalb längerer Schritte entstehen Scans aus den
 tatsächlich ausgeführten simultanen PVA-Kurven und der Aufzugstellung zum
-Erfassungszeitpunkt. Der Browser gleicht kurze
-Rechenverzögerungen nur mit weiteren vollständig geprüften Schritten aus.
+Erfassungszeitpunkt. Der Browser verarbeitet Aufzugbefehle und
+Routenergebnisse nach jedem geprüften Schritt, auch zwischen den
+100-ms-Schritten. Er veröffentlicht den Stand im gewählten Kameratakt und
+an den Grenzen des 400-ms-Rasters. Liegt die letzte Ausgabe mindestens
+250 ms zurück, folgt die nächste direkt nach dem geprüften Schritt.
+Kurze Rechenverzögerungen gleicht der Browser nur mit weiteren vollständig
+geprüften Schritten aus.
 Die Anzeige puffert bereits ausgeführte Kurven und vermeidet eine
 Fortschreibung über das letzte ausgeführte Intervall hinaus.
 

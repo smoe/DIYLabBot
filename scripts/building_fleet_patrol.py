@@ -591,7 +591,7 @@ class PatrolWorldRunner(WorldRunner):
                                 if value['end_s'] >= self.now-2.}
 
     def executed_window(self):
-        """One second of actual PVA knots and source lift polynomials only.
+        """Use actual PVA knots and source lift polynomials from the retained history.
 
         A polynomial's original endpoint can be later than the executed end;
         its domain is still restricted to this window by the display. Door
@@ -602,9 +602,15 @@ class PatrolWorldRunner(WorldRunner):
         if self.now <= 0 or self.now-self._lift_discontinuity_s < history_s:
             return None
         start = max(0., round(self.now-history_s, 3))
-        initial = self._scene_history.get(start)
-        if initial is None:
-            return None
+        if start not in self._scene_history:
+            if self.dt <= .05:
+                return None
+            # A long interval retains scans and endpoints, not all intermediate ticks.
+            available = [at for at in self._scene_history if start <= at < self.now]
+            if not available:
+                return None
+            start = min(available)
+        initial = self._scene_history[start]
         trajectories = []
         for identity, vehicle in sorted(self.vehicles.items()):
             episodes = []
@@ -721,6 +727,12 @@ class PatrolWorldRunner(WorldRunner):
         end=round(self.now+self.dt,3)
         while self.now<end:
             self._step_once(end)
+        return self.now
+
+    def step_interval(self):
+        """Advance one complete control interval for the browser worker."""
+        if not self.paused:
+            self._step_once(round(self.now+self.dt, 3))
         return self.now
 
     def _step_once(self,end):
