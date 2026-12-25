@@ -38,6 +38,8 @@ async function check() {
           wall.monitors.some(monitor => monitor.role === 'orders')),
         cycleStop: source.lab3003_cf01_cycle?.stop_id ?? null,
         stops: source.stops.map(stop => stop.id),
+        humanStops: (source.department_monitor_walls ?? []).filter(wall => wall.station_id).map(wall => wall.id),
+        pipettingWorkplaces: source.pipetting_workstation_placement?.stations ?? [],
       };
     });
     const schedule = configs.station?.schedule;
@@ -94,7 +96,7 @@ async function check() {
     assert.equal(new URL(page.url()).hash, fragment);
     const entryStops = await page.locator('#walkthrough-stops button').evaluateAll(buttons =>
       buttons.map(button => button.dataset.stop));
-    const excluded = new Set(['phd', 'kitchen', 'kitchen3008', 'seating', configs.station.id]);
+    const excluded = new Set(['phd', 'kitchen', 'kitchen3008', 'seating', configs.station.id, ...configs.humanStops]);
     assert.deepEqual(entryStops, configs.stops.filter(id => !excluded.has(id)));
     assert(!configs.stops.includes(configs.station.id), 'The monitor has scene geometry and no separate stop');
     const currentStop = () => page.evaluate(() => window.__buildingWalkthrough.stopId);
@@ -103,9 +105,18 @@ async function check() {
     for (const [id, label] of [['PS01', 'Pipettieren · Roboter PS01'],
       ['PipettingManual01', 'Pipettieren · manueller Arbeitsplatz']]) {
       const pipetting = overview.locator(`tr[data-station-id="${id}"]`);
-      await pipetting.getByRole('rowheader', {name: label, exact: id === 'PS01'}).waitFor();
       assert.equal((await readStatus(pipetting))[0], 'Keine Belegungsdaten');
-      assert.match(await pipetting.textContent(), /Noch kein Stationsmonitor/);
+      const workplace = configs.pipettingWorkplaces.find(station => station.id === id);
+      if (workplace) {
+        await pipetting.getByRole('rowheader', {name: workplace.label}).waitFor();
+        await pipetting.getByRole('button', {name: 'Details zu '+id}).click({force: true});
+        const installed = page.getByRole('dialog', {name: workplace.label+' · Belegung'});
+        await installed.getByText('Übergabe · '+(workplace.dock.lane === 'left' ? 'linker Gang' : 'rechter Gang')).waitFor();
+        await installed.getByRole('button', {name: 'Zur Übersicht'}).click({force: true});
+      } else {
+        await pipetting.getByRole('rowheader', {name: label, exact: id === 'PS01'}).waitFor();
+        assert.match(await pipetting.textContent(), /Noch kein Stationsmonitor/);
+      }
     }
     const initial = await model();
     if (reference) {

@@ -27,6 +27,8 @@ ROUTINE_TEXT = {
         'Der Auftrag sichert den Zielplatz und weist den Kurier zu. Abholung und Ablieferung werden getrennt quittiert.'),
     'accept_rack': ('Rack annehmen',
         'Die Zielstelle bestätigt Rack, Zielplatz und Inhaltsmanifest anhand des Transportbelegs.'),
+    'human_station_work': ('Menschliche Bearbeitung',
+        'Die Station bestätigt Annahme, Beginn und Abschluss. Anschließend übernimmt der Abholtransport dasselbe Rack.'),
 }
 
 
@@ -90,9 +92,9 @@ def _overlap(a, b):
                for i in range(3))
 
 
-def append_display_mesh(scene, walls, *, role='department_monitor'):
+def append_display_mesh(scene, walls, *, role='department_monitor', mounted_count=0):
     count_key = role + '_body_count'
-    if scene.get(count_key):
+    if scene.get(count_key, 0) != mounted_count:
         raise ValueError('The base walkthrough already contains these monitors')
     if (scene.get('coordinate_frame'), scene.get('units'), scene.get('up_axis'),
             scene.get('handedness')) != ('building_presentation', 'mm', 'Z', 'right'):
@@ -134,7 +136,7 @@ def append_display_mesh(scene, walls, *, role='department_monitor'):
     return {**scene, 'positions_base64': packed(positions), 'normals_base64': packed(normals),
             'indices_base64': packed(indices), 'groups': [*scene['groups'], *groups],
             'vertex_count': len(positions)//3, 'index_count': len(indices),
-            count_key: len(groups)}
+            count_key: mounted_count + len(groups)}
 
 
 def attach(payload, definition, wall_profile):
@@ -149,6 +151,16 @@ def attach(payload, definition, wall_profile):
     walls = placement.compile_walls(definition, building_source=source, source=wall_profile)
     if not walls:
         raise ValueError('Assign at least one department monitor wall in the model')
+    mounted = {wall['id']: wall for wall in payload.get('department_monitor_walls', [])}
+    placements = {wall['id']: wall for wall in walls}
+    native_ids = {row['id'] for row in payload['scenes']['building']['groups']}
+    for identity, previous in mounted.items():
+        geometry = {key: value for key, value in previous.items() if key not in ('floor_label', 'routines')}
+        if geometry != placements.get(identity):
+            raise ValueError('Existing monitor geometry needs its original mounting: ' + identity)
+        if any(monitor[key] not in native_ids for monitor in previous['monitors']
+               for key in ('case_body_id', 'screen_body_id')):
+            raise ValueError('Existing mounted monitor bodies are missing: ' + identity)
     levels = {level['id']: level['label'] for level in payload['levels']}
     stops = []
     for wall in walls:
@@ -159,11 +171,16 @@ def attach(payload, definition, wall_profile):
              'description': ROUTINE_TEXT[routine['implementation']][1]}
             for routine in definition['routines'] if routine['department_id'] == wall['department_id']
         ]
-        stops.append({'id': wall['id'], 'label': wall['label'] + ' · Monitorwand',
+        suffix = ' · Arbeitsstation' if wall.get('station_id') else ' · Monitorwand'
+        stops.append({'id': wall['id'], 'label': wall['label'] + suffix,
                       'scene': 'building', 'level_id': wall['level_id'], **wall['viewpoint']})
-    scene = append_display_mesh(payload['scenes']['building'], walls)
+    additional = [wall for wall in walls if wall['id'] not in mounted]
+    mounted_count = 2 * sum(len(wall['monitors']) for wall in mounted.values())
+    scene = append_display_mesh(payload['scenes']['building'], additional, mounted_count=mounted_count)
+    stop_ids = {row['id'] for row in stops}
+    retained_stops = [row for row in payload['stops'] if row['id'] not in stop_ids]
     return {**payload, 'scenes': {**payload['scenes'], 'building': scene},
-            'department_monitor_walls': walls, 'stops': [*payload['stops'], *stops],
+            'department_monitor_walls': walls, 'stops': [*retained_stops, *stops],
             'default_stop_id': stops[0]['id']}
 
 
@@ -174,6 +191,9 @@ def build(base_html, output, profile=SOURCE, wall_profile=placement.SOURCE):
     payload, base_sha256 = checked_payload(base_html)
     definition = load_definition(profile)
     expanded = attach(payload, definition, wall_profile)
+    # The standalone preview uses the loopback journal, even when its model
+    # was taken from a checked public page with a browser-worker binding.
+    expanded.pop('department_order_browser', None)
     html = embed_html(TEMPLATE.read_text(encoding='utf-8'), expanded).encode()
     output.mkdir(parents=True)
     index = output / 'index.html'

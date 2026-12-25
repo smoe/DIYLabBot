@@ -130,18 +130,7 @@ def _cycle_clearance(cycle, groups, bottom):
             'motion_scope': 'CF01 lid, all ArmC links and gripper at any joint angle with the bound jaw track'}
 
 
-def _mount(payload, building, parameters, shapes, bounds, mount):
-    foyer.exact(mount, 'id label laboratory_id devices wall_id case_bottom_above_floor_mm '
-                'viewpoint_setback_mm viewpoint_eye_height_mm', 'station monitor mounting')
-    lab = next((row for row in payload['laboratories'] if row['id'] == mount['laboratory_id']), None)
-    if lab is None:
-        raise ValueError('Station monitor needs its named laboratory')
-    devices = {row['id']: row for row in lab['device_instances']}
-    if not mount['devices'] or any(key not in devices for key in mount['devices']):
-        raise ValueError('Station monitor needs its named device instances')
-    if mount['id'] == 'CF01' and mount['devices'] != ['CF01', 'ArmC']:
-        raise ValueError('The CF01 monitor needs the bound CF01 and ArmC device instances')
-    unit = devices[mount['devices'][0]]
+def wall_mount(payload, building, parameters, shapes, bounds, mount, lab, origin):
     level, area_id, wall_id = lab['level_id'], lab['area'], mount['wall_id']
     plan = stack.level_plan(building, level)
     room = next(row for row in plan['areas'] if row['id'] == area_id)
@@ -149,13 +138,17 @@ def _mount(payload, building, parameters, shapes, bounds, mount):
     if wall is None or wall['kind'] != 'wall' or any(row['wall'] == wall_id for row in plan['openings']):
         raise ValueError('Station monitor needs a continuous solid wall')
     start, along, front, span = wall_frame(plan, room, wall_id, parameters)
-    origin = [row[3] for row in unit['world_pose'][:3]]
     projected = sum((origin[i]-start[i])*along[i] for i in (0, 1))
-    case, screen, gap, _ = shapes
+    case = shapes[0]
     if not case['size'][0]/2 < projected < span-case['size'][0]/2:
         raise ValueError('Monitor does not fit the wall span opposite the station')
     half_wall = parameters['display_thickness']/2
     face = [start[i]+projected*along[i]+half_wall*front[i] for i in (0, 1)]
+    return mount_panel(payload, lab, shapes, bounds, mount, level+'__Wall_'+wall_id, face, front)
+
+
+def mount_panel(payload, lab, shapes, bounds, mount, support_id, face, front):
+    case, screen, gap, _ = shapes
     floor_z = lab['transform'][2][3]
     bottom = floor_z+foyer.number(mount['case_bottom_above_floor_mm'], 0,
                                   lab['evaluated_parameters_mm']['room_height'], 'case bottom')
@@ -169,27 +162,43 @@ def _mount(payload, building, parameters, shapes, bounds, mount):
     eye = [target[i]+front[i]*setback for i in (0, 1)]+[floor_z+height]
     if floor.point_membership(eye[:2], lab['interior_polygon_mm']) != 1:
         raise ValueError('Station viewpoint must be inside the laboratory')
-    wall_body_id = level+'__Wall_'+wall_id
-    if wall_body_id not in bounds:
-        raise ValueError('Mounted monitor needs its matching exported support wall')
-    # The mesh assembler independently checks the panel projection on actual wall triangles.
+    if support_id not in bounds:
+        raise ValueError('Mounted monitor needs its matching exported support')
+    # The mesh assembler independently checks the panel projection on support triangles.
     panel_bounds = panel['case_bounds_mm']
     screen_depth = sum((target[i]-face[i])*front[i] for i in (0, 1))
     occupied = {'min': [min(panel_bounds['min'][i], face[i], target[i]) for i in (0, 1)]+[panel_bounds['min'][2]],
                 'max': [max(panel_bounds['max'][i], face[i], target[i]) for i in (0, 1)]+[panel_bounds['max'][2]]}
     for group, geometry in bounds.items():
-        if group != wall_body_id and _overlap(occupied, geometry):
+        if group != support_id and _overlap(occupied, geometry):
             raise ValueError('Station monitor overlaps exported body geometry: '+group)
         if _occludes(eye, target, geometry):
             raise ValueError('Station monitor viewpoint is obstructed by '+group)
     cycle = payload.get('lab3003_cf01_cycle') if mount['id'] == 'CF01' else None
     cycle_clearance = _cycle_clearance(cycle, bounds, bottom)
-    return {'id': identity, 'station_id': mount['id'], 'label': mount['label'], 'level_id': level, 'area_id': area_id,
-            'laboratory_id': lab['id'], 'devices': mount['devices'], 'wall_id': wall_id, 'wall_body_id': wall_body_id,
+    return {'id': identity, 'station_id': mount['id'], 'label': mount['label'],
+            'level_id': lab['level_id'], 'area_id': lab['area'],
+            'laboratory_id': lab['id'], 'devices': mount['devices'],
+            'wall_id': mount.get('wall_id'), 'wall_body_id': support_id,
             'wall_face_mm': [*face, bottom], 'viewpoint': {'eye_mm': eye, 'target_mm': target}, 'monitors': [panel],
             'placement': {'scope': 'browser_presentation_only', 'screen_front_depth_from_wall_mm': screen_depth,
                           'static_group_bounds_clear': True, 'view_line_clear': True,
                           'hardware_qualified': False, **cycle_clearance}}
+
+
+def _mount(payload, building, parameters, shapes, bounds, mount):
+    foyer.exact(mount, 'id label laboratory_id devices wall_id case_bottom_above_floor_mm '
+                'viewpoint_setback_mm viewpoint_eye_height_mm', 'station monitor mounting')
+    lab = next((row for row in payload['laboratories'] if row['id'] == mount['laboratory_id']), None)
+    if lab is None:
+        raise ValueError('Station monitor needs its named laboratory')
+    devices = {row['id']: row for row in lab['device_instances']}
+    if not mount['devices'] or any(key not in devices for key in mount['devices']):
+        raise ValueError('Station monitor needs its named device instances')
+    if mount['id'] == 'CF01' and mount['devices'] != ['CF01', 'ArmC']:
+        raise ValueError('The CF01 monitor needs the bound CF01 and ArmC device instances')
+    origin = [row[3] for row in devices[mount['devices'][0]]['world_pose'][:3]]
+    return wall_mount(payload, building, parameters, shapes, bounds, mount, lab, origin)
 
 
 def compile_monitors(payload, *, source=SOURCE):

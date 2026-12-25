@@ -81,7 +81,7 @@ def _screen(id_prefix, role, centre, front, right, bottom, case, screen, back_ga
                              'normal': [*front, 0], 'width_mm': w, 'height_mm': h}}
 
 
-def _compile_mount(mount, department, stack, parameters, monitor_shapes):
+def _compile_mount(mount, department, stack, parameters, monitor_shapes, *, prefix=None):
     level, area_id, wall_id = (mount[k] for k in ('level_id', 'area_id', 'wall_id'))
     plan = building.level_plan(stack, level)
     area = next((row for row in plan['areas'] if row['id'] == area_id
@@ -93,7 +93,8 @@ def _compile_mount(mount, department, stack, parameters, monitor_shapes):
     right = [-front[1], front[0]]
     case, screen, back_gap, grid = monitor_shapes
     spacing = case['size'][0]+grid['horizontal_gap_mm']
-    width = len(ROLES)*spacing-grid['horizontal_gap_mm']
+    roles = mount['monitor_roles']
+    width = len(roles)*spacing-grid['horizontal_gap_mm']
     along = length*foyer.number(mount['fraction'], 0, 1, 'department wall mounting fraction')
     margin = min(along-width/2, length-along-width/2)
     if margin < 100:
@@ -106,12 +107,12 @@ def _compile_mount(mount, department, stack, parameters, monitor_shapes):
     face = [position[i]+front[i]*thickness/2 for i in (0, 1)]
     if bottom+case['size'][2] > floor_z+parameters['clear_height_mm']:
         raise ValueError('Department display exceeds the source storey clear height')
-    id_prefix = 'DepartmentWall.'+department['id']
+    id_prefix = prefix or 'DepartmentWall.'+department['id']
     monitors = [_screen(id_prefix, role,
-                        [face[i]+right[i]*(index-(len(ROLES)-1)/2)*spacing for i in (0, 1)],
+                        [face[i]+right[i]*(index-(len(roles)-1)/2)*spacing for i in (0, 1)],
                         front, right, bottom, case, screen, back_gap)
-                for index, role in enumerate(mount['monitor_roles'])]
-    target = monitors[len(ROLES)//2]['screen_frame']['origin_mm']
+                for index, role in enumerate(roles)]
+    target = monitors[len(roles)//2]['screen_frame']['origin_mm']
     setback = foyer.number(mount['viewpoint_setback_mm'], 300, 2500, 'department wall eye setback')
     eye_height = foyer.number(mount['viewpoint_eye_height_mm'], 1200, 2000, 'department wall eye height')
     eye = [target[i]+front[i]*setback for i in (0, 1)]+[floor_z+eye_height]
@@ -197,4 +198,15 @@ def compile_walls(definition, building_source=None, *, source=SOURCE):
         seen_departments.add(department_id)
         seen_walls.add(wall_key)
         results.append(compiled)
+    if definition.get('stations') and definition['station_site_id'] == profile['site_id']:
+        for station in definition['stations'].values():
+            mount = {**station['display'], 'level_id': station['level_id'], 'area_id': station['area_id'],
+                     'opposite_room_id': None, 'monitor_roles': ['human_station']}
+            department = departments[station['department_id']]
+            wall_key = (mount['level_id'], mount['wall_id'])
+            if wall_key in seen_walls:
+                raise ValueError('A building wall may have only one mounting')
+            seen_walls.add(wall_key)
+            compiled = _compile_mount(mount, department, stack, parameters, shapes, prefix='HumanStation.'+station['id'])
+            results.append({**compiled, 'station_id': station['id'], 'label': station['label']})
     return results

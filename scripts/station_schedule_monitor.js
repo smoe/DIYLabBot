@@ -9,7 +9,8 @@ const StationScheduleMonitor=(()=>{
   const states={ready:'Bereit',playing:'Läuft',paused:'Pausiert',completed:'Wiedergabe beendet'};
   const kinds={cycle:'Demoablauf',forecast:'Prognose'};
   const seconds=value=>formatSeconds.format(value)+' s';
-  const fullName=entry=>entry.wall.station_id+' · Belegung';
+  const fullName=entry=>(entry.wall.station_name||entry.wall.station_id)+' · Belegung';
+  const handoverLabel=handover=>'Übergabe · '+(handover.aisle==='left'?'linker Gang':'rechter Gang');
   const isText=value=>typeof value==='string'&&value.length>0;
   function element(tag,text,className){
     const node=document.createElement(tag);
@@ -224,12 +225,19 @@ const StationScheduleMonitor=(()=>{
     return {list,items};
   }
   function draw(entry,projected,summary){
-    const {ctx,schedule}=entry;
+    const {ctx,schedule,wall}=entry;
     ctx.fillStyle=colors.background;ctx.fillRect(0,0,width,height);
     ctx.fillStyle=colors.foreground;ctx.font='650 30px system-ui';
     ctx.fillText(fullName(entry),28,48,width-56);
     ctx.font='19px system-ui';
-    if(!schedule){ctx.fillText('Keine Belegungsdaten',28,94,width-56);return;}
+    if(!schedule){
+      ctx.fillText('Keine Belegungsdaten',28,94,width-56);
+      if(wall.handover)ctx.fillText(handoverLabel(wall.handover),28,144,width-56);
+      for(const [index,step] of (wall.planned_steps||[]).slice(0,4).entries()){
+        ctx.fillText(step.order_id+' · '+step.label+' · Termin offen',28,190+32*index,width-56);
+      }
+      return;
+    }
     ctx.fillStyle=colors.muted;
     ctx.fillText(schedule.order,28,83,width-56);
     ctx.fillStyle=colors.foreground;ctx.font='650 25px system-ui';
@@ -275,7 +283,8 @@ const StationScheduleMonitor=(()=>{
   }
   function create({walls,host,gl,requestRender,focusCanvas,pendingStations=[],onClose}){
     const textures=new Map(),monitors=new Map(),entries=[];
-    const pipettingStations=new Map(pendingStations.filter(row=>row.routine_kind==='pipetting').map(row=>[row.id,row]));
+    const pipettingStations=new Map([...pendingStations,...walls].filter(row=>row.routine_kind==='pipetting')
+      .map(row=>[row.station_id||row.id,row]));
     installStyles();
     const panel=element('section',undefined,'camera-wall-panel station-schedule-panel');
     const title=element('h2'),content=element('div'),button=element('button','Schließen','quiet-button');
@@ -359,7 +368,8 @@ const StationScheduleMonitor=(()=>{
         const header=element('th',label);header.scope='col';headers.append(header);
       }
       head.append(headers);table.append(head,body);container.append(table);content.append(container);
-      const stations=entries.map(entry=>({entry,id:entry.wall.station_id,location:entry.wall.location_label}));
+      const stations=entries.map(entry=>({entry,id:entry.wall.station_id,label:entry.wall.station_name,
+        location:entry.wall.location_label,planned_steps:entry.wall.planned_steps}));
       const mounted=new Set(stations.map(station=>station.id));
       for(const pending of pendingStations){
         if(!mounted.has(pending.id))stations.push({...pending,location:pending.location_label});
@@ -406,6 +416,12 @@ const StationScheduleMonitor=(()=>{
       content.replaceChildren();
       if(!entry.schedule){
         content.append(element('p','Keine Belegungsdaten'));
+        if(entry.wall.handover)content.append(element('p',handoverLabel(entry.wall.handover)));
+        if(entry.wall.planned_steps?.length){
+          const list=element('ul');
+          for(const step of entry.wall.planned_steps)list.append(element('li',step.order_id+' · '+step.label));
+          content.append(element('h3','Geplant · Termin offen'),list);
+        }
       }else{
         const schedule=entry.schedule;
         const meta=element('p',schedule.order,'station-schedule-meta');

@@ -1,0 +1,152 @@
+"""Verify human work remains bound to its order, inventory and two transport legs."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from department_monitor_walls import compile_walls
+from department_order_browser import BrowserOrders
+from department_orders_view import owner
+from manual_tasks import TaskError, digest
+from work_order_sources import HUMAN_STATION_SOURCE, load_definition
+
+
+PROFILE_HASH = digest(HUMAN_STATION_SOURCE.read_bytes())
+
+
+class HumanWorkStationTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name)
+        self.runner = self.open('original')
+        self.addCleanup(self.runner.close)
+
+    def open(self, name, database=None):
+        return BrowserOrders(self.directory / (name + '.sqlite3'), HUMAN_STATION_SOURCE, PROFILE_HASH, database)
+
+    def request(self, order, rack, station='TS01'):
+        return self.runner.request('IEGT', {
+            'request_id': 'Request.' + order, 'order_id': order, 'rack_id': rack, 'station_id': station})['order']
+
+    def act(self, order, step, station=None, runner=None):
+        runner = runner or self.runner
+        args = {'order_id': order, 'step': step, 'request_id': order + '.' + step}
+        response = runner.advance_station(station, args) if station else runner.advance('IEGT', args)
+        return response['order']
+
+    def deliver(self, order, rack, station='TS01'):
+        self.request(order, rack, station)
+        self.act(order, 'release')
+        return self.act(order, 'transport')
+
+    def test_three_work_queues_share_the_transport_pickup_request(self):
+        for order, rack in [('Working', 'SYN.Async.Rack01'), ('Ready', 'SYN.Async.Rack02'),
+                            ('Waiting', 'SYN.Assist.Rack03')]:
+            self.assertEqual(self.deliver(order, rack)['status'], 'awaiting_station_receipt')
+            self.act(order, 'station_receive', 'TS01')
+        self.act('Working', 'station_start', 'TS01')
+        self.act('Ready', 'station_start', 'TS01')
+        self.act('Ready', 'station_finish', 'TS01')
+        view = self.runner.read_station('TS01')
+        for phase, order in [('processing', 'Working'), ('waiting_for_processing', 'Waiting'),
+                             ('ready_for_pickup', 'Ready')]:
+            self.assertEqual([row['order_id'] for row in view['queues'][phase]], [order])
+        self.assertEqual(view['available_slots'], [])
+        self.assertEqual(view['queues']['processing'][0]['materials'][0]['id'], 'SYN.Async.Material01')
+        pickup, = view['pickup_requests']
+        self.assertEqual(pickup['order_id'], 'Ready')
+        self.assertEqual(pickup['source_endpoint'], 'TS01.S2')
+        with self.assertRaisesRegex(TaskError, 'ready'):
+            self.act('Waiting', 'pickup')
+        self.assertEqual(self.act('Ready', 'pickup')['status'], 'awaiting_acceptance')
+        self.assertEqual(self.act('Ready', 'pickup')['status'], 'awaiting_acceptance')
+        self.assertEqual(self.act('Ready', 'accept')['status'], 'completed')
+        state = self.runner.flow.state
+        self.assertEqual(state['orders']['Ready']['plan']['id'], 'HumanStationHandover')
+        release = state['orders']['Ready']['steps']['manual']['output']
+        self.assertEqual(release['source_endpoint'], pickup['source_endpoint'])
+        self.assertEqual(release['manifest_sha256'], pickup['manifest_sha256'])
+        egress = state['transport']['jobs'][state['orders']['Ready']['station']['pickup_job_id']]
+        self.assertEqual(egress['source_endpoint'], pickup['source_endpoint'])
+        self.assertEqual(egress['manifest_sha256'], pickup['manifest_sha256'])
+        self.assertEqual(state['transport']['rack_placements']['SYN.Async.Rack02']['endpoint_id'],
+                         pickup['target_endpoint'])
+        self.assertEqual(self.runner.read_station('TS01')['available_slots'], ['TS01.S2'])
+
+    def test_supply_receipt_requires_the_assigned_station_and_operator(self):
+        rack = 'SYN.Assist.Supplies01'
+        with self.assertRaisesRegex(TaskError, 'Material'):
+            self.request('Supply', rack)
+        self.deliver('Supply', rack, 'DeliveryEG04')
+        received, = self.runner.read_station('DeliveryEG04')['queues']['awaiting_station_receipt']
+        self.assertEqual(received['materials'], [{'id': rack+'.Material01', 'kind': 'reagent'}])
+        with self.assertRaisesRegex(TaskError, 'outside'):
+            self.act('Supply', 'station_receive', 'TS01')
+        with self.assertRaisesRegex(TaskError, 'ready'):
+            self.act('Supply', 'station_start', 'DeliveryEG04')
+        state = self.runner.flow.state
+        with self.assertRaisesRegex(TaskError, 'operator'):
+            self.runner.flow.act('station_receive', owner(state), 'Wrong.Principal', order_id='Supply',
+                                 station_id='DeliveryEG04', rack_id=rack,
+                                 manifest_sha256=state['orders']['Supply']['release']['manifest_sha256'])
+        self.assertEqual(self.act('Supply', 'station_receive', 'DeliveryEG04')['status'], 'waiting_for_processing')
+
+    def test_saved_manual_work_and_uncertain_pickup_restore_without_duplicate_dispatch(self):
+        self.deliver('Restart', 'SYN.Async.Rack01')
+        self.act('Restart', 'station_receive', 'TS01')
+        self.act('Restart', 'station_start', 'TS01')
+        resumed = self.open('in-process', self.runner.database())
+        self.addCleanup(resumed.close)
+        self.assertEqual(resumed.read_station('TS01')['queues']['processing'][0]['order_id'], 'Restart')
+        self.act('Restart', 'station_finish', 'TS01', runner=resumed)
+        resumed.flow.act('dispatch_pickup', owner(resumed.flow.state), 'Interrupted.Pickup', order_id='Restart')
+        after = self.open('interrupted-pickup', resumed.database())
+        self.addCleanup(after.close)
+        state = after.flow.state
+        self.assertEqual(state['orders']['Restart']['status'], 'reconciliation_required')
+        self.assertEqual(len(state['transport']['outbox']), 2)
+        self.assertEqual(after.read_station('TS01')['pickup_requests'], [])
+        with self.assertRaisesRegex(TaskError, 'ready'):
+            self.act('Restart', 'pickup', runner=after)
+
+    def test_occupied_pickup_destination_keeps_the_rack_ready_at_the_station(self):
+        self.deliver('Manual', 'SYN.Async.Rack01')
+        for action in ('station_receive', 'station_start', 'station_finish'):
+            self.act('Manual', action, 'TS01')
+        self.runner.request('IEGT', {'order_id': 'Direct', 'request_id': 'Direct.Request', 'rack_id': 'SYN.Async.Rack02'})
+        for action in ('release', 'transport', 'accept'):
+            self.act('Direct', action)
+        before = self.runner.flow.state
+        with self.assertRaises(TaskError):
+            self.act('Manual', 'pickup')
+        self.assertEqual(self.runner.flow.state, before)
+        self.assertEqual(self.runner.read_station('TS01')['pickup_requests'][0]['order_id'], 'Manual')
+
+    def test_display_mounts_bind_to_both_modelled_work_rooms(self):
+        walls = compile_walls(load_definition(HUMAN_STATION_SOURCE))
+        stations = {wall['station_id']: wall for wall in walls if 'station_id' in wall}
+        self.assertEqual({key: (row['level_id'], row['area_id']) for key, row in stations.items()},
+                         {'TS01': ('OG3', 'R3_003'), 'DeliveryEG04': ('EG', 'R0_004')})
+        self.assertTrue(all([monitor['role'] for monitor in row['monitors']] == ['human_station']
+                            for row in stations.values()))
+
+    def test_station_must_belong_to_the_bound_source_department(self):
+        profile = json.loads(HUMAN_STATION_SOURCE.read_bytes())
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            path = Path(directory) / 'other.json'
+            for value in ('Other', 'Logistics'):
+                profile['stations'][0]['department_id'] = value
+                path.write_text(json.dumps(profile), encoding='utf-8')
+                with self.assertRaisesRegex(TaskError, 'assigned source department'):
+                    load_definition(path)
+
+    def test_multiple_stations_cannot_occupy_one_monitor_mount(self):
+        definition = load_definition(HUMAN_STATION_SOURCE)
+        station = definition['stations']['TS01']
+        definition['stations']['Another'] = {**station, 'id': 'Another'}
+        with self.assertRaisesRegex(ValueError, 'only one mounting'):
+            compile_walls(definition)

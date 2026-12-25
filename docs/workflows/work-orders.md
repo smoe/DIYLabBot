@@ -244,19 +244,48 @@ Im Labor 3.003 öffnet ein Klick auf den Bildschirm oberhalb von CF01 die
 Belegungsdetails. In Reichweite lässt sich der Bildschirm auch anvisieren und
 mit der Leertaste öffnen. Der Stationskatalog enthält außerdem die Ressourcen
 für die Analytik und beide Pipettierplätze.
-Ihre Bildschirmpositionen sind offen. Die Belegungsansicht ist lesend
-und verwendet für tatsächliche Aufträge später eine separat gebundene
-Termin- und Statusquelle.
+Die Bildschirmpositionen für die Analytik sind offen. Die Belegungsansicht
+ist lesend und benötigt für tatsächliche Aufträge eine gebundene Termin- und
+Statusquelle.
 
 ### Pipettieren an zwei Stationen
 
-Für dieselbe Routine **Pipettieren** stehen zwei getrennte Ressourcen in der
-Stationsplanung. **PS01** ist die modellierte [Roboterstation](../pipetting-station-ps01.md)
-auf ihrer Referenzbank. Im Gebäudemodell ist ihr Standort offen.
-**PipettingManual01** ist der geplante menschliche Arbeitsplatz in Labor 3.003.
-Die Mittelbank bei `RackManual` ist ein Kandidat für die Rackübergabe.
-Die Positionen beider Stationsbildschirme und die Zugänge für Transporter
-sind noch zu prüfen.
+In der optionalen Aufstellungsvorschau für **Pipettieren** bindet die
+[Aufstellungsquelle](../../model/furnishings/lab3003-pipetting-workstations.json)
+in Labor 3.003 zwei getrennte Arbeitsplätze an vorhandene Werkbänke.
+Ohne `--ps01-mesh` bleiben die Positionen beider Plätze im Rundgang offen.
+
+- **PS01** steht mit beiden Armen auf der rechten Wandbank. Die
+  1200 × 800 mm große Referenzplatte ragt 105 mm zur Gangseite über.
+  Beide Armfüße liegen innerhalb der vorhandenen Arbeitsfläche. Der Bildschirm
+  hängt über der Bank. Der gangseitige LT01-Aufnahmepunkt an PS01 und die
+  blau markierte Parkposition auf der rechten Gangmitte bilden die Übergabe.
+- **Manueller Pipettierplatz** liegt am türseitigen Ende der linken
+  Mittelbank. Dort stehen Arbeitsmatte, separater Rackplatz und ein Bildschirm
+  auf einem Tischständer. Die orange Markierung liegt auf der linken Gangmitte.
+
+Der lokale Nachweis umfasst die geparkte PS01-Geometrie, die Sichtlinien
+und Montageflächen beider Bildschirme, die beiden durchgehenden geraden
+Zufahrten samt Bodenauflage und die bestehende BF01-Verbindung. Die
+Bench-Bereiche werden für die geometrische Prüfung als belegt behandelt.
+Armfahrt, Rackübergabe, Flottenbuchung und reale Montagefreigabe sind offen.
+
+```bash
+python3 scripts/build_pipetting_station.py --backend freecad
+PYTHONPATH=/pfad/zur/FreeCAD-Bibliothek /pfad/zum/FreeCAD-Python \
+  scripts/export_ps01_walkthrough_freecad.py \
+  --build-report /pfad/zum/PS01-Bericht/build-report.json \
+  --out exports/lab3003-ps01-mesh.json
+python3 scripts/build_station_monitor_preview.py \
+  --base-html /pfad/zur/geprüften/cf01-vorschau/index.html \
+  --ps01-mesh exports/lab3003-ps01-mesh.json \
+  --output-dir exports/station-monitors/lab3003-pipetting
+```
+
+In der Aufstellungsvorschau öffnet Klick oder Leertaste am jeweiligen
+Bildschirm dessen Belegung. Die Stationsübersicht nennt beide Arbeitsplätze.
+Der Bericht `preview-report.json` bindet das PS01-Mesh und führt die Park- und
+Rackpositionen im Modellbezug samt Abstandsnachweis auf.
 
 Die drei Pipettierschritte der Planungsdemo führen dieselbe Auftragskennung
 weiter. Eine Stationszuordnung wird im jeweiligen Schritt über `station_id`
@@ -293,3 +322,44 @@ Schrittkennung, Belegung, erwartete Freigabe und Folgefenster aus
 derselben Quelle. Der Dienst muss bestätigte Freigaben, Prognosen und
 fehlende oder veraltete Statusdaten unterscheiden. Die lokale Vorschau
 liest weiterhin direkt aus der Modelluhr.
+
+## Menschlich bediente Stationen
+
+Der [Stationspilot](../../model/human-work-stations.json) ergänzt
+`HumanStationHandover/1` um einen Zwischenhalt im selben Auftrag. Der
+synthetische Transport stellt das gebundene Rack an einem reservierten
+Übergabeplatz ab. Die Person bestätigt am Stationsmonitor die Annahme,
+den Arbeitsbeginn und den Abschluss. Die Abschlussquittung gibt dasselbe
+Rack mit unverändertem Inhaltsmanifest zur Abholung frei. Abholung,
+Weitertransport und Annahme am endgültigen Ziel verwenden die bestehenden
+T1-Rollenquittungen. Bei einem unterbrochenen Transport zeigt das Journal
+den Abgleich an und hält die Zuordnung zum Rack.
+
+Die TapeStation in Labor 3.003 nimmt im Pilot Probentracks entgegen. Ihr
+Monitor befindet sich im Labor an `W070`. Die Anlieferung in EG Raum 4
+nimmt synthetisches Verbrauchsmaterial in einem geschlossenen Reagenzgebinde
+entgegen. Dort hängt der Monitor an `EW031`. Der Vorschau-Export prüft
+Auflage und Freiraum beider Monitorhüllen am vorhandenen Gebäudemesh.
+
+**Neuer Auftrag** bietet beim vollständigen Workflow eine zum Testrack
+passende menschliche Station an. **Laufende Aufträge** zeigt den Zustell-
+und Abholschritt. An beiden Arbeitsstationen zeigen die Monitore die
+Material- und Rackkennungen getrennt nach **In Bearbeitung**,
+**Wartet auf Bearbeitung** und **Wartet auf Abholung**. Erwarteter Zulauf,
+offene Annahmen und freie Übergabeplätze sind ebenfalls sichtbar. Der Klick
+auf den Monitor öffnet die vollständige Liste und die Stationsaktionen.
+
+Der lokale Monitorserver liefert dieselbe Stationsansicht unter
+`/__human_stations/TS01` und `/__human_stations/DeliveryEG04`.
+Die Liste `pickup_requests` enthält freigegebene Rackkennung, Auftragskennung,
+Quellplatz, Zielplatz und Manifestprüfsumme für den Transport. Ein
+Transport kann den nächsten Auftrag an diesen Angaben auswählen und der
+Transportkern prüft die Freigabe und Platzbelegung bei der Vergabe erneut.
+Der Rundgang führt Zustellung und Abholung über den synthetischen T1-Adapter
+aus. Die BF01-Darstellung nutzt ihre separat geprüften Fahrwege.
+
+Der Vorschau-Export und der Build der Browser-Demos aktivieren den
+Stationspiloten mit `--profile model/human-work-stations.json`.
+Beim Start mit `--create` erkennt der lokale Monitorserver das Profil
+anhand des Vorschauberichts. Ohne Profilangabe gilt beim Export weiterhin
+der bisherige Übergabepilot.

@@ -11,6 +11,11 @@ STATE_FORMAT = 'solidcraftbot.work-order-state/1'
 REPORT_FORMAT = 'solidcraftbot.work-order-report/1'
 FINISHED = {'completed', 'completed_after_reconciliation', 'cancelled_reconciled'}
 RECOVERY_ROLES = set(transport.ROLES[:3])
+STATION_ACTIONS = {
+    'station_receive': 'awaiting_station_receipt',
+    'station_start': 'waiting_for_processing',
+    'station_finish': 'processing',
+}
 ORDER_OPERATIONS = {
     'release': 'order_id',
     'dispatch': 'order_id',
@@ -19,6 +24,8 @@ ORDER_OPERATIONS = {
     'hold': 'order_id reason',
     'reconcile': 'order_id outcome location manifest reason',
     'accept': 'order_id endpoint_id rack_id manifest',
+    'dispatch_pickup': 'order_id',
+    **dict.fromkeys(STATION_ACTIONS, 'order_id station_id rack_id manifest_sha256'),
 }
 
 
@@ -47,8 +54,8 @@ def _routine(definition, step):
     return routine
 
 
-def _plan(definition, routine_id):
-    workflow = definition['workflow']
+def _plan(definition, routine_id, station_id=None):
+    workflow = definition['station_workflow'] if station_id else definition['workflow']
     if routine_id is None:
         return {'kind': 'workflow', 'id': workflow['id'], 'version': workflow['version'],
                 'steps': copy.deepcopy(workflow['steps'])}
@@ -70,6 +77,25 @@ def _target_principal(definition, order):
     return _by_id(definition['transport_definition'], 'endpoints', order['parameters']['target_endpoint'])['principal']
 
 
+def _job_id(order):
+    return order.get('station', {}).get('pickup_job_id') or order['job_id']
+
+
+def station_slots(queue, station):
+    """Slots for a new inbound job, including claims awaiting an actual deposit."""
+    busy = {place['endpoint_id'] for place in queue['rack_placements'].values()
+            if place['kind'] == 'endpoint'}
+    busy.update(job['target_endpoint'] for job in queue['jobs'].values() if job['phase'] not in transport.TERMINAL)
+    return [point for point in station['endpoint_ids'] if point not in busy]
+
+
+def station_materials(queue, rack):
+    manifest = transport.manifest(queue, rack)
+    rows = queue['inventory']['materials']
+    return [{'id': material['material_id'], 'kind': rows[material['material_id']]['kind']}
+            for slot in manifest for material in slot['materials']]
+
+
 def _parameters(definition, values):
     transport.require(set(values) <= set(definition['pilot']), 'Unknown order parameter')
     result = {**definition['pilot'], **values}
@@ -87,8 +113,8 @@ def _parameters(definition, values):
     return result
 
 
-def _transport_receipt(queue, order):
-    job = queue['jobs'].get(order['job_id'])
+def _transport_receipt(queue, job_id):
+    job = queue['jobs'].get(job_id)
     if job is None or job['control'] != 'active':
         return None
     mode, disposition = None, None
@@ -97,9 +123,9 @@ def _transport_receipt(queue, order):
     elif job['phase'] == 'cancelled_reconciled':
         latest = job['reconciliations'][-1]
         if (latest['outcome'] == 'performed'
-                and latest['location'] == _endpoint_place(order['parameters']['target_endpoint'])
+                and latest['location'] == _endpoint_place(job['target_endpoint'])
                 and set(job['receipts']) == RECOVERY_ROLES
-                and queue['outbox'].get(job['job_id'], {}).get('status') == 'uncertain'):
+                and queue['outbox'].get(job_id, {}).get('status') == 'uncertain'):
             mode, disposition = 'reconciled_delivery', latest
     if mode is None:
         return None
@@ -109,31 +135,59 @@ def _transport_receipt(queue, order):
             'owner_reconciliation': copy.deepcopy(disposition)}
 
 
+def _leg(queue, job_id):
+    job = queue['jobs'].get(job_id)
+    receipt = _transport_receipt(queue, job_id)
+    if job is None:
+        return 'requested', 'pending', None
+    if job['control'] == 'held':
+        return 'reconciliation_required', 'held', None
+    if receipt is not None:
+        if receipt['mode'] == 'reconciled_delivery':
+            return 'awaiting_reconciled_acceptance', 'reconciled', receipt
+        return 'awaiting_acceptance', 'completed', receipt
+    if job['phase'] in transport.TERMINAL:
+        return 'cancelled_reconciled', 'closed_without_delivery', None
+    if queue['outbox'][job_id]['status'] == 'pending':
+        return 'released', 'reserved', None
+    return 'transporting', 'in_progress', None
+
+
 def _projection(queue, order):
-    release = order['release']
-    job = queue['jobs'].get(order['job_id'])
-    receipt = _transport_receipt(queue, order)
-    acceptance = order['acceptance']
+    release, acceptance = order['release'], order['acceptance']
     steps = {'release': {'status': 'completed' if release is not None else 'pending', 'output': release}}
     if order['plan']['kind'] == 'routine':
         return ('completed' if release is not None else 'requested'), steps
-    if job is None:
-        status, transfer, receive = 'requested', 'pending', 'pending'
-    elif job['control'] == 'held':
-        status, transfer, receive = 'reconciliation_required', 'held', 'pending'
-    elif receipt is not None:
-        recovered = receipt['mode'] == 'reconciled_delivery'
-        status = ('completed_after_reconciliation' if recovered else 'completed') if acceptance else (
-            'awaiting_reconciled_acceptance' if recovered else 'awaiting_acceptance')
-        transfer, receive = ('reconciled' if recovered else 'completed'), ('completed' if acceptance else 'ready')
-    elif job['phase'] in transport.TERMINAL:
-        status, transfer, receive = 'cancelled_reconciled', 'closed_without_delivery', 'pending'
-    elif queue['outbox'][order['job_id']]['status'] == 'pending':
-        status, transfer, receive = 'released', 'reserved', 'pending'
-    else:
-        status, transfer, receive = 'transporting', 'in_progress', 'pending'
-    steps.update(transport={'status': transfer, 'output': receipt},
-                 accept={'status': receive, 'output': acceptance})
+    status, transfer, receipt = _leg(queue, order['job_id'])
+    steps['transport'] = {'status': transfer, 'output': receipt}
+    if station := order.get('station'):
+        evidence = station['evidence']
+        work, onward = 'pending', 'pending'
+        if receipt is not None:
+            if 'station_finish' in evidence:
+                status, work, onward = 'ready_for_pickup', 'completed', 'ready'
+            elif 'station_start' in evidence:
+                status, work = 'processing', 'in_progress'
+            elif 'station_receive' in evidence:
+                status, work = 'waiting_for_processing', 'ready'
+            else:
+                status, work = 'awaiting_station_receipt', 'ready'
+        if station['pickup_job_id'] is None:
+            receipt = None
+        else:
+            status, onward, receipt = _leg(queue, station['pickup_job_id'])
+        finished = evidence.get('station_finish')
+        manual_release = {**release, **finished, 'source_endpoint': station['endpoint_id']} if finished else None
+        steps.update(manual={'status': work, 'output': manual_release},
+                     pickup={'status': onward, 'output': receipt})
+    receive = 'pending'
+    if receipt is not None:
+        receive = 'completed' if acceptance else 'ready'
+        if acceptance:
+            recovered = any(step['output'] and step['output'].get('mode') == 'reconciled_delivery'
+                            for step in (steps['transport'], steps.get('pickup', {'output': None})))
+            status = 'completed_after_reconciliation' if recovered else 'completed'
+    steps['accept'] = {'status': receive, 'output': acceptance}
     return status, steps
 
 
@@ -142,6 +196,65 @@ def _request_binding(state, request_id, operation, order_id, principal):
     transport.require(record is not None and record['operation'] == operation
                       and record['arguments']['order_id'] == order_id and record['principal'] == principal,
                       'Order evidence has no matching request')
+
+
+def _check_job(queue, order, job_id, source, target):
+    params = order['parameters']
+    job = queue['jobs'].get(job_id)
+    transport.require(job is not None and job['rack_id'] == params['rack_id']
+                      and job['agent_id'] == params['agent_id'] and job['source_endpoint'] == source
+                      and job['target_endpoint'] == target and job['manifest'] == order['release']['manifest'],
+                      'Transport job differs from the released rack or its assigned place')
+
+
+def _pickup_id(order_id):
+    return 'StationPickup.' + transport.hashed(order_id)
+
+
+def _station_arguments(order):
+    return {'order_id': order['order_id'], 'station_id': order['station']['id'],
+            'rack_id': order['parameters']['rack_id'], 'manifest_sha256': order['release']['manifest_sha256']}
+
+
+def _audit_station(state, queue, order):
+    station = order['station']
+    transport.exact(station, 'id endpoint_id evidence pickup_job_id', 'station work')
+    spec = state['definition'].get('stations', {}).get(station['id'])
+    transport.require(spec is not None, 'Unknown bound human station')
+    binding = state['requests'][order['request_id']]['arguments']
+    transport.require(binding.get('station_id') == station['id'], 'Order station differs from its request')
+    if order['job_id'] is None:
+        transport.require(station['endpoint_id'] is None and not station['evidence']
+                          and station['pickup_job_id'] is None, 'Unreleased station work contains execution evidence')
+        return
+    point = station['endpoint_id']
+    transport.require(point in spec['endpoint_ids'], 'Station handover slot changed')
+    evidence = station['evidence']
+    transport.require(isinstance(evidence, dict) and set(evidence) == set(list(STATION_ACTIONS)[:len(evidence)]),
+                      'Station confirmations must follow receipt, start and finish')
+    receipt = _transport_receipt(queue, order['job_id'])
+    if evidence:
+        transport.require(receipt is not None, 'Human work needs a confirmed inbound transport')
+    if receipt is not None and station['pickup_job_id'] is None:
+        transport.require(queue['rack_placements'][order['parameters']['rack_id']] == _endpoint_place(point),
+                          'Uncollected rack must remain at its confirmed station place')
+    principal = spec['operator_principal']
+    revision = 0
+    for action in (name for name in STATION_ACTIONS if name in evidence):
+        record = evidence[action]
+        transport.exact(record, 'request_id principal evidence', 'human confirmation')
+        transport.require(record['principal'] == principal and record['evidence'] == 'synthetic_station_confirmation',
+                          'Station operator confirmation changed')
+        _request_binding(state, record['request_id'], action, order['order_id'], principal)
+        request = state['requests'][record['request_id']]
+        transport.require(request['arguments'] == _station_arguments(order) and request['committed_revision'] > revision,
+                          'Station confirmation differs from its ordered rack evidence')
+        revision = request['committed_revision']
+    if station['pickup_job_id'] is not None:
+        pickup = _pickup_id(order['order_id'])
+        transport.require(station['pickup_job_id'] == pickup and 'station_finish' in evidence,
+                          'Pickup requires the confirmed manual step and its own job identity')
+        _check_job(queue, order, pickup, point, order['parameters']['target_endpoint'])
 
 
 def _audit(state):
@@ -156,8 +269,10 @@ def _audit(state):
     jobs, unfinished_racks = set(), set()
     definition = state['definition']
     for order_id, order in state['orders'].items():
-        transport.exact(order, 'order_id parameters plan request_id requested_by definition_id status steps job_id release acceptance',
-                        'work order')
+        fields = 'order_id parameters plan request_id requested_by definition_id status steps job_id release acceptance'
+        if 'station' in order:
+            fields += ' station'
+        transport.exact(order, fields, 'work order')
         transport.require(order['order_id'] == order_id and order['definition_id'] == definition['id']
                           and order['requested_by'] == queue['definition']['owner_principal'],
                           'Work order owner or definition binding changed')
@@ -165,16 +280,20 @@ def _audit(state):
         transport.require(order['parameters'] == _parameters(definition, order['parameters']),
                           'Work order parameter binding changed')
         regime = order['plan']
-        transport.require(regime == _plan(definition, regime['id'] if regime['kind'] == 'routine' else None),
+        station = order.get('station')
+        transport.require(regime == _plan(definition, regime['id'] if regime['kind'] == 'routine' else None,
+                                          station['id'] if station else None),
                           'Work order routine revisions changed')
         expected_job = order_id if regime['kind'] == 'workflow' and order['release'] is not None else None
         transport.require(order['job_id'] == expected_job, 'Work order transport binding changed')
         params = order['parameters']
+        if station is not None:
+            _audit_station(state, queue, order)
+            if station['pickup_job_id'] is not None:
+                jobs.add(station['pickup_job_id'])
         if expected_job is not None:
-            job = queue['jobs'].get(expected_job)
-            transport.require(job is not None and all(job[k] == v for k, v in params.items())
-                              and job['manifest'] == order['release']['manifest'],
-                              'Transport job differs from the released rack')
+            inbound_target = station['endpoint_id'] if station else params['target_endpoint']
+            _check_job(queue, order, expected_job, params['source_endpoint'], inbound_target)
             jobs.add(expected_job)
         status, steps = _projection(queue, order)
         transport.require(order['status'] == status and order['steps'] == steps, 'Work order projection changed')
@@ -192,7 +311,7 @@ def _audit(state):
         if order['acceptance'] is not None:
             acceptance = order['acceptance']
             _request_binding(state, acceptance['request_id'], 'accept', order_id, acceptance['principal'])
-            receipt = _transport_receipt(queue, order)
+            receipt = _transport_receipt(queue, _job_id(order))
             transport.require(receipt is not None and acceptance['principal'] == _target_principal(definition, order)
                               and acceptance['rack_id'] == params['rack_id']
                               and acceptance['endpoint_id'] == params['target_endpoint']
@@ -207,7 +326,7 @@ def _audit(state):
 def _request(state, args, principal, request_id):
     definition = state['definition']
     queue = _domain(state)
-    allowed = {'order_id', 'routine_id', *definition['pilot']}
+    allowed = {'order_id', 'routine_id', 'station_id', *definition['pilot']}
     transport.require('order_id' in args and set(args) <= allowed, 'Invalid work order request fields')
     order_id = transport.ident(args['order_id'])
     transport.require(queue['admitted'], 'Admit the synthetic fixture before requesting work')
@@ -220,11 +339,26 @@ def _request(state, args, principal, request_id):
                       'Rack is not at the requested source')
     transport.require(not any(row['status'] not in FINISHED and row['parameters']['rack_id'] == rack
                               for row in state['orders'].values()), 'Rack already has an outstanding order')
-    state['orders'][order_id] = {'order_id': order_id, 'parameters': parameters,
-                                'plan': _plan(definition, args.get('routine_id')),
-                                'request_id': request_id, 'requested_by': principal,
-                                'definition_id': definition['id'], 'job_id': None,
-                                'release': None, 'acceptance': None}
+    station_id = args.get('station_id')
+    order = {'order_id': order_id, 'parameters': parameters,
+             'request_id': request_id, 'requested_by': principal,
+             'definition_id': definition['id'], 'job_id': None, 'release': None, 'acceptance': None}
+    if 'station_id' in args:
+        station = definition.get('stations', {}).get(transport.ident(station_id))
+        transport.require(station is not None and 'routine_id' not in args, 'Choose a human station for a workflow')
+        kinds = {row['kind'] for row in station_materials(queue, rack)}
+        transport.require(kinds <= set(station['material_kinds']), 'Material does not match the human station')
+        order['station'] = {'id': station_id, 'endpoint_id': None, 'evidence': {}, 'pickup_job_id': None}
+    order['plan'] = _plan(definition, args.get('routine_id'), station_id)
+    state['orders'][order_id] = order
+
+
+def _prepare_job(state, job_id, params, target):
+    owner = state['definition']['transport_definition']['owner_principal']
+    _apply(state, 'request', {'job_id': job_id, 'rack_id': params['rack_id'], 'target_endpoint': target,
+                              'agent_id': params['agent_id']}, owner)
+    _apply(state, 'reserve', {'job_id': job_id}, owner)
+    _apply(state, 'prepare', {'job_id': job_id}, owner)
 
 
 def _release(state, order, principal, request_id):
@@ -239,11 +373,12 @@ def _release(state, order, principal, request_id):
     manifest = transport.manifest(queue, rack)
     if order['plan']['kind'] == 'workflow':
         job_id = order['order_id']
-        owner = queue['definition']['owner_principal']
-        _apply(state, 'request', {'job_id': job_id, 'rack_id': rack, 'target_endpoint': params['target_endpoint'],
-                                  'agent_id': params['agent_id']}, owner)
-        _apply(state, 'reserve', {'job_id': job_id}, owner)
-        _apply(state, 'prepare', {'job_id': job_id}, owner)
+        target = params['target_endpoint']
+        if station := order.get('station'):
+            places = station_slots(queue, definition['stations'][station['id']])
+            transport.require(places, 'No free receiving slot at the human station')
+            target = station['endpoint_id'] = places[0]
+        _prepare_job(state, job_id, params, target)
         order['job_id'] = job_id
     order['release'] = {'kind': 'rack_release', 'rack_id': rack, 'source_endpoint': source,
                         'manifest': manifest, 'manifest_sha256': transport.hashed(manifest),
@@ -257,7 +392,7 @@ def _accept(state, order, args, principal, request_id):
                       'The target endpoint must accept the rack')
     transport.require(order['status'] in {'awaiting_acceptance', 'awaiting_reconciled_acceptance'},
                       'A supported handover awaits receiver acceptance')
-    receipt = _transport_receipt(queue, order)
+    receipt = _transport_receipt(queue, _job_id(order))
     rack, endpoint = params['rack_id'], params['target_endpoint']
     transport.require(args['rack_id'] == rack and args['endpoint_id'] == endpoint
                       and queue['rack_placements'][rack] == _endpoint_place(endpoint)
@@ -269,9 +404,24 @@ def _accept(state, order, args, principal, request_id):
                            'evidence': 'synthetic_receiver_acceptance'}
 
 
+def _confirm_station(state, order, args, principal, request_id, action):
+    station = order.get('station')
+    transport.require(station is not None and order['status'] == STATION_ACTIONS[action],
+                      'Human station is not ready for this confirmation')
+    spec = state['definition']['stations'][station['id']]
+    transport.require(principal == spec['operator_principal'] and args == _station_arguments(order),
+                      'Station confirmation must match its operator, rack and manifest')
+    queue = _domain(state)
+    transport.require(queue['rack_placements'][args['rack_id']] == _endpoint_place(station['endpoint_id'])
+                      and _transport_receipt(queue, order['job_id']) is not None,
+                      'Confirmed rack delivery to the assigned station slot required')
+    station['evidence'][action] = {'request_id': request_id, 'principal': principal,
+                                   'evidence': 'synthetic_station_confirmation'}
+
+
 def _reduce(state, operation, args, principal, request_id):
     owner = state['definition']['transport_definition']['owner_principal']
-    if operation in {'admit', 'request', 'dispatch', 'hold', 'reconcile', 'resume'}:
+    if operation in {'admit', 'request', 'dispatch', 'dispatch_pickup', 'hold', 'reconcile', 'resume'}:
         transport.require(principal == owner, 'Owner principal required')
     if operation in {'admit', 'resume'}:
         _apply(state, operation, args, principal)
@@ -287,13 +437,27 @@ def _reduce(state, operation, args, principal, request_id):
             _release(state, order, principal, request_id)
         elif operation == 'accept':
             _accept(state, order, args, principal, request_id)
+        elif operation in STATION_ACTIONS:
+            _confirm_station(state, order, args, principal, request_id, operation)
+        elif operation == 'dispatch_pickup':
+            transport.require(order['status'] == 'ready_for_pickup', 'Pickup requires a finished manual step')
+            release = order['steps']['manual']['output']
+            queue = _domain(state)
+            place = queue['rack_placements'][release['rack_id']]
+            transport.require(place == _endpoint_place(release['source_endpoint'])
+                              and transport.manifest(queue, release['rack_id']) == release['manifest'],
+                              'Pickup must match the released rack at its station place')
+            job_id = _pickup_id(order_id)
+            _prepare_job(state, job_id, order['parameters'], order['parameters']['target_endpoint'])
+            order['station']['pickup_job_id'] = job_id
+            _apply(state, 'mark_dispatched', {'job_id': job_id}, owner)
         else:
             expected = {'dispatch': {'released'}, 'observe': {'transporting'}, 'worker_claim': {'transporting'},
                         'hold': {'released', 'transporting'}, 'reconcile': {'reconciliation_required'}}
             transport.require(order['status'] in expected[operation], 'Work order is not ready for ' + operation)
             bindings = {k: v for k, v in args.items() if k != 'order_id'}
             _apply(state, 'mark_dispatched' if operation == 'dispatch' else operation,
-                   {'job_id': order['job_id'], **bindings}, principal)
+                   {'job_id': _job_id(order), **bindings}, principal)
     queue = _domain(state)
     for order in state['orders'].values():
         order['status'], order['steps'] = _projection(queue, order)
@@ -364,7 +528,7 @@ class WorkOrders:
         state = self.state
         order = state['orders'].get(transport.ident(order_id))
         transport.require(order is not None and order['job_id'] is not None, 'A prepared transport step is required')
-        return transport.envelope(_domain(state), order['job_id'])
+        return transport.envelope(_domain(state), _job_id(order))
 
     def _act(self, operation, principal, request_id, args, *, resume=False):
         transport.ident(principal)

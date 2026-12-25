@@ -131,8 +131,21 @@ def _with_walls(payload, definition, wall_profile, adapter):
 
 
 def _check_geometry_prefix(old, new):
+    def groups(scene, count):
+        retained = []
+        for group in scene['groups'][:count]:
+            if group.get('pending_geometry'):
+                # Deferred bodies carry no triangles in the initial buffer.
+                # Their placeholder offset follows its end as displays are added.
+                if group['index_count'] or group['index_start'] != scene['index_count']:
+                    raise ValueError('Invalid deferred body placeholder: ' + group['id'])
+                group = {key: value for key, value in group.items() if key != 'index_start'}
+            retained.append(group)
+        return retained
+
     channels = ('positions_base64', 'normals_base64', 'indices_base64')
-    if (new['groups'][:len(old['groups'])] != old['groups']
+    count = len(old['groups'])
+    if (groups(new, count) != groups(old, count)
             or any(not new[key].startswith(old[key]) for key in channels)):
         raise ValueError('Department overlay altered previously checked geometry')
 
