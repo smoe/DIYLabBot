@@ -304,6 +304,13 @@ Weitertransport und Annahme am endgültigen Ziel verwenden die bestehenden
 T1-Rollenquittungen. Bei einem unterbrochenen Transport zeigt das Journal
 den Abgleich an und hält die Zuordnung zum Rack.
 
+Bestätigt die auftragsführende Rolle nach einem Abbruch die ausgebliebene
+Abholung mit `not_performed`, Stationsplatz und vollständigem Manifest,
+endet der Auftrag als `cancelled_reconciled`. Der Stationsmonitor führt
+das Rack unter **Auftrag beendet · Rack bleibt an der Station**. Der Platz
+bleibt belegt. Der Pilot kann aus diesem Zustand keine neue Abholung
+anfordern und bietet den Stationsplatz keinem Folgeauftrag als Quelle an.
+
 Die TapeStation in Labor 3.003 nimmt im Pilot Probentracks entgegen. Ihr
 Monitor befindet sich im Labor an `W070`. Die Anlieferung in EG Raum 4
 nimmt synthetisches Verbrauchsmaterial in einem geschlossenen Reagenzgebinde

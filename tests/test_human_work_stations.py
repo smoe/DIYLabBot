@@ -113,6 +113,40 @@ class HumanWorkStationTests(unittest.TestCase):
         with self.assertRaisesRegex(TaskError, 'ready'):
             self.act('Restart', 'pickup', runner=after)
 
+    def test_withdrawn_pickup_is_terminal_and_keeps_the_station_place(self):
+        rack = 'SYN.Async.Rack01'
+        self.deliver('Cancelled', rack)
+        for action in ('station_receive', 'station_start', 'station_finish'):
+            self.act('Cancelled', action, 'TS01')
+        flow = self.runner.flow
+        flow.act('dispatch_pickup', owner(flow.state), 'Dispatch', order_id='Cancelled')
+        resumed = self.open('withdrawn', self.runner.database())
+        self.addCleanup(resumed.close)
+        flow = resumed.flow
+        self.assertEqual(len(resumed.read_station('TS01')['queues']['reconciliation_required']), 1)
+        envelope = flow.envelope('Cancelled')
+        location = {'kind': 'endpoint', 'endpoint_id': envelope['source_endpoint']}
+        flow.act('reconcile', owner(flow.state), 'Located', order_id='Cancelled',
+                 outcome='not_performed', location=location, manifest=envelope['manifest'],
+                 reason='Synthetic operator confirmed the original station slot')
+        restored = self.open('confirmed', resumed.database())
+        self.addCleanup(restored.close)
+        state = restored.flow.state
+        view = restored.read_station('TS01')
+        self.assertEqual(view['queues']['reconciliation_required'], [])
+        retained, = view['queues']['cancelled_reconciled']
+        self.assertEqual(retained['rack_id'], rack)
+        self.assertIsNone(retained['next_step'])
+        self.assertFalse(retained['pickup_dispatched'])
+        self.assertEqual(view['pickup_requests'], [])
+        self.assertNotIn(retained['slot_id'], view['available_slots'])
+        self.assertEqual(state['transport']['rack_placements'][rack], location)
+        self.assertEqual(state['transport']['outbox'][envelope['job_id']]['status'], 'withdrawn')
+        self.assertNotIn(rack, [row['rack_id'] for row in restored.read('IEGT')['create_options']['racks']])
+        with self.assertRaisesRegex(TaskError, 'ready'):
+            self.act('Cancelled', 'pickup', runner=restored)
+        self.assertEqual(restored.flow.state, state)
+
     def test_occupied_pickup_destination_keeps_the_rack_ready_at_the_station(self):
         self.deliver('Manual', 'SYN.Async.Rack01')
         for action in ('station_receive', 'station_start', 'station_finish'):

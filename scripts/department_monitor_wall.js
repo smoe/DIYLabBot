@@ -4,7 +4,8 @@ const DepartmentMonitorWall = (() => {
   const stationQueues = [
     ['processing','In Bearbeitung'],['waiting_for_processing','Wartet auf Bearbeitung'],
     ['ready_for_pickup','Wartet auf Abholung'],['awaiting_station_receipt','Zur Annahme'],
-    ['incoming','Erwartete Lieferungen'],['reconciliation_required','Abgleich erforderlich']
+    ['incoming','Erwartete Lieferungen'],['reconciliation_required','Abgleich erforderlich'],
+    ['cancelled_reconciled','Auftrag beendet · Rack bleibt an der Station']
   ];
   const materialLabels = {reagent:'Verbrauchsmaterial',sample:'Probe',control:'Kontrolle'};
   const states = {
@@ -139,8 +140,10 @@ const DepartmentMonitorWall = (() => {
       }
       ctx.font='16px system-ui';ctx.fillStyle='#bde8d8';
       const reconciliation=data.queues.reconciliation_required.length;
+      const retained=data.queues.cancelled_reconciled?.length||0;
       ctx.fillText(data.available_slots.length+' freie Plätze · '+data.queues.awaiting_station_receipt.length+' zur Annahme · '+
-        data.queues.incoming.length+' erwartet'+(reconciliation?' · '+reconciliation+' im Abgleich':''),26,244,width-48);
+        data.queues.incoming.length+' erwartet'+(reconciliation?' · '+reconciliation+' im Abgleich':'')+
+        (retained?' · '+retained+' beendet, Platz belegt':''),26,244,width-48);
     }
 
     function paint(wall,monitor){
@@ -230,8 +233,8 @@ const DepartmentMonitorWall = (() => {
       }
       content.append(element('p',data.available_slots.length+' freie Übergabeplätze'));
       for(const [phase,label] of stationQueues){
-        const section=element('section'),rows=data.queues[phase];
-        if(!rows.length&&['awaiting_station_receipt','incoming','reconciliation_required'].includes(phase))continue;
+        const section=element('section'),rows=data.queues[phase]||[];
+        if(!rows.length&&['awaiting_station_receipt','incoming','reconciliation_required','cancelled_reconciled'].includes(phase))continue;
         section.dataset.stationQueue=phase;
         section.append(element('h3',label+' · '+rows.length));
         if(rows.length){
@@ -243,6 +246,9 @@ const DepartmentMonitorWall = (() => {
               element('span',row.materials.map(material=>
                 materialLabels[material.kind]+' '+material.id).join(' · ')));
             if(row.slot_id)item.append(element('span',row.slot_id+(row.pickup_dispatched?' · Abholung beauftragt':'')));
+            if(phase==='cancelled_reconciled'){
+              item.append(element('span','Abgleich abgeschlossen. Der Platz bleibt belegt. Im Pilot ist keine weitere Abholung möglich.'));
+            }
             if(data.write_enabled&&row.next_step){
               const button=element('button',advanceLabels[row.next_step]);
               button.type='button';button.className='quiet-button';button.disabled=Boolean(advancing?.sending);

@@ -142,7 +142,7 @@ def station_snapshot(state, station_id, write_enabled):
         raise RequestError(404, 'Unknown human station')
     queue = _domain(state)
     phases = ('incoming', 'awaiting_station_receipt', 'waiting_for_processing', 'processing',
-              'ready_for_pickup', 'reconciliation_required')
+              'ready_for_pickup', 'reconciliation_required', 'cancelled_reconciled')
     groups = {phase: [] for phase in phases}
     action_for = {phase: action for action, phase in STATION_ACTIONS.items()}
     pickup_requests = []
@@ -159,15 +159,18 @@ def station_snapshot(state, station_id, write_enabled):
             phase = 'incoming'
         elif status == 'transporting' and at_station:
             phase = 'ready_for_pickup'
-        elif status == 'cancelled_reconciled' and at_station:
-            phase = 'reconciliation_required'
+        elif status == 'cancelled_reconciled':
+            if not at_station:
+                continue
+            # The terminal reconciliation confirms occupancy, never another dispatch.
+            phase = 'cancelled_reconciled'
         elif status in groups:
             phase = status
         else:
             continue
         row = {'order_id': order['order_id'], 'rack_id': rack, 'slot_id': work['endpoint_id'],
                'materials': station_materials(queue, rack), 'next_step': action_for.get(status),
-               'pickup_dispatched': job is not None}
+               'pickup_dispatched': job is not None and job['phase'] not in transport.TERMINAL}
         groups[phase].append(row)
         if status == 'ready_for_pickup':
             pickup_requests.append({**_station_arguments(order), 'source_endpoint': work['endpoint_id'],
