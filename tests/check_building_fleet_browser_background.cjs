@@ -104,5 +104,33 @@ const state=t=>({format:'solidcraftbot.building-fleet-live-snapshot/1',session_i
  assert.equal(timing.last_starter.wall_s,1.2);assert.equal(timing.planner_boot_wall_s,.1);
  assert.deepEqual(timing.planner_jobs.full_route,{request_id:'1',vehicle_id:'BF06',status:'complete',phase_wall_s:{compile_motion:.17},total_wall_s:.21});
  quiet.handle({type:'dispose'});
+ const shortTimers=[],intervalTiming=[],calls=[];let compactTime=0,compactWall=0,compactPaused=false;
+ const compactState=()=>({...state(compactTime),integration_step_s:.4,vehicle_count:6,paused:compactPaused,visitor_lift:{state:'idle'}});
+ const compact=api.createController({post:value=>{if(value.type==='state')intervalTiming.push(value.state.worker_timing.last_cycle);},
+  loadRuntime:async()=>({initial:compactState(),get modelTime(){return compactTime;},
+   tick(){compactTime=Math.round((compactTime+(compactTime===0 ? .4 : .1))*1000)/1000;
+    return compactTime===.5?null:compactState();},
+   command(message){
+    if(message.action==='visitor_lift'){
+     calls.push([message.operation,compactTime]);
+     return {...compactState(),visitor_lift_result:{status:'accepted'}};
+    }
+    compactPaused=message.action==='pause';return compactState();}}),
+  now:()=>compactWall,setTimer:(fn,delay)=>{shortTimers.push({fn,delay});return fn;},clearTimer(){}});
+ compact.handle({type:'boot',config:{}});await flush();
+ async function compactTurn(){
+  const timer=shortTimers.shift();compactWall+=timer.delay;timer.fn();await flush();
+ }
+ await compactTurn();assert.equal(compact.state.model_time_s,.4);assert.equal(shortTimers[0].delay,400);
+ await compactTurn();assert.equal(compactTime,.5);assert.equal(compact.state.model_time_s,.4);
+ assert.equal(shortTimers[0].delay,100,'Pacing follows the checked 100-ms interval before publication');
+ compact.handle({type:'command',id:1,command:{action:'visitor_lift',operation:'call',port_id:'LiftPort_EG_outward'}});
+ await compactTurn();assert.equal(compact.state.model_time_s,.6);
+ assert.deepEqual(calls,[['call',.5]],'Process the call at the checked step even if the previous frame is still displayed');
+ assert.equal(intervalTiming.at(-1).model_s,.1);assert.equal(shortTimers[0].delay,100);
+ compact.handle({type:'command',id:2,command:{action:'pause'}});await compactTurn();
+ assert(compact.state.paused);assert.equal(compactTime,.6,'A pause takes effect before the next checked interval');
+ assert.deepEqual(shortTimers,[]);
+ compact.handle({type:'dispose'});
  console.log('Passed separate preparation, continued world ticks, serialized result commit, request matching and persistent failure checks.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

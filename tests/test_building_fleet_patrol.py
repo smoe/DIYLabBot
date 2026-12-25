@@ -260,6 +260,30 @@ class LiveAdapterTests(unittest.TestCase):
         self.assertEqual(r.step(), 1.6)
         self.assertEqual(intervals[-1], .4)
 
+    def test_browser_yields_after_each_checked_interval(self):
+        r = self.runner()
+        r.source = {'depot': {'level': 'EG'}}
+        r.dt, r.restricted_dt = .4, .1
+        r.lift.phase = 'idle'
+        r.lift.requests = {}
+        r._remember_lift_phase = lambda: None
+        r._step_once = r._advance_tick
+        r.advance_world = lambda end: setattr(r, 'now', end)
+        for row in r.vehicles.values():
+            row['action'] = None
+        self.assertEqual(r.step_interval(), .4)
+        r.lift.visitor_pending = True
+        self.assertEqual(r.step_interval(), .5)
+        self.assertEqual(r.step_index, 2)
+        r.paused = True
+        self.assertEqual(r.step_interval(), .5)
+        self.assertEqual(r.step_index, 2)
+        r.paused = False
+        r.lift.visitor_pending = False
+        self.assertEqual([r.step_interval() for _ in range(3)], [.6, .7, .8])
+        self.assertEqual(r.step_interval(), 1.2)
+        self.assertEqual(r.step_index, 6)
+
     def test_midstep_scan_uses_executed_pose_and_original_cabin_height(self):
         r = self.runner()
         r.vehicles = {'BF01': r.vehicles['BF01']}
@@ -541,6 +565,32 @@ class LiveAdapterTests(unittest.TestCase):
         window['trajectories'][0]['episodes'][0]['points'][0]['pose_mm_rad'][0] = 999
         self.assertEqual(points[1]['pose_mm_rad'][0], .5)
         r._lift_discontinuity_s = .5
+        self.assertIsNone(r.executed_window())
+
+    def test_executed_window_uses_retained_observation_when_short_tick_follows_long_tick(self):
+        r = self.runner()
+        r.dt, r.now = .4, 2.2
+        r.nav.level_z = {'EG': 0.}
+        r._lift_discontinuity_s = -float('inf')
+        r._live_lift_rows = {}
+        r._scene_history = {
+            .15: {'lift': {'z_mm': 0., 'door_values': {'door': .15}}},
+            .25: {'lift': {'z_mm': 0., 'door_values': {'door': .25}}},
+            .35: {'lift': {'z_mm': 0., 'door_values': {'door': .35}}},
+        }
+        # The underlying executed PVA need not have a knot at the scan observation.
+        points = [{'time_s': t, 'pose_mm_rad': [10*t, 0., 0.],
+                   'velocity_mm_rad_s': [10., 0., 0.],
+                   'acceleration_mm_rad_s2': [0., 0., 0.]} for t in (.0,.4,2.2)]
+        for vehicle in r.vehicles.values():
+            vehicle['episodes'] = [{'mode': 'driving', 'level_id': 'EG',
+                'attached_cabin': False, 'start_s': 0., 'end_s': 2.2, 'points': points}]
+        window = r.executed_window()
+        self.assertEqual((window['start_s'], window['end_s']), (.25, 2.2))
+        self.assertEqual(window['lift_initial_state']['door_values'], {'door': .25})
+        for trajectory in window['trajectories']:
+            self.assertEqual(trajectory['episodes'][0]['points'], points)
+        r._scene_history = {r.now: r._scene_history[.35], .15: r._scene_history[.15]}
         self.assertIsNone(r.executed_window())
 
     def test_window_lift_rows_keep_original_quintic_door_endpoints(self):

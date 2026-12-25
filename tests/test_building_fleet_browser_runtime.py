@@ -29,6 +29,11 @@ class FakeEngine:
         if not self.paused:
             self.now = round(self.now+.05, 3)
 
+    def step_interval(self):
+        self.calls.append(('interval',))
+        if not self.paused:
+            self.now = round(self.now+.1, 3)
+
     def snapshot(self):
         return {'format': 'solidcraftbot.building-fleet-live-snapshot/1',
                 'session_id': 'fresh-fixture', 'model_time_s': self.now,
@@ -169,6 +174,71 @@ class BrowserLifecycleTests(unittest.TestCase):
         self.assertEqual(json.loads(runtime.tick())['model_time_s'], .1)
         self.assertEqual(engine.calls,
             [('step',), ('pause', True), ('step',), ('pause', False), ('step',)])
+
+    @patch.object(adapter, 'perf_counter', return_value=0.)
+    def test_interval_tick_yields_early_and_publishes_at_camera_rate(self, _clock):
+        runtime, engine = self.ready()
+        engine.dt = .4
+        engine.source = {'camera_presentation': {'selected_rate_hz': 5}}
+        receipt = json.loads(runtime.tick_interval())
+        self.assertEqual(receipt['format'], 'solidcraftbot.building-fleet-live-step/1')
+        self.assertEqual(receipt['model_time_s'], .1)
+        self.assertEqual(json.loads(runtime.snapshot())['model_time_s'], 0.)
+        snapshot = json.loads(runtime.tick_interval())
+        self.assertEqual(snapshot['format'], 'solidcraftbot.building-fleet-live-snapshot/1')
+        self.assertEqual(snapshot['model_time_s'], .2)
+        self.assertEqual(snapshot['integration_step_s'], .4)
+        self.assertEqual(engine.calls, [('interval',)]*2)
+        runtime.command('{"action":"pause"}')
+        receipt = json.loads(runtime.tick_interval())
+        self.assertEqual(receipt['model_time_s'], .2)
+        self.assertTrue(receipt['paused'])
+        runtime.command('{"action":"resume"}')
+        runtime.tick_interval()
+        intermediate = json.loads(runtime.command('{"action":"resume"}'))
+        self.assertEqual(intermediate['model_time_s'], .3)
+        endpoint = json.loads(runtime.tick_interval())
+        self.assertEqual(endpoint['format'], 'solidcraftbot.building-fleet-live-snapshot/1')
+        self.assertEqual(endpoint['model_time_s'], .4)
+
+    @patch.object(adapter, 'perf_counter', return_value=0.)
+    def test_slow_checked_tick_publishes_before_next_model_cadence(self, clock):
+        runtime, engine = self.ready()
+        engine.dt = .4
+        engine.source = {'camera_presentation': {'selected_rate_hz': 5}}
+        advance = engine.step_interval
+
+        def slow_interval():
+            clock.return_value += .3
+            advance()
+
+        with patch.object(engine, 'step_interval', side_effect=slow_interval):
+            snapshot = json.loads(runtime.tick_interval())
+        self.assertEqual(snapshot['format'], 'solidcraftbot.building-fleet-live-snapshot/1')
+        self.assertEqual(snapshot['model_time_s'], .1)
+        receipt = json.loads(runtime.tick_interval())
+        self.assertEqual(receipt['format'], 'solidcraftbot.building-fleet-live-step/1')
+        self.assertEqual(json.loads(runtime.snapshot())['model_time_s'], .1)
+        runtime.command('{"action":"pause"}')
+        clock.return_value += .3
+        with patch.object(engine, 'snapshot', wraps=engine.snapshot) as capture:
+            receipt = json.loads(runtime.tick_interval())
+        self.assertEqual(receipt['format'], 'solidcraftbot.building-fleet-live-step/1')
+        self.assertEqual(receipt['model_time_s'], .2)
+        self.assertTrue(receipt['paused'])
+        capture.assert_not_called()
+
+    def test_failed_interval_cannot_publish_or_accept_a_visitor_call(self):
+        runtime, engine = self.ready(laboratory=True)
+        engine.dt = .4
+        with patch.object(engine, 'step_interval', side_effect=RuntimeError('interval rejected')):
+            with self.assertRaisesRegex(RuntimeError, 'interval rejected'):
+                runtime.tick_interval()
+        state = json.loads(runtime.snapshot())
+        self.assertEqual(state['status'], 'error')
+        self.assertEqual(state['model_time_s'], 0.)
+        with self.assertRaisesRegex(RuntimeError, 'not ready'):
+            runtime.command('{"action":"visitor_lift","operation":"call"}')
 
     def test_job_identity_and_only_declared_endpoints_cross_the_boundary(self):
         runtime, engine = self.ready()

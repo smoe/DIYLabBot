@@ -293,12 +293,21 @@ export async function loadPythonRuntime(config,progress,onCompactAssetsReady){
  const count=manifest.vehicle_count??20;
  if(count===6&&manifest.format.endsWith('/2'))pyodide.registerJsModule('bf01_static_rays',{makeBatch:makeStaticRayBatch});
  const state=parseState(runtime.boot(JSON.stringify(inputs),value=>progress(JSON.parse(value))),count);
- let hasMotion=Boolean(state.has_motion);
+ const singleInterval=manifest.format.endsWith('/2')&&state.integration_step_s===.4;
+ let hasMotion=Boolean(state.has_motion),modelTime=state.model_time_s;
  return{initial:state,background:manifest.format.endsWith('/2'),
-  snapshotIntervalSteps:state.snapshot_interval_steps??1,get hasMotion(){return hasMotion;},
-  tick:(capture=true)=>{const value=JSON.parse(runtime.tick(capture));hasMotion=Boolean(value.has_motion);
-   if(capture)return parseState(value,count);
-   require(value.format==='solidcraftbot.building-fleet-live-step/1'&&Number.isFinite(value.model_time_s)&&typeof value.paused==='boolean'&&value.integration_step_s===state.integration_step_s,'Executed source step receipt required');return null;},
+  snapshotIntervalSteps:state.snapshot_interval_steps??1,get hasMotion(){return hasMotion;},get modelTime(){return modelTime;},
+  tick:(capture=true)=>{
+   const value=JSON.parse(singleInterval?runtime.tick_interval():runtime.tick(capture));
+   hasMotion=Boolean(value.has_motion);
+   const snapshot=value.format===SNAPSHOT?parseState(value,count):null;
+   require((singleInterval||Boolean(snapshot)===capture)&&
+     (snapshot||(value.format==='solidcraftbot.building-fleet-live-step/1'&&typeof value.paused==='boolean'))&&
+     value.integration_step_s===state.integration_step_s&&Number.isFinite(value.model_time_s)&&
+     value.model_time_s>=modelTime,'Executed source step receipt required');
+   modelTime=value.model_time_s;
+   return snapshot;
+  },
   command:command=>parseState(runtime.command(JSON.stringify(command)),count),
   pendingJobs:()=>JSON.parse(runtime.pending_jobs()),completeJob:value=>runtime.complete_job(value.result_json),
   dispose:()=>runtime.destroy?.()};
@@ -411,6 +420,7 @@ export function createController({post,loadRuntime=loadPythonRuntime,makePlanner
   if(disposed||busy||!runtime)return;busy=true;const began=now(),cyclePlanner=plannerState;
   try{
    while(prepared.length)runtime.completeJob(prepared.shift());
+   const receiptWall=(now()-began)/1000;
    while(commands.length){const row=commands.shift();try{
     const laboratory=row.command.action==='lab3003_docked',visitor=row.command.action==='visitor_lift',before=state;
     if(laboratory)require(Object.keys(row.command).sort().join(',')==='action,reservation_id'&&typeof row.command.reservation_id==='string'&&row.command.reservation_id.length>0&&row.command.reservation_id===before.lab3003_reservation_id&&typeof before.lab3003_reserved==='boolean','A matching live laboratory reservation is required');
@@ -428,18 +438,23 @@ export function createController({post,loadRuntime=loadPythonRuntime,makePlanner
    }catch(error){post({type:'command_error',id:row.id,request_id:row.command.request_id,error:String(error?.message??error)});}}
    if(!state.paused){
     if(state.integration_step_s===.4)nextTickDeadline??=began;
+    const beforeTick=now(),beforeModel=runtime.modelTime;
     const next=await runtime.tick(++steps%(runtime.snapshotIntervalSteps??1)===0);
+    const tickWall=(now()-beforeTick)/1000;
     if(runtime.background){
      for(const job of runtime.pendingJobs())planner.prepare(job).then(result=>{if(!disposed){prepared.push(result);schedule(0);}}).catch(fail);
     }
-    // Wall time is observational only. One call still advances exactly one source step.
-    const end=now(),compute=(end-began)/1000,elapsed=(end-(lastCycleEnd??began))/1000,dt=state.integration_step_s;
+    // One task advances one executed interval. Wall time cannot change its checks.
+    const end=now(),compute=(end-began)/1000,elapsed=(end-(lastCycleEnd??began))/1000;
+    const dt=beforeModel===undefined?state.integration_step_s:Math.round((runtime.modelTime-beforeModel)*1000)/1000;
+    require(dt>0&&dt<=state.integration_step_s,'Executed interval exceeds its source control step');
     if(nextTickDeadline!==null){
      const intervalMs=dt*1000;
      nextTickDeadline=Math.max(nextTickDeadline+intervalMs,end-4*intervalMs);
     }
     lastCycleEnd=end;
-    timing.last_cycle={planner_state:cyclePlanner,compute_wall_s:compute,elapsed_wall_s:elapsed,model_s:dt,
+    timing.last_cycle={planner_state:cyclePlanner,compute_wall_s:compute,receipt_wall_s:receiptWall,
+     tick_wall_s:tickWall,elapsed_wall_s:elapsed,model_s:dt,
      realtime_factor:elapsed>0?dt/elapsed:null};
     const group=timing.cycles_by_planner[cyclePlanner];
     group.count++;group.compute_wall_s+=compute;group.elapsed_wall_s+=elapsed;group.model_s+=dt;

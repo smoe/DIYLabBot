@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import struct
 import sys
+from time import perf_counter
 import uuid
 
 import building_fleet_model as model
@@ -21,6 +22,7 @@ INPUTS = frozenset({'profile', 'navigation_cache', 'graph_cache_report',
     'resource_cache', 'walkthrough_export', 'camera_report', 'vehicle_mesh'})
 COMPACT_INPUTS = frozenset({'profile', 'static_runtime_cache'})
 OPTIONAL = frozenset({'browser_source', 'browser_config_sha256', 'lab3003_reserved'})
+MAX_PRESENTATION_GAP_S = .25
 _VERIFIED_EXTRACTION = None
 
 
@@ -237,6 +239,7 @@ class BrowserRuntime:
         self.pins = {}
         self.config_hash = None
         self.lab3003_reservation_id = None
+        self._last_snapshot_wall_s = 0.
         self.state = {'status': 'starting', 'phase': 'uninitialized', 'model_time_s': 0.}
 
     def _progress(self, row):
@@ -247,14 +250,17 @@ class BrowserRuntime:
         if self.callback is not None:
             self.callback(_json(row))
 
+    def _camera_rate(self):
+        return getattr(self.engine, 'source', {}).get(
+            'camera_presentation', {}).get('selected_rate_hz', 1/self.engine.dt)
+
     def _capture(self):
         self.state = {**self.engine.snapshot(), 'status': 'ready',
             'integration_step_s': self.engine.dt,
             'execution_host': 'browser_wasm_worker' if sys.platform == 'emscripten' else 'cpython_adapter_test',
             'recording_fallback': False, 'adapter_config_sha256': self.config_hash,
             'source_files_sha256': copy.deepcopy(self.pins)}
-        rate = getattr(self.engine, 'source', {}).get('camera_presentation', {}).get('selected_rate_hz', 1/self.engine.dt)
-        self.state['snapshot_interval_steps'] = max(1, round(1/(rate*self.engine.dt)))
+        self.state['snapshot_interval_steps'] = max(1, round(1/(self._camera_rate()*self.engine.dt)))
         self.state['has_motion'] = self._has_motion()
         provenance = getattr(getattr(self.engine, 'nav', None), 'browser_metadata_provenance', None)
         if callable(provenance):
@@ -266,7 +272,9 @@ class BrowserRuntime:
             self.state['lab3003_reserved'] = self.engine.dispatcher.lab3003_reserved
         else:
             self.state.pop('visitor_lift', None)
-        return _json(self.state)
+        result = _json(self.state)
+        self._last_snapshot_wall_s = perf_counter()
+        return result
 
     def boot(self, config_json, progress_callback=None):
         if self.attempted:
@@ -304,11 +312,30 @@ class BrowserRuntime:
                    for row in getattr(self.engine, 'vehicles', {}).values())
 
     def tick(self, capture=True):
-        self._ready()
         if type(capture) is not bool:
             raise ValueError('Explicit presentation snapshot choice required')
+        return self._tick(capture, single_interval=False)
+
+    def tick_interval(self):
+        """Yield between control intervals and publish checked progress when due."""
+        return self._tick(False, single_interval=True)
+
+    def _tick(self, capture, *, single_interval):
+        self._ready()
         try:
-            self.engine.step()
+            if single_interval:
+                before = self.engine.now
+                self.engine.step_interval()
+                elapsed = self.engine.now-self.state['model_time_s']
+                # Keep grid endpoints visible when a long tick may follow, even
+                # if a command just published an intermediate snapshot.
+                on_grid = round(self.engine.now*1000) % round(self.engine.dt*1000) == 0
+                # A slow tick can publish as soon as its checks finish. Wall
+                # time never advances the model or exposes an unchecked pose.
+                capture = self.engine.now > before and (on_grid or elapsed >= 1/self._camera_rate()-1e-9
+                    or perf_counter()-self._last_snapshot_wall_s >= MAX_PRESENTATION_GAP_S)
+            else:
+                self.engine.step()
             if capture:
                 return self._capture()
             return _json({'format': 'solidcraftbot.building-fleet-live-step/1',
@@ -372,6 +399,10 @@ def boot(config_json, progress_callback=None):
 
 def tick(capture=True):
     return _runtime.tick(capture)
+
+
+def tick_interval():
+    return _runtime.tick_interval()
 
 
 def command(command_json):
