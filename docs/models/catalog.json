@@ -946,15 +946,31 @@
         "model/pipetting-station-ps01.shared.json",
         "model/pipetting-labware.shared.json",
         "model/labware-transfer.shared.json",
-        "model/ps01-logistics.shared.json"
+        "model/ps01-logistics.shared.json",
+        "model/furnishings/lab3003-pipetting-workstations.json"
       ],
       "image": "images/pipetting.svg",
       "render": {
         "kind": "diagram",
         "view": "pipetting"
       },
-      "caption": "Die Draufsicht zeigt die Bezugspunkte der Aufstellung und die vorgesehenen Übergabeplätze. Die Verbindung der Stationen ist eine synthetische Zuordnung.",
+      "caption": "Die Draufsicht zeigt den synthetischen Referenzplatz und seine Übergabepunkte. Die Gangzuordnung bezieht sich auf die separate Aufstellung im Labor 3.003.",
       "documentation": "docs/pipetting-station-ps01.md"
+    },
+    {
+      "id": "lt01-split-undergrip",
+      "title": "LT01 · Geteilte Untergriffe für das Rack",
+      "group": "baugruppen",
+      "sources": [
+        "model/lt01-asymmetric-rack.shared.json"
+      ],
+      "image": "images/lt01-split-undergrip.svg",
+      "render": {
+        "kind": "diagram",
+        "view": "split_undergrip"
+      },
+      "caption": "Die vier Auflagen umfassen in der Draufsicht auch die äußeren Gefäßachsen. Die Rechnung setzt einen aufrechten Träger voraus. Tragfähigkeit und Rückhaltung sind offen.",
+      "documentation": "docs/ps01-logistics.md"
     },
     {
       "id": "tip-supply",
@@ -963,7 +979,8 @@
       "sources": [
         "model/tip-supply.shared.json",
         "model/servo-tip-box-tb01.shared.json",
-        "model/servo-tip-box-simulation.shared.json"
+        "model/servo-tip-box-simulation.shared.json",
+        "model/servo-tip-box-stability.shared.json"
       ],
       "image": "images/tip-supply.svg",
       "render": {

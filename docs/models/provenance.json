@@ -1,9 +1,9 @@
 {
   "format": "solidcraftbot.curated-model-gallery/1",
-  "prepared_on": "2026-12-24",
-  "catalog_sha256": "17baeacb585c2f9a36e60df834ee5f64c42ac391fea800be1d4bc4a5d1e45836",
+  "prepared_on": "2026-12-25",
+  "catalog_sha256": "1ad27a5bdc84bb82bc53a04ea5d65d11ca29423551633805be8620a8e3b81f5c",
   "render_generator": "scripts/render_model_gallery.py",
-  "render_generator_sha256": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
+  "render_generator_sha256": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
   "solidcraft_version": "solidcraft-cli 0.40.0-rc.2",
   "images": [
     {
@@ -4752,7 +4752,7 @@
       "representation": "Source-derived local kitchen furnishing plan and assumed office desk counts; not calibrated building geometry",
       "original_image_embedded": false,
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
         "scripts/building_furnishings.py": "0757908f5dd680c971edfebf37ff8b8f6c073ae068736d2a16ee3e939574770e"
       },
       "image_sha256": "c3bc6c520d8ac99d208a5d572c42b2a3caee7a425038be605e37d3034ad3c36d",
@@ -4772,7 +4772,7 @@
       },
       "representation": "Shared two-type door catalog, with a separate basement steel material profile; illustrative proportions",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23"
       },
       "original_image_embedded": false,
       "image_sha256": "a904495d984fdb7ca85e30394e72f40dd1b4e3d5435c39de0821dc6f66c401a7",
@@ -4840,8 +4840,8 @@
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d"
       },
       "image_sha256": "567884859b55972028974b9dc09d21f5d4f98cd95b7a780a204f637a741eec6c",
       "bytes": 3438,
@@ -4935,8 +4935,8 @@
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d"
       },
       "image_sha256": "af1bffcf0e149f79f60d188556c4c6947aac271ab4f89ac499b0168919bdc5c9",
       "bytes": 1882,
@@ -4960,8 +4960,8 @@
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d"
       },
       "image_sha256": "025743aab44fac48e05354659ec6e2e85a6cce76614fb1fcb1451dfbd6727de1",
       "bytes": 2109,
@@ -5033,8 +5033,8 @@
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d"
       },
       "image_sha256": "a1837fd4afbb51cbba0070c62cbaa61528b2fe9eb0b8315234b9bb3bbe9d50e8",
       "bytes": 2590,
@@ -5129,8 +5129,8 @@
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d"
       },
       "image_sha256": "4463b83604c73fd72cfea4fc3a0ba554f20038a7fa745c2a8792838e5096905b",
       "bytes": 1694,
@@ -5173,15 +5173,16 @@
         "model/pipetting-station-ps01.shared.json": "d1178e356f7503da567c86eb3082132307223af16c93c296bfedd2e444d78c01",
         "model/pipetting-labware.shared.json": "cd73c612e7e6f93c378dafff043699afcb78f57c6c4abeb16553c4253501c7b1",
         "model/labware-transfer.shared.json": "c0e42864123cfec64db210d3cbf4725cdf960bf38014c583a4a8c99dbcb18cbc",
-        "model/ps01-logistics.shared.json": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5"
+        "model/ps01-logistics.shared.json": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5",
+        "model/furnishings/lab3003-pipetting-workstations.json": "9c4e68e7d622b68f9420dcb2c93f787f15b9cd0dbee2b52da1a06ae68da4d108"
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3"
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d"
       },
-      "image_sha256": "0aa100a9a5459114973abf3450b3b84f4c41f4e163b172a1c11a635d22d7848a",
-      "bytes": 2400,
+      "image_sha256": "f38a8064c4bc62cc29af840d9a9f8100981bfe69fac2158b6ec73d9b0d3afcb1",
+      "bytes": 2502,
       "dependency_files_sha256": {
         "model/synthetic-pipetting-workspace.shared.json": "577907dc0e4152460ce1a94da42cd393f396fd1c9cd8730be957dd8c735602a8",
         "model/environments/synthetic-unbounded.json": "d490eb52e978d6153daf3f5e3286781485967ed71f12323f69a05e595cc6e604",
@@ -5226,6 +5227,113 @@
         "model/pipetting-transfer-ps01.setup.json": "1b1d7fd99a44440bfa9d3550587f6cf582b06794b23e1bbb8c79de443f73cdc2",
         "model/sample-transport-tr01.shared.json": "4785a40b8bad5aece8ea7c9e99042e3f6d0e5403cc42facad95aa8665a0ecb5a",
         "model/labware-logistics.transport.json": "c1a2a0df9fa5bfd9ad3f85e26acfee9f33cb79b318268557472dd48c46c8a843",
+        "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af",
+        "model/furnishings/lab3003-pipetting-workstations.json": "9c4e68e7d622b68f9420dcb2c93f787f15b9cd0dbee2b52da1a06ae68da4d108",
+        "model/building-fleet-l01-route.shared.json": "60d11770eac7f1f32770c1b1f383a9c170ddc925fc9129896d582946ccb247cc",
+        "model/building-stack.shared.json": "b19254652714ecddee36dd88a20810949a1b48840d993ae67fc6dbe16b119d45",
+        "model/floor-f03.shared.json": "a430fc8e917f0ee98f30f8a6fa8f8ff0f7f49868d915e771620c6c91d7a877c2",
+        "model/environments/l01.geometry.json": "d0c89afd843f352570cac4cb88cadb0eb41bba4048bfd95435139e2284bdf608",
+        "model/ground-floor-eg.shared.json": "9342bc0e1cfa6a556e71bf6af924f71c28d992334d9c875106a4b46339c9ff12",
+        "model/basement-kg.shared.json": "90ffead72e02600b083cba0fbbc1fa5951691e133158ae0c4cc0123d7321d0c4",
+        "model/furnishings/building-social.json": "7706dab056c4419b4821457eec60ad1f4b99a74814b3c6aad9056a671fba3f2f",
+        "model/furniture/social.catalog.json": "1acd1184d238d1011a8bccd948811cc0706c42915907b07aed187553cc7b1440",
+        "model/furniture/laboratory.catalog.json": "17734a5b9579040ca49b908a61b268bb03af6b48702a8f4408fa460bbf324e9e",
+        "model/furnishings/building-laboratories.json": "ff289e91a43e66e58f2fe1adf88e7e3860b98aeb372c9b4162a198ce50f14702",
+        "model/lab-room-l01.shared.json": "8827f0e318a49c68cbcde3ae06a2b7f799ec8e008994b9d09245e8207b974cea",
+        "model/furnishings/l01.furnishings.json": "955ecac17cbbdeef3b40abf65a8f33b3c46985589ed9425710e1ccd439f0d4ed",
+        "model/lab-layout-l01.shared.json": "b59b4cca61a1475bc3104bf8c81255b7dc26b48f2dba3b08eb314b736e6b7a3d",
+        "model/centrifuge-cf01.shared.json": "6aa27ed610ec202999dc7e28abaf894d7145675a0f429de9cf8870d0eefc367d",
+        "model/lab-equipment.shared.json": "e4797cf7c34c28053d39264c2312d343722b55a8bf664552da68c3f1b120a728",
+        "model/tapestation.shared.json": "50c933005136799da51735620445babfae4e2d24f51f163c9982bda6ae0b3bf6",
+        "model/nanodrop-concept.shared.json": "4919cfacf4cd1fb365a7017b98ad914f448b39b3806d73342acc809b2dfb7c02",
+        "model/qubit-4-concept.shared.json": "f41063a1a0998b46cbea55cf683cd2af7bf931323d0dc0a606bf8c68059f5e71",
+        "model/synthetic-cf01-workspace.shared.json": "a0c536182479acb786d9a4800e31455336f14140ae2aff9a881e8eceb7fd465a",
+        "model/furnishings/cf01-reference-bench.json": "f4f2980d7714938162501ad1f8fd617628ebe5afb790be17afa9c745832379a9",
+        "model/equipment/cf01-workspace.json": "1830fc72810fae68d81e7fdce827bc3aa3cfa1bc10e34c16ddb8599c0544339f",
+        "model/furnishings/basic-laboratory.shared.json": "fa5fa071721229ff88de7ca1b1bf68395ed1bd77ab4943412f54894278181796",
+        "model/pcr-cycler-pc01.shared.json": "190a2bca8c6ab12d6771d2b87bcee891f6ac3141125093ae41507a78ed4b41c8",
+        "model/ice-maker-im01.shared.json": "e2b6bbbef43439449d971f643ac189ff26fd98954bc6f0c6b40e5f21ad2f6f99",
+        "model/equipment/microscopy-3007.json": "59e0f172e09c7b4452be4827cb60d96fb33d5b186acf25268389e050c5e98bb2",
+        "model/furnishings/microscopy-3007.json": "372396c92e02ac226cf6822dfceed46c0801d4d33c622c99c6d4806d63f39026",
+        "model/microscope-mi01.shared.json": "304adecf33ce234f657e4c37ee5373f90ac4aa8e233bb92c628e6fc77617b6fc",
+        "model/equipment/kitchen-3008.json": "33d8cf485422c9e855ee5c8d47a445efcf37d531b04e902f5ab390fb685fe113",
+        "model/furnishings/kitchen-3008.json": "c3294f590196b4820f4bd3d5a0a695b5dc2f9bd8de0bf9b1d8cda7e3f7dbadb2",
+        "model/furniture/kitchenette.catalog.json": "984da3f305f3d21c67839634271f0a1166b7545763181d19eacf90cb6de5c7d7",
+        "model/furnishings/seminar-eg10.json": "91f84368bf9fba27aaf1eca1f31d4502fc98dd5690674607af9e1c2fb9b3823f",
+        "model/equipment/foyer-monitor-wall.json": "6bb93e0469d4d69b4ff3968f694e04b23e6935c4d2055416ea0b5a674c57dc31",
+        "model/building-doors.shared.json": "ddf4155d2851f89be90180053ab2b92c7c11a1a6e48e70665badc39de4b41a04",
+        "model/doors/room-doors.catalog.json": "f912c7ff4fb2936009a83854f12ddabec79c2eb0d46c7ea09de8be015d7378ec",
+        "model/building-walkthrough.shared.json": "741d94be4601ecd88e7bb470bba6884b2f2ff033213c4758ef16f6cfdb89b961",
+        "model/furniture/social.articulations.json": "ece5818078ba3c4228aee91a56919b4ced7bddd25fdf58ea336868f0b993da46",
+        "model/tr01-l01.motion.json": "50603aee67e13a9a42522a7615e7ab053ff43d1fbaf02c66e8e54a31fa4e9f44",
+        "model/tr01-l01-workcell.protocol.json": "10e24dba9b53ee20cfafd8f894e795fcf3b49f53f6765666216cd190286fbb8d",
+        "model/centrifuge-cf01.robot-pickup.shared.json": "21825a23adf44f3968f701efa0e948b4470d18cf8207d18654608496b7b3459f",
+        "model/centrifuge-cf01.protocol.json": "6284a2c20853b5b75db28a1350518fd75c132e6b4070aff06b5326149caef17c",
+        "model/cf01-unload-demo.motion.json": "90cd075800834c30c2471b1cbac67167f46db43d7aa6de4ff8ad00ff84b728c3",
+        "model/cf01-rack-batch.protocol.json": "ffb14bd8baa92218db13fa70a78d39b35b42bd20edc2b36591d5db7d5c8fdcd6",
+        "model/cf01-open-lid-index.protocol.json": "2a641623fb7ce54d40fab455c0b4e1edb2d95307ea583a52f1ecaa92e4a3cda6",
+        "model/tr01-awareness-camera.shared.json": "ccd729bbb881de0b2d626ec0e76cf7a91516b8fc6d16d38a69ba5b1f2e835a45"
+      }
+    },
+    {
+      "id": "lt01-split-undergrip",
+      "image": "images/lt01-split-undergrip.svg",
+      "source_files_sha256": {
+        "model/lt01-asymmetric-rack.shared.json": "896141d000885ada577a6abeb57dd598f8e7e3002026fc8343014bd25ff7dce4"
+      },
+      "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
+      "producer_files_sha256": {
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d",
+        "scripts/lt01_asymmetric_rack.py": "e589004c630284141980927f837860e4b20a0397fc3a4a41135e4b218c2f59aa"
+      },
+      "image_sha256": "328ca81a0d6fbd6293a1f559e79c14277819213884a6b3b3260c05e05e595705",
+      "bytes": 2342,
+      "dependency_files_sha256": {
+        "model/lt01-asymmetric-rack.shared.json": "896141d000885ada577a6abeb57dd598f8e7e3002026fc8343014bd25ff7dce4",
+        "model/labware-transfer.shared.json": "c0e42864123cfec64db210d3cbf4725cdf960bf38014c583a4a8c99dbcb18cbc",
+        "model/pipetting-labware.shared.json": "cd73c612e7e6f93c378dafff043699afcb78f57c6c4abeb16553c4253501c7b1",
+        "cad/vendor/opentrons/corning_96_wellplate_360ul_flat-v1.json": "c13f112e52893e781c59ced9e6418ff10a5e2cc4b4877fd9559045f2f475558d",
+        "cad/vendor/opentrons/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "cad/vendor/opentrons/NOTICE": "845baeed221d0f9af8c269cbe1a5b1dba32142336a25f82d89963e7884c5a315",
+        "model/tip-supply.shared.json": "2729acb38f7d3dd06753e6c5ef083ae9f516daecf02543dcb6fdd8ab8f01d0f4",
+        "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
+        "model/history/tip-collector-t01.legacy.json": "28248f4d46429605341135134dc6dca9e13b65a7794e0c7cf9b8a0c101ddcaf1",
+        "model/tip-collector-t01-markings.json": "e2d32f9704e2547e648d0aad4e2407a6183b7e005ac14a42a541715bf3e99bb9",
+        "model/guided-tube-rack.shared.json": "46506f9fc20c070a223297d6a80ad08de39bba47f278b62ddc4d77bff009857e",
+        "model/ps01-logistics.shared.json": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5",
+        "model/pipetting-station-ps01.setup.json": "f1b44b1147eec0ee48411fc8f637e9aa32cb1d6e91b0ee073129a80366db11c0",
+        "model/synthetic-pipetting-workspace.shared.json": "577907dc0e4152460ce1a94da42cd393f396fd1c9cd8730be957dd8c735602a8",
+        "model/environments/synthetic-unbounded.json": "d490eb52e978d6153daf3f5e3286781485967ed71f12323f69a05e595cc6e604",
+        "model/furniture/reference-bench.catalog.json": "5d2a2fa24921e47f1a314aa728481e24e3b3a9086a432fa76331046544a445e7",
+        "model/furnishings/pipetting-reference-bench.json": "67382c424828433affdedddfcd80e5d51cc7deb8eba2fab52cb70b771794cdb6",
+        "model/equipment/pipetting-workspace.json": "6512b89f9df53d360e2450093b84ba168e832a5d5294ca57610085ec9185b86f",
+        "model/pipetting-station-ps01.shared.json": "d1178e356f7503da567c86eb3082132307223af16c93c296bfedd2e444d78c01",
+        "model/robot.json": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd",
+        "model/mobile-base-mb01.shared.json": "6933fa268668aa0f6ff959eaca0ac77381bb1a55e609b51c18c48ce3b401e573",
+        "cad/vendor/myactuator/component-library.json": "d5768ba366a09d8aaa2ca487a069eb4206cba13492bd3787867cfcc50bb82efa",
+        "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/cad-reference.step": "ad57a738b8121acc7ec7bdee7e19377863817fb0aeac37bc47dd513e50bf0f4c",
+        "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/housing.step": "c4647277cb390352caaa65af7ae58e8514a5b019e28c1328cea91d52ca240875",
+        "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/output.step": "646750d7ad56022c0f5a4302f1e47d2490769e20d71d015cb4d6891e999aad0e",
+        "model/x2-mounting-interface.json": "54b48a8e8efd3787cb1e6a8a0ff08f1a5bc82bb8f3c863e576187d1e93e9513b",
+        "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/vendor-document-1.pdf": "7568346b16edb1d297cf6f67aca3d71f3551a7743ad71c6c00ceed2f6a584f11",
+        "cad/vendor/myactuator/RMD-X2-P28-7-E/260920/derived/registered-v1/interface-check-fit-v1.json": "ef1791a5fa2f3fbcf528d4999a86dcc1fff78b4dae98f130bfd5976c1e987da9",
+        "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/cad-reference.step": "0216770bef2fe0a6c55c3aa7e2c48a1d3e3cb7b9da17b71c7ddd9b383fd91260",
+        "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/housing.step": "ad027f57a786f3fe02a6434d4143ceda4e9d0614e2a7e3d4955d3a411542c874",
+        "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/output.step": "384dffdf06a9eba535709ffcdfb32d2e58ae514d585929647012d19d6c20bd5f",
+        "model/x4-mounting-interface.json": "d9e1b6d9e5fe080cf011549f6c1bbd8cbe587943d90ce07e1a1ccc7fce451b6c",
+        "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/vendor-document-1.pdf": "151d6cfc286e95899e7d2009677fedbc37d65af804aa17be21021acfd68cbd8b",
+        "cad/vendor/myactuator/RMD-X4-P36-36-E-L/261019/derived/registered-v1/interface-check-fit-v1.json": "824b875f1462a6aa93bc5e9ce9afc366e95318c222ef15fdd94bd1aa3b7bb28c",
+        "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/cad-reference.step": "4d47c766736641efbf4258ef362bfe5c3d1db31010681ab5ca22e990a22f47aa",
+        "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/housing.step": "e89f69f3687852d05a600b3827916aa577233dff95b01574633819322f27f3ef",
+        "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/output.step": "0cfb142e92638955ffb11cc617e4393840a291bb8875eee16f01a77ea9936c11",
+        "model/x6-mounting-interface.json": "3dc0e27922ddf841e8c0ca3e91c27494d721c6231e9e68500409bfa0f70aecc0",
+        "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/vendor-document-1.pdf": "725f36b26a6f5c42e138ca2b732225948df593b5e3732ef0f5fb62142ac06fc6",
+        "cad/vendor/myactuator/RMD-X6-P20-60-E/260920/derived/registered-v2/interface-check-fit-v1.json": "564bcc859e8df9b2c6a33dd399007c9d5701ee78109a3afb34c9ef393ce31c67",
+        "model/analytics-tools.shared.json": "738f725034630a6e44a41ac59ab06a8fd266da2b0875318ea3a36500544d873b",
+        "model/pipetting-transfer-ps01.setup.json": "1b1d7fd99a44440bfa9d3550587f6cf582b06794b23e1bbb8c79de443f73cdc2",
+        "model/sample-transport-tr01.shared.json": "4785a40b8bad5aece8ea7c9e99042e3f6d0e5403cc42facad95aa8665a0ecb5a",
+        "model/labware-logistics.transport.json": "c1a2a0df9fa5bfd9ad3f85e26acfee9f33cb79b318268557472dd48c46c8a843",
         "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af"
       }
     },
@@ -5234,40 +5342,33 @@
       "image": "images/tip-supply.svg",
       "source_files_sha256": {
         "model/tip-supply.shared.json": "2729acb38f7d3dd06753e6c5ef083ae9f516daecf02543dcb6fdd8ab8f01d0f4",
-        "model/servo-tip-box-tb01.shared.json": "23d198f487a9aa7d6e893cf485cf3fe9f4d85c3419004c7474071f5c49762d6a",
-        "model/servo-tip-box-simulation.shared.json": "4a6566ef731f7ad21ddba31322b174c1820cdb06be36e737359e5b4563edc6c5"
+        "model/servo-tip-box-tb01.shared.json": "b567a7628e685449fd31e93d71d305c073adfe875d3c49ad94c30d0f618ff6f9",
+        "model/servo-tip-box-simulation.shared.json": "64fc161065d7757ba2d9e0affe278c8589d7df3daf8cd83f00a3d58eccdf72fe",
+        "model/servo-tip-box-stability.shared.json": "e95b7b26abef86e0c029e69b1dd4d4cbcd13a05e6d26eae2e6f4ca3d9f7ff10d"
       },
       "representation": "Source-derived schematic. No native CAD, motion or operational qualification.",
       "producer_files_sha256": {
-        "scripts/render_model_gallery.py": "c447d4a8ef79ff1aba7580e1100766b68f8dc16c3001dcf02e2c0da7c5fe542d",
-        "scripts/gallery_schematics.py": "23cd261d58f19379e1820a56867bf9924d596cdcd362c671d04a962caa7eacd3",
+        "scripts/render_model_gallery.py": "6a07fa6c9af01bc46a813c7ff8b81d502490e5724037c9713c8540e349901c23",
+        "scripts/gallery_schematics.py": "e5387461c9588218d03635e8330426235423fa000dbb476ea67694ae1b44a78d",
         "scripts/tip_supply_model.py": "da2a45fe0556c8a6abe8aacf7e2ccc54cb7007e28df468a896b7455174988c08"
       },
-      "image_sha256": "7ac770c7f434a317e153f1b72dc5a3db52e729dd21d4bf8f9c6c5b566c3f2e5b",
-      "bytes": 1671,
+      "image_sha256": "ce583807838f5b36eeaf00a7e6652de27cee9d7ee06c617691e33f1506597488",
+      "bytes": 1713,
       "dependency_files_sha256": {
         "model/tip-supply.shared.json": "2729acb38f7d3dd06753e6c5ef083ae9f516daecf02543dcb6fdd8ab8f01d0f4",
         "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
         "model/history/tip-collector-t01.legacy.json": "28248f4d46429605341135134dc6dca9e13b65a7794e0c7cf9b8a0c101ddcaf1",
         "model/tip-collector-t01-markings.json": "e2d32f9704e2547e648d0aad4e2407a6183b7e005ac14a42a541715bf3e99bb9",
-        "model/servo-tip-box-tb01.shared.json": "23d198f487a9aa7d6e893cf485cf3fe9f4d85c3419004c7474071f5c49762d6a",
-        "model/servo-tip-box-simulation.shared.json": "4a6566ef731f7ad21ddba31322b174c1820cdb06be36e737359e5b4563edc6c5"
+        "model/servo-tip-box-tb01.shared.json": "b567a7628e685449fd31e93d71d305c073adfe875d3c49ad94c30d0f618ff6f9",
+        "model/servo-tip-box-simulation.shared.json": "64fc161065d7757ba2d9e0affe278c8589d7df3daf8cd83f00a3d58eccdf72fe",
+        "model/servo-tip-box-stability.shared.json": "e95b7b26abef86e0c029e69b1dd4d4cbcd13a05e6d26eae2e6f4ca3d9f7ff10d"
       }
     }
   ],
   "visual_review": {
     "passed": true,
-    "reviewed_on": "2026-12-24",
+    "reviewed_on": "2026-12-25",
     "regenerated_views": [
-      "l01-overview",
-      "l01-equipment",
-      "synthetic-workspace",
-      "two-arm-analytics",
-      "mobile-base",
-      "centrifuge",
-      "rack-batch",
-      "lab-workflow",
-      "building-stack",
       "building-social",
       "room-doors",
       "room-equipment",
@@ -5276,9 +5377,10 @@
       "fleet",
       "syringes",
       "pipetting",
+      "lt01-split-undergrip",
       "tip-supply"
     ],
-    "notes": "Inspected five native views for framing and visible equipment, including the camera-equipped arms and CF01. Examined thirteen source diagrams, including the revised L01 legend and markers, office counts and separate building section. The remaining 38 unchanged records retain their original image bytes and were also inspected as previews. These documentation views provide no new motion, safety or hardware qualification."
+    "notes": "Inspected all ten regenerated diagrams. Checked PS01 aisle labels, LT01 contact pads and tube axes, and the empty TB01 screening threshold. The other seven diagrams have identical image bytes. The remaining 47 records retain their reviewed sources and images. No new motion, safety or hardware qualification."
   },
   "limits": "Documentation views and explicitly labelled diagrams; no new hardware, manufacturing or full-path qualification. Historical README media provenance remains unchanged."
 }

@@ -171,7 +171,40 @@ def pipetting(data):
     payloads = {'plate96':'Platte', 'tip_box':'Spitzenbox', 'tube_rack':'Rack'}
     result += text(525, 340, transfer['id']+' · '+', '.join(payloads[key] for key in transfer['payloads']))
     cells = types['reservoir3']['columns']*types['reservoir3']['rows']
-    return result + text(525, 373, f'96 Wells und ein Reservoir mit {cells} Kammern', 16)
+    result += text(525, 373, f'96 Wells und ein Reservoir mit {cells} Kammern', 16)
+    layout = data['furnishings/lab3003-pipetting-workstations']
+    aisles = {'left': 'links', 'right': 'rechts'}
+    manual = aisles[layout['manual_station']['aisle']]
+    robot = layout['robot_station']
+    return result + text(525, 410, f"Labor 3.003 · manuell {manual} · {robot['id']} {aisles[robot['aisle']]}", 16, SEA)
+
+
+def split_undergrip(report):
+    support, geometry = report['support'], report['geometry']
+    base = next(p['shape'] for p in geometry['carrier_parts'] if p['id'] == 'Base')
+    width, depth = base['size'][:2]
+    scale = min(445 / width, 310 / depth)
+
+    def area(rect, color):
+        x, y = rect['min']
+        right, top = rect['max']
+        return box(265+x*scale, 242-top*scale, (right-x)*scale, (top-y)*scale, color)
+
+    result = box(265-width*scale/2, 242-depth*scale/2, width*scale, depth*scale, '#e5e9ec')
+    result += area(support['split_support_hull_xy_mm'], PALE)
+    for pad in support['closed_contact_rectangles_xy_mm']:
+        result += area(pad, RUST)
+    for part in geometry['full_occupancy_tube_envelopes']:
+        x, y = part['shape']['origin'][:2]
+        result += dot(265+x*scale, 242-y*scale, 8, INK)
+    result += text(525, 111, 'Träger in Draufsicht', 21)
+    for i, (color, label) in enumerate(((RUST, 'Kontaktflächen der Untergriffe'),
+                                         (PALE, 'Stützfläche'), (INK, 'Gefäßachsen'))):
+        result += box(525, 145+39*i, 18, 18, color) + text(555, 160+39*i, label)
+    margin = support['occupancy_cases']['full']['split_slot_margin_mm']
+    result += text(525, 306, f'{margin:g} mm', 30, SEA)
+    result += text(525, 338, 'Kleinster Abstand einer Gefäßachse')
+    return result + text(525, 364, 'zum Rand der Stützfläche')
 
 
 def tip_supply(data):
@@ -191,7 +224,9 @@ def tip_supply(data):
         result += text(798, 166+60*i, f'{length:g} mm')
     angle = box_spec['parameters']['lidOpen']['expression']
     tick = simulation['controller']['tick_s']*1000
-    return result + text(465, 366, f'TB01 · Deckelöffnung {angle}°') + text(465, 395, f'Simulierter Regeltakt {tick:g} ms')
+    threshold = data['servo-tip-box-stability']['minimum_screening_margin_mm']
+    result += text(465, 344, f'TB01 · Deckelöffnung {angle}° · Regeltakt {tick:g} ms')
+    return result + text(465, 385, f'Prüfgrenze für die leere Box · {threshold:g} mm Kippreserve')
 
 
 def render(view,data):
@@ -202,6 +237,7 @@ def render(view,data):
         'fleet': ('Gebäudeflotte · BF01', fleet, 'Modellparameter · keine Sichtprüfung oder Fahrtfreigabe'),
         'syringes': ('Spritzen · Nennvolumen', syringes, 'Fassungsvermögen · keine bestätigte Dosiergenauigkeit'),
         'pipetting': ('Pipettierplatz · PS01', pipetting, 'Schematische Adapterpunkte · keine Fahrt oder Übergabe'),
+        'split_undergrip': ('LT01 · Geteilte Untergriffe', split_undergrip, 'Statische Projektion · Schwerpunkt und Tragfähigkeit unbestätigt'),
         'tip_supply': ('Spitzenversorgung · TB01', tip_supply, 'Schematische Maße · Passung und Kräfte offen'),
     }[view]
     return text(40, 49, name, 29) + graphic(data) + text(40, 450, scope, 15, SEA)

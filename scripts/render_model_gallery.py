@@ -259,12 +259,17 @@ def svg_document(title,content,width=1150,height=850):
 
 def diagram(entry):
     view=entry['render']['view'];text=lambda x,y,t,size=20:f'<text x="{x}" y="{y}" font-size="{size}">{html.escape(str(t))}</text>'
-    if view in ('room_equipment', 'lab_equipment', 'laboratory', 'fleet', 'syringes', 'pipetting', 'tip_supply'):
+    if view in ('room_equipment', 'lab_equipment', 'laboratory', 'fleet', 'syringes', 'pipetting', 'tip_supply', 'split_undergrip'):
         import gallery_schematics as charts
-        data={s.removeprefix('model/').removesuffix('.json').removesuffix('.shared'):read(project(s))
-              for s in entry['sources']}
-        content=charts.render(view,data)
         producers=[Path(__file__),Path(charts.__file__)]
+        if view=='split_undergrip':
+            import lt01_asymmetric_rack as rack
+            data=rack.compile_concept(project(entry['sources'][0]))
+            producers.append(Path(rack.__file__))
+        else:
+            data={s.removeprefix('model/').removesuffix('.json').removesuffix('.shared'):read(project(s))
+                  for s in entry['sources']}
+        content=charts.render(view,data)
         if view=='tip_supply':producers.append(ROOT/'scripts/tip_supply_model.py')
         return svg_document(entry['title'],content,940,470),{
             'representation':'Source-derived schematic. No native CAD, motion or operational qualification.',
