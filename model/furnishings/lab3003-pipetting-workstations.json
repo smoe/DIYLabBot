@@ -1,0 +1,32 @@
+{
+  "format": "solidcraftbot.lab-pipetting-placement/1",
+  "laboratory_id": "Lab3003",
+  "robot_setup": {
+    "source": "model/pipetting-station-ps01.setup.json",
+    "source_sha256": "f1b44b1147eec0ee48411fc8f637e9aa32cb1d6e91b0ee073129a80366db11c0"
+  },
+  "aisle_source": {
+    "path": "model/building-fleet-l01-route.shared.json",
+    "sha256": "60d11770eac7f1f32770c1b1f383a9c170ddc925fc9129896d582946ccb247cc"
+  },
+  "robot_station": {
+    "id": "PS01",
+    "host": "L01.RightBench.Worktop",
+    "offset_xy_mm": [-55, -950],
+    "yaw_deg": -90,
+    "handover_port": "PS01.Outfeed",
+    "aisle": "right",
+    "bench_zone_from_aisle_mm": 360,
+    "monitor": {"wall_id": "W035", "case_bottom_above_floor_mm": 2290, "viewpoint_setback_mm": 1500}
+  },
+  "manual_station": {
+    "id": "PipettingManual01",
+    "host": "L01.IslandLeft.Worktop",
+    "offset_xy_mm": [-55, -1290],
+    "mat": {"offset_xy_mm": [0, 0], "size_mm": [300, 450, 3]},
+    "handover_offset_xy_mm": [-215, 0],
+    "aisle": "left",
+    "bench_zone_from_aisle_mm": 400,
+    "monitor": {"offset_xy_mm": [210, 0], "case_bottom_above_floor_mm": 1470, "viewpoint_setback_mm": 980}
+  }
+}
