@@ -54,5 +54,10 @@ class SimulationTests(unittest.TestCase):
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(sim.load())
 
+    def test_feedback_endpoint_bands_cannot_overlap_or_miss_quantized_positions(self):
+        for tolerance in (.001,100):
+            spec=sim.load();spec['controller']['sensor_tolerance_deg']=tolerance
+            with self.assertRaises(ValueError):sim.compile(spec)
+
 
 if __name__=='__main__':unittest.main()

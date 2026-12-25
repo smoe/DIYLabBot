@@ -2,7 +2,7 @@
   "format": "solidcraftbot.tb01-simulation/1",
   "assembly": {
     "source": "model/servo-tip-box-tb01.shared.json",
-    "source_sha256": "23d198f487a9aa7d6e893cf485cf3fe9f4d85c3419004c7474071f5c49762d6a"
+    "source_sha256": "b567a7628e685449fd31e93d71d305c073adfe875d3c49ad94c30d0f618ff6f9"
   },
   "variant": "tip_200_ul",
   "motion": {
@@ -14,9 +14,20 @@
   "controller": {
     "tick_s": 0.005,
     "sensor_debounce_s": 0.03,
-    "sensor_tolerance_deg": 0.5,
+    "sensor_tolerance_deg": 1,
     "motion_timeout_s": 1.5,
     "history_limit": 32
+  },
+  "feedback": {
+    "kind": "servo_output_position",
+    "sample_period_s": 0.02,
+    "stale_after_s": 0.1,
+    "resolution_deg": 0.29296875,
+    "range_margin_deg": 5,
+    "lid_end_switches": 0,
+    "independent_lid_confirmation": false,
+    "coupling_assumption": "Keyed coupling engaged and intact, cartridge present and positively retained; output angle alone cannot detect a broken coupling.",
+    "hardware_selected": false
   },
   "network": {
     "one_way_latency_s": 0.025,

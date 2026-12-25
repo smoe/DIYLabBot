@@ -20,10 +20,12 @@ JOINTS = {'LidHinge','ServoOutput','CassetteSlide','ReleaseScrew'}
 
 def load(path=SOURCE):
     spec=json.loads(Path(path).read_text())
-    if spec['format']!='solidcraftbot.servo-tip-box/1' or spec['recipe']!='external_slide_off_servo_and_keyed_lid/1':
+    if spec['format']!='solidcraftbot.servo-tip-box/1' or spec['recipe']!='external_slide_off_servo_and_keyed_lid/2':
         raise ValueError('Unsupported TB01 construction')
     if set(spec['parameters']) & set(spec['dimension_bindings']):
         raise ValueError('Leading box source cannot redefine referenced tip dimensions')
+    if spec['retention']['type']!='captive_thumb_pull_pin'or spec['retention']['qualified']or spec['removal']['electrical_connections_to_box']!=0:
+        raise ValueError('Unqualified tool-free retention and a passive box are required')
     reference=tips.load(assembly_model.validate_reference(spec['tip_source']))
     if set(spec['variants'])!=set(reference['variants']) or spec['materials']['sterilization_qualified'] or any(spec['qualification'].values()):
         raise ValueError('Explicit reference variants and unqualified concept required')
@@ -101,7 +103,7 @@ def validate_pose(source,values):
     release_limit=next(j['limits_mm'][1]for j in source['joints']if j['id']=='ReleaseScrew')
     if slide<clear and abs(values['LidHinge']-values['ServoOutput'])>1e-8:
         raise ValueError('Engaged keyed coupling requires matching angles')
-    if slide>0 and release<release_limit-1e-8:raise ValueError('Release the captive screw before withdrawal')
+    if slide>0 and release<release_limit-1e-8:raise ValueError('Release the captive thumb pin before withdrawal')
     if 0<slide<clear and max(values['LidHinge'],values['ServoOutput'])>1e-8:
         raise ValueError('Withdraw or insert the keyed coupling only at its closed datum')
     if release>0 and slide==0 and max(values['LidHinge'],values['ServoOutput'])>1e-8:
@@ -138,7 +140,7 @@ def samples(spec,p):
         values=pose(spec,p,'closed');values['LidHinge']=values['ServoOutput']=p['lidOpen']*step/22
         result.append({'id':'swing_'+str(step),'joint_values':values})
     for step in range(9):
-        values=pose(spec,p,'closed');values['ReleaseScrew']=step
+        values=pose(spec,p,'closed');values['ReleaseScrew']=p['releaseTravel']*step/8
         result.append({'id':'release_'+str(step),'joint_values':values})
     for step in range(13):
         values=pose(spec,p,'released');values['CassetteSlide']=p['detachTravel']*step/12
@@ -208,9 +210,12 @@ def expanded(spec,p):
     cut('ServoPocket','CassetteHousing',box(-55.5,'hingeY-17','hingeZ-9',36,34,17))
     for tag,dy in [('L',-23.35),('R',17.65)]:
         cut('RailChannel'+tag,'CassetteHousing',box(-58.1,f'hingeY+({dy})','hingeZ-10.35',38.2,5.7,4.7))
-    add('CaptiveScrewSleeve','CassetteHousing',cylinder(-36,'hingeY+24.5','hingeZ-8',4.5,12.5,(0,1,0)))
-    cut('ScrewCollarPocket','CassetteHousing',cylinder(-36,'hingeY+23.2','hingeZ-8',2.6,12.3,(0,1,0)))
-    cut('ScrewStemBore','CassetteHousing',cylinder(-36,'hingeY+35.4','hingeZ-8',1.8,1.7,(0,1,0)))
+    add('CaptiveScrewSleeve','CassetteHousing',cylinder(-36,'hingeY+24.5','hingeZ-8',4.5,'4.5+releaseTravel',(0,1,0)))
+    cut('ScrewCollarPocket','CassetteHousing',cylinder(-36,'hingeY+23.2','hingeZ-8',2.6,'4.3+releaseTravel',(0,1,0)))
+    cut('ScrewStemBore','CassetteHousing',cylinder(-36,'hingeY+27.4+releaseTravel','hingeZ-8',1.8,1.7,(0,1,0)))
+    cut('KeeperMagnetPocket','CassetteHousing',cylinder(-36,'hingeY+28+releaseTravel','hingeZ-8',3.35,1.1,(0,1,0)))
+    body('RetainerMagnet','Cassette','#7e8993','unqualified_keeper_magnet',cylinder(-36,'hingeY+28+releaseTravel','hingeZ-8',3.2,1,(0,1,0)))
+    cut('KeeperMagnetBore','RetainerMagnet',cylinder(-36,'hingeY+27.9+releaseTravel','hingeZ-8',1.9,1.2,(0,1,0)))
     body('ServoEnvelope','Cassette','#3e4853','unregistered_reference_servo',box(-55,'hingeY-11.4','hingeZ-6.1',28.5,22.8,12.2))
     add('ServoEarEnvelope','ServoEnvelope',box(-38,'hingeY-16.25','hingeZ-6.2',3,32.5,12.4))
     for tag,dy in [('L',-17.1),('R',16.25)]:
@@ -219,8 +224,9 @@ def expanded(spec,p):
     body('DriveKey','ServoOutputLink','#d3ac60','removable_key_and_horn_envelope',cylinder(-26.5,y,z,2.2,8.5))
     add('HornEnvelope','DriveKey',cylinder(-21,y,z,5.5,4))
     add('KeyBlade','DriveKey',box(-19,'hingeY-3','hingeZ-1',9,6,2))
-    body('CaptiveScrew','Retainer','#d1d9df','removable_retention_screw',cylinder(-36,'hingeY+20.5','hingeZ-8',1.5,16.5,(0,1,0)))
-    add('ScrewHead','CaptiveScrew',cylinder(-36,'hingeY+37','hingeZ-8',5,3,(0,1,0)))
+    # Keep historical body/joint IDs; retention is now a straight captive pin.
+    body('CaptiveScrew','Retainer','#d1d9df','captive_thumb_pull_pin',cylinder(-36,'hingeY+20.5','hingeZ-8',1.5,'8.5+releaseTravel',(0,1,0)))
+    add('ScrewHead','CaptiveScrew',box(-44,'hingeY+29+releaseTravel','hingeZ-14',16,3,12))
     add('ScrewCaptiveCollar','CaptiveScrew',cylinder(-36,'hingeY+26.5','hingeZ-8',2.4,1,(0,1,0)))
     source['interfaces']=interfaces(spec,p)
     return source
@@ -234,6 +240,9 @@ def interfaces(spec,p):
             'coupling_clear_after_mm':spec['removal']['coupling_clear_after_mm'],
             'removed_components':spec['removal']['removed_components'],
             'remaining_components':spec['removal']['remaining_components'],
+            'retention':{**spec['retention'],'release_travel_mm':p['releaseTravel'],
+                         'withdrawn_pin_to_rail_clearance_mm':20.5+p['releaseTravel']-23},
+            'reuse':spec['reuse'],'electrical_connections_to_box':spec['removal']['electrical_connections_to_box'],
             'sizing':{'lid_design_mass_kg':.05,'hinge_friction_design_nm':.01,
                       'static_design_torque_nm':.05*9.80665*(p['hingeY']/2000)+.01,
                       'manufacturer_stall_torque_nm':spec['servo_reference']['stall_torque_kgf_cm_at_4_8_v']*.0980665,
