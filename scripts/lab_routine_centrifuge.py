@@ -6,11 +6,13 @@ import centrifuge_model as station
 import centrifuge_protocol as protocol
 import cf01_rack_batch as fixture
 from lab_routine_samples import sample_selection
+from lab_routine_temperature import plan_staging, temperature_range
 import synthetic_workspace as workspace
 
 
 REQUIRED_FIELDS = {'samples', 'rcf_x_g', 'duration_s', 'overflow_policy'}
 RAMP_FIELDS = ('acceleration_rpm_s', 'braking_rpm_s')
+OPTIONAL_FIELDS = {*RAMP_FIELDS, 'temperature', 'staging'}
 OVERFLOW_POLICIES = ('sequential_batches', 'single_load_required')
 
 
@@ -26,8 +28,8 @@ def _positive_number(value, name):
 
 def _inputs(parameters):
     if (not isinstance(parameters, dict) or not REQUIRED_FIELDS <= parameters.keys()
-            or not parameters.keys() <= REQUIRED_FIELDS | set(RAMP_FIELDS)):
-        raise ValueError('Centrifuge needs samples, rcf_x_g, duration_s, overflow_policy and optional ramps')
+            or not parameters.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS):
+        raise ValueError('Centrifuge needs samples, rcf_x_g, duration_s and overflow_policy, with optional ramps, temperature and staging')
     result = {**parameters, 'samples': sample_selection(parameters['samples'])}
     if result['overflow_policy'] not in OVERFLOW_POLICIES:
         raise ValueError('Unknown CF01 overflow policy')
@@ -43,6 +45,12 @@ def _inputs(parameters):
 def plan_centrifuge(parameters):
     """Group the requested sample identities using the pinned full-rotor mock."""
     parameters = _inputs(parameters)
+    chamber = temperature_range(parameters.get('temperature'), 'centrifuge chamber temperature')
+    staging_request, staging = plan_staging(parameters.get('staging'))
+    if 'temperature' in parameters:
+        parameters['temperature'] = chamber
+    if 'staging' in parameters:
+        parameters['staging'] = staging_request
     batch_fixture = fixture.load()
     workspace_path = assembly_model.validate_reference(batch_fixture['workspace'])
     pinned_station = workspace.load(workspace_path)['devices']['CF01']['source']
@@ -60,6 +68,15 @@ def plan_centrifuge(parameters):
         if parameters[name] is not None:
             blockers.append({'code': 'requires_supported_ramp', 'parameter': name,
                              'message': 'The current CF01 simulator cannot apply an explicit ramp.'})
+    if chamber is not None:
+        blockers.extend([
+            {'code': 'requires_centrifuge_temperature_control', 'parameter': 'temperature',
+             'message': 'The current CF01 contract has no chamber temperature control.'},
+            {'code': 'requires_chamber_temperature_evidence', 'parameter': 'temperature',
+             'message': 'The requested chamber range requires its own temperature evidence.'},
+        ])
+    if staging is not None:
+        blockers.extend(staging['blockers'])
 
     rcf = parameters['rcf_x_g']
     rcf_limit = min(rotor['target_rcf_x_g'], qualification['assembly_rcf_x_g'], qualification['tube_rcf_x_g'])
@@ -95,7 +112,7 @@ def plan_centrifuge(parameters):
         'rcf_x_g': rcf, 'derived_rpm': rpm, 'duration_s': parameters['duration_s'],
         'acceleration_rpm_s': None, 'braking_rpm_s': None,
     }
-    return {
+    result = {
         'routine_id': 'Centrifuge', 'parameters': parameters, 'status': 'blocked' if blockers else 'planned',
         'capacity': {'rotor_slots': capacity, 'mock_required_slots': required},
         'batches': batches, 'blockers': blockers, 'settings': settings, 'performed': False,
@@ -104,3 +121,6 @@ def plan_centrifuge(parameters):
         'sources': {path.relative_to(station.ROOT).as_posix(): station.digest(path)
                     for path in (fixture.SOURCE, workspace_path, station_path, protocol.SOURCE)},
     }
+    if staging is not None:
+        result['staging'] = staging
+    return result

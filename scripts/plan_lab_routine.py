@@ -28,19 +28,21 @@ def compile_request(request):
     identifier, version = request['routine_id'], request['routine_version']
     if not isinstance(identifier, str) or type(version) is not int:
         raise ValueError('Explicit routine identifier and integer version required')
-    routine = next((row for row in catalog['routines'] if (row['id'], row['version']) == (identifier, version)), None)
+    routine = next((row for row in catalog['routines'] if row['id'] == identifier and 1 <= version <= row['version']), None)
     if routine is None or identifier not in PLANNERS:
         raise ValueError('Unknown laboratory routine revision')
     parameters = request['parameters']
-    allowed = {row['id'] for row in routine['parameters']}
-    required = {row['id'] for row in routine['parameters'] if not row.get('optional')}
+    fields = [row for row in routine['parameters'] if row.get('introduced_in', 1) <= version]
+    allowed = {row['id'] for row in fields}
+    required = {row['id'] for row in fields if not row.get('optional')}
     if not isinstance(parameters, dict) or not required <= parameters.keys() <= allowed:
         raise ValueError('Parameters must match the selected routine revision')
     return {
         'format': 'solidcraftbot.lab-routine-plan/1',
         'mode': 'planning_only',
-        'routine': {key: routine[key] for key in ('id', 'version', 'label')},
-        'steps': [{**step, 'status': 'pending'} for step in routine['steps']],
+        'routine': {'id': identifier, 'version': version, 'label': routine['label']},
+        'steps': [{**{key: step[key] for key in ('id', 'kind', 'label')}, 'status': 'pending'}
+                  for step in routine['steps'] if step.get('introduced_in', 1) <= version],
         'plan': PLANNERS[identifier](parameters),
     }
 

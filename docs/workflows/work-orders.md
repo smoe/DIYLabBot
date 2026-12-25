@@ -16,8 +16,8 @@ im Probentransport mit jeweils eigener Bestätigung.
 
 | Routine | Angaben beim Anlegen | Schritte in der Auftragsansicht |
 |---|---|---|
-| Zentrifugieren | Ausgewählte Proben mit Gefäßen und Ursprungsplätzen, RCF in ×g, Schleuderzeit, gewünschte Hochlauf- und Bremsrampe sowie Regel für Überkapazität | Chargeneinteilung, Masse und Rotorbalance, Beladung, Freigaben, Schleudern und Bremsen, Stillstand, Rückgabe und Abgleich |
-| Probentransport | Rack oder Einzelprobe im eigenen Träger, Probenidentitäten, Quelle, Ziel und optional zulässiger Temperaturbereich | Inhalt und Randbedingungen prüfen, Freigabe, Fahrt, Abgabe, Annahme und Belegabgleich |
+| Zentrifugieren | Ausgewählte Proben, RCF, Schleuderzeit, gewünschte Rampen, Kammertemperatur, Zwischenablage und Regel für Überkapazität | Chargeneinteilung, Temperatur- und Massenprüfung, Rotorbalance, Beladung, Freigaben, Schleudern und Bremsen, Stillstand und Rückgabe |
+| Probentransport | Rack oder Einzelprobe im eigenen Träger, Probenidentitäten, Quelle, Ziel, Temperatur während der Fahrt und optionale Zwischenablage | Randbedingungen prüfen, Freigabe, Fahrt, Abgabe, Annahme und Belegabgleich |
 
 Beim Anlegen ist die Vorschau auf Aufteilung, übernommene Parameter und
 offene Voraussetzungen beschränkt. Die Auftragsinspektion soll jeden Schritt
@@ -35,6 +35,37 @@ der Stationsvertrag sie unterstützt.
 in °C braucht zur Ausführung einen geeigneten Träger und dem Auftrag
 zuordenbare Temperaturbelege. Der Einzelprobenplan hält den ursprünglichen
 Rackplatz und den eigenen Träger getrennt fest.
+
+### Kammertemperatur und Zwischenablage
+
+Die Parameter für die Zwischenablage und die CF01-Kammertemperatur sind ab
+Routineversion 2 verfügbar.
+
+Bei `Centrifuge` beschreibt `temperature` den angeforderten Bereich der
+Zentrifugenkammer. Der CF01-Simulator hat dafür noch keinen Stellbefehl und
+keinen Temperaturbeleg. `staging.sample_temperature` beschreibt separat
+die Anforderung an die Proben während der Wartezeit. `staging.max_wait_s`
+ist die zulässige Dauer dieser Zwischenablage. Eisbad und Umgebung sind
+Bereitstellungsmethoden. Die Probe braucht für eine gebundene Temperatur
+einen ihr zuordenbaren Messbeleg. Raumtemperatur in der Kammer allein
+entscheidet nicht darüber, wie lange eine Probe davor warten darf.
+
+| Zwischenablage | Voraussetzung für die Fahrzeugfreigabe |
+|---|---|
+| `hold_on_vehicle` mit `ice_bath` oder `ambient` | Das Fahrzeug bleibt belegt, solange der Träger an Bord ist. Für das Abholen zur Zentrifuge wird die Übergabe separat bestätigt. |
+| `set_down` mit `ice_bath` oder `ambient` | Der benannte Ablageplatz bestätigt Auflage, Identität und Gewahrsam des ganzen Trägers. Danach muss die leere Fahrzeugaufnahme bestätigt werden. |
+
+Ein Eisbad an einem freien, dafür eingerichteten Ablageplatz kann die
+Zwischenablage vom Fahrzeug entkoppeln. Ein späteres Abholen bezieht sich
+auf den bestätigten Ablageort. Der Planer gibt die Voraussetzungen aus.
+Temperaturmessungen, Reservierungen und Fahrzeugfreigaben entstehen erst
+im zugehörigen Ablauf mit den jeweiligen Belegen.
+
+Für `staging` werden `policy`, `method`, `endpoint_id`,
+`sample_temperature` und `max_wait_s` angegeben. Bei
+`hold_on_vehicle` ist `endpoint_id` leer (`null`). Bei `set_down`
+ist eine geeignete Platzkennung erforderlich. Ein unbekannter Bereich
+oder unbekannter Zeitgrenzwert wird mit `null` erfasst.
 
 Der Planer erwartet eine JSON-Datei mit `routine_id`, `routine_version` und
 `parameters`. Die Ausgabe führt die Arbeitsschritte mit dem Status `pending`.

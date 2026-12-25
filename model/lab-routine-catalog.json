@@ -3,7 +3,7 @@
   "routines": [
     {
       "id": "Centrifuge",
-      "version": 1,
+      "version": 2,
       "label": "Zentrifugieren",
       "parameters": [
         {"id": "samples", "label": "Proben, Gefäße und ursprüngliche Rackplätze"},
@@ -11,10 +11,13 @@
         {"id": "duration_s", "label": "Schleuderzeit", "unit": "s"},
         {"id": "acceleration_rpm_s", "label": "Gewünschte Hochlauframpe", "unit": "U/min/s", "optional": true},
         {"id": "braking_rpm_s", "label": "Gewünschte Bremsrampe", "unit": "U/min/s", "optional": true},
+        {"id": "temperature", "label": "Anforderung an die Zentrifugenkammer", "unit": "°C", "optional": true, "introduced_in": 2},
+        {"id": "staging", "label": "Zwischenablage und Temperaturbedingung der Proben", "optional": true, "introduced_in": 2},
         {"id": "overflow_policy", "label": "Aufteilung bei Überschreiten der Rotorkapazität"}
       ],
       "steps": [
         {"id": "plan_loads", "kind": "verification", "label": "Proben und Chargeneinteilung prüfen"},
+        {"id": "verify_temperature", "kind": "verification", "label": "Kammertemperatur, Zwischenablage und Probenbedingungen prüfen", "introduced_in": 2},
         {"id": "verify_balance", "kind": "verification", "label": "Gesamtgefäßmassen und paarweise Rotorbelegung prüfen"},
         {"id": "load", "kind": "work", "label": "Rotor beladen und Gefäßsitze bestätigen"},
         {"id": "interlock", "kind": "synchronization", "label": "Roboterfreigabe und Deckelverriegelung bestätigen"},
@@ -26,7 +29,7 @@
     },
     {
       "id": "SampleTransport",
-      "version": 1,
+      "version": 2,
       "label": "Probentransport",
       "parameters": [
         {"id": "mode", "label": "Transportart als Rack oder Einzelprobe"},
@@ -34,7 +37,8 @@
         {"id": "source_endpoint", "label": "Quellplatz"},
         {"id": "target_endpoint", "label": "Zielplatz"},
         {"id": "samples", "label": "Proben, Gefäße und ursprüngliche Rackplätze"},
-        {"id": "temperature", "label": "Anforderung an den Temperaturbereich", "unit": "°C"}
+        {"id": "temperature", "label": "Anforderung an den Temperaturbereich während des Transports", "unit": "°C"},
+        {"id": "staging", "label": "Zwischenablage und Fahrzeugfreigabe", "optional": true, "introduced_in": 2}
       ],
       "steps": [
         {"id": "bind_payload", "kind": "verification", "label": "Träger, Inhalt, Quell- und Zielplatz prüfen"},

@@ -93,6 +93,37 @@ class CentrifugePlanningTests(unittest.TestCase):
         self.assertEqual(plan['blockers'][0]['code'], 'requires_supported_spin_setting')
         self.assertIsNone(plan['settings'])
 
+    def test_chamber_requirement_is_separate_from_sample_staging(self):
+        chamber = {'min_deg_c': 3, 'max_deg_c': 5}
+        staging = {'policy': 'hold_on_vehicle', 'method': 'ice_bath', 'endpoint_id': None,
+                   'sample_temperature': {'min_deg_c': 0, 'max_deg_c': 2}, 'max_wait_s': 90}
+        parameters = self.parameters(self.capacity, temperature=chamber, staging=staging)
+        saved = copy.deepcopy(parameters)
+        plan = plan_centrifuge(parameters)
+        self.assertEqual(parameters, saved)
+        self.assertEqual(plan['parameters']['temperature'], chamber)
+        self.assertEqual(plan['parameters']['staging'], staging)
+        self.assertEqual(plan['staging']['vehicle_reservation'], 'retained')
+        self.assertFalse(plan['staging']['vehicle_released'])
+        self.assertFalse(plan['staging']['conditions_verified'])
+        self.assertFalse(plan['performed'])
+        self.assertEqual(plan['status'], 'blocked')
+        self.assertEqual([row['code'] for row in plan['blockers']],
+                         ['requires_centrifuge_temperature_control', 'requires_chamber_temperature_evidence',
+                          'requires_confirmed_on_vehicle_staging', 'requires_staged_sample_temperature_evidence',
+                          'requires_staging_elapsed_time_evidence'])
+        self.assertIsNone(plan['settings'])
+
+    def test_null_temperature_preserves_supported_plan_and_invalid_bounds_fail(self):
+        legacy = plan_centrifuge(self.parameters(self.capacity))
+        explicit = plan_centrifuge(self.parameters(self.capacity, temperature=None, staging=None))
+        self.assertEqual(explicit['settings'], legacy['settings'])
+        self.assertEqual(explicit['blockers'], [])
+        self.assertIsNone(explicit['parameters']['temperature'])
+        self.assertIsNone(explicit['parameters']['staging'])
+        with self.assertRaisesRegex(ValueError, 'Finite ordered centrifuge chamber temperature'):
+            plan_centrifuge(self.parameters(self.capacity, temperature={'min_deg_c': 5, 'max_deg_c': 4}))
+
 
 if __name__ == '__main__':
     unittest.main()

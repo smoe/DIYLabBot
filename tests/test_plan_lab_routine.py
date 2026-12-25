@@ -43,6 +43,31 @@ class LabRoutinePlanningTests(unittest.TestCase):
         self.assertEqual([step['status'] for step in plan['steps']], ['pending'] * len(plan['steps']))
         self.assertEqual(plan['plan']['batches'][0]['samples'], samples)
         self.assertFalse(plan['plan']['performed'])
+        self.assertEqual(plan['routine']['version'], 1)
+        self.assertNotIn('verify_temperature', [step['id'] for step in plan['steps']])
+        updated = compile_request({**request, 'routine_version': 2})
+        self.assertEqual(updated['routine']['version'], 2)
+        self.assertIn('verify_temperature', [step['id'] for step in updated['steps']])
+        self.assertEqual(updated['plan'], plan['plan'])
+        with self.assertRaisesRegex(ValueError, 'Parameters must match'):
+            compile_request({**request, 'parameters': {**request['parameters'], 'temperature': None}})
+
+    def test_version_two_plans_set_down_without_releasing_the_vehicle(self):
+        parameters = {
+            'mode': 'rack', 'carrier_id': 'Rack1', 'source_endpoint': 'LabA.Infeed',
+            'target_endpoint': 'LabB.Infeed',
+            'samples': [{'sample_id': 'Sample1', 'vessel_id': 'Tube1', 'rack_id': 'Rack1', 'slot_id': 'S1'}],
+            'temperature': None,
+            'staging': {'policy': 'set_down', 'method': 'ice_bath', 'endpoint_id': 'LabB.ColdStage',
+                        'sample_temperature': None, 'max_wait_s': None},
+        }
+        request = {'routine_id': 'SampleTransport', 'routine_version': 2, 'parameters': parameters}
+        plan = compile_request(request)['plan']
+        self.assertEqual(plan['staging']['vehicle_reservation'], 'release_after_confirmed_handoff')
+        self.assertIn('confirmed_empty_vehicle_load_bay', plan['staging']['prerequisites'])
+        self.assertFalse(plan['staging']['vehicle_released'])
+        with self.assertRaisesRegex(ValueError, 'Parameters must match'):
+            compile_request({**request, 'routine_version': 1})
 
 
 if __name__ == '__main__':

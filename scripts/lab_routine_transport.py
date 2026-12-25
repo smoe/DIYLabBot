@@ -1,25 +1,10 @@
 """Validate identity and environmental requirements for sample transport planning."""
-import math
-
-from async_transport_domain import exact, ident, require
+from async_transport_domain import ident, require
 from lab_routine_samples import sample_selection
+from lab_routine_temperature import plan_staging, temperature_range
 
 
-PARAMETERS = 'mode carrier_id source_endpoint target_endpoint samples temperature'
-TEMPERATURE_FIELDS = 'min_deg_c max_deg_c'
-
-
-def _temperature(value):
-    if value is None:
-        return None
-    exact(value, TEMPERATURE_FIELDS, 'transport temperature')
-    low, high = (value[name] for name in TEMPERATURE_FIELDS.split())
-    try:
-        finite = all(type(bound) in (int, float) and math.isfinite(bound) for bound in (low, high))
-    except OverflowError:
-        finite = False
-    require(finite and -273.15 <= low <= high, 'Finite ordered transport temperature bounds required')
-    return {'min_deg_c': low, 'max_deg_c': high}
+PARAMETERS = {'mode', 'carrier_id', 'source_endpoint', 'target_endpoint', 'samples', 'temperature'}
 
 
 def _manifest(rows, mode, carrier):
@@ -34,7 +19,8 @@ def _manifest(rows, mode, carrier):
 
 def plan_transport(parameters):
     """Return a structured plan without building or dispatching a transport job."""
-    exact(parameters, PARAMETERS, 'sample transport parameters')
+    require(isinstance(parameters, dict) and PARAMETERS <= parameters.keys() <= PARAMETERS | {'staging'},
+            'Exact sample transport parameters required')
     mode = parameters['mode']
     require(mode in ('rack', 'single_sample'), 'Rack or single-sample transport mode required')
     carrier = ident(parameters['carrier_id'])
@@ -42,14 +28,15 @@ def plan_transport(parameters):
     target = ident(parameters['target_endpoint'])
     require(source != target, 'Transport requires distinct source and target endpoints')
     samples = _manifest(parameters['samples'], mode, carrier)
-    temperature = _temperature(parameters['temperature'])
+    temperature = temperature_range(parameters['temperature'], 'transport temperature')
+    staging_request, staging = plan_staging(parameters.get('staging'))
 
     blockers = ['physical_transport_unbound']
     if mode == 'single_sample':
         blockers.append('single_carrier_binding_unavailable')
     if temperature is not None:
         blockers.append('temperature_evidence_required')
-    return {
+    result = {
         'parameters': {'mode': mode, 'carrier_id': carrier, 'source_endpoint': source,
                        'target_endpoint': target, 'samples': samples, 'temperature': temperature},
         'blockers': blockers,
@@ -57,3 +44,9 @@ def plan_transport(parameters):
         'mode': 'planning_only',
         'existing_t1_rack_demo_available': True,
     }
+    if 'staging' in parameters:
+        result['parameters']['staging'] = staging_request
+    if staging is not None:
+        result['staging'] = staging
+        blockers.extend(row['code'] for row in staging['blockers'])
+    return result

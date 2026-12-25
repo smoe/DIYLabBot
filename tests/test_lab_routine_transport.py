@@ -72,6 +72,49 @@ class SampleTransportPlanTests(unittest.TestCase):
         self.assertIn('temperature_evidence_required', result['blockers'])
         self.assertFalse(result['dispatch_allowed'])
 
+    def test_ambient_set_down_frees_vehicle_only_after_confirmations(self):
+        self.parameters.update(mode='single_sample', carrier_id='SingleCarrier01', samples=self.parameters['samples'][:1],
+                               staging={'policy': 'set_down', 'method': 'ambient', 'endpoint_id': 'LabB.Stage01',
+                                        'sample_temperature': None, 'max_wait_s': None})
+        plan = plan_transport(self.parameters)
+        staging = plan['staging']
+        self.assertEqual(plan['parameters']['staging'], self.parameters['staging'])
+        self.assertEqual(staging['vehicle_reservation'], 'release_after_confirmed_handoff')
+        self.assertEqual(staging['prerequisites'], ['bound_free_staging_endpoint', 'matching_payload_handoff_receipt',
+                                                    'confirmed_staging_custody', 'confirmed_empty_vehicle_load_bay'])
+        self.assertFalse(staging['vehicle_released'])
+        self.assertFalse(staging['conditions_verified'])
+        self.assertFalse(plan['dispatch_allowed'])
+        self.assertIn('requires_confirmed_staging_handoff', plan['blockers'])
+
+    def test_ice_staging_does_not_replace_transport_temperature_evidence(self):
+        requirement = {'min_deg_c': 1, 'max_deg_c': 2}
+        staging = {'policy': 'hold_on_vehicle', 'method': 'ice_bath', 'endpoint_id': None,
+                   'sample_temperature': requirement, 'max_wait_s': 0}
+        plan = plan_transport({**self.parameters, 'temperature': requirement, 'staging': staging})
+        self.assertEqual(plan['parameters']['staging']['max_wait_s'], 0)
+        self.assertEqual(plan['staging']['vehicle_reservation'], 'retained')
+        self.assertFalse(plan['staging']['conditions_verified'])
+        self.assertEqual(plan['blockers'], ['physical_transport_unbound', 'temperature_evidence_required',
+                                            'requires_confirmed_on_vehicle_staging',
+                                            'requires_staged_sample_temperature_evidence',
+                                            'requires_staging_elapsed_time_evidence'])
+
+    def test_inconsistent_staging_policy_and_unsigned_assumptions_fail(self):
+        staging = {'policy': 'hold_on_vehicle', 'method': 'ice_bath', 'endpoint_id': None,
+                   'sample_temperature': None, 'max_wait_s': None}
+        for values, message in (({'endpoint_id': 'LabB.Stage01'}, 'cannot claim a set-down endpoint'),
+                                ({'policy': 'set_down'}, 'requires an endpoint'),
+                                ({'policy': 'set_down', 'endpoint_id': ''}, 'identifier required'),
+                                ({'method': 'assume_cold'}, 'Ice bath or ambient'),
+                                ({'max_wait_s': -1}, 'maximum wait'),
+                                ({'max_wait_s': True}, 'maximum wait'),
+                                ({'max_wait_s': float('nan')}, 'maximum wait'),
+                                ({'actual_temperature': 1}, 'Exact sample staging')):
+            with self.subTest(values=values):
+                with self.assertRaisesRegex(DomainError, message):
+                    plan_transport({**self.parameters, 'staging': {**staging, **values}})
+
 
 if __name__ == '__main__':
     unittest.main()
