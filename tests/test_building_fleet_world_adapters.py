@@ -25,6 +25,10 @@ import walkthrough_world as world
 
 
 class WorldAdapterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        (browser.ROOT/'exports/building-fleet').mkdir(parents=True, exist_ok=True)
+
     def world_fixture(self,directory):
         root=Path(directory)
         pins={'scripts/walkthrough_world.py':native.digest(browser.ROOT/'scripts/walkthrough_world.py')}
