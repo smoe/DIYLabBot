@@ -24,9 +24,11 @@ Windows-Laufzeit und reale Hardware werden dadurch nicht qualifiziert.
 
 ## GitHub-CI für das Armpaket
 
-Der Workflow [ROS 2 Jazzy package](../.github/workflows/ros2.yml) reagiert auf
-Änderungen an ROS-Paket, Modellquellen, Generatoren und Herstellerbibliothek
-sowie auf Pull Requests. Er lässt sich auch manuell starten. Das offizielle
+Der Workflow [ROS 2 Jazzy package](../.github/workflows/ros2.yml) startet bei
+Pushes und Pull Requests, die Dateien unter `ros2_ws/`, `model/`, `scripts/`,
+`cad/vendor/` oder `tests/` einschließlich aller Unterverzeichnisse ändern.
+Auch Änderungen an der Workflow-Datei selbst lösen ihn aus.
+Er lässt sich weiterhin manuell starten. Das offizielle
 Image `ros:jazzy-ros-base-noble` ist über seinen Registry-Digest gebunden.
 Die zusätzlichen Laufzeit- und Testabhängigkeiten werden aus dem Paketmanifest
 mit `rosdep` über die offiziellen ROS-/Ubuntu-Paketquellen installiert.

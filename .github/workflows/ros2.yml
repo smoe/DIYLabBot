@@ -2,9 +2,9 @@ name: ROS 2 Jazzy package
 
 on:
   push:
-    paths: ['ros2_ws/**', 'model/**', 'scripts/**', 'cad/vendor/**', 'tests/test_ros2_ci_results.py', '.github/workflows/ros2.yml']
+    paths: ['ros2_ws/**', 'model/**', 'scripts/**', 'cad/vendor/**', 'tests/**', '.github/workflows/ros2.yml']
   pull_request:
-    paths: ['ros2_ws/**', 'model/**', 'scripts/**', 'cad/vendor/**', 'tests/test_ros2_ci_results.py', '.github/workflows/ros2.yml']
+    paths: ['ros2_ws/**', 'model/**', 'scripts/**', 'cad/vendor/**', 'tests/**', '.github/workflows/ros2.yml']
   workflow_dispatch:
 
 permissions:
