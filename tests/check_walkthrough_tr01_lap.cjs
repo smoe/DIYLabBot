@@ -22,6 +22,55 @@ const halfTurnConfig = {
                        {direction:'forward',start_s:6,end_s:8}],
 };
 
+test('a moving cabinet blocks playback before its first conflicting segment', () => {
+  const door={state:'opening',transition:{}};
+  const player=create({...halfTurnConfig,fixture_states:{cabinet:'closed'}},Curve,
+    {cabinet:[[2,3],[6,7]]},new Map([['cabinet',door]]));
+  assert.equal(player.doorClear('other'),false);
+  assert.equal(player.doorClear('cabinet'),true);
+  player.play(0);
+  player.setRate(8,2000);
+  assert.equal(player.snapshot.state,'paused');
+  assert.equal(player.blockedBy,'cabinet');
+  assert(player.snapshot.time_s<2);
+  assert.equal(player.arrived,false);
+  assert.equal(player.seek(8),false);
+  door.state='closing';
+  player.play(3000);
+  assert.equal(player.snapshot.state,'paused');
+  door.state='closed';door.transition=null;
+  player.play(4000);
+  player.advance(4100);
+  assert.equal(player.doorClear('cabinet'),false);
+  player.advance(4250);
+  assert.equal(player.doorClear('cabinet'),true);
+  door.state='open';
+  player.pause(6000);
+  assert(player.snapshot.time_s<6);
+  assert.equal(player.arrived,false);
+  door.state='closed';
+  player.play(6500);
+  player.advance(7000);
+  assert.equal(player.arrived,true);
+});
+
+test('a closing leaf remains occupied until a full frame sees it closed', () => {
+  const door={state:'closing',transition:{}};
+  const player=create({...halfTurnConfig,fixture_states:{cabinet:'closed'}},Curve,
+    {cabinet:[[2,3]]},new Map([['cabinet',door]]));
+  player.play(0);
+  player.advance(400);
+  door.state='closed';
+  door.transition=null;
+  player.advance(1100);
+  assert.equal(player.snapshot.state,'paused');
+  assert(player.snapshot.time_s<2);
+  player.play(1200);
+  player.advance(1700);
+  assert.equal(player.snapshot.state,'playing');
+  assert(player.snapshot.time_s>3);
+});
+
 test('uses the certified mixed-unit quintic curve and moves around the original world dock', () => {
   const player=create(config,Curve);
   const origin=player.roomPoint([930,5615,0]).map(v=>v/1000);

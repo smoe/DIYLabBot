@@ -73,6 +73,11 @@ def replace_lab_rows(original, replacement):
 def attach(payload, preview):
     """Replace only the laboratory display bodies in the checked building."""
     donor, pins = checked_preview(preview, payload)
+    return compose_lab(payload, donor, pins)
+
+
+def compose_lab(payload, donor, pins):
+    """Keep the original building outside the selected laboratory display."""
     lab = by_id(payload['laboratories'])[LAB]
     checked = by_id(donor['laboratories'])[LAB]
     level = lab['level_id']

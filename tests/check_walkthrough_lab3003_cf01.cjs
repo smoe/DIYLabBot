@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {execFileSync} = require('node:child_process');
 const path = require('node:path');
-const {create} = require('../scripts/walkthrough_lab3003_cf01.js');
+const {create, checkpoints} = require('../scripts/walkthrough_lab3003_cf01.js');
 const {jointMatrix} = require('../scripts/walkthrough_interaction.js');
 const {Curve} = require('../scripts/templates/quintic_motion.js');
 
@@ -108,6 +108,37 @@ print(json.dumps({'cycle': compile_cycle(arm_paths=samples, return_paths=returns
   }
   return {cycle, motion: {Curve, multiply, identity}};
 }
+
+test('a late or failed journal acknowledgement never releases the next phase', async () => {
+  const {cycle} = supportedFixture(true);
+  const calls = [];
+  let accept, reject;
+  const save = request => new Promise((resolve, fail) => {
+    calls.push(request);
+    accept = resolve;
+    reject = fail;
+  });
+  const progress = checkpoints(cycle, 'Lab.1', save, () => {});
+  const seated = cycle.steps.find(s => s.phase === 'seated' && s.seated.length === 2);
+  const stopped = cycle.steps.find(s => s.phase === 'stopped');
+  progress.observe(seated, false);
+  progress.observe(stopped, false);
+  assert.equal(progress.checkpoint(), seated.time_s);
+  assert.equal(progress.pending, true);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].evidence.seated, seated.seated);
+  accept();
+  await new Promise(setImmediate);
+  assert.equal(progress.checkpoint(), stopped.time_s);
+  progress.observe(stopped, false);
+  reject(Error('Journal unavailable'));
+  await new Promise(setImmediate);
+  progress.observe(cycle.steps.at(-1), true);
+  assert.deepEqual(calls.map(c => c.step), ['load', 'cycle']);
+  assert.equal(progress.error, 'Journal unavailable');
+  assert.equal(progress.checkpoint(), stopped.time_s);
+  assert(!progress.driving && !progress.complete && !progress.pending);
+});
 
 test('lowering preserves the same cassette body from arm to pusher to rotor', () => {
   const {cycle, motion} = supportedFixture();

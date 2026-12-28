@@ -226,7 +226,54 @@ erfasst beide Endstellungen des damaligen CF01-Deckels.
 Studienkörper `People_*` und Fahrzeugrouten entfallen.
 Native Geräte im Gebäude-CAD sind weiterhin fehlende Zielunterstützung.
 
-### CF01-Demo nach der TR01-Runde
+### Transportauftrag in Labor 3.003
+
+Im lokalen Rundgang wartet TR01 am Dock. Den [Ablauf](../model/lab3003-transport.protocol.json)
+verwaltet die [IEGT-Monitorwand](workflows/work-orders.md#monitorwand-im-gebäuderundgang).
+
+1. **Aufträge** und **Neuer Auftrag** öffnen. Eine neue Kennung wie
+   `IEGT.Labor.01` eingeben und **Labor 3.003 · TR01 und CF01** auswählen.
+2. **Auftrag anlegen** und **Aufträge anzeigen** wählen. Erst **Protokoll
+   starten** wechselt zum Dock und beginnt den Lauf.
+3. ArmC übergibt die beiden Gefäße an CF01. **CF01 ansehen** zeigt die
+   Station aus der Nähe. Nach dem bestätigten Stillstand legt ArmC beide
+   Gefäße in ihre ursprünglichen Plätze zurück. Mit aufgesetzter Haube
+   fährt TR01 durch das Labor, wendet und dockt wieder an.
+4. Unter **Aufträge** lassen sich die vier Schritte verfolgen und offene
+   Aufträge abbrechen. Das Journal bleibt beim Neuladen im selben Tab
+   erhalten. Eine unterbrochene Wiedergabe startet nicht von selbst.
+   Den offenen Auftrag abbrechen und für einen neuen Lauf eine neue Kennung wählen.
+
+Während der Fahrt lassen sich alle 34 Schranktüren in freien Abschnitten
+bedienen. 15 sind durchgehend frei. Bei 19 hängt die Freigabe vom Fahrweg ab.
+Ist eine dieser Türen vor der nächsten Durchfahrt noch offen, pausiert die
+Wiedergabe. Die Tür schließen und **Fahrt fortsetzen** wählen. Die Sperre gilt
+auch für eine Tür, die sich gerade bewegt. Sie ist eine Regel der Wiedergabe
+und kein Bremsnachweis für ein Fahrzeug.
+
+Für den lokalen Aufbau im Projektverzeichnis werden der bestehende
+Rundgang und die darin referenzierte BF01-Ansicht aus dem Pages-Stand
+benötigt. Das Ausgabeverzeichnis `site` muss neu sein.
+
+```bash
+mkdir -p exports/lab3003-protocol/base
+git archive 3846b0c17856d40b1d63bd8bb89906fa04c926b1 | tar -xf - -C exports/lab3003-protocol/base
+python3 scripts/build_lab3003_protocol_walkthrough.py \
+  --base exports/lab3003-protocol/base --output exports/lab3003-protocol/site
+python3 -m http.server 8080 --bind 127.0.0.1 --directory exports/lab3003-protocol/site
+```
+
+Im Browser `http://127.0.0.1:8080/index.html` öffnen. Der Auftrag nutzt
+einen lokalen Browser-Worker. Beide Ansichten teilen das Auftragsjournal
+im selben Tab. Die separate BF01-Ansicht behält ihre Flottensteuerung.
+Der Aufbau prüft die Stationsfolge gegen die archivierte gemeinsame
+Aufstellung von ArmC und CF01. Der Bericht `protocol-build-report.json`
+trennt die Quellenstände und enthält die Türprüfungen. Der WebGL-Test
+`tests/check_lab3003_protocol_browser.cjs` verwendet eine gesteuerte
+Wiedergabeuhr und das echte Browser-Journal. Ablauf und Bestätigungen sind
+synthetisch. Es gibt keine neue native Bahnprüfung oder Geräteausführung.
+
+### Frühere CF01-Demo nach der TR01-Runde
 
 Nach der gespielten Rückkehr von TR01 startet die frühere Laborvorschau einmalig den
 synthetischen CF01-Zyklus. Die Probenauswahl bindet zwei mitgeführte Tubes an
@@ -780,8 +827,8 @@ Die Bedienung umfasst alle vorhandenen Raumtüren auf KG, EG und OG1–OG3.
 Im Gebäudemodell mit offenen Treppenhauszugängen sind dies 133 Türblätter.
 Für Türen mit geprüftem, freiem Schwenkbereich funktioniert die Bedienung
 auch während der Laborbewegung. An den übrigen gebundenen Gelenken gibt
-die Vorführung die Prüfstellung nach dem Andocken frei. Die eigenständige
-TR01-Runde lässt sich anschließend über **Erneut fahren** wieder starten.
+die Vorführung die Prüfstellung nach dem Andocken frei. Der
+[Transportauftrag](#transportauftrag-in-labor-3003) endet mit dem Andocken.
 Fensterlose Holz- und Stahlblätter, runde Guckfenster samt Ringen und das
 Glastürblatt behalten ihre bestehenden Körper und Materialien.
 

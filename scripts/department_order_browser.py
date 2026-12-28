@@ -8,6 +8,7 @@ import sqlite3
 import async_transport_domain as transport
 from department_orders_view import (DepartmentView, NEXT_STEP, RequestError, actionable_summary, advance_order,
                                     advance_station, owner, request_key, station_snapshot)
+from lab3003_orders import LabOrders
 from manual_tasks import Journal, TaskError, encoded
 from work_order_sources import ROOT, load_definition
 from work_orders import WorkOrders
@@ -47,6 +48,9 @@ class BrowserOrders:
                     # A clean saved tab is the same logical session. An undispatched job
                     # can still be dispatched explicitly after switching walkthroughs.
                     self.flow = WorkOrders(self.journal, RUN_ID, before['transport']['session'])
+            self.lab = LabOrders(self.journal, create=database is None)
+            transport.require(self.lab.state['orders'].keys().isdisjoint(self.flow.state['orders']),
+                              'Laboratory and transport orders share an identifier')
         except Exception:
             self.journal.close()
             raise
@@ -62,6 +66,7 @@ class BrowserOrders:
         snapshot = view.snapshot(True, include_finished=True)
         for order in snapshot['orders']:
             order['next_step'] = NEXT_STEP.get(order['status'])
+        self.lab.include_in(snapshot)
         return snapshot
 
     def request(self, department_id, args):
@@ -73,12 +78,22 @@ class BrowserOrders:
         state = self.flow.state
         view = DepartmentView(state, transport.ident(department_id))
         key = request_key(department_id, args['request_id'])
+        if args.get('routine_id') == self.lab.protocol['id']:
+            transport.require(args['order_id'] not in state['orders'] and key not in state['requests'],
+                              'Transport order or request identity already exists')
+            return self.lab.act(department_id, args, request=True)
+        laboratory = self.lab.state
+        transport.require(args['order_id'] not in laboratory['orders']
+                          and 'routine_id' not in laboratory['requests'].get(args['request_id'], {}),
+                          'Laboratory order or request identity already exists')
         bindings = view.request_arguments(args, state['requests'].get(key))
         self.flow.act('request', owner(state), key, **bindings)
         order = self.flow.state['orders'][args['order_id']]
         return {'request_id': args['request_id'], 'order': actionable_summary(order)}
 
     def advance(self, department_id, args):
+        if isinstance(args, dict) and transport.ident(args.get('order_id')) in self.lab.state['orders']:
+            return self.lab.act(department_id, args)
         return advance_order(self.flow, department_id, args)
 
     def read_station(self, station_id):

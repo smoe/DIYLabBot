@@ -31,6 +31,13 @@
     .camera-wall-panel[hidden]{display:none}.camera-wall-panel h2{font-size:18px;margin:0 0 12px}.camera-wall-panel>button{float:right}.camera-wall-panel label{display:block;font-size:12px;margin-bottom:5px}.camera-wall-panel select{width:100%;padding:8px;margin-bottom:12px}.camera-wall-panel canvas{height:auto;aspect-ratio:16/9;width:100%;cursor:default;background:#142526}.camera-wall-panel p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
     .department-wall-panel{max-width:540px;bottom:auto;background:#fffdf7;box-shadow:0 10px 28px #243f3529}.department-wall-panel h2{padding:8px 82px 8px 0}.department-wall-panel h3{font-size:15px;margin:12px 0 4px}.department-wall-panel p{font-size:14px}.department-wall-panel form{display:grid;gap:8px}.department-wall-panel input,.department-wall-panel select{display:block;width:100%;margin:5px 0 0;padding:9px;border:1px solid #b8c9be;border-radius:6px;font:inherit}.department-wall-panel form button{justify-self:start}.department-order-list{list-style:none;padding:0}.department-order-list li{display:grid;gap:4px;padding:10px 0;border-top:1px solid #ced8cc}.department-order-list span{font-size:13px}
     .station-overview-link:not([hidden]){display:inline-flex;align-items:center;margin-top:8px;text-decoration:none}
+    .department-wall-panel label[hidden]{display:none}
+    .department-wall-panel .protocol-steps{padding:0;margin:6px 0}
+    .protocol-steps li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border:0}
+    .protocol-steps li span:last-child{font-size:12px;color:#586860}
+    .protocol-steps li[data-status=running],.protocol-steps li[data-status=running] span:last-child{color:#205544;font-weight:650}
+    .department-wall-panel button.protocol-start{background:#2e5146;color:white}
+    #walkthrough-order-progress,.department-order-list strong{overflow-wrap:anywhere}
   </style>
 </head>
 <body>
@@ -41,6 +48,7 @@
       <div><p class="eyebrow">SolidCraftBot · spaces</p><h1>Building walk-through</h1></div>
     </div>
     <div class="model-label">Explore the shared model<br>Free camera · eye-level views
+      <button class="quiet-button" type="button" id="walkthrough-orders" hidden>Aufträge</button>
       <a class="quiet-button station-overview-link" id="walkthrough-station-overview" href="#stationsbelegung" hidden>Stationsbelegung</a>
     </div>
   </header>
@@ -63,6 +71,7 @@
       <p class="notice">Simulation · Leerbewegung</p>
     </section>
     <section class="lift-panel lap-panel" id="walkthrough-lap" aria-label="TR01-Laborrunde" hidden>
+      <p id="walkthrough-order-progress" role="status" hidden></p>
       <div id="walkthrough-lap-controls">
       <p><strong>TR01 · Laborrunde</strong><br><span id="walkthrough-lap-distance"></span></p>
       <div class="lift-actions">
@@ -267,16 +276,23 @@ __WALKTHROUGH_SEMINAR__</script>
         const other=objectStates.get(rule.object_id);if(!other||!Number.isFinite(other.config.states[rule.state]))throw Error('Unknown articulation guard.');
       }
     }
-    const lapConfig=data.tr01_lap;
-    const lap=lapConfig?WalkthroughTR01Lap.create(lapConfig,CF01Motion.Curve):null;
+    // Superseded published snapshots may contain an unaccompanied driving loop.
+    const lapConfig=data.department_order_browser&&!data.lab3003_cf01_cycle?null:data.tr01_lap;
+    const lap=lapConfig?WalkthroughTR01Lap.create(lapConfig,CF01Motion.Curve,data.lab_door_blocked_intervals_s,objectStates):null;
     const cf01Config=data.lab3003_cf01_cycle;
     const dockedStart=cf01Config?.docked_start;
     const processThenLap=Boolean(dockedStart&&lapConfig?.half_turn&&cf01Config.return_samples?.length);
+    const managed=data.lab_protocol;
+    let activeOrder=null;
     const fixtureConfig=lapConfig||dockedStart;
     const createCF01=()=>WalkthroughLab3003CF01.create(cf01Config,WalkthroughInteraction.jointMatrix,
-      {Curve:CF01Motion.Curve,multiply,identity});
+      {Curve:CF01Motion.Curve,multiply,identity,checkpoint:()=>activeOrder?.checkpoint()});
     let cf01=cf01Config?createCF01():null;
     const transportReady=()=>processThenLap&&cf01.snapshot.state==='completed'&&cf01.snapshot.transport_ready;
+    if(managed&&(!processThenLap||lapConfig.autoplay||!data.department_order_browser||
+        data.department_order_browser.sources['model/lab3003-transport.protocol.json']!==
+          managed.source_files_sha256['model/lab3003-transport.protocol.json']))
+      throw Error('Protocol, journal and checked return route must belong to the same walkthrough.');
     if(lap){
       const visible=new Set(data.scenes[lapConfig.scene].groups.map(group=>group.id));
       if(new Set(lapConfig.body_ids).size!==lapConfig.body_ids.length||!lapConfig.body_ids.includes(lapConfig.cover_body_id))
@@ -436,8 +452,10 @@ __WALKTHROUGH_SEMINAR__</script>
     function driveObject(id,name){
       advanceObjects(performance.now());const object=objectStates.get(id),target=object?.config.commands[name]?.target_state;
       if(!object||!target||!Number.isFinite(object.config.states[target]))return {status:'unknown_target',id};
-      if((lap?.locked||cf01?.active)&&Object.hasOwn(fixtureConfig.fixture_states,id)&&!Object.hasOwn(data.interactive_lab_door_checks||{},id)){
-        announcement.textContent=object.config.label+' · während der Laborbewegung gesperrt. Nach dem Andocken erneut betätigen.';
+      if((lap?.locked||cf01?.active)&&Object.hasOwn(fixtureConfig.fixture_states,id)&&
+          !Object.hasOwn(data.interactive_lab_door_checks||{},id)&&
+          !(lap?.locked&&!cf01?.active&&(!processThenLap||transportReady())&&lap.doorClear(id))){
+        announcement.textContent=object.config.label+' · bitte warten, bis der Schwenkbereich frei ist.';
         return {status:'rejected_lap_active',id};
       }
       if(object.transition)return {status:'rejected_busy',id,state:object.state};
@@ -637,16 +655,46 @@ __WALKTHROUGH_SEMINAR__</script>
     const cf01Play=document.getElementById('walkthrough-cf01-play');
     const cf01Phase=document.getElementById('walkthrough-cf01-phase'),cf01Status=document.getElementById('walkthrough-cf01-status');
     const lapRoom=data.laboratories?.find(room=>room.id===lapConfig?.laboratory_id);
-    let lapMessage='',lapAutoplay=lapConfig?.autoplay===true;
+    let lapMessage='';
+    const orderProgress=document.getElementById('walkthrough-order-progress');
+    const protocol=managed?{
+      definition:managed,
+      attached:id=>activeOrder?.orderId===id,
+      checkStart(){
+        if(activeOrder&&!activeOrder.complete)throw Error('Im Labor läuft bereits ein Auftrag.');
+        if(elevator?.boarded||liftDoors?.cameraLocked)throw Error('Bitte zuerst den Aufzug verlassen.');
+        if(!checkLapFixtures())throw Error(lapMessage);
+      },
+      start(id,save){
+        this.checkStart();
+        if(lap.seek(0)===false)throw Error('Bitte die Schranktüren am Fahrweg schließen.');
+        activeOrder=WalkthroughLab3003CF01.checkpoints(cf01Config,id,save,requestRender);
+        cf01=createCF01();
+        setStop(dockedStart.stop_id);
+        cf01.start(performance.now(),true);
+        requestRender();
+      },
+      cancel(id){
+        if(activeOrder?.orderId!==id)return;
+        lap.pause(performance.now());
+        activeOrder=null;
+        resumeCF01OnVisibility=false;
+        // Reset only the synthetic view. An occupied door sweep still blocks a reset.
+        if(lap.seek(0)!==false)cf01=createCF01();
+        else cf01.pause(performance.now());
+        requestRender();
+      }
+    }:null;
     let resumeCF01OnVisibility=false;
     function lapViewActive(){
       if(!lap||sceneId!==lapConfig.scene||selectedLevel!==lapConfig.level_id||elevator?.boarded)return false;
       if(!lapRoom)return stopId===lapConfig.stop_id;
       return SeminarProjection.insidePolygon(lapRoom.interior_polygon_mm,eye.map(value=>value*1000));
     }
-    function blockedLapFixture(){
+    function blockedLapFixture(resume){
       for(const [id,expected] of Object.entries(fixtureConfig.fixture_states)){
         if(Object.hasOwn(data.interactive_lab_door_checks||{},id))continue;
+        if(resume&&lap.doorClear(id)&&id!==lap.blockedBy)continue;
         const object=objectStates.get(id);
         if(object.transition||Math.abs(object.value-object.config.states[expected])>1e-7)return object.config.label;
       }
@@ -657,8 +705,8 @@ __WALKTHROUGH_SEMINAR__</script>
       }
       return '';
     }
-    function checkLapFixtures(){
-      const blocker=blockedLapFixture();
+    function checkLapFixtures(resume=false){
+      const blocker=blockedLapFixture(resume);
       lapMessage=blocker?'Prüfstellung wiederherstellen · '+blocker:'';
       return !blocker;
     }
@@ -669,11 +717,12 @@ __WALKTHROUGH_SEMINAR__</script>
       return allowed;
     }
     function lapPlaybackVisible(){
-      return !document.hidden&&sceneId===lapConfig.scene&&(processThenLap||lapAutoplay||lapViewActive());
+      return !document.hidden&&sceneId===lapConfig.scene;
     }
     function advanceLap(now){
       if(!lap)return false;
       if(processThenLap){
+        if(managed&&!activeOrder?.driving)return false;
         if(!transportReady())return false;
         const playing=lap.snapshot.state==='playing';
         if(!lapPlaybackVisible()){
@@ -693,17 +742,12 @@ __WALKTHROUGH_SEMINAR__</script>
         if(playing)lap.pause(now);
         return playing;
       }
-      if(playing)return lap.advance(now);
-      if(!lapAutoplay||lap.arrived)return false;
-      const previousMessage=lapMessage;
-      if(!checkLapFixtures())return previousMessage!==lapMessage;
-      lap.play(now);
-      return true;
+      return playing&&lap.advance(now);
     }
     function advanceCF01(now){
       if(!cf01||document.hidden)return false;
+      if(managed&&(!activeOrder||activeOrder.error))return false;
       if(!processThenLap&&cf01.snapshot.state==='ready'&&lap?.arrived&&checkLapFixtures()){
-        lapAutoplay=false;
         lapFollow.checked=false;
         return cf01.start(now,true);
       }
@@ -723,9 +767,15 @@ __WALKTHROUGH_SEMINAR__</script>
     }
     function updateLapUI(){
       const activeDock=dockedStart&&sceneId===cf01Config.scene&&selectedLevel===dockedStart.level_id&&!elevator?.boarded;
-      lapPanel.hidden=!lapViewActive()&&!activeDock;
+      lapPanel.hidden=managed?(!activeOrder||!activeDock||(!lapViewActive()&&stopId!==dockedStart.stop_id&&stopId!==cf01Config.stop_id)):
+        !lapViewActive()&&!activeDock;
       if(lapPanel.hidden)return;
-      lapPanel.setAttribute('aria-label',lap?'TR01-Laborrunde':'CF01-Übergaben am TR01-Dock');
+      if(managed){
+        orderProgress.hidden=false;
+        orderProgress.textContent=activeOrder.orderId+' · '+(activeOrder.error?'Bestätigung fehlt · '+activeOrder.error:
+          activeOrder.complete?'Auftrag abgeschlossen':activeOrder.pending?'Warte auf Bestätigung':'Simulation · Labor 3.003');
+      }
+      lapPanel.setAttribute('aria-label',managed?.label||(lap?'TR01-Laborrunde':'CF01-Übergaben am TR01-Dock'));
       lapControls.hidden=!lap;
       if(!lap)return;
       const {state,time_s,duration_s,direction}=lap.snapshot;
@@ -748,13 +798,21 @@ __WALKTHROUGH_SEMINAR__</script>
         lapTimeline.disabled=true;
         lapRate.disabled=false;
         lapFollow.disabled=!transportReady();
+        if(managed){
+          lapReset.hidden=true;
+          lapControls.hidden=!activeOrder.driving&&!activeOrder.complete;
+          lapPlay.disabled||=activeOrder.pending||Boolean(activeOrder.error);
+        }
       }
       lapTimeline.value=String(time_s);
       lapClock.textContent=modelClock(time_s)+' / '+modelClock(duration_s)+' Modellzeit';
       const next=lapMessage||{ready:processThenLap?'Am Dock · Abfahrt nach Rückgabe und Haubenfreigabe':'Am Dock',
         playing:direction==='pivot'?'TR01 wendet um 180°':direction==='reverse'?'Rückwärts zum Dock':'Vorwärts durch das Labor',
         paused:'Pausiert',docked:processThenLap?'Wieder angedockt · um 180° gedreht':'Wieder angedockt'}[state];
-      if(lapStatus.textContent!==next)lapStatus.textContent=next;
+      const blocking=objectStates.get(lap.blockedBy);
+      const status=blocking&&blocking.state!=='closed'
+        ?'Fahrt pausiert · bitte '+blocking.config.label+' schließen':next;
+      if(lapStatus.textContent!==status)lapStatus.textContent=status;
     }
     function updateCF01UI(){
       const station=cf01?.snapshot;
@@ -765,6 +823,7 @@ __WALKTHROUGH_SEMINAR__</script>
         cf01Play.textContent={ready:processThenLap?'Zyklus starten':'Übergaben starten',playing:'Pause',
           paused:'CF01 fortsetzen',completed:processThenLap?'CF01 fertig':'Demo neu starten'}[station.state];
         cf01Play.disabled=processThenLap&&station.state==='completed';
+        if(managed)cf01Play.disabled||=activeOrder.pending||Boolean(activeOrder.error);
       }
       cf01Cutaway.disabled=stopId!==cf01Config.stop_id;
       const phases={docked:'Angedockt',cover_removed:'Haube abgenommen · simuliert',
@@ -810,7 +869,6 @@ __WALKTHROUGH_SEMINAR__</script>
       lapReverse.hidden=!lapConfig.reversal;
       lapReverse.addEventListener('click',()=>{
         if(!lapConfig.reversal||(cf01&&cf01.snapshot.state!=='ready')||!allowLapPlayback())return;
-        lapAutoplay=false;
         if(lapRoom)setStop(lapConfig.stop_id);
         const now=performance.now();
         lap.seek(lapConfig.reversal.time_s);
@@ -825,7 +883,7 @@ __WALKTHROUGH_SEMINAR__</script>
         if(processThenLap){
           if(!transportReady())return;
           if(lap.snapshot.state==='playing')lap.pause(now);
-          else if(lap.snapshot.state==='paused'&&checkLapFixtures())lap.play(now);
+          else if(lap.snapshot.state==='paused'&&checkLapFixtures(true))lap.play(now);
         }else if(cf01?.snapshot.state==='playing'){
           cf01.pause(now);
         }else if(cf01?.snapshot.state==='paused'){
@@ -833,22 +891,21 @@ __WALKTHROUGH_SEMINAR__</script>
         }else if(cf01?.snapshot.state==='completed'){
           return;
         }else if(lap.snapshot.state==='playing'){
-          lapAutoplay=false;
           lap.pause(now);
-        }else if(allowLapPlayback()){
-          lapAutoplay=lapConfig.autoplay===true;
+        }else if(lap.snapshot.state==='paused'?lapViewActive()&&checkLapFixtures(true):allowLapPlayback()){
           lap.play(now);
         }
         requestRender();
       });
       lapReset.addEventListener('click',()=>{
+        if(managed)return;
         if(cf01?.active||(processThenLap&&lap.snapshot.state!=='docked'))return;
+        if(!checkLapFixtures()){requestRender();return;}
         if(cf01?.snapshot.state==='completed')cf01=createCF01();
-        lapAutoplay=false;lap.seek(0);lapMessage='';requestRender();
+        lap.seek(0);lapMessage='';requestRender();
       });
       lapTimeline.addEventListener('input',()=>{
         if(!processThenLap&&(!cf01||cf01.snapshot.state==='ready')&&allowLapPlayback()){
-          lapAutoplay=false;
           lap.seek(Number(lapTimeline.value));
         }
         requestRender();
@@ -862,6 +919,7 @@ __WALKTHROUGH_SEMINAR__</script>
       if(dockedStart)cf01Play.addEventListener('click',()=>{
         const now=performance.now();
         const state=cf01.snapshot.state;
+        if(managed&&(!activeOrder||activeOrder.pending||activeOrder.error||state==='ready'||state==='completed'))return;
         if(state==='playing')cf01.pause(now);
         else if(state==='paused')cf01.resume(now);
         else if((!processThenLap||state==='ready')&&checkLapFixtures()){
@@ -915,7 +973,7 @@ __WALKTHROUGH_SEMINAR__</script>
     if(departmentWalls.length){
       objectSceneIds.add('building');
       departmentWall=DepartmentMonitorWall.create({walls:departmentWalls,host:stageNode,gl,requestRender,
-        browserConfig:data.department_order_browser,
+        browserConfig:data.department_order_browser,protocol,
         openStationOverview:stationWalls.length?openStationOverview:undefined,
         focusCanvas:()=>canvas.focus({preventScroll:true}),
         visible:wall=>!isolated&&sceneId==='building'&&wall.level_id===selectedLevel&&
@@ -923,6 +981,15 @@ __WALKTHROUGH_SEMINAR__</script>
             const frame=m.screen_frame,delta=eye.map((value,i)=>value-frame.origin_mm[i]/1000);
             return dot(delta,frame.normal)>0&&Math.hypot(...delta)<=4&&projectPoint(frame.origin_mm).visible;
           })});
+      if(managed){
+        const wall=departmentWalls.find(row=>row.department_id===managed.department_id&&!row.station_id);
+        const orders=document.getElementById('walkthrough-orders');
+        orders.hidden=false;
+        orders.addEventListener('click',()=>{
+          stationPanel?.close();
+          departmentWall.open(wall.monitors.find(row=>row.role==='orders').id);
+        });
+      }
     }
     if(stationWalls.length){
       objectSceneIds.add('building');
@@ -1051,12 +1118,12 @@ __WALKTHROUGH_SEMINAR__</script>
         const animating=advanceObjects(now),liftActive=liftDoors?.advance();
         const lapChanged=advanceLap(now);
         const cf01Changed=advanceCF01(now);
+        activeOrder?.observe(cf01.snapshot,lap.arrived);
         if(lapChanged||cf01Changed)dirty=true;
         if(dirty){render();dirty=false;}
         const lapState=lap?.snapshot.state;
-        const lapRepeating=lapAutoplay&&lapChanged&&lapState==='docked'&&lapPlaybackVisible();
         const lapStarting=cf01Changed&&transportReady()&&lapState==='ready'&&lapPlaybackVisible();
-        if(navigationHeld()||animating||liftActive||lapState==='playing'||lapRepeating||lapStarting||cf01?.snapshot.state==='playing')frameRequest=requestAnimationFrame(tick);
+        if(navigationHeld()||animating||liftActive||lapState==='playing'||lapStarting||cf01?.snapshot.state==='playing'&&!activeOrder?.error)frameRequest=requestAnimationFrame(tick);
         else lastTime=null;
       }
       catch(error){clearInputKeys();fail(error);}
@@ -1187,7 +1254,6 @@ __WALKTHROUGH_SEMINAR__</script>
     liftDoors?.initialize();setStop(initialView.id);render();dirty=false;
     loadingProgress.value=loadingProgress.max;loading.hidden=true;root.dataset.ready='true';
     if(stationPanel)syncStationOverview();
-    if(lapAutoplay)requestRender();
   }catch(error){fail(error);}
 })();
 </script>

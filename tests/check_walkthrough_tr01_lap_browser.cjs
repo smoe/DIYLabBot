@@ -11,7 +11,7 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
   const html = fs.readFileSync(file, 'utf8');
   const model = JSON.parse(html.match(/<script id="walkthrough-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   const lap = model.tr01_lap;
-  assert.equal(lap.autoplay, true);
+  assert.equal(lap.autoplay, false);
   assert.equal(model.default_stop, lap.stop_id);
   const lab = model.stops.find(stop => stop.id === model.default_stop);
   assert.equal(lab.anchor.opening, 'D3_003B');
@@ -53,8 +53,10 @@ const {pose} = require('../scripts/camera_monitor_wall.js');
     // second DevTools round trip. Step this UI-only clock from startup.
     for(let frame=0;frame<180;frame++){
       await page.clock.runFor(34);
-      if(await page.evaluate(()=>window.__buildingWalkthrough?.tr01Lap?.state==='playing'))break;
+      if(await page.evaluate(()=>window.__buildingWalkthrough?.ready))break;
     }
+    assert.equal((await snapshot()).state,'ready');
+    await page.locator('#walkthrough-lap-play').click({force:true});
     assert.equal((await snapshot()).state,'playing');
     const panel = page.locator('#walkthrough-lap');
     await panel.waitFor({state:'visible'});

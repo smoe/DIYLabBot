@@ -9,6 +9,7 @@ const DepartmentMonitorWall = (() => {
   ];
   const materialLabels = {reagent:'Verbrauchsmaterial',sample:'Probe',control:'Kontrolle'};
   const states = {
+    running:'In Ausführung',cancelled:'Abgebrochen',
     requested:'Angelegt',released:'Für Transport freigegeben',transporting:'Unterwegs',
     awaiting_acceptance:'Wartet auf Annahme',reconciliation_required:'Abgleich erforderlich',
     awaiting_reconciled_acceptance:'Wartet auf Annahme nach Abgleich',
@@ -17,11 +18,12 @@ const DepartmentMonitorWall = (() => {
     awaiting_station_receipt:'Annahme durch die Station ausstehend',waiting_for_processing:'Wartet auf Bearbeitung',
     processing:'In menschlicher Bearbeitung',ready_for_pickup:'Wartet auf Abholung'
   };
-  const advanceLabels={release:'Rack freigeben',transport:'Synthetischen Transport ausführen',
+  const advanceLabels={start:'Protokoll starten',cancel:'Protokoll abbrechen',
+    release:'Rack freigeben',transport:'Synthetischen Transport ausführen',
     accept:'Annahme bestätigen',pickup:'Abholtransport ausführen',
     station_receive:'Lieferung übernehmen',station_start:'Bearbeitung beginnen',
     station_finish:'Bearbeitung abschließen und zur Abholung freigeben'};
-  const stepStates = {pending:'Offen',completed:'Abgeschlossen',ready:'Bereit',
+  const stepStates = {pending:'Offen',completed:'Abgeschlossen',ready:'Bereit',running:'In Arbeit',cancelled:'Abgebrochen',
     reserved:'Reserviert',in_progress:'In Arbeit',held:'Gesperrt',
     reconciled:'Abgeglichen',closed_without_delivery:'Ohne Lieferung beendet'};
   function element(tag,text){
@@ -92,7 +94,7 @@ const DepartmentMonitorWall = (() => {
       return result;
     });
   }
-  function create({walls,host,gl,visible,requestRender,focusCanvas,browserConfig,openStationOverview}){
+  function create({walls,host,gl,visible,requestRender,focusCanvas,browserConfig,openStationOverview,protocol}){
     const textures=new Map(),monitors=new Map(),snapshots=new Map(),updates=new Map();
     const width=512,height=288,aspect=width/height;
     const demo=Boolean(browserConfig);
@@ -157,7 +159,7 @@ const DepartmentMonitorWall = (() => {
       if(monitor.role!=='human_station'||!data?.queues)ctx.fillText(titles[monitor.role],26,92,width-48);
       ctx.font='22px system-ui';
       if(monitor.role==='orders'&&data?.orders){
-        const open=data.orders.filter(row=>!['completed','completed_after_reconciliation','cancelled_reconciled'].includes(row.status));
+        const open=data.orders.filter(row=>!['completed','completed_after_reconciliation','cancelled_reconciled','cancelled'].includes(row.status));
         ctx.fillText(String(open.length)+' offen',26,145);
         for(const [i,row] of (open.length?open:data.orders).slice(0,2).entries()){
           ctx.font='18px system-ui';
@@ -198,6 +200,12 @@ const DepartmentMonitorWall = (() => {
 
     function showOrders(data,wall){
       content.replaceChildren();
+      if(protocol&&protocol.definition.department_id===wall.department_id){
+        const create=element('button','Neuer Auftrag');
+        create.type='button';create.className='quiet-button';
+        create.addEventListener('click',()=>selectMonitor(wall,'new_order'));
+        content.append(create);
+      }
       if(!data?.orders){
         content.append(element('p',demo?'Das Browser-Journal lädt.':
           backend?'Das lokale Journal wird abgefragt.':'Der Live-Status ist im lokalen Monitorserver verfügbar.'));
@@ -210,14 +218,32 @@ const DepartmentMonitorWall = (() => {
           const item=element('li');
           item.append(element('strong',row.order_id),element('span',row.plan_label+' · '+(states[row.status]||row.status)));
           if(row.station_id)item.append(element('span','Station '+row.station_id+' · '+row.rack_id));
-          const steps=element('span',row.steps.map(step=>step.routine_id+' '+step.routine_version+
-            ' ('+(stepStates[step.status]||step.status)+')').join(' → '));
-          item.append(steps);
-          if(data.write_enabled&&row.next_step&&advanceLabels[row.next_step]){
-            const action=element('button',advanceLabels[row.next_step]);
+          if(row.protocol){
+            const steps=element('ol');
+            steps.className='protocol-steps';
+            for(const step of row.steps){
+              const entry=element('li');
+              entry.dataset.status=step.status;
+              entry.append(element('span',step.label),element('span',stepStates[step.status]||step.status));
+              steps.append(entry);
+            }
+            item.append(steps);
+            if(!protocol)item.append(element('span','Bedienung im Gebäuderundgang unter Aufträge.'));
+            else if(row.status==='running'&&!protocol.attached(row.order_id))
+              item.append(element('span','Wiedergabe unterbrochen. Zum Neustart abbrechen und einen neuen Auftrag anlegen.'));
+          }else{
+            item.append(element('span',row.steps.map(step=>step.routine_id+' '+step.routine_version+
+              ' ('+(stepStates[step.status]||step.status)+')').join(' → ')));
+          }
+          const actions=row.next_step?[row.next_step]:[];
+          if(row.protocol&&['requested','running'].includes(row.status))actions.push('cancel');
+          for(const step of actions){
+            if(!data.write_enabled||!advanceLabels[step]||(row.protocol&&!protocol))continue;
+            const action=element('button',advanceLabels[step]);
             action.type='button';action.className='quiet-button';
+            if(row.protocol&&step==='start')action.classList.add('protocol-start');
             action.disabled=Boolean(advancing?.sending);
-            action.addEventListener('click',()=>advanceOrder(wall,row));
+            action.addEventListener('click',()=>advanceOrder(wall,{...row,next_step:step}));
             item.append(action);
           }
           list.append(item);
@@ -263,6 +289,12 @@ const DepartmentMonitorWall = (() => {
     }
     function showRoutines(wall){
       content.replaceChildren();
+      if(protocol&&protocol.definition.department_id===wall.department_id){
+        const {label,version,steps}=protocol.definition;
+        const section=element('section');
+        section.append(element('h3',label+' · Version '+version),element('p',steps.map(row=>row.label).join(' → ')));
+        content.append(section);
+      }
       for(const row of wall.routines){
         const section=element('section');
         section.append(element('h3',row.label+' · Version '+row.version),element('p',row.description));
@@ -293,21 +325,31 @@ const DepartmentMonitorWall = (() => {
         stationLabel.append(station);node.append(stationLabel);
         for(const field of [plan,rack])field.addEventListener('change',updatePanel);
         node.append(submit);node.addEventListener('submit',submitOrder);
+        if(protocol){
+          const orders=element('button','Aufträge anzeigen');
+          orders.type='button';orders.className='quiet-button';
+          orders.addEventListener('click',()=>selectMonitor(selected.wall,'orders'));
+          node.append(orders);
+        }
         content.replaceChildren(node);
         form={name,plan,rack,station,stationLabel,submit};
       }
       const {name,plan,rack,station,stationLabel,submit}=form;
-      addOptions(plan,(data?.create_options?.plans||[]).map(row=>[row.routine_id||'',row.label]),plan.value);
+      const plans=(data?.create_options?.plans||[]).filter(row=>!row.protocol||row.routine_id===protocol?.definition.id);
+      addOptions(plan,plans.map(row=>[row.routine_id||'',row.label]),plan.value);
+      const managed=plan.value===protocol?.definition.id;
       addOptions(rack,(data?.create_options?.racks||[]).map(row=>[row.rack_id,row.label]),rack.value);
       const stations=data?.create_options?.stations||[];
       const allowed=data?.create_options?.racks.find(row=>row.rack_id===rack.value)?.station_ids||[];
       addOptions(station,[['','Direkter Transport'],...stations.filter(row=>allowed.includes(row.id))
         .map(row=>[row.id,row.label])],plan.value?'':station.value);
       const busy=pending?.sending===true;
-      name.disabled=plan.disabled=rack.disabled=!permitted||busy;
-      stationLabel.hidden=!stations.length;
+      name.disabled=plan.disabled=!permitted||busy;
+      rack.parentElement.hidden=managed;
+      rack.disabled=!permitted||busy||managed;
+      stationLabel.hidden=!stations.length||managed;
       station.disabled=!permitted||busy||Boolean(plan.value);
-      submit.disabled=!permitted||busy||!plan.options.length||!rack.options.length;
+      submit.disabled=!permitted||busy||!plan.options.length||(!managed&&!rack.options.length);
     }
     function updatePanel(){
       if(!selected)return;
@@ -344,7 +386,8 @@ const DepartmentMonitorWall = (() => {
       event.preventDefault();
       const {wall}=selected;
       if(!snapshots.get(snapshotKey(wall))?.write_enabled||pending?.sending)return;
-      const values={order_id:form.name.value.trim(),rack_id:form.rack.value};
+      const values={order_id:form.name.value.trim()};
+      if(form.plan.value!==protocol?.definition.id)values.rack_id=form.rack.value;
       if(form.plan.value)values.routine_id=form.plan.value;
       if(!form.plan.value&&form.station.value)values.station_id=form.station.value;
       const fingerprint=JSON.stringify([wall.department_id,values]);
@@ -380,10 +423,26 @@ const DepartmentMonitorWall = (() => {
       request.sending=true;
       updatePanel();notice.textContent='Routineschritt wird ausgeführt …';
       try{
-        await backend(wall.station_id?'advance_station':'advance',wall.station_id||wall.department_id,
+        if(row.protocol&&row.next_step==='start')protocol.checkStart();
+        const reply=await backend(wall.station_id?'advance_station':'advance',wall.station_id||wall.department_id,
           {order_id:row.order_id,step:row.next_step,
           request_id:request.request_id});
         advancing=null;
+        if(row.protocol){
+          if(reply.request_id!==request.request_id||reply.order.order_id!==row.order_id||!reply.order.protocol)
+            throw Error('Auftragskennung stimmt nicht überein.');
+          if(row.next_step==='start'&&reply.order.status==='running'){
+            protocol.start(row.order_id,async args=>{
+              const result=await backend('advance',wall.department_id,args);
+              if(result.request_id!==args.request_id||result.order.order_id!==row.order_id||!result.order.protocol||
+                 result.order.status!==(args.step==='drive'?'completed':'running')||
+                 !result.order.steps.some(s=>s.id===args.step&&s.status==='completed'))
+                throw Error('Bestätigung für '+args.step+' fehlt.');
+              await refresh(wall);
+            });
+          }else if(row.next_step==='cancel'&&reply.order.status==='cancelled')protocol.cancel(row.order_id);
+          else throw Error('Der Protokollstatus wurde nicht bestätigt.');
+        }
         if(selected?.wall===wall)notice.textContent='';
         await refresh(wall);
       }catch(error){
@@ -404,7 +463,10 @@ const DepartmentMonitorWall = (() => {
       if(document.hidden)return;
       for(const wall of walls)if(selected?.wall===wall||visible(wall))refresh(wall);
     },2000);
-    return {textures,aspect,close,refresh,
+    function selectMonitor(wall,role){
+      ui.open(wall.monitors.find(row=>row.role===role).id);
+    }
+    const ui={textures,aspect,close,refresh,
       open(id){
         const row=monitors.get(id);
         if(!row)return {status:'unavailable'};
@@ -417,6 +479,7 @@ const DepartmentMonitorWall = (() => {
         return {status:'accepted',department_id:row.wall.department_id,monitor_role:row.monitor.role};
       }
     };
+    return ui;
   }
   return {create,titles};
 })();

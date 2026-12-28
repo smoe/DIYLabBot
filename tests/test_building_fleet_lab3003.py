@@ -3,12 +3,14 @@
 import copy
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -72,6 +74,109 @@ class ColdStorageFixtureTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'lacks clearance'):
             lab.qualify_interactive_lab_doors(data)
         self.assertEqual(data['objects'][0]['initial_state'], 'open')
+
+    def cabinet(self, path):
+        data = self.fixture()
+        door, = data['objects']
+        del door['asset']
+        door.update(id='Lab3003.IslandLeft.Door1', initial_state='closed', reference_state='closed')
+        door['joint']['id'] = 'Door1'
+        data['scenes']['building']['groups'][0]['role'] = 'hinged_cabinet_door'
+        lap = data['tr01_lap']
+        lap['fixture_states'] = {door['id']: 'closed'}
+        knot = lap['points'][0]
+        lap['points'] = [{**knot, 'time_s': t, 'pose_mm_rad': [x, y, 0]} for t, (x, y) in enumerate(path)]
+        lap['duration_s'] = lap['points'][-1]['time_s']
+        return data, door['id']
+
+    def test_cabinet_inside_lap_but_clear_of_each_continuous_interval(self):
+        data, ident = self.cabinet([(0, 0), (0, 300), (1200, 300), (0, 300), (0, 0)])
+        lab.qualify_interactive_lab_doors(data)
+        proof = data['interactive_lab_door_checks'][ident]
+        self.assertGreater(proof['lower_bounds_mm']['covered TR01 and cassette'], 200)
+        self.assertEqual(data['lab_door_blocked_intervals_s'], {})
+        # A door-like joint name alone cannot authorize an unrelated mechanism.
+        data['scenes']['building']['groups'][0]['role'] = 'device_lid'
+        lab.qualify_interactive_lab_doors(data)
+        self.assertNotIn(ident, data['interactive_lab_door_checks'])
+        self.assertEqual(data['lab_door_blocked_intervals_s'], {})
+
+    def test_cabinet_intervals_merge_only_adjacent_conflicts_and_recheck_other_motion(self):
+        data, ident = self.cabinet([(0, 0), (0, 300), (1200, 300), (1200, 0), (0, 0),
+                                   (1200, 0), (1200, 300), (1200, 0), (0, 0)])
+        lab.qualify_interactive_lab_doors(data)
+        self.assertNotIn(ident, data['interactive_lab_door_checks'])
+        self.assertEqual(data['lab_door_blocked_intervals_s'], {ident: [[3, 5], [7, 8]]})
+        self.assertIn('scripts/build_lab3003_tr01_walkthrough.py', data['interactive_lab_door_check_sources_sha256'])
+        # Recomposition with an overlapping station must revoke the windows.
+        data['scenes']['building']['groups'].append({
+            'id': 'station', 'bounds_mm': {'min': [995, 0, 0], 'max': [1005, 10, 10]}})
+        joint = {**data['objects'][0]['joint'], 'body_ids': ['station']}
+        data['lab3003_cf01_cycle'] = {'steps': [], 'empty_rotor_body_ids': [],
+                                      'joints': {'lid': joint, 'rotor': joint, 'latches': []}}
+        lab.qualify_interactive_lab_doors(data)
+        self.assertEqual(data['lab_door_blocked_intervals_s'], {})
+        self.assertNotIn(ident, data['interactive_lab_door_checks'])
+
+    def test_cabinet_windows_cover_between_knot_motion_and_require_a_free_interval(self):
+        data, ident = self.cabinet([(0, 0)] * 4)
+        lap = data['tr01_lap']
+        # Identical endpoint poses hide an excursion towards the cabinet.
+        lap['points'][1]['acceleration_mm_rad_s2'] = [64000, 0, 0]
+        lab.qualify_interactive_lab_doors(data)
+        self.assertEqual(data['lab_door_blocked_intervals_s'], {ident: [[0, 2]]})
+        self.assertNotIn(ident, data['interactive_lab_door_checks'])
+        lap['points'][2]['acceleration_mm_rad_s2'] = [64000, 0, 0]
+        lab.qualify_interactive_lab_doors(data)
+        self.assertEqual(data['lab_door_blocked_intervals_s'], {})
+        self.assertNotIn(ident, data['interactive_lab_door_checks'])
+
+    def test_only_a_returned_parked_arm_can_release_the_cabinet_for_driving(self):
+        data, ident = self.cabinet([(0, 0), (0, 300), (1200, 300), (1200, 0), (0, 0)])
+        lap = data['tr01_lap']
+        lap['half_turn'] = {'delta_rad': math.pi}
+        groups = data['scenes']['building']['groups']
+        for name in ('tube1', 'tube2', 'link', 'jaw', 'Lab3003_ArmC_base'):
+            groups.append({'id': name, 'bounds_mm': {'min': [0, 0, 0], 'max': [1, 1, 1]}})
+        lap['body_ids'].extend(['tube1', 'tube2'])
+        ids = ['tube2', 'tube1']
+        home = [90, 0, 0, 0, 0, 0]
+        joint = {'axis': [0, 0, 1], 'origin_mm': [0, 0, 0], 'body_ids': ['link']}
+        arm = {'home_deg': home, 'reference_deg': [0]*6, 'joints': [joint]*6,
+               'tool': {'reference_gap_mm': 9, 'bodies': [{'id': 'jaw'}]},
+               'return_samples': [{'id': name, 'points': [{'positions_rad': list(map(math.radians, home))}],
+                                   'jaw_points': [{'positions_mm': [9]}]} for name in ids]}
+        end = {'time_s': 1, 'phase': 'transport_ready', 'transport_ready': True, 'arm_clear': True,
+               'cover_removed': False, 'returned': ids, 'seated': []}
+        data['lab3003_cf01_cycle'] = {
+            'docked_start': {'fixture_states': lap['fixture_states']}, 'arm_motion_checked': True,
+            'arm_motion': arm, 'steps': [end], 'duration_s': 1,
+            'samples': [{'id': name, 'carrier_body_id': name} for name in ids[::-1]],
+            'return_samples': [{'id': name} for name in ids]}
+        whole = {'ArmC and carried tubes': (0, -50, 0, 1100, 50, 30),
+                 'CF01 and supported tubes': (0, 0, 0, 10, 10, 10),
+                 'covered TR01 and cassette': (-30, -30, 0, 1230, 330, 20)}
+        with patch('building_fleet_lab3003_clearance.lab_envelopes', return_value=whole):
+            def check(allowed):
+                lab.qualify_interactive_lab_doors(data)
+                self.assertNotIn(ident, data['interactive_lab_door_checks'])
+                self.assertEqual(data['lab_door_blocked_intervals_s'], {ident: [[3, 4]]} if allowed else {})
+
+            check(True)
+            for record, changes in (
+                    (end, {'arm_clear': False}), (end, {'returned': ids[::-1]}),
+                    (end, {'cover_removed': True}), (arm, {'home_deg': []}),
+                    (arm['tool'], {'reference_gap_mm': 10}), (lap, {'half_turn': None}),
+                    (lap, {'body_ids': ['truck', 'tube1']})):
+                with patch.dict(record, changes):
+                    check(False)
+            # The 90 degree home joint swings each of these bodies into the leaf.
+            for name in ('link', 'jaw'):
+                body = next(row for row in groups if row['id'] == name)
+                with patch.dict(body, bounds_mm={'min': [0, -1001, 0], 'max': [1, -999, 1]}):
+                    check(False)
+            with patch.dict(groups[-1], bounds_mm={'min': [1000, 0, 0], 'max': [1001, 1, 1]}):
+                check(False)
 
 
 class LabOverlayTest(unittest.TestCase):

@@ -493,7 +493,7 @@
 
     function advance(now) {
       if (state !== 'playing' || !Number.isFinite(now) || now <= anchor) return false;
-      time = Math.min(duration, time + (now - anchor) / 1000 * rate);
+      time = Math.min(duration, motion?.checkpoint?.() ?? duration, time + (now - anchor) / 1000 * rate);
       anchor = now;
       update();
       if (time === duration) {
@@ -541,7 +541,36 @@
     };
   }
 
-  const api = {create};
+  // Only observations from the validated display timeline advance an order.
+  // Hold model time at each boundary until the journal confirms that step.
+  function checkpoints(config, orderId, save, redraw) {
+    const load = config.steps.find(step => step.phase === 'seated' && step.seated.length === config.samples.length);
+    requireCondition(load && load.time_s < config.stopped_s && config.stopped_s < config.transport_ready_s,
+      'A complete station handoff and return trace is required.');
+    const limits = [load.time_s, config.stopped_s, config.transport_ready_s];
+    let index = 0, pending = false, error = '';
+    function observe(station, arrived) {
+      if (pending || error || index === 4) return;
+      if (index < 3 ? station.time_s < limits[index] : !arrived) return;
+      const step = ['load','cycle','return','drive'][index];
+      const evidence = [
+        {seated:station.seated},
+        {standstill:station.phase==='stopped' && station.brake_held && station.rpm===0},
+        {returned:station.returned,cover_on:station.transport_ready && !station.cover_removed},
+        {docked:arrived}
+      ][index];
+      pending = true;
+      save({order_id:orderId,request_id:'Protocol.'+crypto.randomUUID(),step,evidence})
+        .then(()=>{index++;})
+        .catch(reason=>{error=reason.message||'Bestätigung fehlt';})
+        .finally(()=>{pending=false;redraw();});
+    }
+    return {orderId, observe, checkpoint:()=>limits[index]??config.duration_s,
+      get driving(){return index===3;}, get complete(){return index===4;},
+      get pending(){return pending;}, get error(){return error;}};
+  }
+
+  const api = {create, checkpoints};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.WalkthroughLab3003CF01 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

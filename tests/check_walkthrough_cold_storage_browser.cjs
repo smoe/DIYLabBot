@@ -56,9 +56,26 @@ const {chromium}=require(process.argv[3]||'playwright');
     }
     for(const id of coldIds){const snapshot=await state(id);verifyPose(id,snapshot,'closed');report.initial_closed.push(id);}
 
-    // Enter the running public demonstration before resetting or awaiting a dock.
+    // Managed lab runs require an explicit request in the browser journal.
+    const orders=page.locator('#walkthrough-orders');
+    const panel=page.locator('.department-wall-panel');
+    const hasLap=await page.evaluate(()=>Boolean(window.__buildingWalkthrough.tr01Lap));
+    if(data.lab_protocol){
+      assert(hasLap&&process.argv[5],'Serve the managed walkthrough over HTTP with its order worker.');
+      await orders.click();
+      await panel.getByRole('button',{name:'Neuer Auftrag'}).click();
+      await panel.getByLabel('Routine oder Workflow').selectOption({value:data.lab_protocol.id});
+      await panel.getByLabel('Auftragskennung').fill('IEGT.ColdStorage');
+      await panel.getByRole('button',{name:'Auftrag anlegen'}).click();
+      await panel.getByText('Auftrag IEGT.ColdStorage wurde angelegt.').waitFor();
+      await panel.getByRole('button',{name:'Aufträge anzeigen'}).click();
+      await panel.getByRole('button',{name:'Protokoll starten'}).click();
+    }else if(hasLap&&!data.lab3003_cf01_cycle?.docked_start&&!data.tr01_lap.autoplay){
+      await page.locator('button[data-stop="'+data.tr01_lap.stop_id+'"]').click();
+      await page.locator('#walkthrough-lap-play').click();
+    }
     // Geometry-checked room doors and fridge must remain directly usable.
-    if(data.tr01_lap){
+    if(hasLap){
       const stationFirst=Boolean(data.lab3003_cf01_cycle?.docked_start);
       const phase=()=>page.evaluate(stationFirst=>{
         const view=window.__buildingWalkthrough;
@@ -93,8 +110,13 @@ const {chromium}=require(process.argv[3]||'playwright');
       const after=await phase();assert(after.elapsed_s>before.elapsed_s,'The laboratory advances across the actual inputs');
       report.active_lab_doors={before,after,checked};
     }
-    if(data.tr01_lap){
-      if(data.lab3003_cf01_cycle?.docked_start){
+    if(hasLap){
+      if(data.lab_protocol){
+        await orders.click();
+        await panel.getByRole('button',{name:'Protokoll abbrechen'}).click();
+        await panel.getByText(data.lab_protocol.label+' · Abgebrochen',{exact:true}).waitFor();
+        await panel.getByRole('button',{name:'Schließen'}).click();
+      }else if(data.lab3003_cf01_cycle?.docked_start){
         await page.waitForFunction(()=>window.__buildingWalkthrough.tr01Lap?.state==='docked',null,{timeout:480000});
       }else{
         await page.locator('button[data-stop="'+data.tr01_lap.stop_id+'"]').click();

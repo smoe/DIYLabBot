@@ -158,6 +158,14 @@ an der Wand und bei geöffnetem Monitor. Der Erfassungsmonitor legt einen
 synthetischen Auftrag für ein ausgewähltes Testrack an. Freigabe und
 Transport bleiben die nachfolgenden Routinen.
 
+Im [lokalen Rundgang mit Labor 3.003](../building-walkthrough.md#transportauftrag-in-labor-3003)
+ist zusätzlich **Labor 3.003 · TR01 und CF01** wählbar. Der Auftrag verwendet
+die beiden Gefäße der simulierten TR01-Kassette und benötigt kein Testrack.
+Anlegen, Start, bestätigte Schritte und Abbruch erhalten im selben
+SQLite-Journal eine eigene Ereignisfolge. Jeweils ein Laborauftrag kann
+offen sein. Die Testrack-Bilanz und die Vollbeladungsregel der allgemeinen
+CF01-Planung bleiben unverändert.
+
 Die [Wandzuordnung](../../model/department-monitor-walls.json) bindet
 jede teilnehmende Abteilung an eine Wandfläche im Gebäudemodell. Eine
 weitere Abteilung benötigt dafür ihre bestätigte Standortzuordnung,

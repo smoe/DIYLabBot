@@ -171,7 +171,7 @@ def configuration(program, lab, proof, route, body_ids, cover_id):
     program['default_stop'] = stop_id
     program['tr01_lap'] = {
         'stop_id': stop_id, 'scene': 'building', 'level_id': lab['level_id'],
-        'laboratory_id': lab['id'], 'autoplay': True,
+        'laboratory_id': lab['id'], 'autoplay': False,
         'room_to_world': lab['transform'], 'body_ids': body_ids, 'cover_body_id': cover_id,
         'fixture_states': states,
         'parked_robots': [r['id'] for r in program['robots'] if r['id'].startswith(lab['id']+'.')],
@@ -192,6 +192,63 @@ def equivalent(a, b):
     return a == b
 
 
+def _lap_interval_boxes(lap, selected):
+    """Refine the validated whole-lap envelope without sampling the curve."""
+    import building_fleet_lab3003_clearance as bounds
+
+    points = lap['points']
+    if points[0]['time_s'] != 0 or points[-1]['time_s'] != lap.get('duration_s'):
+        return []
+    room = lap['room_to_world']
+    dock = robot.transform(room, [*points[0][bounds.PLANAR[0]][:2], 0.])
+    covered = bounds.merge_boxes(selected(body) for body in lap['body_ids'])
+    # Keep the original dock as the rotation centre for every interval.
+    hull = tuple(value - dock[i % 3] for i, value in enumerate(covered))
+    result = []
+    for left, right in zip(points, points[1:]):
+        controls = bounds.pva_control(left, right, bounds.PLANAR, 3)
+        world = [robot.transform(room, [x, y, 0.]) for x, y, _ in controls]
+        result.append((left['time_s'], right['time_s'], bounds.fleet_box(world, dock[2], dock[2], hull)))
+    return result
+
+
+def _parked_arm_box(cycle, lap, groups, selected):
+    """Bound the checked home pose only during the covered drive after return."""
+    import building_fleet_lab3003_clearance as bounds
+
+    arm = cycle.get('arm_motion', {})
+    home = arm.get('home_deg', [])
+    tool = arm.get('tool', {})
+    returns = cycle.get('return_samples', [])
+    tracks = arm.get('return_samples', [])
+    end = cycle['steps'][-1] if cycle.get('steps') else {}
+    ids = [row['id'] for row in returns]
+    samples = cycle.get('samples', [])
+    if (not lap.get('half_turn') or not cycle.get('docked_start') or cycle.get('arm_motion_checked') is not True
+            or end.get('phase') != 'transport_ready' or end.get('transport_ready') is not True
+            or end.get('arm_clear') is not True or end.get('cover_removed') is not False
+            or end.get('time_s') != cycle.get('duration_s') or end.get('seated') != []
+            or len(ids) != 2 or len(set(ids)) != 2 or end.get('returned') != ids
+            or [row['id'] for row in tracks] != ids or [row['id'] for row in samples] != ids[::-1]
+            or any(row.get('carrier_body_id') not in lap['body_ids'] for row in samples)
+            or len(home) != 6 or not tool.get('bodies') or not tool.get('reference_gap_mm')):
+        return None
+    # checkedArm in the viewer also verifies every endpoint of the arm and jaws.
+    for track in tracks:
+        if (not track.get('points') or not track.get('jaw_points')
+                or track['points'][-1].get('positions_rad') != list(map(math.radians, home))
+                or track['jaw_points'][-1].get('positions_mm') != [tool['reference_gap_mm']]):
+            return None
+    transform = robot.identity()
+    boxes = [selected(name) for name in groups if name.startswith('Lab3003_ArmC_')]
+    for joint, angle, ref in zip(arm['joints'], home, arm['reference_deg'], strict=True):
+        transform = robot.multiply(transform, bounds.rotation(joint, math.radians(angle-ref)))
+        boxes.extend(bounds.transform_box(transform, selected(name)) for name in joint['body_ids'])
+    # At the reference gap the tool has no additional finger translation.
+    boxes.extend(bounds.transform_box(transform, selected(row['id'])) for row in tool['bodies'])
+    return bounds.padded(bounds.merge_boxes(boxes))
+
+
 def qualify_interactive_lab_doors(payload):
     """Check swept native leaves and fittings against every composed lab motion."""
     import building_fleet_lab3003_clearance as bounds
@@ -204,6 +261,11 @@ def qualify_interactive_lab_doors(payload):
     fixtures = [config['fixture_states'] for config in (lap, cycle.get('docked_start')) if config]
     groups = {g['id']: g for g in payload['scenes']['building']['groups']}
     proofs = {}
+    blocked_intervals = {}
+    lap_boxes = None
+    truck = 'covered TR01 and cassette'
+    arm = 'ArmC and carried tubes'
+    parked = None
     envelopes = None
 
     def selected(ident):
@@ -231,8 +293,9 @@ def qualify_interactive_lab_doors(payload):
         if envelopes is None:
             if cycle.get('arm_motion'):
                 envelopes = bounds.lab_envelopes(payload)
+                parked = _parked_arm_box(cycle, lap, groups, selected)
             else:
-                envelopes = {'covered TR01 and cassette': bounds.covered_lap_envelope(lap, selected)}
+                envelopes = {truck: bounds.covered_lap_envelope(lap, selected)}
                 if cycle:
                     envelopes['CF01 and supported tubes'] = bounds.padded(bounds.merge_boxes(bounds.station_envelopes(cycle, selected)))
         ref = obj['states'][obj['reference_state']]
@@ -246,7 +309,36 @@ def qualify_interactive_lab_doors(payload):
         if min(distances.values()) < required:
             if adjust:
                 raise ValueError('Cold-storage swing lacks clearance from the displayed motion: ' + ident)
-            continue
+            # Only a cabinet leaf with a checked closed pose may depend on
+            # TR01 time. The station must clear its entire swing.
+            if (cold or obj.get('mechanism') == 'room_door' or initial != 'closed'
+                    or any(states[ident] != 'closed' for states in fixtures)
+                    or not any(groups[body].get('role') == 'hinged_cabinet_door' for body in obj['moving_body_ids'])
+                    or any(gap < required for name, gap in distances.items() if name not in (truck, arm))):
+                continue
+            drive_only = distances.get(arm, math.inf) < required
+            if drive_only and (parked is None or lower_distance(sweep, parked) < required):
+                continue
+            if lap_boxes is None:
+                lap_boxes = _lap_interval_boxes(lap, selected)
+            if not lap_boxes:
+                continue
+            blocked = []
+            minimum = math.inf
+            for start, end, box in lap_boxes:
+                gap = lower_distance(sweep, box)
+                minimum = min(minimum, gap)
+                if gap < required:
+                    if blocked and blocked[-1][1] == start:
+                        blocked[-1][1] = end
+                    else:
+                        blocked.append([start, end])
+            if blocked or drive_only:
+                # Never turn a parked-only clearance into an all-cycle proof.
+                if blocked and blocked != [[0, lap['duration_s']]]:
+                    blocked_intervals[ident] = blocked
+                continue
+            distances[truck] = minimum
         proofs[ident] = {'reference_state': obj['reference_state'], 'startup_state': desired,
                          'required_clearance_mm': required, 'lower_bounds_mm': distances,
                          'scope': 'Entire rendered door swing against every composed laboratory motion.'}
@@ -255,7 +347,8 @@ def qualify_interactive_lab_doors(payload):
             for states in fixtures:
                 states[ident] = desired
     payload['interactive_lab_door_checks'] = proofs
-    if proofs:
+    payload['lab_door_blocked_intervals_s'] = blocked_intervals
+    if proofs or blocked_intervals:
         checks_sources = (Path(__file__), Path(bounds.__file__), building_walkthrough.SOURCE,
                           ROOT/'scripts/check_lab3003_cf01_transfer_freecad.py',
                           ROOT/'scripts/tr01_floor_motion.py', ROOT/'scripts/robot_spec.py')

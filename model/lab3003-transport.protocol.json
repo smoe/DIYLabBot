@@ -1,0 +1,24 @@
+{
+  "format": "solidcraftbot.lab3003-transport/1",
+  "id": "Lab3003.TR01.CF01",
+  "version": 1,
+  "mode": "synthetic_only",
+  "department_id": "IEGT",
+  "label": "Labor 3.003 · TR01 und CF01",
+  "sources": {
+    "cycle": {
+      "source": "model/lab3003-cf01-cycle.shared.json",
+      "source_sha256": "44418a3a47957f681310ed0e95c50e2b55f7431d40fb114d47c04d8d6e9e124d"
+    },
+    "lap": {
+      "source": "model/lab3003-tr01-return-lap.motion.json",
+      "source_sha256": "cab10d4c32b0d7088821f2183a8b8245a087ff87438b2c4d190ff2ff83b30cb5"
+    }
+  },
+  "steps": [
+    {"id": "load", "label": "Beide Gefäße von TR01 an CF01 übergeben"},
+    {"id": "cycle", "label": "Zyklus bis zum bestätigten Stillstand verfolgen"},
+    {"id": "return", "label": "Gefäße in ihre Plätze zurücklegen und Haube bestätigen"},
+    {"id": "drive", "label": "Mit TR01 wenden und wieder andocken"}
+  ]
+}

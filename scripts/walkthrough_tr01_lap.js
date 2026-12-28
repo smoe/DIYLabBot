@@ -6,7 +6,7 @@
   const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   const stationary = point => fields.slice(1).every(key => point[key].every(v => Math.abs(v) <= 1e-9));
 
-  function create(config, Curve) {
+  function create(config, Curve, blockedIntervals = {}, objects = new Map()) {
     const curve = new Curve(config.points, fields);
     const first = config.points[0], last = config.points.at(-1);
     const dock = first[fields[0]].slice();
@@ -46,11 +46,29 @@
         throw Error('The direction change must occur at a certified stationary knot.');
       }
     }
+    // Closed intervals include both PVA knots. Keep a transitioning leaf
+    // occupied throughout the full opening and closing motion.
+    const doors = new Map();
+    for (const [id, intervals] of Object.entries(blockedIntervals)) {
+      const object = objects.get(id);
+      if (!object || config.fixture_states[id] !== 'closed' ||
+          !Array.isArray(intervals) || !intervals.length ||
+          intervals.some(([a,b]) => !Number.isFinite(a) || !Number.isFinite(b) ||
+            a < 0 || a >= b || b > duration)) {
+        throw Error('Invalid TR01 cabinet clearance intervals: ' + id);
+      }
+      doors.set(id, {object, intervals});
+    }
+    const occupied = object => object.transition || object.state !== 'closed';
     const world = config.room_to_world;
     const roomPoint = ([x, y, z]) => world.slice(0, 3).map(row => row[0]*x + row[1]*y + row[2]*z + row[3]);
     const origin = roomPoint([dock[0], dock[1], 0]).map(v => v/1000);
     let state = 'ready', time = 0, rate = config.default_playback_rate, anchor = null;
-    let pose = dock.slice(), matrix = identity(), arrived = false;
+    let pose = dock.slice(), matrix = identity(), arrived = false, blockedBy = null;
+
+    function doorClear(id) {
+      return doors.has(id) && doors.get(id).intervals.every(([a,b]) => time < a || time > b);
+    }
 
     function setTime(t) {
       time = Math.min(duration, Math.max(0, t));
@@ -65,11 +83,29 @@
         target[0] - c*origin[0] + s*origin[1], target[1] - s*origin[0] - c*origin[1], 0, 1]);
     }
 
+    let previouslyOccupied = new Set();
     function advance(now) {
       if (state !== 'playing') return false;
       const elapsed = Math.max(0, now - anchor);
       anchor = Math.max(anchor, now);
-      setTime(time + elapsed/1000*rate);
+      let next = time + elapsed/1000*rate;
+      const current = new Set();
+      for (const [id, {object, intervals}] of doors) {
+        if (occupied(object)) current.add(id);
+        // A close transition may have finished in this frame, after TR01
+        // would have entered the blocked span.
+        if (!current.has(id) && !previouslyOccupied.has(id)) continue;
+        for (const [a,b] of intervals) {
+          if (time > b || next < a) continue;
+          // Freeze playback before crossing a blocked span, even on a long frame.
+          next = Math.max(time, a - 1e-6);
+          blockedBy = id;
+          state = 'paused';
+          anchor = null;
+        }
+      }
+      previouslyOccupied = current;
+      setTime(next);
       if (time === duration) {
         state = 'docked';
         arrived = true;
@@ -80,6 +116,9 @@
 
     function play(now) {
       if (state === 'playing') return;
+      if (blockedBy && occupied(doors.get(blockedBy).object)) return;
+      blockedBy = null;
+      previouslyOccupied.clear();
       if (state === 'docked') {
         arrived = false;
         setTime(0);
@@ -97,10 +136,14 @@
 
     function seek(target) {
       if (!Number.isFinite(target)) throw Error('A finite TR01 model time is required.');
+      if (Array.from(doors.values()).some(({object}) => occupied(object))) return false;
+      blockedBy = null;
+      previouslyOccupied.clear();
       arrived = false;
       setTime(target);
       state = time === 0 ? 'ready' : time === duration ? 'docked' : 'paused';
       anchor = null;
+      return true;
     }
 
     function setRate(next, now) {
@@ -110,7 +153,8 @@
     }
 
     return {
-      advance, play, pause, seek, setRate, roomPoint,
+      advance, play, pause, seek, setRate, roomPoint, doorClear,
+      get blockedBy() { return blockedBy; },
       get matrix() { return matrix; },
       get arrived() { return arrived; },
       get locked() { return state === 'playing' || state === 'paused'; },

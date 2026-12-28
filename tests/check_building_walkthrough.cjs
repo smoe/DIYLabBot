@@ -816,9 +816,13 @@ const {detourOpenDoor} = require('./walkthrough_route_detour.cjs');
       scope:'Free-camera traversal through native doorway apertures and source floor footprints; physical passability remains unqualified'};
     progress('public 3.002 to equipped 3.003 route passed');
 
-    if (model.tr01_lap) {
-      // The public variant starts a lap automatically. Test the furniture
-      // at rest using the same reset control available to visitors.
+    if (model.lab_protocol) {
+      assert.deepEqual(await page.evaluate(()=>{
+        const view=window.__buildingWalkthrough;
+        return [view.tr01Lap.state,view.lab3003CF01.state];
+      }),['ready','ready'],'Walking into the lab must not start a protocol');
+    } else if (model.tr01_lap?.autoplay) {
+      // Archived snapshots started the standalone lap automatically.
       const lapReset = page.locator('#walkthrough-lap-reset');
       if (!await lapReset.isVisible()) await page.locator('[data-stop="lab"]').click();
       await lapReset.click();
