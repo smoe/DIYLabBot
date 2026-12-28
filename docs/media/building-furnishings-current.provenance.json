@@ -24,7 +24,7 @@
       ],
       "interaction": {
         "distance_mm": 2363.053685282767,
-        "frame": 7,
+        "frame": 6,
         "id": "Kitchen1008.Fridge.Door",
         "input": "click",
         "state": "open",
@@ -46,7 +46,7 @@
     "report": {
       "bytes": 22607,
       "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
-      "sha256": "812e348af87b1d50ceb9c9c1cd812b830f14eba85dade7465717656dd1e67110"
+      "sha256": "bcf5cb26e194e627a42e97a7d153f976cd159500df29451c836cd73d7d614baf"
     }
   },
   "cross_cad_checked": false,
@@ -860,7 +860,7 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "a24dfb4f0649d822e9fd09e582346be92ffccd945738ccaa1db5d04e4f957151",
     "scripts/building_walkthrough.py": "0c276ab02b0a294d9230d3a003e280aed61d66723ef521d2bd1fecd9c465da41",
-    "scripts/building_walkthrough_viewer.html": "ced4f55c22b89292166aa4854b557636c9d4ca3c298409b48e7c532085d6c8ab",
+    "scripts/building_walkthrough_viewer.html": "aab62a45d0aef851f599d54173fae4f987f6ad248b8ff65a1396d086ba2fad86",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/capture_building_furnishings_gallery.cjs": "e81a7c9af69e04d5fb943fbe3cd4f992c822ccfe9de239f0474b691141c9b84b",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
@@ -908,7 +908,7 @@
     "scripts/walkthrough_mechanisms.py": "08a3f8c0152e37f23f1b8e6ad81583f10a80efade2b3089e3398b4688ea10a61",
     "scripts/walkthrough_robots.js": "60d0b66b0b776014f80e6803f4246847eef820fdc418e55a8a760178a976b630",
     "scripts/walkthrough_robots.py": "87afb5be2db91cc038d60356101859adbfad637fa3dd666c5fa509c7af0341e4",
-    "scripts/walkthrough_tr01_lap.js": "b3d3301fb5dc5ba984e68eee8e8644db48e52e534f3f771fd66729abb262e097",
+    "scripts/walkthrough_tr01_lap.js": "2a7fcb8a4d120864db5bcf1023ac119066f3531468bdc79c592cba553c79fc11",
     "scripts/walkthrough_world.py": "e49ae5853a9ae0b83137cf4a350038674607834552b091cd6f448fb2ecbf66dd",
     "scripts/wall_worktops.py": "be21a91fa1be18b8f46756d07625cfb122ce51f66cb08f0c818cf92436a092e1",
     "scripts/worktop_equipment.py": "8d0171ac81accbe87f6cceabdc427d6c790a629e1d44b5a9ed59c1a98784dc0a",
@@ -916,19 +916,19 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25759,
+      "bytes": 25758,
       "path": "exports/furnishings-walkthrough/build-report.json",
-      "sha256": "df2665eecb1b78435a0bb049a0b2b120df72dfe05395461378a4fb3d4c58e0f4"
+      "sha256": "364882005baf83246985eb3e8a8b1a84b70c34e390f440213be2f186d680b6c7"
     },
     "html": {
-      "bytes": 53643164,
+      "bytes": 53649249,
       "path": "exports/furnishings-walkthrough/index.html",
-      "sha256": "a69cb2eeb002c4d05f5bb8b615257271a805f116a19612f83673ed097c06b06c"
+      "sha256": "d8f74484243943518809425accd6c31ee5c8df30132ac12889303f1cee2e6ffe"
     },
     "manifest": {
       "bytes": 2992219,
       "path": "exports/furnishings-walkthrough/manifest.json",
-      "sha256": "a62597a4a0ea3f747c0ae60b74094a2376dea9f876b8a0298b040a9eec420111"
+      "sha256": "36c24f8d529f6e9406d7df26e2731e7879b25370815734dad3c387385271f0e3"
     },
     "native_mesh": {
       "bytes": 51762604,
