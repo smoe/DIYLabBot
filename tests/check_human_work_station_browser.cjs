@@ -55,6 +55,10 @@ async function main() {
     await page.waitForFunction(() => window.__buildingWalkthrough?.ready);
     await open(department, 'new_order');
     for (const [id, rack, station] of fixtures) {
+      if (id === 'Abholung') {
+        await panel.getByLabel('Routine oder Workflow').selectOption('HumanStationHandover');
+        assert.equal(await panel.getByLabel('Menschliche Station').locator('option[value=""]').count(), 0);
+      }
       await panel.getByLabel('Auftragskennung').fill(id);
       await panel.getByLabel('Testrack').selectOption(rack);
       await panel.getByLabel('Menschliche Station').selectOption(station);

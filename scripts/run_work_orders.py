@@ -96,8 +96,12 @@ def apply_actions(flow, stream):
         transport.exact(message, 'operation principal request_id args', 'work-order session message')
         if not isinstance(message['args'], dict):
             raise TaskError('Explicit work-order arguments object required')
-        flow.act(message['operation'], message['principal'], message['request_id'],
-                 **message['args'])
+        if message['operation'] == 'advance_tip_mock':
+            transport.exact(message['args'], 'order_id step', 'supply mock step')
+            flow.advance_tip_mock(message['principal'], message['request_id'], **message['args'])
+        else:
+            flow.act(message['operation'], message['principal'], message['request_id'],
+                     **message['args'])
     return flow.report()
 
 

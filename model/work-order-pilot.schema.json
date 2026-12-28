@@ -9,6 +9,28 @@
     "format": {"const": "solidcraftbot.work-order-pilot/1"},
     "id": {"$ref": "#/$defs/id"},
     "mode": {"const": "synthetic_only"},
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["department_id", "logistics", "logical_receivers", "plans"],
+      "properties": {
+        "department_id": {"$ref": "#/$defs/id"},
+        "logistics": {"$ref": "#/properties/transport"},
+        "logical_receivers": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "plans": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "version", "label"],
+            "properties": {
+              "id": {"enum": ["TipBoxReplenishment", "ReturnRack", "CentrifugeReturn", "MeasurementReport", "PreparePlate"]},
+              "version": {"const": 1},
+              "label": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
     "transport": {
       "type": "object",
       "additionalProperties": false,

@@ -25,7 +25,7 @@ CHECKS = ('identity_confirmed', 'supported', 'gripper_empty', 'arm_clear',
           'stationary_hold', 'load_secured')
 
 
-def definition(source=SOURCE):
+def definition(source=SOURCE, *, logical_receivers=(), inventory_only=False):
     path = Path(source).resolve()
     require(path.is_relative_to(ROOT), 'Repository logistics source required')
     spec = domain._json(path.read_bytes())
@@ -42,7 +42,8 @@ def definition(source=SOURCE):
             and contract['payload_kinds'] == list(cargo.KINDS), 'Unsupported typed cargo contract')
     require(station.bound(contract['base']) == {k: v for k, v in domain.load_contract().items() if k != 'source_sha256'},
             'Unchanged base transport contract required')
-    context = station.compile_setup(station.assembly.validate_reference(spec['sources']['setup']))
+    context = station.compile_setup(station.assembly.validate_reference(spec['sources']['setup']),
+                                    inventory_only=inventory_only)
     require(context['handling']['source'] == station.bound(spec['sources']['handling'])
             and context['tip_source'] == station.bound(spec['sources']['tips']), 'One handling and tip source required')
     ids = set()
@@ -65,6 +66,10 @@ def definition(source=SOURCE):
             and adapter['box_geometry_basis'] == 'unmeasured_existing_LT01_envelope', 'Supported unqualified adapter required')
     require(all(type(adapter[k]) in (int, float) and math.isfinite(adapter[k]) and 0 < adapter[k] <= 20
                 for k in ('base_thickness_mm', 'locator_clearance_mm', 'locator_height_mm', 'locator_thickness_mm')), 'Bounded adapter dimensions required')
+    # Extra receivers share the deck contract, without a surveyed CAD placement.
+    for receiver in logical_receivers:
+        require(ident(receiver) not in ids, 'Duplicate logistics receiver')
+        ids.add(receiver)
     topology = {'owner_principal': spec['owner_principal'], 'protocol': spec['sources']['transport'],
                 'racks': [], 'endpoints': [], 'agents': [{'id': 'TR01', 'kind': 'robot', 'principal': 'TR01.Mock'}]}
     ports = ['InfeedTips', 'InfeedRack', 'Outfeed', *('S%02d' % i for i in range(1, 10))]
@@ -262,43 +267,33 @@ def forecast(state, station_id, protocol=None, context=None):
             'inventory_reserved': False, 'scope': 'Read-only demand; outstanding requests suppress duplicates but never count as pipettable stock.'}
 
 
-class Logistics:
-    def __init__(self, journal, run_id, session=None):
-        self.journal, self.run_id, self.session = journal, run_id, session
-        self._load(verify=True)
+def allocate_boxes(state, demand):
+    """Reserve matching fresh boxes without submitting a transport."""
+    assigned = {cid for d in state['demands'].values() for cid in d['allocations']}
+    supply = state['definition']['source']['supply_station']
+    for cid, record in sorted(state['cargo'].items()):
+        if len(demand['allocations']) == demand['boxes']:
+            break
+        place = state['transport']['rack_placements'][cid]; m = record['manifest']
+        if cid in assigned or m['variant'] != demand['variant'] or record['quality'] != 'usable' or record['closure'] != 'closed':
+            continue
+        if place['kind'] != 'endpoint' or endpoint_station(state, place['endpoint_id']) != supply or not all(t['state'] == 'unused' for t in m['tips']):
+            continue
+        try:
+            idle_cargo(state, cid)
+        except TaskError:
+            continue
+        demand['allocations'][cid] = []; assigned.add(cid)
 
-    def _load(self, verify=False):
-        state, revision = self.journal.get_current(self.run_id, verify=verify)
-        audit(state); verify_sources(state['definition'])
-        return state, revision
 
-    @property
-    def state(self):
-        return self._load()[0]
+def initial_state(run_id, session, binding):
+    return {'format': FORMAT, 'run_id': run_id, 'session': session, 'definition': binding,
+             'admitted': False, 'cargo': {}, 'transport': None, 'demands': {}, 'tip_uses': {},
+             'requests': {}, 'access': {}, 'resources': []}
 
-    @classmethod
-    def create(cls, journal, run_id, source=SOURCE):
-        ident(run_id); session = uuid.uuid4().hex
-        state = {'format': FORMAT, 'run_id': run_id, 'session': session, 'definition': definition(source),
-                 'admitted': False, 'cargo': {}, 'transport': None, 'demands': {}, 'tip_uses': {},
-                 'requests': {}, 'access': {}, 'resources': []}
-        audit(state); journal.create(run_id, state, immutable_definition=True)
-        return cls(journal, run_id, session)
 
-    @classmethod
-    def open(cls, journal, run_id, *, resume=False):
-        obj = cls(journal, run_id)
-        if resume:
-            before, revision = obj._load(verify=True); after = copy.deepcopy(before)
-            after['session'] = uuid.uuid4().hex
-            if after['admitted']:
-                after['transport'] = domain.embedded_apply(after['transport'], 'resume', {'session': after['session']},
-                    after['definition']['topology']['owner_principal'], after['definition']['topology'], manifests(after))
-                after['access'] = {}
-            sync(after); audit(after)
-            journal.append(run_id, revision, 'logistics.resume', {'evidence': 'explicit_owner_resume'}, after)
-            obj.session = after['session']
-        return obj
+class LogisticsReducer:
+    """Apply the same checks to standalone and embedded logistics state."""
 
     def _queue(self, state, operation, args, principal=None):
         topology = state['definition']['topology']
@@ -348,7 +343,7 @@ class Logistics:
         require(state['admitted'], 'Admit the fixture before use')
         if operation == 'access':
             exact(args, 'station workspace_clear pipetting_parked transfer_parked evidence', 'access observation')
-            require(args['station'] in {s['id'] for s in state['definition']['source']['stations']}
+            require(args['station'] in {e['lab_id'] for e in state['definition']['topology']['endpoints']}
                     and args['evidence'] == 'test_fixture'
                     and all(type(args[k]) is bool for k in ('workspace_clear', 'pipetting_parked', 'transfer_parked')), 'Explicit fixture access observations required')
             state['access'][args['station']] = {k: v for k, v in args.items() if k != 'station'}
@@ -378,21 +373,8 @@ class Logistics:
             demand = state['demands'][args['demand_id']]; status = demand_status(state, demand)
             require(status['status'] != 'cancelled', 'Cancelled demand cannot be rescheduled')
             require(not status['held'], 'Supply has an unresolved prior attempt')
-            assigned = {cid for d in state['demands'].values() for cid in d['allocations']}
+            allocate_boxes(state, demand)
             supply = state['definition']['source']['supply_station']
-            for cid, record in sorted(state['cargo'].items()):
-                if len(demand['allocations']) == demand['boxes']:
-                    break
-                place = state['transport']['rack_placements'][cid]; m = record['manifest']
-                if cid in assigned or m['variant'] != demand['variant'] or record['quality'] != 'usable' or record['closure'] != 'closed':
-                    continue
-                if place['kind'] != 'endpoint' or endpoint_station(state, place['endpoint_id']) != supply or not all(t['state'] == 'unused' for t in m['tips']):
-                    continue
-                try:
-                    idle_cargo(state, cid)
-                except TaskError:
-                    continue
-                demand['allocations'][cid] = []; assigned.add(cid)
             pending = [cid for cid, jobs in demand['allocations'].items() if cid not in status['delivered']]
             demand['waiting_reason'] = 'stock_shortage' if not pending else 'transport_or_destination_busy'
             for cid in pending:
@@ -471,6 +453,53 @@ class Logistics:
             raise TaskError('Unknown logistics operation: ' + operation)
         return {'operation': operation, 'job_id': args.get('job_id')}
 
+
+def mock_messages(current, job_id, *, order=None):
+    env = domain.embedded_envelope(current['transport'], job_id, current['definition']['topology'])
+    adapter = adapters.RobotTeleportMock(env['agent_id'], order=order)
+    batch = adapter.submit(env)
+    for message in batch:
+        if message['operation'] == 'observe':
+            message['args']['checks'] = {**dict.fromkeys(CHECKS, True), 'evidence': 'test_fixture'}
+    return batch
+
+
+class Logistics(LogisticsReducer):
+    def __init__(self, journal, run_id, session=None):
+        self.journal, self.run_id, self.session = journal, run_id, session
+        self._load(verify=True)
+
+    def _load(self, verify=False):
+        state, revision = self.journal.get_current(self.run_id, verify=verify)
+        audit(state); verify_sources(state['definition'])
+        return state, revision
+
+    @property
+    def state(self):
+        return self._load()[0]
+
+    @classmethod
+    def create(cls, journal, run_id, source=SOURCE):
+        ident(run_id); session = uuid.uuid4().hex
+        state = initial_state(run_id, session, definition(source))
+        audit(state); journal.create(run_id, state, immutable_definition=True)
+        return cls(journal, run_id, session)
+
+    @classmethod
+    def open(cls, journal, run_id, *, resume=False):
+        obj = cls(journal, run_id)
+        if resume:
+            before, revision = obj._load(verify=True); after = copy.deepcopy(before)
+            after['session'] = uuid.uuid4().hex
+            if after['admitted']:
+                after['transport'] = domain.embedded_apply(after['transport'], 'resume', {'session': after['session']},
+                    after['definition']['topology']['owner_principal'], after['definition']['topology'], manifests(after))
+                after['access'] = {}
+            sync(after); audit(after)
+            journal.append(run_id, revision, 'logistics.resume', {'evidence': 'explicit_owner_resume'}, after)
+            obj.session = after['session']
+        return obj
+
     def act(self, operation, request_id, *, principal=None, **args):
         ident(request_id)
         before, revision = self._load(); require(self.session is not None and self.session == before['session'], 'Explicit current owner session required')
@@ -499,13 +528,7 @@ class Logistics:
         current = self.state
         require(self.session == current['session'] and current['transport']['outbox'][job_id]['status'] == 'dispatched'
                 and current['transport']['jobs'][job_id]['control'] == 'active', 'Dispatch superseded')
-        env = domain.embedded_envelope(current['transport'], job_id, current['definition']['topology'])
-        adapter = adapters.RobotTeleportMock(env['agent_id'], order=order)
-        batch = adapter.submit(env)
-        for message in batch:
-            if message['operation'] == 'observe':
-                message['args']['checks'] = {**dict.fromkeys(CHECKS, True), 'evidence': 'test_fixture'}
-        return batch
+        return mock_messages(current, job_id, order=order)
 
     def ingest_mock(self, batch):
         require(isinstance(batch, list), 'Explicit fixture messages required')

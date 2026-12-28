@@ -3,6 +3,9 @@ from pathlib import Path
 
 from async_transport import verify_sources
 import async_transport_domain as transport
+import iegt_rack_orders as returns
+import iegt_results as results
+import iegt_tip_orders as tips
 from manual_tasks import digest
 
 
@@ -170,8 +173,32 @@ def load_definition(source=SOURCE):
     return _load_base(profile, source, raw)
 
 
+def _services(config, selected, pins):
+    transport.exact(config, 'department_id logistics logical_receivers plans', 'department services')
+    transport.require(config['department_id'] == selected['release']['department_id'],
+                      'Services must belong to the requesting department')
+    _identifiers(config['logical_receivers'])
+    supported = {tips.ID, *returns.IDS, *results.IDS}
+    seen = set()
+    transport.require(isinstance(config['plans'], list) and config['plans'], 'Service plans required')
+    for row in config['plans']:
+        transport.exact(row, 'id version label', 'service binding')
+        identifier = transport.ident(row['id'])
+        transport.require(identifier in supported - seen and _version(row['version']) == 1,
+                          'Unknown or duplicate service revision')
+        transport.reason_text(row['label'])
+        seen.add(identifier)
+    for path in (ROOT / 'scripts/iegt_rack_orders.py', returns.CYCLE, ROOT / 'scripts/iegt_tip_orders.py'):
+        pins[path.relative_to(ROOT).as_posix()] = digest(path.read_bytes())
+    pins.update(results.source_pins())
+    supply = tips.binding(config)
+    pins.update(supply['source_files_sha256'])
+    return supply
+
+
 def _load_base(profile, source, raw):
-    transport.exact(profile, 'format id mode transport departments routines workflow pilot', 'work-order profile')
+    fields = 'format id mode transport departments routines workflow pilot'
+    transport.exact(profile, fields + (' services' if 'services' in profile else ''), 'work-order profile')
     transport.require(profile['format'] == 'solidcraftbot.work-order-pilot/1'
                       and profile['mode'] == 'synthetic_only', 'Unsupported work-order mode or profile version')
     transport.ident(profile['id'])
@@ -196,6 +223,8 @@ def _load_base(profile, source, raw):
     name = str(source.relative_to(ROOT))
     pins[name] = digest(raw)
     definition = {**profile, 'source': name, 'transport_definition': topology, 'source_files_sha256': pins}
+    if 'services' in profile:
+        definition['supply'] = _services(profile['services'], selected, pins)
     verify_sources(definition)
     return definition
 

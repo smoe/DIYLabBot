@@ -4,12 +4,16 @@ from pathlib import Path
 import uuid
 
 import async_transport_domain as transport
+import iegt_rack_orders as returns
+import iegt_results as results
+import iegt_tip_orders as tips
+from manual_tasks import TaskError
 from work_order_sources import ROOT, load_definition, verify_sources
 
 
 STATE_FORMAT = 'solidcraftbot.work-order-state/1'
 REPORT_FORMAT = 'solidcraftbot.work-order-report/1'
-FINISHED = {'completed', 'completed_after_reconciliation', 'cancelled_reconciled'}
+FINISHED = {'completed', 'completed_after_reconciliation', 'cancelled_reconciled', 'cancelled'}
 RECOVERY_ROLES = set(transport.ROLES[:3])
 STATION_ACTIONS = {
     'station_receive': 'awaiting_station_receipt',
@@ -17,6 +21,7 @@ STATION_ACTIONS = {
     'station_finish': 'processing',
 }
 ORDER_OPERATIONS = {
+    **returns.OPERATIONS,
     'release': 'order_id',
     'dispatch': 'order_id',
     'worker_claim': 'order_id claim',
@@ -55,6 +60,8 @@ def _routine(definition, step):
 
 
 def _plan(definition, routine_id, station_id=None):
+    if routine_id in returns.IDS:
+        return returns.plan(definition, routine_id)
     workflow = definition['station_workflow'] if station_id else definition['workflow']
     if routine_id is None:
         return {'kind': 'workflow', 'id': workflow['id'], 'version': workflow['version'],
@@ -78,7 +85,8 @@ def _target_principal(definition, order):
 
 
 def _job_id(order):
-    return order.get('station', {}).get('pickup_job_id') or order['job_id']
+    return (order.get('return_trip', {}).get('job_id')
+            or order.get('station', {}).get('pickup_job_id') or order['job_id'])
 
 
 def station_slots(queue, station):
@@ -154,6 +162,8 @@ def _leg(queue, job_id):
 
 
 def _projection(queue, order):
+    if 'return_trip' in order:
+        return returns.projection(queue, order)
     release, acceptance = order['release'], order['acceptance']
     steps = {'release': {'status': 'completed' if release is not None else 'pending', 'output': release}}
     if order['plan']['kind'] == 'routine':
@@ -257,31 +267,46 @@ def _audit_station(state, queue, order):
         _check_job(queue, order, pickup, point, order['parameters']['target_endpoint'])
 
 
+def _resources(state):
+    return sorted(set(state['transport']['resources']).union(returns.holds(state),
+                  state.get('tips', {}).get('resources', ())))
+
+
 def _audit(state):
-    transport.exact(state, 'format mode run_id definition transport orders requests resources', 'work order state')
+    fields = 'format mode run_id definition transport orders requests resources'
+    transport.exact(state, fields + (' tips' if 'tips' in state else ''), 'work order state')
     transport.require(state['format'] == STATE_FORMAT and state['mode'] == 'synthetic_only',
                       'A synthetic work order root is required')
     queue = _domain(state)
     transport.audit(queue)
-    transport.require(queue['run_id'] == state['run_id'] and queue['resources'] == state['resources'],
+    transport.require(queue['run_id'] == state['run_id'] and _resources(state) == state['resources'],
                       'Transport must share the root identity and resource projection')
     transport.require(not queue['requests'], 'Only the root may record work order requests')
     jobs, unfinished_racks = set(), set()
     definition = state['definition']
+    tips.audit(state)
     for order_id, order in state['orders'].items():
-        fields = 'order_id parameters plan request_id requested_by definition_id status steps job_id release acceptance'
-        if 'station' in order:
-            fields += ' station'
-        transport.exact(order, fields, 'work order')
         transport.require(order['order_id'] == order_id and order['definition_id'] == definition['id']
                           and order['requested_by'] == queue['definition']['owner_principal'],
                           'Work order owner or definition binding changed')
         _request_binding(state, order['request_id'], 'request', order_id, order['requested_by'])
+        if order['plan']['kind'] == 'tip_supply':
+            continue
+        if order['plan']['kind'] == 'result':
+            results.audit(state, order)
+            continue
+        fields = 'order_id parameters plan request_id requested_by definition_id status steps job_id release acceptance'
+        if 'station' in order:
+            fields += ' station'
+        if 'return_trip' in order:
+            fields += ' return_trip'
+        transport.exact(order, fields, 'work order')
         transport.require(order['parameters'] == _parameters(definition, order['parameters']),
                           'Work order parameter binding changed')
         regime = order['plan']
         station = order.get('station')
-        transport.require(regime == _plan(definition, regime['id'] if regime['kind'] == 'routine' else None,
+        named = regime['kind'] == 'routine' or 'return_trip' in order
+        transport.require(regime == _plan(definition, regime['id'] if named else None,
                                           station['id'] if station else None),
                           'Work order routine revisions changed')
         expected_job = order_id if regime['kind'] == 'workflow' and order['release'] is not None else None
@@ -308,7 +333,9 @@ def _audit(state):
                               and release['source_endpoint'] == params['source_endpoint']
                               and release['manifest_sha256'] == transport.hashed(release['manifest']),
                               'Rack release evidence changed')
-        if order['acceptance'] is not None:
+        if 'return_trip' in order:
+            jobs.update(returns.audit(state, queue, order))
+        elif order['acceptance'] is not None:
             acceptance = order['acceptance']
             _request_binding(state, acceptance['request_id'], 'accept', order_id, acceptance['principal'])
             receipt = _transport_receipt(queue, _job_id(order))
@@ -326,30 +353,45 @@ def _audit(state):
 def _request(state, args, principal, request_id):
     definition = state['definition']
     queue = _domain(state)
-    allowed = {'order_id', 'routine_id', 'station_id', *definition['pilot']}
-    transport.require('order_id' in args and set(args) <= allowed, 'Invalid work order request fields')
+    transport.require('order_id' in args, 'Invalid work order request fields')
     order_id = transport.ident(args['order_id'])
     transport.require(queue['admitted'], 'Admit the synthetic fixture before requesting work')
     transport.require(order_id not in state['orders'], 'Order identity already exists')
     if 'routine_id' in args:
         transport.ident(args['routine_id'])
+    routine_id = args.get('routine_id')
+    if routine_id in (tips.ID, *results.IDS, *returns.IDS):
+        transport.require(any(plan['id'] == routine_id for plan in definition.get('services', {}).get('plans', ())),
+                          'Unbound department service')
+        if routine_id == tips.ID:
+            return tips.request(state, args, principal, request_id)
+        if routine_id in results.IDS:
+            return results.request(state, args, principal, request_id)
+    allowed = {'order_id', 'routine_id', 'station_id', *definition['pilot']}
+    transport.require(set(args) <= allowed, 'Invalid work order request fields')
     parameters = _parameters(definition, {k: v for k, v in args.items() if k in definition['pilot']})
     rack = parameters['rack_id']
     transport.require(queue['rack_placements'].get(rack) == _endpoint_place(parameters['source_endpoint']),
                       'Rack is not at the requested source')
-    transport.require(not any(row['status'] not in FINISHED and row['parameters']['rack_id'] == rack
+    transport.require(not any(row['status'] not in FINISHED and row['parameters'].get('rack_id') == rack
                               for row in state['orders'].values()), 'Rack already has an outstanding order')
     station_id = args.get('station_id')
+    if routine_id == 'HumanStationHandover':
+        transport.require(station_id and definition.get('station_workflow', {}).get('id') == routine_id,
+                          'The staffed workflow requires a bound station')
+        routine_id = None
     order = {'order_id': order_id, 'parameters': parameters,
              'request_id': request_id, 'requested_by': principal,
              'definition_id': definition['id'], 'job_id': None, 'release': None, 'acceptance': None}
     if 'station_id' in args:
         station = definition.get('stations', {}).get(transport.ident(station_id))
-        transport.require(station is not None and 'routine_id' not in args, 'Choose a human station for a workflow')
+        transport.require(station is not None and routine_id is None, 'Choose a human station for a workflow')
         kinds = {row['kind'] for row in station_materials(queue, rack)}
         transport.require(kinds <= set(station['material_kinds']), 'Material does not match the human station')
         order['station'] = {'id': station_id, 'endpoint_id': None, 'evidence': {}, 'pickup_job_id': None}
-    order['plan'] = _plan(definition, args.get('routine_id'), station_id)
+    order['plan'] = _plan(definition, routine_id, station_id)
+    if routine_id in returns.IDS:
+        returns.initialize(queue, order)
     state['orders'][order_id] = order
 
 
@@ -425,15 +467,24 @@ def _reduce(state, operation, args, principal, request_id):
         transport.require(principal == owner, 'Owner principal required')
     if operation in {'admit', 'resume'}:
         _apply(state, operation, args, principal)
+        if operation == 'resume' and 'tips' in state:
+            tips.resume(state)
     elif operation == 'request':
         _request(state, args, principal, request_id)
+    elif operation in tips.OPERATIONS:
+        tips.advance(state, operation, args, principal)
+    elif operation == 'result_step':
+        results.advance(state, args, principal, request_id)
     else:
         transport.require(operation in ORDER_OPERATIONS, 'Unknown work order operation')
         transport.exact(args, ORDER_OPERATIONS[operation], operation)
         order_id = transport.ident(args['order_id'])
         order = state['orders'].get(order_id)
         transport.require(order is not None, 'Unknown work order')
-        if operation == 'release':
+        transport.require(order['plan']['kind'] in ('routine', 'workflow'), 'Rack operation requires a rack order')
+        if operation in returns.OPERATIONS:
+            returns.advance(state, order, operation, args, principal, request_id)
+        elif operation == 'release':
             _release(state, order, principal, request_id)
         elif operation == 'accept':
             _accept(state, order, args, principal, request_id)
@@ -460,7 +511,9 @@ def _reduce(state, operation, args, principal, request_id):
                    {'job_id': _job_id(order), **bindings}, principal)
     queue = _domain(state)
     for order in state['orders'].values():
-        order['status'], order['steps'] = _projection(queue, order)
+        if order['plan']['kind'] in ('routine', 'workflow'):
+            order['status'], order['steps'] = _projection(queue, order)
+    state['resources'] = _resources(state)
 
 
 class WorkOrders:
@@ -530,7 +583,7 @@ class WorkOrders:
         transport.require(order is not None and order['job_id'] is not None, 'A prepared transport step is required')
         return transport.envelope(_domain(state), _job_id(order))
 
-    def _act(self, operation, principal, request_id, args, *, resume=False):
+    def _act(self, operation, principal, request_id, args, *, resume=False, retries=0, new_only=False):
         transport.ident(principal)
         transport.ident(request_id)
         transport.require(isinstance(operation, str), 'Work order operation name required')
@@ -548,7 +601,7 @@ class WorkOrders:
             if resume:
                 transport.require(args['session'] == state['transport']['session'],
                                   'Resume request has been superseded')
-            return copy.deepcopy(existing)
+            return None if new_only else copy.deepcopy(existing)
         _reduce(state, operation, copy.deepcopy(args), principal, request_id)
         order_id = args.get('order_id')
         record = {'request_id': request_id, 'operation': operation, 'principal': principal,
@@ -559,13 +612,34 @@ class WorkOrders:
         state['requests'][request_id] = record
         _audit(state)
         verify_sources(state['definition'])
-        self.journal.append(self.run_id, revision, 'work_order.' + operation,
-                            {'request_id': request_id, 'principal': principal, 'arguments': args,
-                             'fingerprint': fingerprint, 'evidence': 'local_synthetic_request'}, state)
+        try:
+            self.journal.append(self.run_id, revision, 'work_order.' + operation,
+                                {'request_id': request_id, 'principal': principal, 'arguments': args,
+                                 'fingerprint': fingerprint, 'evidence': 'local_synthetic_request'}, state)
+        except TaskError:
+            # Re-evaluate the lost reservation or the same already collected receipts.
+            # Never repeat a dispatch or call a worker on this path.
+            if not retries or self.journal.get_current(self.run_id)[1] <= revision:
+                raise
+            return self._act(operation, principal, request_id, args, retries=retries - 1)
         return copy.deepcopy(record)
 
     def act(self, operation, principal, request_id, **args):
-        return self._act(operation, principal, request_id, args)
+        retryable = operation == 'tip_receipts' or (operation == 'request' and args.get('routine_id') == tips.ID)
+        return self._act(operation, principal, request_id, args, retries=3 if retryable else 0)
+
+    def advance_tip_mock(self, principal, request_id, *, order_id, step):
+        """Only a newly committed dispatch may submit the synthetic handover."""
+        record = self._act('tip_step', principal, request_id, {'order_id': order_id, 'step': step}, new_only=True)
+        if record is None or step == 'cancel':
+            return
+        current = self.state
+        order = current['orders'][order_id]
+        transport.require(self.session == current['transport']['session']
+                          and record['result']['order']['job_id'] == order['job_id'], 'Superseded supply transfer')
+        messages = tips.mock_messages(current, order_id)
+        self.act('tip_receipts', principal, 'TipReceipts.' + transport.hashed(request_id),
+                 order_id=order_id, messages=messages)
 
     def report(self):
         with self.journal._reading():
@@ -579,6 +653,7 @@ class WorkOrders:
         queue = state['transport']
         return {'format': REPORT_FORMAT, 'mode': 'synthetic_only', 'run_id': self.run_id,
                 'orders': state['orders'], 'transport': queue, 'resources': state['resources'],
+                **({'tip_supply': tips.report(state)} if 'tips' in state else {}),
                 'passed': bool(state['orders']) and all(row['status'] in {'completed', 'completed_after_reconciliation'}
                                                          for row in state['orders'].values()),
                 'event_count': len(trace), 'journal_head_sha256': trace[-1]['sha256'],

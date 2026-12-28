@@ -83,7 +83,9 @@ class DepartmentMonitorWallTest(unittest.TestCase):
             initial = self.get(server)
             self.assertTrue(initial['write_enabled'])
             self.assertEqual(initial['orders'], [])
-            self.assertEqual([row['routine_id'] for row in initial['create_options']['plans']], [None, 'ReleaseRack'])
+            self.assertEqual([row['routine_id'] for row in initial['create_options']['plans']],
+                             [None, 'ReleaseRack', 'TipBoxReplenishment', 'ReturnRack', 'CentrifugeReturn',
+                              'MeasurementReport', 'PreparePlate'])
             status, created = self.post(server, REQUEST)
             self.assertEqual(status, 200, created)
             self.assertEqual(self.post(server, REQUEST), (200, created))

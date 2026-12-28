@@ -1,0 +1,37 @@
+{
+  "format": "solidcraftbot.iegt-report-fixtures/1",
+  "mode": "synthetic_only",
+  "instruments": {
+    "NanoDrop": {
+      "profile": {
+        "source": "model/nanodrop-manual.synthetic.json",
+        "source_sha256": "e98579a7c04096b072284fe3a3fb8b5774f196ac56acc27abd54878381fa64ad"
+      },
+      "file": "tests/fixtures/nanodrop/one-synthetic.csv",
+      "file_sha256": "873e9f5d96b3e2bd74a4af93a16710e44d38ab3fd1740355c983eb88dd5d583c",
+      "samples": {
+        "SYN-ND-FIXTURE.A01.M001": "Sample01",
+        "SYN-ND-FIXTURE.A01.M002": "Sample02",
+        "SYN-ND-FIXTURE.A01.M003": "Sample03"
+      },
+      "standards": {}
+    },
+    "Qubit": {
+      "profile": {
+        "source": "model/qubit-4-manual.synthetic.json",
+        "source_sha256": "2ed5735251c032631247db698f3f377b416526182ffe103f49be5cb05ed7c795"
+      },
+      "file": "tests/fixtures/qubit-4/synthetic-report.csv",
+      "file_sha256": "173fefa2e19217de1d2ed1262083ec677b1c2467aa50d22c5b0f8e00612bd687",
+      "samples": {
+        "SYN-QB-FIXTURE.A01.P0003.M01": "Sample01",
+        "SYN-QB-FIXTURE.A01.P0004.M01": "Sample02",
+        "SYN-QB-FIXTURE.A01.P0005.M01": "Sample03"
+      },
+      "standards": {
+        "SYN-QB-FIXTURE.A01.P0001.M01": "SYN.StandardLow",
+        "SYN-QB-FIXTURE.A01.P0002.M01": "SYN.StandardHigh"
+      }
+    }
+  }
+}

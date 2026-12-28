@@ -118,7 +118,8 @@ def kinematics(context):
         'gripper':{'flange_to_grip_mm':parameters(handle['source'])['flange_to_grip']}})
 
 
-def extend(context, layout, spec):
+def add_carriers(context, layout, spec):
+    """Resolve port and cargo bindings independently of the transfer arm."""
     p=parameters(spec);frames=copy.deepcopy(context['frames']);occupied={};carriers={}
     pad=s.parameters(context['station'])
     s.require(p['carrier_w']<=pad['bay_w'] and p['carrier_d']<=pad['bay_d'], 'Carrier exceeds deck pad')
@@ -186,10 +187,16 @@ def extend(context, layout, spec):
     for definition in context['labware'].values():
         host=definition['instance']['host']
         if host not in occupied:occupied[host]='fixed:'+definition['instance']['id']
+    context['handling']={'source':spec,'layout':layout,'frames':frames,'carriers':carriers,'occupied':occupied}
+    return context
+
+
+def extend(context, layout, spec):
+    add_carriers(context, layout, spec)
+    p=parameters(spec)
     arm_id=layout['arm_instance'];item=context['spatial']['devices'][arm_id]
     arm=s.assembly.load_instance(s.robot,item['source'],item.get('overrides'))
     context['arms'][arm_id]={'arm':arm}
-    context['handling']={'source':spec,'layout':layout,'frames':frames,'carriers':carriers,'occupied':occupied}
     park=layout['park'];s.exact(park,'tcp_world_mm roll_deg jaw ik_seed_deg','handling park pose')
     s.require(park['jaw']=='open' and park['roll_deg']==90,'Open gripper and fixed carrier orientation required')
     kin=kinematics(context);target=tool_target(park['tcp_world_mm'],0,park['roll_deg'])

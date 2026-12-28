@@ -8,7 +8,7 @@ import sys
 from threading import Lock
 
 import async_transport_domain as transport
-from department_orders_view import (DepartmentView, NEXT_STEP, RequestError, advance_order, advance_station,
+from department_orders_view import (DepartmentView, NEXT_STEP, REQUEST_FIELDS, RequestError, advance_order, advance_station,
                                     order_summary, owner, request_key, station_snapshot)
 from manual_tasks import Journal, TaskError, digest, encoded
 from run_async_transport import parse_json
@@ -65,7 +65,7 @@ class DepartmentOrders:
             snapshot = DepartmentView(state, department_id).snapshot(self._can_write(state), include_finished=demo_stations)
             if demo_stations:
                 for order in snapshot['orders']:
-                    order['next_step'] = NEXT_STEP.get(order['status'])
+                    order.setdefault('next_step', NEXT_STEP.get(order['status']))
             return snapshot
 
     def read_station(self, station_id):
@@ -79,7 +79,9 @@ class DepartmentOrders:
             flow = WorkOrders(journal, self.run_id, self.session)
             state = flow.state
             self._check_profile(state['definition'])
-            if not self._can_write(state) or not state['definition'].get('stations'):
+            order = state['orders'].get(body.get('order_id'), {})
+            service = 'return_trip' in order or order.get('plan', {}).get('kind') in ('tip_supply', 'result')
+            if not self._can_write(state) or not (service or state['definition'].get('stations')):
                 raise RequestError(403, 'The pilot journal is read-only for this action')
             action = advance_station if station else advance_order
             return action(flow, scope_id, body)
@@ -183,7 +185,7 @@ class DepartmentMonitorHandler(BaseHTTPRequestHandler):
                 raise ValueError('Incomplete body')
             body = parse_json(raw.decode('utf-8'))
             required = {'request_id', 'order_id'}
-            optional = {'routine_id', 'rack_id', 'station_id'}
+            optional = REQUEST_FIELDS
             if advance:
                 required = {*required, 'step'}
                 optional = set()

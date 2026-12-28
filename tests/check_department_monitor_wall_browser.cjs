@@ -107,6 +107,68 @@ async function check(){
       }
       assert.equal(await item.getByRole('button').count(),0,'Completed order has no next action');
     }
+    async function checkServices(){
+      const routine=panel.getByLabel('Routine oder Workflow');
+      const item=id=>panel.locator('.department-order-list > li').filter({has:page.getByText(id,{exact:true})});
+      const step=(id,name)=>item(id).locator('button[data-step="'+name+'"]');
+      async function submitService(id,plan,fields){
+        await routine.selectOption(plan);
+        assert(await panel.getByLabel('Testrack').isHidden());
+        assert(await panel.getByLabel('Menschliche Station').isHidden());
+        for(const [name,value] of Object.entries(fields)){
+          await panel.locator('select[name="'+name+'"]').selectOption(value);
+        }
+        await panel.getByLabel('Auftragskennung').fill(id);
+        await submit.click();
+        await panel.getByText('Auftrag '+id+' wurde angelegt.',{exact:true}).waitFor();
+      }
+      const create=panel.getByRole('button',{name:'Neuer Auftrag'});
+      const orders=panel.getByRole('button',{name:'Aufträge anzeigen'});
+      for(const plan of ['ReturnRack','CentrifugeReturn']){
+        await create.click();
+        await submitService(plan,plan,{rack_id:'SYN.Async.Rack02'});
+        await orders.click();
+        const cycle=plan==='CentrifugeReturn'?['cycle']:[];
+        for(const action of ['release','transport','accept',...cycle,'dispatch_return','receive_return']){
+          await step(plan,action).click();
+        }
+        await item(plan).getByText(/ · Abgeschlossen$/).waitFor();
+      }
+      await create.click();
+      await routine.selectOption('TipBoxReplenishment');
+      assert.deepEqual((await panel.locator('select[name=variant] option').evaluateAll(rows=>rows.map(r=>r.value))).sort(),
+        ['tip_10_ul','tip_200_ul','tip_1000_ul'].sort());
+      for(const station_id of ['PS01','PS02']){
+        await submitService('Box.'+station_id,'TipBoxReplenishment',{station_id,variant:'tip_10_ul'});
+      }
+      await submitService('Report','MeasurementReport',{instrument_id:'Qubit'});
+      await submitService('Plate','PreparePlate',{});
+      await orders.click();
+      await item('Box.PS01').getByText(/ · Reserviert$/).waitFor();
+      await item('Box.PS02').getByText(/ · Wartet auf Bestand$/).waitFor();
+      assert.equal(await step('Box.PS02','supply').count(),0);
+      await step('Box.PS01','cancel').click();
+      await item('Box.PS02').getByText(/ · Reserviert$/).waitFor();
+      await navigate(url);
+      await clickMonitor('orders');
+      for(const [id,steps] of [
+        ['Box.PS02',['supply','deliver','seat']],
+        ['Report',['import_report','review_report']],
+        ['Plate',['record_plate','receive_plate']]
+      ]){
+        for(const action of steps)await step(id,action).click();
+        await item(id).getByText(/ · Abgeschlossen$/).waitFor();
+        assert.equal(await item(id).getByRole('button').count(),0);
+        if(id!=='Box.PS02'){
+          await item(id).getByText('Prüfbericht anzeigen').click();
+          const result=JSON.parse(await item(id).locator('pre').innerText());
+          assert(result.acceptance);
+          assert.deepEqual(result.issues,[]);
+          if(id==='Plate')assert.equal(Object.keys(result.wells).length,96);
+          else assert(Object.keys(result.results).length>0);
+        }
+      }
+    }
 
     await navigate(url);
     if(screenshot)await page.screenshot({path:screenshot});
@@ -141,6 +203,7 @@ async function check(){
       await navigate(url);
       await clickMonitor('orders');
       await expectOrder('Abgeschlossen',complete);
+      await checkServices();
       assert.deepEqual([...journalRequests],[],'Static demo requested the local journal endpoint');
       assert.deepEqual(errors,[]);
       console.log(JSON.stringify({passed:true,wall:'W057',routines:true,created:orderId,
@@ -153,6 +216,7 @@ async function check(){
     await ready();
     await clickMonitor('orders');
     await panel.getByText(orderId,{exact:true}).waitFor();
+    await checkServices();
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({passed:true,wall:'W057',routines:true,created:orderId,persisted_after_reload:true}));
   }finally{

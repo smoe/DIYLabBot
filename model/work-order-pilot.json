@@ -2,6 +2,21 @@
   "format": "solidcraftbot.work-order-pilot/1",
   "id": "SYN.RackHandoverPilot",
   "mode": "synthetic_only",
+  "services": {
+    "department_id": "IEGT",
+    "logistics": {
+      "source": "model/ps01-logistics.shared.json",
+      "source_sha256": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5"
+    },
+    "logical_receivers": ["PS02"],
+    "plans": [
+      {"id": "TipBoxReplenishment", "version": 1, "label": "Spitzenbox nachliefern"},
+      {"id": "ReturnRack", "version": 1, "label": "Rack übergeben und zurückbringen"},
+      {"id": "CentrifugeReturn", "version": 1, "label": "Zentrifugieren und zurückbringen"},
+      {"id": "MeasurementReport", "version": 1, "label": "Messbericht anfordern"},
+      {"id": "PreparePlate", "version": 1, "label": "Platte nach Belegungsplan bereitstellen"}
+    ]
+  },
   "transport": {
     "source": "model/async-lab-transport.synthetic.json",
     "source_sha256": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4"

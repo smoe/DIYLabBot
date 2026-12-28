@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 
 import async_transport_domain as transport
-from department_orders_view import (DepartmentView, NEXT_STEP, RequestError, actionable_summary, advance_order,
+from department_orders_view import (DepartmentView, NEXT_STEP, REQUEST_FIELDS, RequestError, actionable_summary, advance_order,
                                     advance_station, owner, request_key, station_snapshot)
 from lab3003_orders import LabOrders
 from manual_tasks import Journal, TaskError, encoded
@@ -42,7 +42,7 @@ class BrowserOrders:
                 before = WorkOrders.open(self.journal, RUN_ID).state
                 if definition != before['definition']:
                     raise TaskError('Browser work-order journal belongs to another profile revision')
-                if any(order['status'] == 'transporting' for order in before['orders'].values()):
+                if any(order['status'] in ('transporting', 'delivering') for order in before['orders'].values()):
                     self.flow = WorkOrders.open(self.journal, RUN_ID, resume=True, principal=owner(before))
                 else:
                     # A clean saved tab is the same logical session. An undispatched job
@@ -65,13 +65,13 @@ class BrowserOrders:
         view = DepartmentView(self.flow.state, transport.ident(department_id))
         snapshot = view.snapshot(True, include_finished=True)
         for order in snapshot['orders']:
-            order['next_step'] = NEXT_STEP.get(order['status'])
+            order.setdefault('next_step', NEXT_STEP.get(order['status']))
         self.lab.include_in(snapshot)
         return snapshot
 
     def request(self, department_id, args):
         if (not isinstance(args, dict) or not {'request_id', 'order_id'} <= args.keys()
-                or not args.keys() <= {'request_id', 'order_id', 'routine_id', 'rack_id', 'station_id'}):
+                or not args.keys() <= {'request_id', 'order_id', *REQUEST_FIELDS}):
             raise TaskError('Invalid browser work-order request fields')
         for value in args.values():
             transport.ident(value)

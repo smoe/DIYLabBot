@@ -1,13 +1,20 @@
 """Department scope, station queues and synthetic order actions for both front ends."""
 import async_transport_domain as transport
+import iegt_rack_orders as returns
+import iegt_results as results
+import iegt_tip_orders as tips
 from async_transport_adapters import HumanTeleportMock, RobotTeleportMock
 from manual_tasks import TaskError, digest, encoded
 from work_orders import FINISHED, STATION_ACTIONS, _domain, _station_arguments, station_materials, station_slots
 
 
 NEXT_STEP = {'requested': 'release', 'released': 'transport', 'ready_for_pickup': 'pickup',
+             'awaiting_cycle': 'cycle', 'ready_for_return': 'dispatch_return',
+             'awaiting_return_receipt': 'receive_return',
              'awaiting_acceptance': 'accept', 'awaiting_reconciled_acceptance': 'accept'}
-STEP_OPERATION = {'release': 'release', 'transport': 'dispatch', 'pickup': 'dispatch_pickup', 'accept': 'accept'}
+STEP_OPERATION = {'release': 'release', 'transport': 'dispatch', 'pickup': 'dispatch_pickup', 'accept': 'accept',
+                  **{key: key for key in returns.OPERATIONS}}
+REQUEST_FIELDS = {'routine_id', 'rack_id', 'station_id', 'variant', 'instrument_id', 'map_id'}
 
 
 def request_key(department_id, request_id):
@@ -26,6 +33,10 @@ def owner(state):
 
 def order_summary(order):
     plan = order['plan']
+    if plan['kind'] == 'tip_supply':
+        return tips.summary(order)
+    if plan['kind'] == 'result':
+        return results.summary(order)
     result = {
         'order_id': order['order_id'], 'status': order['status'],
         'plan_label': f"{plan['id']}/{plan['version']}", 'rack_id': order['parameters']['rack_id'],
@@ -35,11 +46,18 @@ def order_summary(order):
     }
     if station := order.get('station'):
         result['station_id'] = station['id']
+    if 'return_trip' in order:
+        result['next_step'] = NEXT_STEP.get(order['status'])
+        params = order['parameters']
+        result['detail'] = (f"{params['rack_id']} · {params['source_endpoint']} → "
+                            f"{params['target_endpoint']} → {params['source_endpoint']}")
+        if order['acceptance']:
+            result['result'] = order['steps']
     return result
 
 
 def actionable_summary(order):
-    return {**order_summary(order), 'next_step': NEXT_STEP.get(order['status'])}
+    return {'next_step': NEXT_STEP.get(order['status']), **order_summary(order)}
 
 
 class DepartmentView:
@@ -56,6 +74,12 @@ class DepartmentView:
         self.release = self.routines[(release_step['routine_id'], release_step['routine_version'])]
         self.source_endpoints = departments[self.release['department_id']]['endpoint_ids']
         self.definition = definition
+        self.services = definition.get('services', {})
+
+    def owns_order(self, order):
+        if order['plan']['kind'] in ('result', 'tip_supply') or 'return_trip' in order:
+            return self.department_id == self.services.get('department_id')
+        return self.owns_step(order['plan']['steps'])
 
     def owns_step(self, steps):
         return any(self.routines[(step['routine_id'], step['routine_version'])]['department_id'] == self.department_id
@@ -70,18 +94,33 @@ class DepartmentView:
             plans.append({'routine_id': None, 'label': f"{self.workflow['id']}/{self.workflow['version']}"})
         if self.release['department_id'] == self.department_id:
             plans.append({'routine_id': self.release['id'], 'label': f"{self.release['id']}/{self.release['version']}"})
+            if self.definition.get('stations'):
+                plans.append({'routine_id': self.definition['station_workflow']['id'],
+                              'label': 'Zum betreuten Arbeitsplatz und abholen'})
+        if self.department_id == self.services.get('department_id'):
+            queue = _domain(self.state)
+            fields = {row['routine_id']: row['fields'] for row in results.plans()}
+            fields[tips.ID] = tips.fields(self.definition['supply'])
+            for name in returns.IDS:
+                options = [{'id': rack, 'label': rack} for rack in self.source_racks()
+                           if name != 'CentrifugeReturn' or returns.can_cycle(queue, rack)]
+                fields[name] = [{'name': 'rack_id', 'label': 'Rack', 'options': options}]
+            for spec in self.services['plans']:
+                plans.append({'routine_id': spec['id'], 'version': spec['version'],
+                              'label': spec['label'], 'fields': fields[spec['id']]})
         return plans
 
     def source_racks(self):
-        reserved = {order['parameters']['rack_id'] for order in self.active()}
+        reserved = {order['parameters'].get('rack_id') for order in self.active()}
         placements = self.state['transport']['rack_placements']
         return {rack: place['endpoint_id'] for rack, place in sorted(placements.items())
                 if rack not in reserved and place['kind'] == 'endpoint' and place['endpoint_id'] in self.source_endpoints}
 
     def snapshot(self, write_enabled, *, include_finished=False):
         plans = self.plans()
-        orders = self.state['orders'].values() if include_finished else self.active()
-        orders = [order_summary(order) for order in orders if self.owns_step(order['plan']['steps'])]
+        orders = [order_summary(order) for order in self.state['orders'].values() if self.owns_order(order)
+                  and (include_finished or order['status'] not in FINISHED
+                       or order['plan']['kind'] in ('tip_supply', 'result') or 'return_trip' in order)]
         racks = [{'rack_id': rack, 'label': rack} for rack in self.source_racks()] if plans else []
         options = {'plans': plans, 'racks': racks}
         if self.definition.get('stations'):
@@ -102,12 +141,19 @@ class DepartmentView:
         routine_id = body.get('routine_id')
         if not any(plan['routine_id'] == routine_id for plan in self.plans()):
             raise RequestError(403, 'The department has no matching work-order plan')
+        if routine_id in (tips.ID, *results.IDS):
+            return {key: value for key, value in body.items() if key != 'request_id'}
+        if set(body) - {'request_id', 'order_id', 'routine_id', 'rack_id', 'station_id'}:
+            raise RequestError(400, 'Unexpected fields for a rack order')
+        if routine_id == 'HumanStationHandover':
+            if 'station_id' not in body:
+                raise RequestError(400, 'Select a staffed station')
         parameters = {'order_id': body['order_id'], 'rack_id': rack_id}
         if routine_id is not None:
             parameters['routine_id'] = routine_id
         if 'station_id' in body:
             station = self.definition.get('stations', {}).get(body['station_id'])
-            if routine_id is not None or station is None or station['department_id'] != self.department_id:
+            if routine_id not in (None, 'HumanStationHandover') or station is None or station['department_id'] != self.department_id:
                 raise RequestError(403, 'The department cannot request this human station')
             parameters['station_id'] = station['id']
         if previous is not None:
@@ -120,7 +166,7 @@ class DepartmentView:
         if endpoint is None:
             raise RequestError(409, 'Rack is not available at a compatible source endpoint')
         parameters['source_endpoint'] = endpoint
-        if 'station_id' in parameters:
+        if 'station_id' in parameters or routine_id in returns.IDS:
             queue = _domain(self.state)
             accept = self.workflow['steps'][-1]
             destination = self.routines[(accept['routine_id'], accept['routine_version'])]['department_id']
@@ -131,7 +177,8 @@ class DepartmentView:
             if not available:
                 raise RequestError(409, 'No available destination for the station pickup')
             parameters['target_endpoint'] = available[0]
-            parameters['agent_id'] = next(row['id'] for row in queue['definition']['agents'] if row['kind'] == 'robot')
+            if 'station_id' in parameters:
+                parameters['agent_id'] = next(row['id'] for row in queue['definition']['agents'] if row['kind'] == 'robot')
         return parameters
 
 
@@ -197,15 +244,21 @@ def advance_station(flow, station_id, args):
 def advance_order(flow, department_id, args):
     transport.exact(args, 'request_id order_id step', 'synthetic order advance')
     request_id, order_id, step = (transport.ident(args[k]) for k in ('request_id', 'order_id', 'step'))
-    operation = STEP_OPERATION.get(step)
-    if operation is None:
-        raise TaskError('Unknown browser workflow step')
     state = flow.state
     view = DepartmentView(state, transport.ident(department_id))
     order = state['orders'].get(order_id)
-    if order is None or not view.owns_step(order['plan']['steps']):
+    if order is None or not view.owns_order(order):
         raise TaskError('Order is outside this department')
     key = 'BrowserAdvance.' + digest(encoded([department_id, request_id]).encode())
+    if order['plan']['kind'] in ('result', 'tip_supply'):
+        if order['plan']['kind'] == 'result':
+            flow.act('result_step', owner(state), key, order_id=order_id, step=step)
+        else:
+            flow.advance_tip_mock(owner(state), key, order_id=order_id, step=step)
+        return {'request_id': request_id, 'order': actionable_summary(flow.state['orders'][order_id])}
+    operation = STEP_OPERATION.get(step)
+    if operation is None:
+        raise TaskError('Unknown browser workflow step')
     previous = state['requests'].get(key)
     if previous is not None:
         if previous['operation'] != operation or previous['arguments']['order_id'] != order_id:
@@ -224,7 +277,9 @@ def _apply_demo_step(flow, state, order, key, step, operation):
         endpoint = order['parameters']['source_endpoint']
         source = next(row['principal'] for row in state['definition']['transport_definition']['endpoints'] if row['id'] == endpoint)
         flow.act(operation, source, key, order_id=order_id)
-    elif step in {'transport', 'pickup'}:
+    elif step in {'cycle', 'receive_return'}:
+        returns.apply_demo(flow, order, key, operation)
+    elif step in {'transport', 'pickup', 'dispatch_return'}:
         flow.act(operation, owner(state), key, order_id=order_id)
         envelope = flow.envelope(order_id)
         adapter = {'human': HumanTeleportMock, 'robot': RobotTeleportMock}[envelope['agent_kind']]

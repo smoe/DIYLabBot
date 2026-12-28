@@ -91,7 +91,7 @@ Rack-Übergabepiloten.
 
 | Teilnehmer | Zuordnung | Zuständigkeit im synthetischen Pilot |
 |---|---|---|
-| IEGT | BMFZ, 3. OG | Testrack am Quellplatz `LabA.S1` freigeben |
+| IEGT | BMFZ, 3. OG | Testracks freigeben, Rückgaben annehmen und die unten beschriebenen Dienste beauftragen |
 | „andere“ | Vorläufige Sammelzuordnung | Testrack am Zielplatz `LabB.S1` annehmen |
 | Logistik | Gemeinsamer simulierter Dienst | Auftragsjournal führen, Ziel und Kurier sichern und Transport beauftragen |
 
@@ -119,6 +119,69 @@ im selben SQLite-Journal. Die Rollen für Abholung und Ablieferung quittieren
 getrennt. Eine wiederholte identische Anfrage liefert ihre gespeicherte
 Quittung. Ein belegter Zielplatz sperrt die Freigabe des Transferauftrags.
 
+## IEGT-Aufträge
+
+Am Monitor **Neuer Auftrag** eine Kennung vergeben, den Dienst auswählen und
+die erforderlichen Angaben ergänzen. Unter **Laufende Aufträge** zeigt jeder
+Dienst seine nächsten zulässigen Schritte. Alle Bestätigungen und Gerätebefunde
+dieses Piloten sind synthetisch. Die Dienste sind im
+[Pilotprofil](../../model/work-order-pilot.json) an die Abteilung gebunden.
+Für alle sechs Dienste einschließlich der betreuten Station den Rundgang
+mit `--profile model/human-work-stations.json` erstellen.
+
+| Dienst | Eingabe | Abschlussbeleg |
+|---|---|---|
+| `TipBoxReplenishment/1` | Empfangsstation und Spitzengröße | Dieselbe volle Box hat den Lagerausgang, den TR01-Transport und die lokale Ablage auf einem freien Deckplatz durchlaufen. |
+| `RackHandover/1` oder `ReturnRack/1` | Rack am Quellplatz, einfache Übergabe oder Hin- und Rückweg | Die Zielstelle bestätigt die Annahme. Bei Rücktransport bleibt der ursprüngliche Platz reserviert, bis die Quelle den Empfang des Racks mit seinem vollständigen Inhalt bestätigt. |
+| `CentrifugeReturn/1` | Testrack mit zwei Probengefäßen | Die Zielstelle bestätigt den synthetischen Zyklus, Stillstand und Rückgabe in die ursprünglichen Plätze. Erst die bestätigte Rücknahme an der Quelle schließt den Auftrag. |
+| `HumanStationHandover/1` | Kompatibles Rack und [betreuter Arbeitsplatz](#menschlich-bediente-stationen) im Stationsprofil | Die Station bestätigt Annahme, Bearbeitung und Freigabe zur Abholung. Die Zielstelle quittiert den zweiten Transport. |
+| `MeasurementReport/1` | NanoDrop oder Qubit | Die Originaldatei aus den [Testdaten](../../model/iegt-report-fixtures.json) ist über Messkennungen den Proben zugeordnet. Standards bleiben getrennt. Die Freigabe erfolgt in einem eigenen Schritt. |
+| `PreparePlate/1` | Belegungsplan `PS01.Matrix96` | Die aus den Transferdaten rekonstruierte Belegung aller 96 Wells und die gezählten Spitzen stimmen mit der Planung überein. Die Platte ist unter ihrer Kennung angenommen. |
+
+Der Zweigefäßauftrag prüft einen Stationsbeleg auf Grundlage der
+[Labor-3.003-Zuordnung](../../model/lab3003-cf01-cycle.shared.json).
+Die allgemeine CF01-Chargenplanung und die gesonderte animierte Vorführung
+behalten ihre eigenen Prüfgrenzen. Die Messberichte nutzen Testdateien.
+Die Plattenroutine wertet einen Plan aus und bucht keinen realen oder simulierten
+Verbrauch im Nachschublager. Lokal kann `submitted_map` jedem Zielwell
+genau ein anderes oder dasselbe Referenzwell zuordnen. Alle 96 Referenzen
+müssen genau einmal vorkommen. Abweichungen sperren die Freigabe bis zum
+ausdrücklichen Abgleich und bleiben im Prüfbericht sichtbar.
+
+### Zwei Stationen und eine letzte Box
+
+Die [PS01-Logistik](../ps01-logistics.md) stellt in `RF02` eine volle Box
+für 10 µl, zwei für 200 µl und eine für 1000 µl bereit. `PS01` und die
+zusätzliche logische Empfangsstation `PS02` teilen sich diesen Vorrat in
+einem Auftragsjournal. Für `PS02` ist kein weiterer CAD-Standort festgelegt.
+Angebrochene Boxen und Bestände auf den Empfängerdecks bleiben außen vor.
+
+1. Für beide Stationen je eine Box derselben Größe anfordern. Bei 200 µl
+   zuvor eine der beiden Boxen vollständig ausliefern.
+2. Der erste erfolgreich gespeicherte Auftrag reserviert die letzte Box.
+   Der zweite wartet mit `stock_shortage`. Die Stationsnummer hat keinen Vorrang.
+3. Vor dem ersten Versand kann man stornieren. Die älteste passende
+   wartende Anforderung erhält die frei gewordene Box im selben Journalereignis.
+4. Lagerausgang, Lieferung und Platzierung einzeln bestätigen. Erst die
+   letzte Übergabe erhöht den nutzbaren Deckbestand. Ein weiterer Auftrag
+   wartet bei erschöpftem Lager weiter.
+
+Ein unterbrochener Versand erfordert einen Abgleich mit Ort und vollständigem
+Manifest über `tip_reconcile`. Eine geklärte Unterbrechung wird als
+`cancelled_reconciled` dokumentiert. Es gibt keine automatische Wiederholung.
+Liegt die Box danach noch am Lagerausgang oder am Eingang der Station,
+lässt sie sich mit **Übergabeplatz räumen und Box sperren** auf einen
+freien lokalen Platz bringen. Sie bleibt für weitere Aufträge gesperrt.
+Auch eine verspätete negative Übergabemeldung sperrt die Box und bleibt
+zusammen mit den ursprünglichen Quittungen im Journal nachvollziehbar.
+
+Der Konkurrenztest verwendet zwei SQLite-Verbindungen auf dieselbe
+Journalwurzel. Browser-Tabs mit getrennten Sitzungskopien teilen keinen Bestand.
+
+```bash
+python3 -m unittest discover -s tests -p 'test_iegt_*.py' -v
+```
+
 ## Lokal ausführen
 
 ```bash
@@ -137,6 +200,23 @@ verarbeitet lokale JSONL-Nachrichten mit `operation`, `principal`, `request_id`
 und `args`. Die freigebende Quelle, der Kurier und die empfangende Stelle
 verwenden dabei die Rollenkennungen aus dem referenzierten Transportprofil.
 
+Mit einem frischen Journal kann man eine Nachschubanforderung samt drei
+synthetischen Übergaben über die Kommandozeile durchspielen. Für eine andere
+Größe `tip_200_ul` oder `tip_1000_ul` angeben.
+
+```bash
+store=exports/work-orders/nachschub.sqlite3
+python3 scripts/run_work_orders.py --store "$store" create --run-id IEGT.Box
+python3 scripts/run_work_orders.py --store "$store" session IEGT.Box \
+  --resume --principal SYN.Async.Owner --request-id Session <<'JSONL'
+{"operation":"admit","principal":"SYN.Async.Owner","request_id":"Start","args":{}}
+{"operation":"request","principal":"SYN.Async.Owner","request_id":"R1","args":{"order_id":"Box1","routine_id":"TipBoxReplenishment","station_id":"PS01","variant":"tip_10_ul"}}
+{"operation":"advance_tip_mock","principal":"SYN.Async.Owner","request_id":"Stage","args":{"order_id":"Box1","step":"supply"}}
+{"operation":"advance_tip_mock","principal":"SYN.Async.Owner","request_id":"Drive","args":{"order_id":"Box1","step":"deliver"}}
+{"operation":"advance_tip_mock","principal":"SYN.Async.Owner","request_id":"Place","args":{"order_id":"Box1","step":"seat"}}
+JSONL
+```
+
 Im Störfall fehlt beim Wiederöffnen die Empfangsquittung nach der
 synthetischen Kurierabgabe. Der Auftrag bleibt mit gesicherten Ressourcen im
 Abgleich. Die auftragsführende Rolle dokumentiert den belegten Ort und das
@@ -154,9 +234,8 @@ Die IEGT-Monitore hängen an der Flurseite von `W057` in `OG3/C3_019`
 gegenüber Labor 3.003. Der Blickpunkt **IEGT · Monitorwand** zeigt
 **Laufende Aufträge**, **Neuer Auftrag** und **Routinen**. Klick oder
 Leertaste öffnet den angewählten Monitor. Die Übersicht aktualisiert sich
-an der Wand und bei geöffnetem Monitor. Der Erfassungsmonitor legt einen
-synthetischen Auftrag für ein ausgewähltes Testrack an. Freigabe und
-Transport bleiben die nachfolgenden Routinen.
+an der Wand und bei geöffnetem Monitor. Der Erfassungsmonitor bietet die
+[IEGT-Aufträge](#iegt-aufträge) mit den jeweils passenden Eingabefeldern an.
 
 Im [lokalen Rundgang mit Labor 3.003](../building-walkthrough.md#transportauftrag-in-labor-3003)
 ist zusätzlich **Labor 3.003 · TR01 und CF01** wählbar. Der Auftrag verwendet

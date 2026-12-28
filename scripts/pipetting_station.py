@@ -162,7 +162,8 @@ def labware_type(catalog, case):
     return {'rows':rows,'columns':cols,'size_mm':size,'wells':wells,'parts':parts}
 
 
-def compile_setup(path=SETUP):
+def compile_setup(path=SETUP, *, inventory_only=False):
+    """Resolve deck and carrier identities without motor CAD when only inventory is needed."""
     import labware_transfer as handling
     setup = read(path)
     exact(setup, 'format id workspace assets labware tip_stocks tool_visualization handling limitations', 'station setup')
@@ -236,14 +237,17 @@ def compile_setup(path=SETUP):
         result['matrix']=transform;result['registration']=registration
         tip_racks.append(result)
     require(labwares and tip_racks, 'At least one labware and tip rack required')
+    context={'setup':setup,'station':station,'spatial':spatial,'groups':groups,'frames':frames,'labware':labwares,
+             'locations':locations,'tip_racks':tip_racks,'tip_source':tip_source,
+             'unused_bays':sorted(set(frames)-used_bays)}
+    if inventory_only:
+        return handling.add_carriers(context,transfer_layout,transfer_source)
     arm_item=spatial['devices']['PS01Arm']; arm=assembly.load_instance(robot,arm_item['source'],arm_item.get('overrides'))
     links={name:robot.multiply(arm_item['matrix'],matrix) for name,matrix in robot.forward(arm).items()}
     flange=robot.multiply(links[arm['flange_reference']['link']],workspace.pose([robot.evaluate(v,robot.parameters(arm)) for v in arm['flange_reference']['point']],0))
     groups.append({'id':'PipetteEnvelope','parts':tool_parts,'matrix':flange})
-    context={'setup':setup,'station':station,'spatial':spatial,'groups':groups,'frames':frames,'labware':labwares,
-            'locations':locations,'tip_racks':tip_racks,'tip_source':tip_source,'arm':arm,
-            'arm_state':{'world_links':links,'flange_matrix':flange,'tcp_world_mm':robot.transform(flange,tool_frames['tcp'])},
-            'unused_bays':sorted(set(frames)-used_bays)}
+    context['arm']=arm
+    context['arm_state']={'world_links':links,'flange_matrix':flange,'tcp_world_mm':robot.transform(flange,tool_frames['tcp'])}
     context['arms']={'PS01Arm':{'arm':arm,'state':context['arm_state']}}
     return handling.extend(context,transfer_layout,transfer_source)
 
