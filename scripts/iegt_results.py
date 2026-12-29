@@ -1,4 +1,4 @@
-"""Synthetic IEGT result orders. No device I/O, sample handling or stock bookings."""
+"""Synthetic IEGT results. The opt-in plate variant books tips separately from the result."""
 from base64 import b64decode, b64encode
 from collections import Counter
 import copy
@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import assembly_model
+import iegt_plate_demand as demand
 from async_transport_domain import _json, exact, hashed, ident, require
 from manual_tasks import TaskError, digest, encoded
 import nanodrop_csv
@@ -147,7 +148,8 @@ def _new_order(state, args, principal, request_id):
     require(principal == state['definition']['transport_definition']['owner_principal'], 'Owner principal required')
     services = state['definition'].get('services', {}).get('plans', [])
     binding = next((row for row in services if row['id'] == routine), None)
-    require(binding and binding['version'] == 1, 'Result routine not enabled')
+    require(binding and (binding['version'] == 1 or (routine == 'PreparePlate' and binding['version'] == 2)),
+            'Result routine not enabled')
     if routine == 'MeasurementReport':
         exact(args, 'order_id routine_id instrument_id', 'report request')
         require(ident(args['instrument_id']) in _fixtures(), 'Unsupported instrument')
@@ -162,13 +164,17 @@ def _new_order(state, args, principal, request_id):
         require({ident(value) for value in mapping.values()} == wells.keys(), 'Expected one assignment per reference well')
         plate_id = 'Plate.' + hashed([state['run_id'], order_id])[:16]
         parameters = {'map_id': args['map_id'], 'submitted_map': mapping, 'plate_id': plate_id}
+    steps = STEPS[routine]
+    if binding['version'] == 2:
+        parameters['station_id'] = demand.STATION
+        steps = demand.STEPS + steps
     plan = {'kind': 'result', **binding,
-            'steps': [{'id': step, 'label': label, 'routine_id': routine, 'routine_version': 1}
-                      for step, label in STEPS[routine]]}
+            'steps': [{'id': step, 'label': label, 'routine_id': routine, 'routine_version': binding['version']}
+                      for step, label in steps]}
     return {'order_id': order_id, 'definition_id': state['definition']['id'], 'requested_by': principal,
             'request_id': request_id, 'parameters': parameters, 'plan': plan, 'job_id': None,
             'status': 'requested', 'events': [], 'discrepancies': [],
-            'steps': {step: {'status': 'pending', 'output': None} for step, _ in STEPS[routine]}}
+            'steps': {step: {'status': 'pending', 'output': None} for step, _ in steps}}
 
 
 def request(state, args, principal, request_id):
@@ -177,7 +183,7 @@ def request(state, args, principal, request_id):
     state['orders'][order['order_id']] = order
 
 
-def _apply(state, order, args, principal, request_id):
+def _apply(state, order, args, principal, request_id, *, writing=False):
     fields = 'order_id step'
     exact(args, fields + (' evidence' if 'evidence' in args else ''), 'result action')
     require(principal == order['requested_by'] and args['order_id'] == order['order_id'],
@@ -185,8 +191,13 @@ def _apply(state, order, args, principal, request_id):
     routine = order['plan']['id']
     (record, _), (accept, _) = STEPS[routine]
     step = ident(args['step'])
+    managed = demand.is_plate(order)
+    if managed and writing:
+        demand.execute(state, order, args)
+    if managed and demand.transition(state, order, args, request_id):
+        return
     if step == record or step == 'reconcile_result':
-        expected = 'requested' if step == record else 'reconciliation_required'
+        expected = ('consumed' if managed else 'requested') if step == record else 'reconciliation_required'
         require(order['status'] == expected, 'Unexpected result submission')
         evidence = args.get('evidence')
         require('evidence' not in args or isinstance(evidence, dict), 'Explicit synthetic evidence required')
@@ -215,7 +226,7 @@ def _apply(state, order, args, principal, request_id):
 def advance(state, args, principal, request_id):
     order = state['orders'].get(ident(args.get('order_id')))
     require(order and order['plan']['kind'] == 'result', 'Unknown result order')
-    _apply(state, order, args, principal, request_id)
+    _apply(state, order, args, principal, request_id, writing=True)
 
 
 def audit(state, order):
@@ -235,6 +246,8 @@ def audit(state, order):
         _apply(state, rebuilt, action['arguments'], action['principal'], request_id)
         last = action['committed_revision']
     require(encoded(order) == encoded(rebuilt), 'Result order differs from journal evidence')
+    if demand.is_plate(order):
+        demand.audit(state, order)
 
 
 def summary(order):

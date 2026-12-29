@@ -2,18 +2,23 @@
 import copy
 from pathlib import Path
 import uuid
+import logging
+import sqlite3
+
+import iegt_plate_demand as demand
 
 import async_transport_domain as transport
 import iegt_rack_orders as returns
 import iegt_results as results
 import iegt_tip_orders as tips
+import ps01_logistics as ps
 from manual_tasks import TaskError
 from work_order_sources import ROOT, load_definition, verify_sources
 
 
 STATE_FORMAT = 'solidcraftbot.work-order-state/1'
 REPORT_FORMAT = 'solidcraftbot.work-order-report/1'
-FINISHED = {'completed', 'completed_after_reconciliation', 'cancelled_reconciled', 'cancelled'}
+FINISHED = {'completed', 'completed_after_reconciliation', 'cancelled_reconciled', 'cancelled', 'rejected'}
 RECOVERY_ROLES = set(transport.ROLES[:3])
 STATION_ACTIONS = {
     'station_receive': 'awaiting_station_receipt',
@@ -285,6 +290,8 @@ def _audit(state):
     jobs, unfinished_racks = set(), set()
     definition = state['definition']
     tips.audit(state)
+    if demand.enabled(definition):
+        demand.audit_root(state)
     for order_id, order in state['orders'].items():
         transport.require(order['order_id'] == order_id and order['definition_id'] == definition['id']
                           and order['requested_by'] == queue['definition']['owner_principal'],
@@ -467,10 +474,23 @@ def _reduce(state, operation, args, principal, request_id):
         transport.require(principal == owner, 'Owner principal required')
     if operation in {'admit', 'resume'}:
         _apply(state, operation, args, principal)
+        if operation == 'admit' and demand.enabled(state['definition']):
+            tips.admit(state)
         if operation == 'resume' and 'tips' in state:
             tips.resume(state)
     elif operation == 'request':
         _request(state, args, principal, request_id)
+    elif operation == 'quarantine_box':
+        transport.require(principal == owner and demand.enabled(state['definition']), 'PS01 owner required')
+        transport.exact(args, 'carrier_id reason evidence', 'quarantine observation')
+        transport.reason_text(args['reason'])
+        stock = tips._logistics(state)
+        cid = transport.ident(args['carrier_id'])
+        transport.require(cid in stock['cargo'] and ps.on_deck(stock, cid, demand.STATION)
+                          and stock['cargo'][cid]['manifest']['payload_kind'] == 'tip_box', 'PS01 deck box required')
+        tips._apply(stock, 'condition', carrier_id=cid, closure=stock['cargo'][cid]['closure'],
+                    quality='quarantined', evidence=args['evidence'])
+        tips._save(state, stock)
     elif operation in tips.OPERATIONS:
         tips.advance(state, operation, args, principal)
     elif operation == 'result_step':
@@ -521,7 +541,8 @@ class WorkOrders:
 
     def __init__(self, journal, run_id, session=None):
         self.journal, self.run_id, self.session = journal, transport.ident(run_id), session
-        self._load(verify=True)
+        state, _ = self._load(verify=True)
+        self.plate_demand = demand.enabled(state['definition'])
 
     def _load(self, *, verify=False):
         state, revision = self.journal.get_current(self.run_id, verify=verify)
@@ -571,6 +592,7 @@ class WorkOrders:
             session = uuid.uuid4().hex
         flow._act('resume', principal, request_id, {'session': session}, resume=True)
         flow.session = session
+        flow._restock()
         return flow
 
     @property
@@ -583,12 +605,18 @@ class WorkOrders:
         transport.require(order is not None and order['job_id'] is not None, 'A prepared transport step is required')
         return transport.envelope(_domain(state), _job_id(order))
 
-    def _act(self, operation, principal, request_id, args, *, resume=False, retries=0, new_only=False):
+    def _act(self, operation, principal, request_id, args, *, resume=False, retries=0,
+             new_only=False, automatic_snapshot=None):
         transport.ident(principal)
         transport.ident(request_id)
         transport.require(isinstance(operation, str), 'Work order operation name required')
         transport.require((operation == 'resume') == resume, 'Use open(resume=True) to replace a session')
-        state, revision = self._load()
+        if automatic_snapshot is None:
+            if self.plate_demand:
+                demand.check_manual(operation, request_id, args)
+            state, revision = self._load()
+        else:
+            state, revision = automatic_snapshot
         if not resume:
             transport.require(self.session is not None and self.session == state['transport']['session'],
                               'Stale or read-only work order session; explicitly resume')
@@ -624,9 +652,35 @@ class WorkOrders:
             return self._act(operation, principal, request_id, args, retries=retries - 1)
         return copy.deepcopy(record)
 
+    def _restock(self):
+        """Post-commit follow-up. Every proposal uses its own snapshot and journal CAS."""
+        if not self.plate_demand:
+            return
+        try:
+            conflicts = 0
+            while True:
+                state, revision = self._load()
+                action = demand.automatic_action(state)
+                if action is None:
+                    return
+                operation, key, args = action
+                owner = state['definition']['transport_definition']['owner_principal']
+                try:
+                    self._act(operation, owner, key, args, automatic_snapshot=(state, revision))
+                except TaskError:
+                    if conflicts >= 3 or self.journal.get_current(self.run_id)[1] <= revision:
+                        raise
+                    conflicts += 1
+        except (TaskError, OSError, sqlite3.Error, RuntimeError) as error:
+            # The triggering receipt is already durable. A later write replans from stock.
+            logging.getLogger(__name__).warning('Automatic tip orders pending: %s', error)
+
     def act(self, operation, principal, request_id, **args):
-        retryable = operation == 'tip_receipts' or (operation == 'request' and args.get('routine_id') == tips.ID)
-        return self._act(operation, principal, request_id, args, retries=3 if retryable else 0)
+        retryable = operation == 'tip_receipts' or (operation == 'request' and (
+            args.get('routine_id') == tips.ID or (self.plate_demand and args.get('routine_id') == 'PreparePlate')))
+        record = self._act(operation, principal, request_id, args, retries=3 if retryable else 0)
+        self._restock()
+        return record
 
     def advance_tip_mock(self, principal, request_id, *, order_id, step):
         """Only a newly committed dispatch may submit the synthetic handover."""
@@ -646,6 +700,7 @@ class WorkOrders:
             return
         record = self._act('tip_step', principal, request_id, {'order_id': order_id, 'step': step}, new_only=True)
         if record is None or step == 'cancel':
+            self._restock()
             return
         current = self.state
         order = current['orders'][order_id]
@@ -668,6 +723,7 @@ class WorkOrders:
         return {'format': REPORT_FORMAT, 'mode': 'synthetic_only', 'run_id': self.run_id,
                 'orders': state['orders'], 'transport': queue, 'resources': state['resources'],
                 **({'tip_supply': tips.report(state)} if 'tips' in state else {}),
+                **({'plate_demand': demand.projections(state)} if self.plate_demand and 'tips' in state else {}),
                 'passed': bool(state['orders']) and all(row['status'] in {'completed', 'completed_after_reconciliation'}
                                                          for row in state['orders'].values()),
                 'event_count': len(trace), 'journal_head_sha256': trace[-1]['sha256'],

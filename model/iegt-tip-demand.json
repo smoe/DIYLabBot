@@ -1,0 +1,14 @@
+{
+  "format": "solidcraftbot.iegt-tip-demand/1",
+  "id": "SYN.IEGT.TipDemand",
+  "mode": "synthetic_only",
+  "base": {
+    "source": "model/work-order-pilot.json",
+    "source_sha256": "56046c7144581b594f12f4c22f2fb0b4bb96d301abd4dcaf6bc159361b72fea2"
+  },
+  "logistics": {
+    "source": "model/ps01-logistics-tip-store.variant.json",
+    "source_sha256": "927f223690286b316bc80db2c95c553585eb85a6a25943dcd75c2ea1d4c3c645"
+  },
+  "plan": {"id": "PreparePlate", "version": 2, "label": "Platte mit Spitzennachschub bereitstellen"}
+}

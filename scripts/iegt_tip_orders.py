@@ -121,17 +121,21 @@ def _allocate(stock, demand):
     demand['waiting_reason'] = None if demand['allocations'] else 'stock_shortage'
 
 
+def admit(state):
+    stock = ps.initial_state(state['run_id'], state['transport']['session'], state['definition']['supply'])
+    _apply(stock, 'admit', evidence='test_fixture')
+    _save(state, stock)
+
+
 def request(state, args, principal, request_id):
     exact(args, 'order_id routine_id station_id variant', 'tip order')
     station = ident(args['station_id'])
     order_id = args['order_id']
     definition = state['definition']
     require(station in receivers(definition['supply']), 'Unknown receiving station')
-    if 'tips' in state:
-        stock = _logistics(state)
-    else:
-        stock = ps.initial_state(state['run_id'], state['transport']['session'], definition['supply'])
-        _apply(stock, 'admit', evidence='test_fixture')
+    if 'tips' not in state:
+        admit(state)
+    stock = _logistics(state)
     _apply(stock, 'request_tips', demand_id=order_id, station=station, variant=args['variant'], boxes=1,
            reason='One fresh box for the requesting department station')
     _allocate(stock, stock['demands'][order_id])
@@ -387,7 +391,8 @@ def summary(order, state=None):
 
 def report(state):
     stock = _logistics(state)
+    available = ps.free_tips if 'store' in stock['definition'] else ps.available_tips
     return {'demands': stock['demands'], 'jobs': stock['transport']['jobs'],
             'placements': stock['transport']['rack_placements'],
             'quarantined': sorted(key for key, row in stock['cargo'].items() if row['quality'] == 'quarantined'),
-            'available_tips': {key: ps.available_tips(stock, key) for key in receivers(stock['definition'])}}
+            'available_tips': {key: available(stock, key) for key in receivers(stock['definition'])}}

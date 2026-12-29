@@ -11,6 +11,7 @@ from manual_tasks import digest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'model/work-order-pilot.json'
+TIP_DEMAND_SOURCE = ROOT / 'model/iegt-tip-demand.json'
 HUMAN_STATION_SOURCE = ROOT / 'model/human-work-stations.json'
 HUMAN_STATION_FORMAT = 'solidcraftbot.human-work-stations/1'
 RUNTIME_FILES = (
@@ -170,6 +171,25 @@ def load_definition(source=SOURCE):
     profile = transport._json(raw)
     if isinstance(profile, dict) and profile.get('format') == HUMAN_STATION_FORMAT:
         return _load_human_stations(profile, source, raw)
+    if isinstance(profile, dict) and profile.get('format') == 'solidcraftbot.iegt-tip-demand/1':
+        transport.exact(profile, 'format id mode base logistics plan', 'IEGT demand profile')
+        base = SOURCE.read_bytes()
+        transport.require(profile['mode'] == 'synthetic_only'
+                          and profile['base'] == {'source': SOURCE.relative_to(ROOT).as_posix(),
+                                                  'source_sha256': digest(base)},
+                          'Unchanged work-order pilot required')
+        resolved = transport._json(base)
+        resolved['id'] = profile['id']
+        services = resolved['services']
+        services['logistics'] = profile['logistics']
+        plan = profile['plan']
+        transport.require(isinstance(plan, dict) and plan.get('id') == 'PreparePlate'
+                          and plan.get('version') == 2, 'Expected PreparePlate/2')
+        services['plans'] = [plan if p['id'] == 'PreparePlate' else p for p in services['plans']]
+        definition = _load_base(resolved, source, raw)
+        definition['source_files_sha256'][SOURCE.relative_to(ROOT).as_posix()] = digest(base)
+        verify_sources(definition)
+        return definition
     return _load_base(profile, source, raw)
 
 
@@ -184,7 +204,9 @@ def _services(config, selected, pins):
     for row in config['plans']:
         transport.exact(row, 'id version label', 'service binding')
         identifier = transport.ident(row['id'])
-        transport.require(identifier in supported - seen and _version(row['version']) == 1,
+        version = _version(row['version'])
+        transport.require(identifier in supported - seen
+                          and (version == 1 or (identifier == 'PreparePlate' and version == 2)),
                           'Unknown or duplicate service revision')
         transport.reason_text(row['label'])
         seen.add(identifier)
@@ -192,6 +214,11 @@ def _services(config, selected, pins):
         pins[path.relative_to(ROOT).as_posix()] = digest(path.read_bytes())
     pins.update(results.source_pins())
     supply = tips.binding(config)
+    if any(p['version'] == 2 for p in config['plans']):
+        transport.require(tips.ID in seen and 'store' in supply and 'PS01' in tips.receivers(supply),
+                          'PreparePlate/2 requires PS01 and the staffed tip store')
+        name = 'scripts/iegt_plate_demand.py'
+        pins[name] = digest((ROOT / name).read_bytes())
     pins.update(supply['source_files_sha256'])
     return supply
 

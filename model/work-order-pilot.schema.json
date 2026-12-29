@@ -4,9 +4,28 @@
   "title": "Local synthetic work order pilot definition",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "id", "mode", "transport", "departments", "routines", "workflow", "pilot"],
+  "required": ["format", "id", "mode"],
+  "if": {"properties": {"format": {"const": "solidcraftbot.iegt-tip-demand/1"}}},
+  "then": {
+    "required": ["base", "logistics", "plan"],
+    "propertyNames": {"enum": ["format", "id", "mode", "base", "logistics", "plan"]}
+  },
+  "else": {
+    "required": ["transport", "departments", "routines", "workflow", "pilot"],
+    "properties": {"base": false, "logistics": false, "plan": false}
+  },
   "properties": {
-    "format": {"const": "solidcraftbot.work-order-pilot/1"},
+    "format": {"enum": ["solidcraftbot.work-order-pilot/1", "solidcraftbot.iegt-tip-demand/1"]},
+    "base": {"$ref": "#/properties/transport"},
+    "logistics": {"$ref": "#/properties/transport"},
+    "plan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "label"],
+      "properties": {
+        "id": {"const": "PreparePlate"}, "version": {"const": 2},
+        "label": {"type": "string", "minLength": 1}
+      }
+    },
     "id": {"$ref": "#/$defs/id"},
     "mode": {"const": "synthetic_only"},
     "services": {
@@ -24,9 +43,11 @@
             "required": ["id", "version", "label"],
             "properties": {
               "id": {"enum": ["TipBoxReplenishment", "ReturnRack", "CentrifugeReturn", "MeasurementReport", "PreparePlate"]},
-              "version": {"const": 1},
+              "version": {"enum": [1, 2]},
               "label": {"type": "string", "minLength": 1}
-            }
+            },
+            "if": {"properties": {"version": {"const": 2}}},
+            "then": {"properties": {"id": {"const": "PreparePlate"}}}
           }
         }
       }
