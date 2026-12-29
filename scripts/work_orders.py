@@ -630,6 +630,20 @@ class WorkOrders:
 
     def advance_tip_mock(self, principal, request_id, *, order_id, step):
         """Only a newly committed dispatch may submit the synthetic handover."""
+        if step == 'place':
+            state = self.state
+            previous = state['requests'].get(transport.ident(request_id))
+            if previous:
+                transport.require(previous['operation'] == 'tip_receipts'
+                                  and previous['arguments']['order_id'] == order_id
+                                  and [m['args'].get('observation', {}).get('role')
+                                       for m in previous['arguments']['messages']] == list(transport.ROLES[2:]),
+                                  'Placement request conflicts with another action')
+                messages = previous['arguments']['messages']
+            else:
+                messages = tips.placement_messages(state, order_id)
+            self.act('tip_receipts', principal, request_id, order_id=order_id, messages=messages)
+            return
         record = self._act('tip_step', principal, request_id, {'order_id': order_id, 'step': step}, new_only=True)
         if record is None or step == 'cancel':
             return

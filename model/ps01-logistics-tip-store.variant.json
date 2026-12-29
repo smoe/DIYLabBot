@@ -1,0 +1,29 @@
+{
+  "format": "solidcraftbot.ps01-tip-store/1",
+  "base": {
+    "source": "model/ps01-logistics.shared.json",
+    "source_sha256": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5"
+  },
+  "room": {
+    "source": "model/lab-room-l01.shared.json",
+    "source_sha256": "8827f0e318a49c68cbcde3ae06a2b7f799ec8e008994b9d09245e8207b974cea"
+  },
+  "store": {
+    "id": "TipStore01",
+    "compartment": "RightBench.Bay1.Level1",
+    "use_confirmed": false,
+    "capacity_boxes": null,
+    "dimensions_mm": null
+  },
+  "agent": {
+    "id": "TipStore01.Courier",
+    "kind": "human",
+    "principal": "TipStore01.PersonMock"
+  },
+  "slots": {
+    "Carrier.Fresh10": "S01",
+    "Carrier.Fresh200A": "S02",
+    "Carrier.Fresh1000": "S03",
+    "Carrier.Fresh200B": "S04"
+  }
+}

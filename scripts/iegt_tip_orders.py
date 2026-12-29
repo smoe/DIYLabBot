@@ -17,9 +17,13 @@ REDUCER = ps.LogisticsReducer()
 def binding(config):
     ref = config['logistics']
     exact(ref, 'source source_sha256', 'tip logistics reference')
+    import iegt_tip_store as store
+    if ref['source'] == store.SOURCE.relative_to(ps.ROOT).as_posix():
+        require(ref['source_sha256'] == digest(store.SOURCE.read_bytes()), 'Tip store revision changed')
+        return store.definition(store.SOURCE, logical_receivers=config['logical_receivers'])
     require(ref['source'] == ps.SOURCE.relative_to(ps.ROOT).as_posix()
             and ref['source_sha256'] == digest(ps.SOURCE.read_bytes()), 'Tip logistics revision changed')
-    return ps.definition(logical_receivers=config['logical_receivers'], inventory_only=True)
+    return ps.definition(ps.SOURCE, logical_receivers=config['logical_receivers'], inventory_only=True)
 
 
 def receivers(binding):
@@ -42,6 +46,8 @@ def _plan(definition):
     spec = next(row for row in definition['services']['plans'] if row['id'] == ID)
     steps = [{'id': step, 'label': label, 'routine_id': ID, 'routine_version': spec['version']}
              for step, label in STEPS.items()]
+    if 'store' in definition['supply']:
+        steps[0]['label'] = 'Am Schrank bereitstellen'
     return {**spec, 'kind': 'tip_supply', 'steps': steps}
 
 
@@ -235,6 +241,10 @@ def advance(state, operation, args, principal):
                 'Explicit supply receipts required')
         demand = stock['demands'][order_id]
         assigned = demand['allocations'].get(order['carrier_id'], []) + demand.get('clearance_jobs', [])
+        # A delivery receipt requires custody in a previous committed snapshot.
+        manual = stock['definition'].get('store')
+        observed = set()
+        previous = stock['transport']['jobs']
         for record in messages:
             exact(record, 'operation args principal request_id', 'supply fixture message')
             ident(record['request_id'])
@@ -245,7 +255,17 @@ def advance(state, operation, args, principal):
                                              and message['job_id'] == order['job_id'])),
                     'Receipt is outside the assigned transfers')
             exact(message, 'job_id claim' if op == 'worker_claim' else 'job_id observation checks', 'supply message')
+            job = previous[message['job_id']]
+            if manual and job['agent_id'] == manual['agent_id'] and job['phase'] not in transport.TERMINAL:
+                if op == 'observe':
+                    role = message['observation'].get('role')
+                    pair = transport.ROLES[2:] if job['phase'] == 'in_custody' else transport.ROLES[:2]
+                    require(role in pair and role not in observed, 'Confirm collection and placement separately')
+                    observed.add(role)
             _apply(stock, op, principal=ident(record['principal']), **message)
+        if observed:
+            require(observed == set(transport.ROLES[:2]) or observed == set(transport.ROLES[2:]),
+                    'One complete manual handover pair required')
     elif operation == 'tip_reconcile':
         exact(args, 'order_id job_id outcome location manifest reason evidence', 'supply reconciliation')
         require(order['status'] == 'reconciliation_required' and args['job_id'] == order['job_id'],
@@ -322,11 +342,30 @@ def mock_messages(state, order_id):
     return ps.mock_messages(stock, order['job_id'])
 
 
-def summary(order):
+def placement_messages(state, order_id):
+    order = state['orders'].get(ident(order_id))
+    store = state['definition'].get('supply', {}).get('store')
+    require(store and order and order['plan']['kind'] == 'tip_supply'
+            and order['status'] == 'delivering'
+            and order['location'] == {'kind': 'agent', 'agent_id': store['agent_id']},
+            'A confirmed pickup by this courier is required')
+    return mock_messages(state, order_id)
+
+
+def summary(order, state=None):
     params, status = order['parameters'], order['status']
     actions = []
-    if step := NEXT.get(status):
-        actions.append({'id': step, 'label': STEPS[step]})
+    store = state['definition']['supply'].get('store') if state else None
+    reason = order['waiting_reason']
+    if store:
+        reason = reason or dispatch_wait(_logistics(state), order)
+        if status == 'reconciliation_required':
+            reason = status
+        if status == 'delivering' and order['location'].get('agent_id') == store['agent_id']:
+            actions.append({'id': 'place', 'label': 'Box abgelegt'})
+    if (step := NEXT.get(status)) and not reason:
+        label = 'Box entnommen' if store and step == 'supply' else STEPS[step]
+        actions.append({'id': step, 'label': label})
     if status in ('waiting_for_stock', 'reserved'):
         actions.append({'id': 'cancel', 'label': 'Stornieren'})
     if _at_reconciled_port(order):
@@ -335,13 +374,15 @@ def summary(order):
     detail = [params['station_id'], volume(params['variant']), order['box_id'] or 'Wartet auf passenden Bestand']
     if status == 'cancelled':
         detail[-1] = 'Storniert'
+    if store:
+        detail.append(store['compartment'])
     if location:
         detail.append(location.get('endpoint_id') or location.get('agent_id'))
     return {'order_id': order['order_id'], 'plan_label': order['plan']['label'] + '/1', 'status': status,
             'steps': [{**step, 'status': order['steps'][step['id']]['status']} for step in order['plan']['steps']],
-            'actions': actions, 'detail': ' · '.join(detail), 'next_step': NEXT.get(status),
+            'actions': actions, 'detail': ' · '.join(detail), 'next_step': actions[0]['id'] if actions and actions[0]['id'] != 'cancel' else None,
             'result': order['steps'] if status == 'completed' else None,
-            **{key: order[key] for key in ('box_id', 'carrier_id', 'location', 'waiting_reason')}}
+            'waiting_reason': reason, **{key: order[key] for key in ('box_id', 'carrier_id', 'location')}}
 
 
 def report(state):

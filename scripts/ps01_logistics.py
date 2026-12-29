@@ -398,8 +398,10 @@ class LogisticsReducer:
             require(record['manifest']['payload_kind'] == 'tip_box', 'Tip entrance accepts only tip boxes')
         if target.endswith('.InfeedRack'):
             require(record['manifest']['payload_kind'] != 'tip_box', 'Rack entrance does not accept tip boxes')
+        store = state['definition'].get('store')
+        local = store['agent_id'] if store and a == store['id'] else a + 'TransferArm'
         for op, args in [('request', {'job_id': job_id, 'rack_id': cid, 'target_endpoint': target,
-                                     'agent_id': 'TR01' if mobile else a + 'TransferArm'}),
+                                     'agent_id': 'TR01' if mobile else local}),
                          ('reserve', {'job_id': job_id}), ('prepare', {'job_id': job_id})]:
             self._queue(state, op, args)
 
@@ -595,8 +597,13 @@ class LogisticsReducer:
 
 def mock_messages(current, job_id, *, order=None):
     env = domain.embedded_envelope(current['transport'], job_id, current['definition']['topology'])
-    adapter = adapters.RobotTeleportMock(env['agent_id'], order=order)
-    batch = adapter.submit(env)
+    if env['agent_kind'] == 'human':
+        job = current['transport']['jobs'][job_id]
+        require(job['control'] == 'active' and job['phase'] in ('pickup_pending', 'in_custody')
+                and order is None, 'An active manual handover is required')
+        batch = adapters.HumanTeleportMock(env['agent_id']).handover(env, pickup=job['phase'] == 'pickup_pending')
+    else:
+        batch = adapters.RobotTeleportMock(env['agent_id'], order=order).submit(env)
     for message in batch:
         if message['operation'] == 'observe':
             message['args']['checks'] = {**dict.fromkeys(CHECKS, True), 'evidence': 'test_fixture'}

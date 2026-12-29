@@ -1,6 +1,6 @@
 """Journal-independent T1 teleportation fixtures, not physical transport workers.
 
-Only ``submit(envelope)`` is implemented. It returns detached messages for the
+The mock returns detached synthetic messages for the
 owner to persist individually; it never ingests them, changes inventory, waits,
 or starts motion. The returned principals are synthetic fixture contexts, not
 authenticated identities. A real adapter needs an external trust boundary.
@@ -44,13 +44,16 @@ class _TeleportMock:
         Repeated identical submissions return copies of the same within-boot
         batch. Conflicting reuse of a run/job/epoch is rejected.
         """
+        return self._batch(envelope, self.order, claim=True)
+
+    def _batch(self, envelope, roles, *, claim):
         value = domain.decode_envelope(envelope)
         domain.require(value['agent_id'] == self.agent_id,
                        'Transport envelope is assigned to another agent')
         domain.require(value['agent_kind'] == self.kind,
                        'Transport envelope needs a different mock agent kind')
         fingerprint = domain.hashed(value)
-        key = (value['run_id'], value['job_id'], value['assignment_epoch'])
+        key = (value['run_id'], value['job_id'], value['assignment_epoch'], roles)
         prior = self._batches.get(key)
         if prior is not None:
             domain.require(prior[0] == fingerprint,
@@ -59,14 +62,14 @@ class _TeleportMock:
 
         # A boot affects only the claim identity. Receipt identities bind the
         # complete immutable assignment and role and remain stable across boots.
-        claim_id = 'mock_claim_' + domain.hashed({'envelope_sha256': fingerprint,
-                                                 'boot_id': self.boot_id})
-        claim = domain.claim_for(value, claim_id)
-        batch = [{'principal': value['agent_principal'],
-                  'request_id': 'request_' + claim_id,
-                  'operation': 'worker_claim',
-                  'args': {'job_id': value['job_id'], 'claim': claim}}]
-        for role in self.order:
+        batch = []
+        if claim:
+            claim_id = 'mock_claim_' + domain.hashed({'envelope_sha256': fingerprint, 'boot_id': self.boot_id})
+            batch.append({'principal': value['agent_principal'],
+                          'request_id': 'request_' + claim_id,
+                          'operation': 'worker_claim',
+                          'args': {'job_id': value['job_id'], 'claim': domain.claim_for(value, claim_id)}})
+        for role in roles:
             observation_id = 'mock_observation_' + domain.hashed({
                 'envelope_sha256': fingerprint, 'role': role})
             observation = domain.observation_for(value, role, observation_id)
@@ -82,6 +85,11 @@ class HumanTeleportMock(_TeleportMock):
     """Synthetic courier attestations, with zero travel time and no real courier."""
 
     kind = 'human'
+
+    def handover(self, envelope, *, pickup):
+        """Generate only the requested pair. Delivery never creates a second worker claim."""
+        roles = domain.ROLES[:2] if pickup else domain.ROLES[2:]
+        return self._batch(envelope, tuple(roles), claim=pickup)
 
 
 class RobotTeleportMock(_TeleportMock):
