@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 
 import async_transport_domain as transport
+import iegt_plate_demand as demand
 from department_orders_view import (DepartmentView, NEXT_STEP, REQUEST_FIELDS, RequestError, actionable_summary, advance_order,
                                     advance_station, owner, request_key, station_snapshot)
 from lab3003_orders import LabOrders
@@ -42,7 +43,11 @@ class BrowserOrders:
                 before = WorkOrders.open(self.journal, RUN_ID).state
                 if definition != before['definition']:
                     raise TaskError('Browser work-order journal belongs to another profile revision')
-                if any(order['status'] in ('transporting', 'delivering') for order in before['orders'].values()):
+                pending_use = demand.enabled(definition) and any(
+                    use['status'] == 'intended' and use['session'] == before['transport']['session']
+                    for use in before.get('tips', {}).get('tip_uses', {}).values())
+                if pending_use or any(order['status'] in ('transporting', 'delivering')
+                                      for order in before['orders'].values()):
                     self.flow = WorkOrders.open(self.journal, RUN_ID, resume=True, principal=owner(before))
                 else:
                     # A clean saved tab is the same logical session. An undispatched job
@@ -78,6 +83,8 @@ class BrowserOrders:
         state = self.flow.state
         view = DepartmentView(state, transport.ident(department_id))
         key = request_key(department_id, args['request_id'])
+        if demand.enabled(state['definition']):
+            transport.require(not args['order_id'].startswith(demand.PREFIX), 'Reserved tip supply order identifier')
         if args.get('routine_id') == self.lab.protocol['id']:
             transport.require(args['order_id'] not in state['orders'] and key not in state['requests'],
                               'Transport order or request identity already exists')
@@ -88,8 +95,8 @@ class BrowserOrders:
                           'Laboratory order or request identity already exists')
         bindings = view.request_arguments(args, state['requests'].get(key))
         self.flow.act('request', owner(state), key, **bindings)
-        order = self.flow.state['orders'][args['order_id']]
-        return {'request_id': args['request_id'], 'order': actionable_summary(order)}
+        current = self.flow.state
+        return {'request_id': args['request_id'], 'order': actionable_summary(current['orders'][args['order_id']], current)}
 
     def advance(self, department_id, args):
         if isinstance(args, dict) and transport.ident(args.get('order_id')) in self.lab.state['orders']:

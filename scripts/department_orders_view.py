@@ -1,5 +1,6 @@
 """Department scope, station queues and synthetic order actions for both front ends."""
 import async_transport_domain as transport
+import iegt_plate_demand as demand
 import iegt_rack_orders as returns
 import iegt_results as results
 import iegt_tip_orders as tips
@@ -31,10 +32,22 @@ def owner(state):
     return state['definition']['transport_definition']['owner_principal']
 
 
-def order_summary(order):
+def order_summary(order, state, projections=None):
     plan = order['plan']
+    key = order['order_id']
+    if projections is None and demand.enabled(state['definition']):
+        projections = demand.projections(state)
     if plan['kind'] == 'tip_supply':
-        return tips.summary(order)
+        summary = tips.summary(order, state)
+        if projections is not None:
+            summary['plate_allocations'] = {plate: row['orders'][key] for plate, row in projections.items()
+                                            if key in row['orders']}
+            if key.startswith(demand.PREFIX):
+                summary['actions'] = [action for action in summary['actions'] if action['id'] != 'cancel']
+        return summary
+    if demand.is_plate(order):
+        projection = projections[key]
+        return {**demand.summary(order, projection), 'tip_demand': projection}
     if plan['kind'] == 'result':
         return results.summary(order)
     result = {
@@ -56,8 +69,8 @@ def order_summary(order):
     return result
 
 
-def actionable_summary(order):
-    return {'next_step': NEXT_STEP.get(order['status']), **order_summary(order)}
+def actionable_summary(order, state):
+    return {'next_step': NEXT_STEP.get(order['status']), **order_summary(order, state)}
 
 
 class DepartmentView:
@@ -118,7 +131,9 @@ class DepartmentView:
 
     def snapshot(self, write_enabled, *, include_finished=False):
         plans = self.plans()
-        orders = [order_summary(order) for order in self.state['orders'].values() if self.owns_order(order)
+        projections = demand.projections(self.state) if demand.enabled(self.definition) and 'tips' in self.state else None
+        orders = [order_summary(order, self.state, projections) for order in self.state['orders'].values()
+                  if self.owns_order(order)
                   and (include_finished or order['status'] not in FINISHED
                        or order['plan']['kind'] in ('tip_supply', 'result') or 'return_trip' in order)]
         racks = [{'rack_id': rack, 'label': rack} for rack in self.source_racks()] if plans else []
@@ -238,7 +253,8 @@ def advance_station(flow, station_id, args):
     spec = state['definition']['stations'][station_id]
     key = 'Station.' + digest(encoded([station_id, transport.ident(args['request_id'])]).encode())
     flow.act(step, spec['operator_principal'], key, **_station_arguments(order))
-    return {'request_id': args['request_id'], 'order': actionable_summary(flow.state['orders'][order['order_id']])}
+    current = flow.state
+    return {'request_id': args['request_id'], 'order': actionable_summary(current['orders'][order['order_id']], current)}
 
 
 def advance_order(flow, department_id, args):
@@ -255,7 +271,8 @@ def advance_order(flow, department_id, args):
             flow.act('result_step', owner(state), key, order_id=order_id, step=step)
         else:
             flow.advance_tip_mock(owner(state), key, order_id=order_id, step=step)
-        return {'request_id': request_id, 'order': actionable_summary(flow.state['orders'][order_id])}
+        current = flow.state
+        return {'request_id': request_id, 'order': actionable_summary(current['orders'][order_id], current)}
     operation = STEP_OPERATION.get(step)
     if operation is None:
         raise TaskError('Unknown browser workflow step')
@@ -267,8 +284,8 @@ def advance_order(flow, department_id, args):
         if NEXT_STEP.get(order['status']) != step:
             raise TaskError('Work order is not ready for this step')
         _apply_demo_step(flow, state, order, key, step, operation)
-        order = flow.state['orders'][order_id]
-    return {'request_id': request_id, 'order': actionable_summary(order)}
+        state = flow.state
+    return {'request_id': request_id, 'order': actionable_summary(state['orders'][order_id], state)}
 
 
 def _apply_demo_step(flow, state, order, key, step, operation):

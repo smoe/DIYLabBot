@@ -114,12 +114,54 @@ Träger; `payload_kind` unterscheidet die Fracht ausdrücklich.
   Jobs benötigen extern eingegebene synthetische Abgleichbelege; der Runner
   erfindet sie nicht aus seinem Ledger.
 
-Die Matrix-Bedarfsansicht verwendet den vorhandenen Pipettiercompiler in einem
+Die Matrix-Bedarfsansicht `forecast` verwendet den vorhandenen Pipettiercompiler in einem
 reinen Prognosemodus, der auch bei erschöpftem Spitzenbestand noch den Bedarf
 meldet. Im aufgenommenen Testfall stehen 68 / 48 / 96 Spitzen zur Verfügung;
 der nächste Matrixlauf benötigt 28 / 240 / 0. Daraus folgen **zwei volle
 200-µl-Boxen**, ohne neue Anforderungen für 10 oder 1000 µl. Diese Rechnung
 behauptet keinen zuvor real ausgeführten Pipettierlauf.
+
+## Automatischer Nachschub für Platten
+
+Im [IEGT-Profil für `PreparePlate/2`](workflows/work-orders.md#platten-mit-spitzennachschub)
+liegen die vier Reserveboxen auf den logischen Plätzen `TipStore01.S01`
+bis `TipStore01.S04`. Die [Lagervariante](../model/ps01-logistics-tip-store.variant.json)
+nimmt dafür das Fach `RightBench.Bay1.Level1` an. Kapazität und Maße sind
+unbestätigt. Die Fachschnittstelle benennt die Zugangsklappen. Ohne Sensor
+bleibt ihr Zustand unbekannt.
+
+Eine simulierte Person (`HumanTeleportMock`) übernimmt die Box aus dem Fach
+und legt sie auf `TipStore01.Outfeed` ab. TR01 liefert sie an `PS01.InfeedTips`.
+Erst die lokale Ablage auf einem freien Deckplatz macht sie für PS01 verfügbar.
+Vor der Entnahme müssen der Bereitstellplatz und genügend Deckplätze für die
+neue Box und alle bereits unterwegs befindlichen Boxen frei sein.
+
+PS01 summiert je Größe den Bedarf aller offenen, noch nicht gestarteten Platten.
+Als frei zählen unbenutzte Spitzen nutzbarer Deckboxen abzüglich offener
+Verbrauchsabsichten. Die Fehlmenge wird auf volle 96er-Boxen aufgerundet.
+Davon gehen alle offenen PS01-Bestellungen ab, auch manuelle, wartende oder
+zum Abgleich gehaltene. Für jede noch fehlende Box entsteht ein eigener
+`TipBoxReplenishment/1`-Auftrag. Nach einer Unterbrechung holt der nächste
+Schreibvorgang oder die ausdrückliche Wiederaufnahme fehlende Bestellungen
+nach. Lesen ändert nichts. Bei Storno der Platte entfallen überzählige,
+unversandte automatische Bestellungen, die jüngsten zuerst. Manuelle bleiben bestehen.
+
+Der Start reserviert in einem Journalschritt konkrete Spitzen aus den
+Boxmanifesten, zuerst aus angebrochenen Boxen. Der bestätigte Verbrauch wird
+einmal im Spitzenbestand gebucht. Der Plattenbeleg behält `stock_booked: false`.
+Mehrverbrauch braucht einen ausdrücklichen Abgleich mit bislang unbenutzten
+Spitzen-IDs derselben Station. Ungeklärter Verbrauch sperrt die betroffene
+Box ohne Mengenschätzung. Ihre abgeschlossene Lieferung bleibt erhalten.
+Nach dem ersten planmäßigen Matrixlauf bleiben für 10 / 200 / 1000 µl
+**40 / 0 / 96** freie Spitzen. Für die nächste Platte warten drei
+200-µl-Bestellungen auf Bestand.
+
+Die Position von `PS01.InfeedTips` ist offen. Das
+[Transfer-Setup](../model/pipetting-transfer-ps01.setup.json) nennt
+`xyz = [400, 180, 0]` mm auf `PS01.Worktop`, die
+[Logistikquelle](../model/ps01-logistics.shared.json) dagegen
+`xy_mm = [0, -300]`. Der Pilot prüft die logische Übergabe ohne geometrischen
+Abgleich oder neue Bewegungsnachweise.
 
 ## Aufnahme, Geometrie und Bewegung
 

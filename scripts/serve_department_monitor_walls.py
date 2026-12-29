@@ -8,12 +8,13 @@ import sys
 from threading import Lock
 
 import async_transport_domain as transport
+import iegt_plate_demand as demand
 from department_orders_view import (DepartmentView, NEXT_STEP, REQUEST_FIELDS, RequestError, advance_order, advance_station,
                                     order_summary, owner, request_key, station_snapshot)
 from manual_tasks import Journal, TaskError, digest, encoded
 from run_async_transport import parse_json
 from run_material_lifecycle import runtime_path
-from work_order_sources import HUMAN_STATION_SOURCE, ROOT, SOURCE, load_definition
+from work_order_sources import HUMAN_STATION_SOURCE, ROOT, SOURCE, TIP_DEMAND_SOURCE, load_definition
 from work_orders import WorkOrders
 
 
@@ -39,8 +40,9 @@ class DepartmentOrders:
             raise TaskError('Existing work-order journal required')
         definition = None
         if mode == 'create' and preview_profile_sha256 is not None:
-            if profile is None and digest(HUMAN_STATION_SOURCE.read_bytes()) == preview_profile_sha256:
-                profile = HUMAN_STATION_SOURCE
+            if profile is None:
+                profile = next((path for path in (HUMAN_STATION_SOURCE, TIP_DEMAND_SOURCE)
+                                if digest(path.read_bytes()) == preview_profile_sha256), SOURCE)
             definition = load_definition(profile or SOURCE)
             self._check_profile(definition)
         with Journal(self.store) as journal:
@@ -97,7 +99,11 @@ class DepartmentOrders:
             request_id = request_key(department_id, body['request_id'])
             arguments = view.request_arguments(body, state['requests'].get(request_id))
             result = flow.act('request', owner(state), request_id, **arguments)
-            return {'request_id': body['request_id'], 'order': order_summary(result['result']['order'])}
+            order = result['result']['order']
+            if demand.enabled(state['definition']):
+                state = flow.state
+                order = state['orders'][body['order_id']]
+            return {'request_id': body['request_id'], 'order': order_summary(order, state)}
 
     def _can_write(self, state):
         queue = state['transport']

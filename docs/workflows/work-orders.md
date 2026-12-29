@@ -137,21 +137,22 @@ mit `--profile model/human-work-stations.json` erstellen.
 | `HumanStationHandover/1` | Kompatibles Rack und [betreuter Arbeitsplatz](#menschlich-bediente-stationen) im Stationsprofil | Die Station bestätigt Annahme, Bearbeitung und Freigabe zur Abholung. Die Zielstelle quittiert den zweiten Transport. |
 | `MeasurementReport/1` | NanoDrop oder Qubit | Die Originaldatei aus den [Testdaten](../../model/iegt-report-fixtures.json) ist über Messkennungen den Proben zugeordnet. Standards bleiben getrennt. Die Freigabe erfolgt in einem eigenen Schritt. |
 | `PreparePlate/1` | Belegungsplan `PS01.Matrix96` | Die aus den Transferdaten rekonstruierte Belegung aller 96 Wells und die gezählten Spitzen stimmen mit der Planung überein. Die Platte ist unter ihrer Kennung angenommen. |
+| [`PreparePlate/2`](#platten-mit-spitzennachschub) | Derselbe Plan im Profil `iegt-tip-demand.json`, fest an PS01 gebunden | Der Verbrauch ist gebucht oder als ungeklärt vermerkt. Die Annahme setzt passenden Verbrauch und geprüfte Belegung voraus. |
 
 Der Zweigefäßauftrag prüft einen Stationsbeleg auf Grundlage der
 [Labor-3.003-Zuordnung](../../model/lab3003-cf01-cycle.shared.json).
 Die allgemeine CF01-Chargenplanung und die gesonderte animierte Vorführung
 behalten ihre eigenen Prüfgrenzen. Die Messberichte nutzen Testdateien.
-Die Plattenroutine wertet einen Plan aus und bucht keinen realen oder simulierten
-Verbrauch im Nachschublager. Lokal kann `submitted_map` jedem Zielwell
+`PreparePlate/1` wertet einen Plan aus und bucht keinen Verbrauch im
+Nachschublager. Lokal kann `submitted_map` jedem Zielwell
 genau ein anderes oder dasselbe Referenzwell zuordnen. Alle 96 Referenzen
 müssen genau einmal vorkommen. Abweichungen sperren die Freigabe bis zum
 ausdrücklichen Abgleich und bleiben im Prüfbericht sichtbar.
 
 ### Zwei Stationen und eine letzte Box
 
-Die [PS01-Logistik](../ps01-logistics.md) stellt in `RF02` eine volle Box
-für 10 µl, zwei für 200 µl und eine für 1000 µl bereit. `PS01` und die
+Im bisherigen Profil stellt die [PS01-Logistik](../ps01-logistics.md) in
+`RF02` eine volle Box für 10 µl, zwei für 200 µl und eine für 1000 µl bereit. `PS01` und die
 zusätzliche logische Empfangsstation `PS02` teilen sich diesen Vorrat in
 einem Auftragsjournal. Für `PS02` ist kein weiterer CAD-Standort festgelegt.
 Angebrochene Boxen und Bestände auf den Empfängerdecks bleiben außen vor.
@@ -181,6 +182,57 @@ Journalwurzel. Browser-Tabs mit getrennten Sitzungskopien teilen keinen Bestand.
 ```bash
 python3 -m unittest discover -s tests -p 'test_iegt_*.py' -v
 ```
+
+### Platten mit Spitzennachschub
+
+Für `PreparePlate/2` einen neuen Lauf mit dem [Nachschubprofil](../../model/iegt-tip-demand.json)
+anlegen. Beim [Vorschau-Export](#monitorwand-im-gebäuderundgang) dafür
+`--profile model/iegt-tip-demand.json` ergänzen. Der lokale Monitorserver
+erkennt das Profil bei `--create` am Vorschaubericht. Bestehende Journale
+werden nicht umgestellt. Alternativ lässt sich die erste Platte lokal anfordern.
+
+```bash
+store=exports/work-orders/platten.sqlite3
+python3 scripts/run_work_orders.py --store "$store" create \
+  --profile model/iegt-tip-demand.json --run-id IEGT.Platten
+python3 scripts/run_work_orders.py --store "$store" session IEGT.Platten \
+  --resume --principal SYN.Async.Owner --request-id Sitzung1 <<'JSONL'
+{"operation":"admit","principal":"SYN.Async.Owner","request_id":"Start","args":{}}
+{"operation":"request","principal":"SYN.Async.Owner","request_id":"Anfrage1","args":{"order_id":"Platte1","routine_id":"PreparePlate","map_id":"PS01.Matrix96"}}
+JSONL
+```
+
+Unter `plate_demand.Platte1` nennt der Bericht die beiden automatischen
+200-µl-Bestellungen. **Laufende Aufträge** zeigt je Größe Bedarf, freie
+Spitzen, Fehlmenge und später den bestätigten Verbrauch. Die Zuordnung zu
+Bestellungen und der Wartegrund ergeben sich aus dem aktuellen Journal.
+
+1. Je Bestellung am angezeigten Fach **Box entnommen** (`supply`) bestätigen.
+   Bis **Box abgelegt** (`place`) liegt der Gewahrsam bei der Person. Danach
+   **Mit TR01 liefern** (`deliver`) und **Auf dem Deck platzieren** (`seat`).
+   Diese vier synthetischen Aktionen verwenden in der CLI `advance_tip_mock`.
+2. PS01 bearbeitet jeweils eine Platte in Auftragsreihenfolge. Am Plattenauftrag
+   **Boxen geöffnet bestätigen** (`open_boxes`), **Platte starten** (`start_plate`)
+   und **Verbrauch bestätigen** (`confirm_usage`). Die Plattenschritte verwenden
+   `result_step` mit `order_id` und `step`.
+3. **Belegung und Verbrauch prüfen** (`record_plate`), dann **Platte annehmen**
+   (`receive_plate`) oder **Platte ablehnen** (`reject_plate`). Bei 237 statt
+   240 Spitzen für 200 µl bleiben die 237 gebucht. Dann ist nur die Ablehnung
+   möglich. Ein Storno (`cancel_plate`) ist nur vor dem Start zulässig.
+
+**Wiederaufnahme.** Bei einer Unterbrechung zwischen Entnahme und Ablage
+bleibt die Übergabe bis zum [Abgleich über `tip_reconcile`](#zwei-stationen-und-eine-letzte-box)
+gesperrt. Nach einem Neustart mit offener Verbrauchsabsicht bleibt PS01
+belegt. Die Ausgabe von `status IEGT.Platten` enthält unter
+`plate_demand.Platte1.intended_tip_ids` die vorgesehenen Spitzen je
+Träger. Diese Liste allein belegt keinen Verbrauch.
+
+Die auftragsführende Rolle gleicht in einer neuen CLI-Sitzung mit
+`result_step` und `step: reconcile_usage` ausdrücklich ab. In `args.evidence`
+stehen drei Listen mit benutzten Spitzen-IDs (`used_tip_ids`), ausdrücklich
+unbenutzten Spitzen-IDs (`unused_tip_ids`) und Trägerkennungen mit ungeklärtem
+Verbrauch (`unknown_carriers`). Die [Bestandsregeln](../ps01-logistics.md#automatischer-nachschub-für-platten)
+gelten auch bei Ablehnung und Wiederaufnahme.
 
 ## Lokal ausführen
 

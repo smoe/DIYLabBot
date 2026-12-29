@@ -12,6 +12,8 @@ const DepartmentMonitorWall = (() => {
     running:'In Ausführung',cancelled:'Abgebrochen',
     reserved:'Reserviert',waiting_for_stock:'Wartet auf Bestand',staged:'Bereit zur Auslieferung',
     delivering:'In Auslieferung',delivered:'Zugestellt',
+    opened:'Boxen geöffnet',started:'Platte gestartet',consumed:'Verbrauch bestätigt',
+    consumption_mismatch:'Abweichender Verbrauch',rejected:'Abgelehnt',
     awaiting_review:'Wartet auf Prüfung',awaiting_cycle:'Wartet auf Zentrifugation',
     ready_for_return:'Bereit zur Rückgabe',awaiting_return_receipt:'Wartet auf Rücknahme',
     requested:'Angelegt',released:'Für Transport freigegeben',transporting:'Unterwegs',
@@ -22,6 +24,13 @@ const DepartmentMonitorWall = (() => {
     awaiting_station_receipt:'Annahme durch die Station ausstehend',waiting_for_processing:'Wartet auf Bearbeitung',
     processing:'In menschlicher Bearbeitung',ready_for_pickup:'Wartet auf Abholung'
   };
+  const waitReasons={
+    prior_plate:'Eine frühere Platte hat Vorrang.',station_busy:'Der Arbeitsbereich ist belegt.',
+    insufficient_tips:'Auf dem Deck fehlen noch Spitzen.',closed_boxes:'Das Öffnen der Boxen muss bestätigt werden.',
+    stock_shortage:'Im Lager fehlt eine passende volle Box.',outfeed_occupied:'Der Bereitstellplatz ist belegt.',
+    infeed_occupied:'Der Spitzeneingang ist belegt.',insufficient_deck_space:'Es fehlt ein freier Deckplatz.',
+    reconciliation_required:'Die Übergabe oder der Verbrauch muss abgeglichen werden.'
+  };
   const advanceLabels={start:'Protokoll starten',cancel:'Protokoll abbrechen',
     release:'Rack freigeben',transport:'Synthetischen Transport ausführen',
     accept:'Annahme bestätigen',pickup:'Abholtransport ausführen',
@@ -29,7 +38,8 @@ const DepartmentMonitorWall = (() => {
     station_receive:'Lieferung übernehmen',station_start:'Bearbeitung beginnen',
     station_finish:'Bearbeitung abschließen und zur Abholung freigeben'};
   const stepStates = {pending:'Offen',completed:'Abgeschlossen',ready:'Bereit',running:'In Arbeit',cancelled:'Abgebrochen',
-    reserved:'Reserviert',in_progress:'In Arbeit',held:'Gesperrt',
+    reserved:'Reserviert',in_progress:'In Arbeit',held:'Gesperrt',in_custody:'Bei der Person',
+    pickup_pending:'Entnahme ausstehend',delivery_pending:'Ablage ausstehend',
     reconciled:'Abgeglichen',closed_without_delivery:'Ohne Lieferung beendet'};
   function element(tag,text){
     const node=document.createElement(tag);
@@ -166,7 +176,7 @@ const DepartmentMonitorWall = (() => {
       if(monitor.role!=='human_station'||!data?.queues)ctx.fillText(titles[monitor.role],26,92,width-48);
       ctx.font='22px system-ui';
       if(monitor.role==='orders'&&data?.orders){
-        const open=data.orders.filter(row=>!['completed','completed_after_reconciliation','cancelled_reconciled','cancelled'].includes(row.status));
+        const open=data.orders.filter(row=>!['completed','completed_after_reconciliation','cancelled_reconciled','cancelled','rejected'].includes(row.status));
         ctx.fillText(String(open.length)+' offen',26,145);
         for(const [i,row] of (open.length?open:data.orders).slice(0,2).entries()){
           ctx.font='18px system-ui';
@@ -205,6 +215,38 @@ const DepartmentMonitorWall = (() => {
       }
     }
 
+    function showTipDemand(item,row){
+      const demand=row.tip_demand;
+      if(demand){
+        const sizes=Object.keys(demand.required).sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));
+        const table=element('table');
+        table.style.cssText='font-size:13px;font-variant-numeric:tabular-nums;text-align:right';
+        const head=table.createTHead().insertRow();
+        const heading=element('th','Spitzen');heading.style.textAlign='left';head.append(heading);
+        for(const size of sizes)head.append(element('th',size.split('_')[1]+' µl'));
+        const body=table.createTBody();
+        const counts=(label,values)=>{
+          const line=body.insertRow(),title=element('th',label);
+          title.scope='row';title.style.textAlign='left';line.append(title);
+          for(const size of sizes)line.append(element('td',values?.[size]??'Ungeklärt'));
+        };
+        counts('Bedarf',demand.required);
+        counts('Frei auf Deck',demand.free);
+        if(Object.keys(demand.deficit).length)counts('Fehlmenge',demand.deficit);
+        if(demand.consumption)counts('Verbraucht',demand.consumption.confirmed);
+        item.append(table);
+        const unknown=demand.consumption?.unknown_carriers;
+        if(unknown?.length)item.append(element('span','Verbrauch ungeklärt · '+unknown.join(', ')));
+      }
+      const assignments=demand?.orders||row.plate_allocations;
+      for(const [id,count] of Object.entries(assignments)){
+        const note=element('span',(demand?'Nachschub ':'Für Platte ')+id+' · '+count+(count===1?' Spitze':' Spitzen'));
+        note.style.overflowWrap='anywhere';item.append(note);
+      }
+      const reason=row.waiting_reason||demand?.waiting_reason;
+      if(reason)item.append(element('span',waitReasons[reason]||reason));
+    }
+
     function showOrders(data,wall){
       content.replaceChildren();
       if((protocol&&protocol.definition.department_id===wall.department_id)||
@@ -227,13 +269,14 @@ const DepartmentMonitorWall = (() => {
           item.append(element('strong',row.order_id),element('span',row.plan_label+' · '+(states[row.status]||row.status)));
           if(row.detail)item.append(element('span',row.detail));
           else if(row.station_id&&row.rack_id)item.append(element('span','Station '+row.station_id+' · '+row.rack_id));
+          if(row.tip_demand||row.plate_allocations)showTipDemand(item,row);
           if(row.protocol||row.steps.some(step=>step.label)){
             const steps=element('ol');
             steps.className='protocol-steps';
             for(const step of row.steps){
               const entry=element('li');
               entry.dataset.status=step.status;
-              entry.append(element('span',step.label||step.routine_id),element('span',stepStates[step.status]||step.status));
+              entry.append(element('span',step.label||step.routine_id),element('span',stepStates[step.status]||states[step.status]||step.status));
               steps.append(entry);
             }
             item.append(steps);
