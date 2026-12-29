@@ -76,8 +76,14 @@ def _project(stock, order_id):
             status = 'delivering'
         else:
             status = ('staged', 'delivered', 'completed')[len(jobs) - 1]
-            require(not detail['held'] and (status != 'completed' or detail['ready'] == [carrier]),
-                    'Missing PS01 confirmation of the delivered box')
+            # Quality can change after seating. The three historical handovers remain valid.
+            if status == 'completed':
+                require(jobs[1]['agent_id'] == 'TR01' and jobs[1]['target_endpoint'] == demand['destination']
+                        and last['source_endpoint'] == demand['destination']
+                        and last['target_endpoint'].startswith(demand['station'] + '.S'),
+                        'Missing PS01 confirmation of the delivered box')
+            else:
+                require(not detail['held'], 'Unresolved tip shipment')
     steps = {}
     for i, step in enumerate(STEPS):
         output = None
@@ -129,12 +135,49 @@ def request(state, args, principal, request_id):
     _save(state, stock)
 
 
-def _deck(stock, station):
+def _free_deck(stock, station):
     occupied = {p.get('endpoint_id') for p in stock['transport']['rack_placements'].values()}
-    occupied.update(job['target_endpoint'] for job in stock['transport']['jobs'].values()
-                    if job['phase'] not in transport.TERMINAL)
-    return next((row['id'] for row in stock['definition']['topology']['endpoints']
-                 if row['lab_id'] == station and row['place_id'].startswith('S') and row['id'] not in occupied), None)
+    for job in stock['transport']['jobs'].values():
+        if job['phase'] not in transport.TERMINAL or job['control'] == 'held':
+            occupied.update((job['source_endpoint'], job['target_endpoint']))
+    return [row['id'] for row in stock['definition']['topology']['endpoints']
+            if row['lab_id'] == station and row['place_id'].startswith('S') and row['id'] not in occupied]
+
+
+def _deck(stock, station):
+    return next(iter(_free_deck(stock, station)), None)
+
+
+def dispatch_wait(stock, order):
+    """Count each shipment once, including a seat transfer that already owns its target."""
+    station = order['parameters']['station_id']
+    step = NEXT.get(order['status'])
+    if step is None:
+        return None
+    store = stock['definition']['source']['supply_station']
+    queue = stock['transport']
+    zones = {store} if step == 'supply' else {station}
+    if step == 'deliver':
+        zones.add(store)
+    if any(use['station'] in zones and use['status'] == 'intended' for use in stock['tip_uses'].values()):
+        return 'station_busy'
+    target = {'supply': store + '.Outfeed', 'deliver': station + '.InfeedTips'}.get(step)
+    if target and any(p.get('endpoint_id') == target for p in queue['rack_placements'].values()):
+        return 'outfeed_occupied' if step == 'supply' else 'infeed_occupied'
+    for job in queue['jobs'].values():
+        if job['phase'] not in transport.TERMINAL or job['control'] == 'held':
+            if any(ps.endpoint_station(stock, job[k]) in zones for k in ('source_endpoint', 'target_endpoint')):
+                return 'station_busy'
+    incoming = 0
+    for demand in stock['demands'].values():
+        if demand['station'] != station:
+            continue
+        for jobs in demand['allocations'].values():
+            if jobs and len(jobs) < 3 and queue['jobs'][jobs[-1]]['phase'] not in ('cancelled', 'cancelled_reconciled'):
+                incoming += 1
+    if len(_free_deck(stock, station)) < incoming + (step == 'supply'):
+        return 'insufficient_deck_space'
+    return None
 
 
 def _at_reconciled_port(order):
@@ -159,6 +202,8 @@ def _clear_port(stock, order):
 
 def _dispatch(stock, order, step):
     require(NEXT.get(order['status']) == step, 'Supply order is not ready for this transfer')
+    reason = dispatch_wait(stock, order)
+    require(not reason, 'Supply transfer unavailable: ' + str(reason))
     station = order['parameters']['station_id']
     supply = stock['definition']['source']['supply_station']
     for point in (supply, station):

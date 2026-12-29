@@ -141,11 +141,15 @@ def on_deck(state, carrier, station_id):
     return place['kind'] == 'endpoint' and place['endpoint_id'] in {station_id + '.S%02d' % n for n in range(1, 10)}
 
 
-def idle_cargo(state, carrier):
+def _transport_idle(state, carrier):
     queue = state['transport']
     require(carrier in state['cargo'], 'Unknown carrier')
     require(not any(job['rack_id'] == carrier and (job['phase'] not in domain.TERMINAL or job['control'] == 'held')
                     for job in queue['jobs'].values()), 'Carrier has an active or unresolved transport')
+
+
+def idle_cargo(state, carrier):
+    _transport_idle(state, carrier)
     require(not any(use['carrier_id'] == carrier and use['status'] == 'intended' for use in state['tip_uses'].values()),
             'Unresolved tip-use intent holds this carrier')
 
@@ -184,7 +188,7 @@ def audit(state):
         for use in state['tip_uses'].values():
             if use['carrier_id'] != cid or use['status'] != 'confirmed':
                 continue
-            for tip_id in use['tip_ids']:
+            for tip_id in use.get('used_tip_ids', use['tip_ids']):
                 tip = next((t for t in expected['tips'] if t['tip_id'] == tip_id), None)
                 require(tip is not None and tip['state'] == 'unused', 'Repeated or unknown tip consumption')
                 tip['state'] = 'used'
@@ -202,14 +206,82 @@ def audit(state):
             assigned.append(cid)
     require(len(assigned) == len(set(assigned)), 'Box assigned to multiple demands')
     pending = []
-    for use in state['tip_uses'].values():
-        require(use['status'] in ('intended', 'confirmed', 'not_performed'), 'Unknown tip-use outcome')
+    for key, use in state['tip_uses'].items():
+        if 'plate_order_id' in use:
+            _check_use(state, key, use)
+        require(use['status'] in ('intended', 'confirmed', 'not_performed')
+                or ('plate_order_id' in use and use['status'] == 'unknown'), 'Unknown tip-use outcome')
         if use['status'] == 'intended':
             require(not any(j['rack_id'] == use['carrier_id'] and j['phase'] not in domain.TERMINAL for j in state['transport']['jobs'].values()), 'Transport overlaps unresolved consumption')
             pending.extend(use['tip_ids'])
     require(len(pending) == len(set(pending)), 'Overlapping tip-use reservations')
     expected = copy.deepcopy(state); sync(expected)
     require(state['resources'] == expected['resources'], 'Root holds differ from cargo/transport')
+
+
+def free_tip_ids(state, station_id):
+    """Return selectable identities, retaining unclaimed tips on a partially reserved box."""
+    pending = {t for use in state['tip_uses'].values() if use['status'] == 'intended' for t in use['tip_ids']}
+    result = {}
+    for cid, record in sorted(state['cargo'].items()):
+        manifest = record['manifest']
+        if (manifest['payload_kind'] != 'tip_box' or record['quality'] != 'usable'
+                or record['closure'] == 'unknown' or not on_deck(state, cid, station_id)):
+            continue
+        if any(cid in d['allocations'] and d['station'] != station_id for d in state['demands'].values()):
+            continue
+        try:
+            _transport_idle(state, cid)
+        except TaskError:
+            continue
+        ids = [t['tip_id'] for t in manifest['tips'] if t['state'] == 'unused' and t['tip_id'] not in pending]
+        if ids:
+            result[cid] = ids
+    return result
+
+
+def free_tips(state, station_id):
+    """Planning view. The legacy available_tips view excludes entire busy boxes."""
+    counts = dict.fromkeys(VARIANTS, 0)
+    for cid, ids in free_tip_ids(state, station_id).items():
+        counts[state['cargo'][cid]['manifest']['variant']] += len(ids)
+    return counts
+
+
+def plate_uses(state, plate):
+    return {u['carrier_id']: u for u in state['tip_uses'].values() if u.get('plate_order_id') == plate}
+
+
+def _use_id(plate, carrier):
+    return 'PlateUse.' + domain.hashed([plate, carrier])
+
+
+def _unique(values):
+    require(isinstance(values, list) and all(ident(v) for v in values)
+            and len(set(values)) == len(values), 'Distinct identifiers required')
+    return set(values)
+
+
+def _check_use(state, key, use):
+    cid = use['carrier_id']
+    plate = ident(use['plate_order_id'])
+    require(key == use['use_id'] == _use_id(plate, cid) and cid in state['cargo']
+            and use['station'] == 'PS01' and ident(use['session']), 'Invalid plate reservation')
+    record = state['cargo'][cid]
+    manifest = record['manifest']
+    intended = _unique(use['tip_ids'])
+    require(manifest['payload_kind'] == 'tip_box'
+            and intended <= {t['tip_id'] for t in manifest['tips']}, 'Intent has foreign tips')
+    if use['status'] == 'intended':
+        require(intended and on_deck(state, cid, use['station'])
+                and intended <= {t['tip_id'] for t in manifest['tips'] if t['state'] == 'unused'},
+                'Pending plate tips no longer available')
+    elif use['status'] == 'unknown':
+        require(intended and record['quality'] == 'quarantined', 'Unknown consumption must isolate the box')
+    else:
+        used, unused = _unique(use['used_tip_ids']), _unique(use['unused_tip_ids'])
+        require(unused == intended - used and bool(used) == (use['status'] == 'confirmed')
+                and (used <= intended or use['reconciled']), 'Invalid plate consumption evidence')
 
 
 def available_tips(state, station_id):
@@ -331,6 +403,69 @@ class LogisticsReducer:
                          ('reserve', {'job_id': job_id}), ('prepare', {'job_id': job_id})]:
             self._queue(state, op, args)
 
+    def _begin_plate(self, state, args, owner):
+        """Check every box under the same initial zone lock, then publish all intents together."""
+        exact(args, 'plate_order_id station selections', 'plate intent')
+        plate, station = ident(args['plate_order_id']), args['station']
+        selections = args['selections']
+        require(station == 'PS01' and not plate_uses(state, plate)
+                and isinstance(selections, dict) and selections, 'A new PS01 plate intent is required')
+        proposal = {**state, 'tip_uses': state['tip_uses'].copy()}
+        for cid, ids in selections.items():
+            _unique(ids)
+            key = _use_id(plate, cid)
+            self._apply(proposal, 'begin_tip_use', {'use_id': key, 'carrier_id': cid,
+                        'station': station, 'tip_ids': ids}, owner)
+            proposal['tip_uses'][key].update(plate_order_id=plate, session=state['session'])
+        state['tip_uses'] = proposal['tip_uses']
+
+    def _confirm_plate(self, state, args, reconcile):
+        """Settle an explicit partition. Unknown boxes never produce a quantity."""
+        exact(args, 'plate_order_id used_tip_ids unused_tip_ids unknown_carriers evidence', 'plate observation')
+        plate = ident(args['plate_order_id'])
+        uses = plate_uses(state, plate)
+        require(uses and args['evidence'] == 'test_fixture' and all(
+            u['status'] == 'intended' and (reconcile or u['session'] == state['session'])
+            for u in uses.values()), 'Open plate intents required. Reconcile interrupted usage explicitly')
+        used, unused = _unique(args['used_tip_ids']), _unique(args['unused_tip_ids'])
+        unknown = _unique(args['unknown_carriers'])
+        require(unknown <= uses.keys() and used.isdisjoint(unused), 'Ambiguous tip observation')
+        intended = {t for cid, use in uses.items() if cid not in unknown for t in use['tip_ids']}
+        require(unused == intended - used and (reconcile or used <= intended),
+                'Every intended tip must be accounted for. Extra tips require reconciliation')
+        for cid in uses:
+            _transport_idle(state, cid)
+        extra = used - intended
+        if extra:
+            available = free_tip_ids(state, 'PS01')
+            for cid, ids in available.items():
+                if cid in unknown or not extra.intersection(ids):
+                    continue
+                require(state['cargo'][cid]['closure'] == 'open', 'Extra tips require an open box')
+                if cid not in uses:
+                    key = _use_id(plate, cid)
+                    require(key not in state['tip_uses'], 'Conflicting extra tip identity')
+                    uses[cid] = {'use_id': key, 'carrier_id': cid, 'station': 'PS01', 'tip_ids': [],
+                                 'plate_order_id': plate, 'session': state['session']}
+                extra.difference_update(ids)
+            require(not extra, 'Extra tips must be identified, unused and on the same station')
+        for cid, use in uses.items():
+            record = state['cargo'][cid]
+            if cid in unknown:
+                use['status'] = 'unknown'
+                record['quality'] = 'quarantined'
+                continue
+            manifest = record['manifest']
+            actual = [t for t in manifest['tips'] if t['tip_id'] in used]
+            for tip in actual:
+                tip['state'] = 'used'
+            if actual:
+                manifest['content_revision'] += 1
+            use.update(status='confirmed' if actual else 'not_performed', reconciled=reconcile,
+                       used_tip_ids=[t['tip_id'] for t in actual],
+                       unused_tip_ids=[t for t in use['tip_ids'] if t in unused])
+            state['tip_uses'][use['use_id']] = use
+
     def _apply(self, state, operation, args, principal):
         owner = state['definition']['topology']['owner_principal']
         if operation not in ('observe', 'worker_claim'):
@@ -404,6 +539,10 @@ class LogisticsReducer:
                     if state['transport']['jobs'][job]['phase'] not in domain.TERMINAL:
                         self._queue(state, 'cancel', {'job_id': job, 'reason': args['reason']})
             demand['allocations'] = {}; demand['waiting_reason'] = 'cancelled'
+        elif operation == 'begin_plate_use':
+            self._begin_plate(state, args, owner)
+        elif operation in ('confirm_plate_use', 'reconcile_plate_use'):
+            self._confirm_plate(state, args, operation == 'reconcile_plate_use')
         elif operation == 'begin_tip_use':
             exact(args, 'use_id carrier_id station tip_ids', 'tip-use intent'); ident(args['use_id'])
             require(args['use_id'] not in state['tip_uses'], 'Tip-use intent already exists')
@@ -422,7 +561,7 @@ class LogisticsReducer:
             exact(args, 'use_id outcome tip_ids evidence', 'tip-use observation')
             require(args['use_id'] in state['tip_uses'] and args['evidence'] == 'test_fixture', 'Explicit fixture observation required')
             use = state['tip_uses'][args['use_id']]
-            require(use['status'] == 'intended' and args['tip_ids'] == use['tip_ids'] and args['outcome'] in ('performed', 'not_performed'), 'Matching unresolved tip-use intent required')
+            require('plate_order_id' not in use and use['status'] == 'intended' and args['tip_ids'] == use['tip_ids'] and args['outcome'] in ('performed', 'not_performed'), 'Matching unresolved tip-use intent required')
             if args['outcome'] == 'performed':
                 m = state['cargo'][use['carrier_id']]['manifest']
                 for tip in m['tips']:
