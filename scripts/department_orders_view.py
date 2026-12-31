@@ -4,6 +4,7 @@ import iegt_plate_demand as demand
 import iegt_rack_orders as returns
 import iegt_results as results
 import iegt_tip_orders as tips
+import station_inventory
 from async_transport_adapters import HumanTeleportMock, RobotTeleportMock
 from manual_tasks import TaskError, digest, encoded
 from work_orders import FINISHED, STATION_ACTIONS, _domain, _station_arguments, station_materials, station_slots
@@ -35,7 +36,8 @@ def owner(state):
 def order_summary(order, state, projections=None):
     plan = order['plan']
     key = order['order_id']
-    if projections is None and demand.enabled(state['definition']):
+    if (projections is None and (plan['kind'] == 'tip_supply' or demand.is_plate(order))
+            and demand.enabled(state['definition'])):
         projections = demand.projections(state)
     if plan['kind'] == 'tip_supply':
         summary = tips.summary(order, state)
@@ -131,7 +133,10 @@ class DepartmentView:
 
     def snapshot(self, write_enabled, *, include_finished=False):
         plans = self.plans()
-        projections = demand.projections(self.state) if demand.enabled(self.definition) and 'tips' in self.state else None
+        services_here = self.department_id == self.services.get('department_id')
+        projections = None
+        if services_here and demand.enabled(self.definition) and 'tips' in self.state:
+            projections = demand.projections(self.state)
         orders = [order_summary(order, self.state, projections) for order in self.state['orders'].values()
                   if self.owns_order(order)
                   and (include_finished or order['status'] not in FINISHED
@@ -148,8 +153,11 @@ class DepartmentView:
                 row['station_ids'] = [spec['id'] for spec in stations if kinds <= set(spec['material_kinds'])]
                 if kinds == {'reagent'}:
                     row['label'] += ' · Verbrauchsmaterial'
-        return {'department_id': self.department_id, 'write_enabled': write_enabled, 'orders': orders,
-                'create_options': options}
+        snapshot = {'department_id': self.department_id, 'write_enabled': write_enabled, 'orders': orders,
+                    'create_options': options}
+        if services_here:
+            snapshot['inventory'] = station_inventory.department(self.state, projections)
+        return snapshot
 
     def request_arguments(self, body, previous):
         rack_id = body.get('rack_id', self.state['definition']['pilot']['rack_id'])
@@ -238,6 +246,7 @@ def station_snapshot(state, station_id, write_enabled):
             pickup_requests.append({**_station_arguments(order), 'source_endpoint': work['endpoint_id'],
                                     'target_endpoint': order['parameters']['target_endpoint']})
     return {'station_id': spec['id'], 'label': spec['label'], 'write_enabled': write_enabled,
+            'inventory': [station_inventory.staffed(state, spec)],
             'available_slots': station_slots(queue, spec), 'queues': groups, 'pickup_requests': pickup_requests}
 
 

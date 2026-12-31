@@ -5,9 +5,10 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build_station_monitor_preview import bind_planned_pipetting
+from build_station_monitor_preview import attach, bind_planned_pipetting
 from export_building_walkthrough_freecad import MeshBuilder
 import lab3003_pipetting_placement as placement
 
@@ -87,3 +88,17 @@ class PipettingPlacementTests(unittest.TestCase):
             'workflow_steps': [{'id': 'Step', 'kind': 'pipetting', 'label': 'Test', 'station_id': 'PS01'}]})
         self.assertEqual(walls[0]['planned_steps'], [{'order_id': 'Planning', 'step_id': 'Step', 'label': 'Test'}])
         self.assertNotIn('planned_steps', walls[1])
+
+    def test_only_the_installed_robot_links_to_its_inventory_department(self):
+        payload = {'laboratories': [{'id': 'Lab3003', 'room': '3.003'}], 'scenes': {'building': {}}}
+        cf01, robot, manual = [{'station_id': key, 'laboratory_id': 'Lab3003'}
+                               for key in ('CF01', 'PS01', 'PipettingManual01')]
+        with patch('build_station_monitor_preview.compile_monitors', return_value=[cf01]), \
+                patch.object(placement, 'attach', return_value=(payload, [robot, manual])), \
+                patch('build_station_monitor_preview.append_display_mesh', return_value={}):
+            preview = attach(payload, ps01_mesh='parked.json')
+        self.assertEqual(preview['station_monitors'], [cf01, robot, manual])
+        self.assertEqual(robot['inventory_department_id'], 'IEGT')
+        self.assertIsNone(robot['schedule'])
+        for station in (cf01, manual, *preview['pending_station_monitors']):
+            self.assertNotIn('inventory_department_id', station)

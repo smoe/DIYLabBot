@@ -42,6 +42,8 @@ def attach(payload, *, reference_schedule=None, ps01_mesh=None):
         for wall in placed:
             row = planned.pop(wall['station_id'])
             wall.update(routine_kind=row['routine_kind'], execution_mode=row['execution_mode'], label=row['label'])
+            if 'inventory_department_id' in row:
+                wall['inventory_department_id'] = row['inventory_department_id']
         pending = list(planned.values())
         walls.extend(placed)
     for wall in walls:

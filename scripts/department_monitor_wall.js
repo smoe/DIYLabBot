@@ -46,6 +46,103 @@ const DepartmentMonitorWall = (() => {
     if(text!==undefined)node.textContent=text;
     return node;
   }
+  function inventoryTable(station){
+    const table=element('table');
+    table.setAttribute('aria-label','Bestand '+station.station_id);
+    table.style.cssText='width:100%;table-layout:fixed;border-collapse:collapse;text-align:right;'+
+      'font:12px/1.35 system-ui;font-variant-numeric:tabular-nums';
+    const head=table.createTHead().insertRow(),body=table.createTBody();
+    const header=(name,labels)=>{
+      head.style.background='#e8eee7';
+      for(const text of [name,...labels]){
+        const cell=element('th',text);cell.scope='col';head.append(cell);
+      }
+      head.firstChild.style.cssText='width:46%;text-align:left';
+    };
+    if(station.kind==='staffed'){
+      table.style.textAlign='left';
+      header('Rack und Material',['Platz und Status','Menge']);
+      for(const item of station.items){
+        const row=body.insertRow();
+        row.style.verticalAlign='top';
+        row.insertCell().textContent=[item.id,...(item.materials||[])].join(' · ');
+        row.insertCell().textContent=[item.location,item.state,item.order_id].filter(Boolean).join(' · ');
+        row.insertCell().textContent='unbekannt';
+      }
+      if(!station.items.length){
+        const cell=body.insertRow().insertCell();cell.colSpan=3;cell.textContent='Keine Racks vor Ort.';
+      }
+      return table;
+    }
+    const store=station.kind==='store';
+    header(store?'Reserve · Boxen':'Spitzen · Stück',station.tips.map(tip=>tip.label));
+    function metric(key,label){
+      const row=body.insertRow(),title=element('th',label);
+      row.dataset.metric=key;title.scope='row';row.append(title);
+      title.style.cssText='text-align:left;font-weight:inherit';
+      if(key==='deficit'||key==='order_boxes')row.style.fontWeight='bold';
+      for(const tip of station.tips){
+        const cell=row.insertCell();
+        cell.dataset.variant=tip.variant;
+        cell.textContent=tip[key]??'—';
+      }
+    }
+    if(store){
+      metric('free_boxes','Frei');
+      metric('reserved_boxes','Reserviert');
+    }else{
+      metric('free','Frei auf Deck');
+      metric('reserved','Gebunden');
+      metric('demand','Offener Bedarf');
+      metric('deficit','Fehlmenge auf Deck');
+      const divider=body.insertRow().insertCell();
+      divider.colSpan=head.cells.length;divider.textContent='Boxen';
+      divider.style.cssText='background:#e8eee7;text-align:left;font-weight:bold';
+    }
+    metric('blocked_boxes','Vor Ort gesperrt');
+    if(!store){
+      metric('pending_boxes','Offene Bestellungen');
+      metric('incoming_boxes','· zugeteilt');
+      metric('waiting_boxes','· wartet auf Bestand');
+      metric('held_boxes','· nicht gesichert');
+      metric('order_boxes','Weitere laut Automatik');
+    }
+    return table;
+  }
+  function inventoryStation(station,expanded){
+    const section=element('section'),id=station.station_id;
+    section.dataset.inventoryStation=id;
+    const title=station.label.includes(id)?station.label:id+' · '+station.label;
+    if(station.kind==='unbound'||station.tips===null){
+      const note=station.kind==='unbound'?'Kein Bestandsnachweis':'Noch nicht aufgenommen';
+      section.append(element('div',title+' · '+note));
+      return section;
+    }
+    section.append(element('h3',title),inventoryTable(station));
+    if(station.kind==='receiver'){
+      const note=element('div','„Frei“ zählt auch Spitzen in geschlossenen Boxen. '+
+        (station.tips.some(tip=>tip.demand===null)?'— bedeutet „nicht geführt“.':
+          '„Weitere“ zeigt den Restbedarf der Automatik nach Abzug offener Bestellungen.'));
+      note.style.cssText='margin-top:4px;color:var(--color-text-secondary)';
+      section.append(note);
+    }
+    const items=station.kind==='staffed'?[]:station.items,orders=station.orders||[];
+    if(items.length||orders.length){
+      const details=element('details');
+      details.open=expanded;
+      const summary=element('summary',items.length?'Bestand und Lieferaufträge':'Lieferaufträge');
+      summary.style.cursor='pointer';details.append(summary);
+      for(const row of [...items,...orders]){
+        const line=element('div',[row.id,row.label,row.state,row.location,row.order_id].filter(Boolean).join(' · '));
+        line.style.cssText='padding:4px 0;border-top:1px solid #ced8cc';
+        details.append(line);
+      }
+      section.append(details);
+    }
+    return section;
+  }
+  // A single plate request may commit several box orders before it returns.
+  const journalTimeoutMs=35000;
   function browserBackend(config){
     const key='solidcraftbot.order-demo.'+config.archive_sha256;
     const calls=new Map();
@@ -59,7 +156,7 @@ const DepartmentMonitorWall = (() => {
     function invoke(message){
       return new Promise((resolve,reject)=>{
         const id=++serial;
-        const timeout=setTimeout(()=>reset(Error('Der Browser-Auftragsdienst antwortet nicht.')),35000);
+        const timeout=setTimeout(()=>reset(Error('Der Browser-Auftragsdienst antwortet nicht.')),journalTimeoutMs);
         calls.set(id,{resolve,reject,timeout});
         worker.postMessage({id,...message});
       });
@@ -102,7 +199,7 @@ const DepartmentMonitorWall = (() => {
       (operation==='advance'?'/advance':'');
     const options=operation.startsWith('read')?{cache:'no-store',signal:AbortSignal.timeout(4000)}:
       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args),
-        signal:AbortSignal.timeout(6000)};
+        signal:AbortSignal.timeout(journalTimeoutMs)};
     return fetch(url,options).then(async response=>{
       const result=await response.json();
       if(!response.ok)throw Error(result.error||'Auftrag wurde abgelehnt.');
@@ -143,7 +240,7 @@ const DepartmentMonitorWall = (() => {
       panel.append(stationShortcut);
     }
     panel.append(content,connection,notice);host.append(panel);
-    let selected=null,form=null;
+    let selected=null,form=null,inventory=null,waitingForRead=false;
     let pending=null;
     let advancing=null;
 
@@ -247,6 +344,20 @@ const DepartmentMonitorWall = (() => {
       if(reason)item.append(element('span',waitReasons[reason]||reason));
     }
 
+    function showInventory(data){
+      if(!data?.inventory?.length)return;
+      const expanded=new Set();
+      for(const section of inventory?.querySelectorAll('[data-inventory-station]')||[]){
+        if(section.querySelector('details[open]'))expanded.add(section.dataset.inventoryStation);
+      }
+      const view=element('details'),summary=element('summary','Stationsinventar');
+      view.className='station-inventory';view.open=inventory?.open??true;
+      view.style.cssText='margin:10px 0;border-block:1px solid #ced8cc;padding:8px 0;font-size:12px;line-height:1.55';
+      summary.style.cssText='cursor:pointer;font-size:14px;font-weight:bold';
+      view.append(summary);
+      for(const station of data.inventory)view.append(inventoryStation(station,expanded.has(station.station_id)));
+      content.append(view);inventory=view;
+    }
     function showOrders(data,wall){
       content.replaceChildren();
       if((protocol&&protocol.definition.department_id===wall.department_id)||
@@ -256,6 +367,8 @@ const DepartmentMonitorWall = (() => {
         create.addEventListener('click',()=>selectMonitor(wall,'new_order'));
         content.append(create);
       }
+      if(data?.error||waitingForRead)return;
+      showInventory(data);
       if(!data?.orders){
         content.append(element('p',demo?'Das Browser-Journal lädt.':
           backend?'Das lokale Journal wird abgefragt.':'Der Live-Status ist im lokalen Monitorserver verfügbar.'));
@@ -312,6 +425,8 @@ const DepartmentMonitorWall = (() => {
     }
     function showStation(data,wall){
       content.replaceChildren();
+      if(data?.error||waitingForRead)return;
+      showInventory(data);
       if(!data?.queues){
         content.append(element('p',backend?'Der Stationsstatus wird geladen.':'Der Stationsstatus ist im Monitorserver verfügbar.'));
         return;
@@ -440,33 +555,40 @@ const DepartmentMonitorWall = (() => {
     }
     function updatePanel(){
       if(!selected)return;
-      const {monitor,wall}=selected,data=snapshots.get(snapshotKey(wall));
+      const {monitor,wall}=selected,data=waitingForRead?undefined:snapshots.get(snapshotKey(wall));
       if(monitor.role==='routines'){showRoutines(wall,data);return;}
+      // Keep the order list in place when inventory details above the viewport change height.
+      const offset=inventory?.isConnected?panel.scrollTop-inventory.offsetTop-inventory.offsetHeight:-1;
       if(monitor.role==='orders')showOrders(data,wall);
       if(monitor.role==='new_order')showForm(data);
       if(monitor.role==='human_station')showStation(data,wall);
-      connection.textContent=data?.error?(demo?'Das Browser-Journal ist momentan nicht erreichbar.':
+      if(offset>=0&&inventory?.isConnected)panel.scrollTop=inventory.offsetTop+inventory.offsetHeight+offset;
+      connection.textContent=waitingForRead?'Stand wird aktualisiert …':
+        data?.error?(demo?'Das Browser-Journal ist momentan nicht erreichbar.':
         'Das lokale Journal ist momentan nicht erreichbar.'):
         demo?'Synthetischer Lauf in dieser Browser-Sitzung.':
         !backend?'Der Monitorserver stellt das lokale Journal bereit.':
         data&&!data.write_enabled&&monitor.role==='new_order'?'Diese Sitzung hat Lesezugriff.':'';
     }
-    async function refresh(wall){
+    async function refresh(wall,fresh=false){
       const key=snapshotKey(wall);
-      if(!backend||updates.has(key))return;
-      updates.set(key,true);
+      if(!backend||(updates.has(key)&&!fresh))return;
+      // Discard older background reads after opening a panel or committing a change.
+      const request={};
+      updates.set(key,request);
       let snapshot;
       try{
         snapshot=await backend(wall.station_id?'read_station':'read',wall.station_id||wall.department_id);
       }catch{
         snapshot={error:true,write_enabled:false};
-      }finally{
-        updates.delete(key);
       }
-      if(JSON.stringify(snapshot)===JSON.stringify(snapshots.get(key)))return;
+      if(updates.get(key)!==request)return;
+      updates.delete(key);
+      const current=selected?.wall===wall;
+      if(!(current&&waitingForRead)&&JSON.stringify(snapshot)===JSON.stringify(snapshots.get(key)))return;
       snapshots.set(key,snapshot);
       for(const monitor of wall.monitors)paint(wall,monitor);
-      if(selected?.wall===wall)updatePanel();
+      if(current){waitingForRead=false;updatePanel();}
       requestRender();
     }
     async function submitOrder(event){
@@ -493,7 +615,7 @@ const DepartmentMonitorWall = (() => {
           form.name.value='';
           notice.textContent='Auftrag '+values.order_id+' wurde angelegt.';
         }
-        await refresh(wall);
+        await refresh(wall,true);
       }catch(error){
         if(selected?.wall===wall&&selected.monitor.role==='new_order')notice.textContent=error.message;
       }finally{
@@ -532,7 +654,7 @@ const DepartmentMonitorWall = (() => {
           else throw Error('Der Protokollstatus wurde nicht bestätigt.');
         }
         if(selected?.wall===wall)notice.textContent='';
-        await refresh(wall);
+        await refresh(wall,true);
       }catch(error){
         if(selected?.wall===wall)notice.textContent=error.message;
       }finally{
@@ -542,13 +664,14 @@ const DepartmentMonitorWall = (() => {
     }
     function close(restoreFocus=false){
       if(panel.hidden)return;
-      selected=null;form=null;panel.hidden=true;
+      selected=null;form=null;inventory=null;waitingForRead=false;panel.hidden=true;
       if(restoreFocus)focusCanvas();
     }
     closeButton.addEventListener('click',()=>close(true));
     panel.addEventListener('keydown',event=>{if(event.code==='Escape')close(true);});
     if(backend)setInterval(()=>{
-      if(document.hidden)return;
+      // The local journal serializes reads and writes. The writer requests a fresh view on completion.
+      if(document.hidden||pending?.sending||advancing?.sending)return;
       for(const wall of walls)if(selected?.wall===wall||visible(wall))refresh(wall);
     },2000);
     function selectMonitor(wall,role){
@@ -558,12 +681,13 @@ const DepartmentMonitorWall = (() => {
       open(id){
         const row=monitors.get(id);
         if(!row)return {status:'unavailable'};
-        selected=row;form=null;panel.hidden=false;
+        selected=row;form=null;inventory=null;panel.hidden=false;
+        waitingForRead=Boolean(backend&&['orders','human_station'].includes(row.monitor.role));
         content.replaceChildren();connection.textContent='';notice.textContent='';
         if(stationShortcut)stationShortcut.hidden=row.monitor.role!=='orders';
         heading.textContent=row.wall.label+' · '+titles[row.monitor.role];
         updatePanel();closeButton.focus();panel.scrollTop=0;
-        refresh(row.wall);
+        refresh(row.wall,waitingForRead);
         return {status:'accepted',department_id:row.wall.department_id,monitor_role:row.monitor.role};
       }
     };

@@ -111,6 +111,8 @@ async function check(){
       const routine=panel.getByLabel('Routine oder Workflow');
       const item=id=>panel.locator('.department-order-list > li').filter({has:page.getByText(id,{exact:true})});
       const step=(id,name)=>item(id).locator('button[data-step="'+name+'"]');
+      const metric=(station,name)=>panel.locator(
+        `[data-inventory-station="${station}"] [data-metric="${name}"] td[data-variant="tip_10_ul"]`).innerText();
       async function submitService(id,plan,fields){
         await routine.selectOption(plan);
         assert(await panel.getByLabel('Testrack').isHidden());
@@ -146,6 +148,12 @@ async function check(){
       await orders.click();
       await item('Box.PS01').getByText(/ · Reserviert$/).waitFor();
       await item('Box.PS02').getByText(/ · Wartet auf Bestand$/).waitFor();
+      // Staged Pages builds can still use an older worker without inventory.
+      if(!publicMode){
+        assert.equal(await metric('PS01','incoming_boxes'),'1');
+        assert.equal(await metric('PS02','waiting_boxes'),'1');
+        assert.equal(await metric('RF02','reserved_boxes'),'1');
+      }
       assert.equal(await step('Box.PS02','supply').count(),0);
       await step('Box.PS01','cancel').click();
       await item('Box.PS02').getByText(/ · Reserviert$/).waitFor();
@@ -158,6 +166,11 @@ async function check(){
       ]){
         for(const action of steps)await step(id,action).click();
         await item(id).getByText(/ · Abgeschlossen$/).waitFor();
+        if(!publicMode&&id==='Box.PS02'){
+          assert.equal(await metric('PS02','free'),'96');
+          assert.equal(await metric('PS02','pending_boxes'),'0');
+          assert.equal(await metric('PS02','demand'),'—');
+        }
         assert.equal(await item(id).getByRole('button').count(),0);
         if(id!=='Box.PS02'){
           await item(id).getByText('Prüfbericht anzeigen').click();
@@ -172,6 +185,11 @@ async function check(){
 
     await navigate(url);
     if(screenshot)await page.screenshot({path:screenshot});
+    if(!publicMode){
+      await clickMonitor('orders');
+      await panel.locator('[data-inventory-station="PS01"]').getByText(/Noch nicht aufgenommen/).waitFor();
+      await panel.getByRole('button',{name:'Schließen'}).click();
+    }
     await clickMonitor('routines');
     await panel.getByRole('heading',{name:'Rack freigeben · Version 1'}).waitFor();
     await panel.getByRole('button',{name:'Schließen'}).click();

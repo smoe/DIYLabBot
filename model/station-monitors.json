@@ -18,6 +18,7 @@
     {
       "id": "PS01",
       "label": "Pipettieren · Roboter PS01",
+      "inventory_department_id": "IEGT",
       "routine_kind": "pipetting",
       "execution_mode": "robot",
       "laboratory_id": null,

@@ -281,7 +281,7 @@ const StationScheduleMonitor=(()=>{
     ctx.fillStyle=colors.muted;ctx.font='16px system-ui';
     ctx.fillText('Synthetischer Plan · '+clockLabel(projected),28,402,width-56);
   }
-  function create({walls,host,gl,requestRender,focusCanvas,pendingStations=[],onClose}){
+  function create({walls,host,gl,requestRender,focusCanvas,pendingStations=[],onClose,departmentOrders}){
     const textures=new Map(),monitors=new Map(),entries=[];
     const pipettingStations=new Map([...pendingStations,...walls].filter(row=>row.routine_kind==='pipetting')
       .map(row=>[row.station_id||row.id,row]));
@@ -414,6 +414,14 @@ const StationScheduleMonitor=(()=>{
       selected=entry;details=null;overviewRows=null;
       title.textContent=fullName(entry);panel.hidden=false;back.hidden=false;
       content.replaceChildren();
+      const department=entry.wall.inventory_department_id;
+      const openOrders=isText(department)&&departmentOrders?.get(department);
+      if(openOrders){
+        const inventory=element('button','Stationsinventar · '+department,'quiet-button');
+        inventory.type='button';
+        inventory.addEventListener('click',()=>{close(true);openOrders();});
+        content.append(inventory);
+      }
       if(!entry.schedule){
         content.append(element('p','Keine Belegungsdaten'));
         if(entry.wall.handover)content.append(element('p',handoverLabel(entry.wall.handover)));

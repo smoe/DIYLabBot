@@ -43,6 +43,29 @@ class HumanWorkStationTests(unittest.TestCase):
         self.act(order, 'release')
         return self.act(order, 'transport')
 
+    def test_inventory_separates_expected_and_local_racks_and_scopes_station_reads(self):
+        rack = 'SYN.Async.Rack01'
+        self.request('Inbound', rack)
+        station, = self.runner.read_station('TS01')['inventory']
+        self.assertEqual(station['items'], [])
+        self.assertIsNone(station['orders'][0]['location'])
+        self.act('Inbound', 'release')
+        expected, = self.runner.read_station('TS01')['inventory']
+        self.assertEqual(expected['items'], [])
+        self.assertEqual(expected['orders'][0]['location'], 'TS01.S1')
+        self.act('Inbound', 'transport')
+        self.deliver('Supply', 'SYN.Assist.Supplies01', 'DeliveryEG04')
+        view = {r['station_id']: r for r in self.runner.read('IEGT')['inventory']}
+        self.assertIsNone(view['PS01']['tips'])
+        self.assertEqual(view['TapeStation']['kind'], 'unbound')
+        for key in ('TS01', 'DeliveryEG04'):
+            local, = self.runner.read_station(key)['inventory']
+            self.assertEqual(local, view[key])
+            self.assertEqual(local['orders'], [])
+        self.assertEqual(view['DeliveryEG04']['items'][0]['materials'], ['SYN.Assist.Supplies01.Material01'])
+        self.assertEqual(view['TS01']['items'][0]['id'], rack)
+        self.assertNotIn('inventory', self.runner.read('Other'))
+
     def test_three_work_queues_share_the_transport_pickup_request(self):
         for order, rack in [('Working', 'SYN.Async.Rack01'), ('Ready', 'SYN.Async.Rack02'),
                             ('Waiting', 'SYN.Assist.Rack03')]:
@@ -57,6 +80,12 @@ class HumanWorkStationTests(unittest.TestCase):
             self.assertEqual([row['order_id'] for row in view['queues'][phase]], [order])
         self.assertEqual(view['available_slots'], [])
         self.assertEqual(view['queues']['processing'][0]['materials'][0]['id'], 'SYN.Async.Material01')
+        local, = view['inventory']
+        self.assertEqual(len(local['items']), 3)
+        item = next(r for r in local['items'] if r['order_id'] == 'Ready')
+        # A completed manual step does not verify any remaining material quantity.
+        self.assertEqual(set(item), {'id', 'label', 'location', 'order_id', 'state', 'materials'})
+        self.assertEqual(item['materials'], ['SYN.Async.Material03', 'SYN.Async.Material04'])
         pickup, = view['pickup_requests']
         self.assertEqual(pickup['order_id'], 'Ready')
         self.assertEqual(pickup['source_endpoint'], 'TS01.S2')
@@ -76,6 +105,7 @@ class HumanWorkStationTests(unittest.TestCase):
         self.assertEqual(state['transport']['rack_placements']['SYN.Async.Rack02']['endpoint_id'],
                          pickup['target_endpoint'])
         self.assertEqual(self.runner.read_station('TS01')['available_slots'], ['TS01.S2'])
+        self.assertNotIn('Ready', {r['order_id'] for r in self.runner.read_station('TS01')['inventory'][0]['items']})
 
     def test_supply_receipt_requires_the_assigned_station_and_operator(self):
         rack = 'SYN.Assist.Supplies01'
@@ -140,6 +170,10 @@ class HumanWorkStationTests(unittest.TestCase):
         self.assertFalse(retained['pickup_dispatched'])
         self.assertEqual(view['pickup_requests'], [])
         self.assertNotIn(retained['slot_id'], view['available_slots'])
+        local, = view['inventory']
+        self.assertEqual(local['orders'], [])
+        item, = local['items']
+        self.assertEqual((item['id'], item['location'], item['order_id']), (rack, retained['slot_id'], 'Cancelled'))
         self.assertEqual(state['transport']['rack_placements'][rack], location)
         self.assertEqual(state['transport']['outbox'][envelope['job_id']]['status'], 'withdrawn')
         self.assertNotIn(rack, [row['rack_id'] for row in restored.read('IEGT')['create_options']['racks']])

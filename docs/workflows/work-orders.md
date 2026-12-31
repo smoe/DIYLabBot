@@ -333,6 +333,57 @@ Für die gemeinsame Ansicht dient die unten erzeugte
 `exports/station-monitors/cf01/index.html` als `--base-html` beim Export der
 Abteilungsmonitorwände.
 
+### Stationsinventar
+
+An der IEGT-Monitorwand **Laufende Aufträge** öffnen. Das **Stationsinventar**
+steht auch ohne offenen Auftrag über der Liste und lässt sich einklappen.
+In der gemeinsamen Vorschau mit aufgestelltem PS01 führt der Knopf
+**Stationsinventar · IEGT** am Bildschirm der Pipettierstation zur selben
+Ansicht. Der Kamerastandort bleibt erhalten. Die Stationsbelegung verwendet
+weiterhin ihre eigene Modellzeit.
+
+Die Ansicht liest ein einziges synthetisches Journal. Sie löst weder
+Reservierungen noch Bestellungen aus. In der Browser-Demo entsteht beim
+ersten Öffnen das Sitzungsjournal. Bei einem Verbindungsfehler verschwinden
+die alten Zahlen. Ältere Browserpakete ohne Inventardaten lassen den
+Abschnitt aus.
+
+Im [Nachschubprofil](#platten-mit-spitzennachschub) zeigt PS01 den
+Bedarf aller noch nicht gestarteten Platten für 10, 200 und 1000 µl.
+**Frei auf Deck** zählt jede ungebundene, planbare Spitze einmal.
+Die Öffnung einer geschlossenen Box muss vor dem Start noch bestätigt
+werden. **Gebunden** sind die für gestartete Platten vorgemerkten Spitzen
+bis zur Klärung des Verbrauchs. Bei unbekanntem Verbrauch bleibt die
+betroffene Box gesperrt und ihre nutzbare Restmenge unbekannt.
+
+Ein Beispiel für 200-µl-Spitzen bei einer Platte mit `PS01.Matrix96` zeigt
+den Unterschied zwischen Fehlmenge am Arbeitsplatz und weiteren Bestellungen.
+
+| Letztes Ereignis | Bedarf in Stück | Frei auf Deck | Fehlen auf Deck | Offene Boxaufträge | Weitere Boxen |
+|---|---:|---:|---:|---:|---:|
+| Platte angelegt | 240 | 48 | 192 | 2 | 0 |
+| Erste Box am Eingang | 240 | 48 | 192 | 2 | 0 |
+| Erste Box auf PS01.S04 | 240 | 144 | 96 | 1 | 0 |
+| Zweite Box am Eingang | 240 | 144 | 96 | 1 | 0 |
+| Zweite Box auf PS01.S05 | 240 | 240 | 0 | 0 | 0 |
+
+**Weitere laut Automatik** berücksichtigt alle offenen Boxaufträge, auch
+solche, die auf Bestand warten. Die bestehende Automatik kann einen
+gesperrten Auftrag oder eine laufende Räumung weiterhin anrechnen. Die
+Anzeige kennzeichnet diese Fälle als **nicht gesichert**. Unter
+**Bestand und Lieferaufträge** stehen die Kennungen und die zuletzt
+bestätigten Orte. Das Fach, die Person, der Lagerausgang, der Transporter,
+der Stationseingang und das Deck sind getrennte Stationen einer Lieferung.
+
+PS01 und der logische Empfänger PS02 teilen sich eine Lagerreserve.
+PS02 führt keinen Plattenbedarf. Im Basis- und Arbeitsplatzprofil gilt
+das auch für PS01. Dort erscheint bis zur ersten Boxanforderung
+**Noch nicht aufgenommen**. Die betreuten Arbeitsplätze TS01 und
+DeliveryEG04 zeigen jeweils nur ihre eigenen Racks, Materialkennungen,
+Plätze und erwarteten Übergaben. Die Mengen bleiben unbekannt.
+Für reine Planungsstationen wie `TapeStation` gibt es keinen
+Bestandsnachweis. Aus einem Gerätenamen entsteht keine Zuordnung zu TS01.
+
 ### Öffentliche Browser-Demos
 
 Im [Gebäuderundgang](https://smoe.github.io/DIYLabBot/) und in der

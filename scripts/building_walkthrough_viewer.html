@@ -993,8 +993,14 @@ __WALKTHROUGH_SEMINAR__</script>
     }
     if(stationWalls.length){
       objectSceneIds.add('building');
+      const departmentOrders=new Map();
+      for(const wall of departmentWalls){
+        if(wall.station_id)continue;
+        const orders=wall.monitors.find(row=>row.role==='orders');
+        if(orders)departmentOrders.set(wall.department_id,()=>departmentWall.open(orders.id));
+      }
       stationPanel=StationScheduleMonitor.create({walls:stationWalls,host:stageNode,gl,requestRender,
-        pendingStations:data.pending_station_monitors||[],
+        pendingStations:data.pending_station_monitors||[],departmentOrders,
         focusCanvas:()=>canvas.focus({preventScroll:true}),onClose:clearStationOverviewAddress});
       stationOverviewLink.hidden=false;
       stationOverviewLink.addEventListener('click',event=>{

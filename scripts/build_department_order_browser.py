@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from async_transport_domain import CARGO_PROTOCOL
 from lab3003_orders import load_protocol
 from manual_tasks import digest
+from station_inventory import MONITORS
 from work_order_sources import ROOT, SOURCE, load_definition
 
 
@@ -34,7 +35,7 @@ def _dependencies(path, sources):
 
 
 def _runtime_archive(definition):
-    dependencies = {CARGO_PROTOCOL}
+    dependencies = {CARGO_PROTOCOL, MONITORS}
     _dependencies(RUNTIME, dependencies)
     files = {path.relative_to(ROOT).as_posix() for path in dependencies}
     pins = {**definition['source_files_sha256'], **load_protocol()['source_files_sha256']}
