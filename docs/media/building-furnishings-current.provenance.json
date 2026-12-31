@@ -46,7 +46,7 @@
     "report": {
       "bytes": 22607,
       "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
-      "sha256": "bcf5cb26e194e627a42e97a7d153f976cd159500df29451c836cd73d7d614baf"
+      "sha256": "3b3293fb32c6a5b240b8759717db3a866059edfccdcdbafbb5dca4a0e6bd43db"
     }
   },
   "cross_cad_checked": false,
@@ -860,7 +860,7 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "a24dfb4f0649d822e9fd09e582346be92ffccd945738ccaa1db5d04e4f957151",
     "scripts/building_walkthrough.py": "0c276ab02b0a294d9230d3a003e280aed61d66723ef521d2bd1fecd9c465da41",
-    "scripts/building_walkthrough_viewer.html": "aab62a45d0aef851f599d54173fae4f987f6ad248b8ff65a1396d086ba2fad86",
+    "scripts/building_walkthrough_viewer.html": "c4bbf79e069b1a977be410491046d1dcf471005c9005a3be659dc0e9efdb897d",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/capture_building_furnishings_gallery.cjs": "e81a7c9af69e04d5fb943fbe3cd4f992c822ccfe9de239f0474b691141c9b84b",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
@@ -918,17 +918,17 @@
     "build_report": {
       "bytes": 25758,
       "path": "exports/furnishings-walkthrough/build-report.json",
-      "sha256": "364882005baf83246985eb3e8a8b1a84b70c34e390f440213be2f186d680b6c7"
+      "sha256": "1a343251f7c212afc2c93adaa720fe034aadbb748faa4002de1bf3c64dd32db0"
     },
     "html": {
-      "bytes": 53649249,
+      "bytes": 53649555,
       "path": "exports/furnishings-walkthrough/index.html",
-      "sha256": "d8f74484243943518809425accd6c31ee5c8df30132ac12889303f1cee2e6ffe"
+      "sha256": "20b27d49e3602f7e98b0b2d1320580c12f4ccdfa248b01797b6dcf03bd82ea47"
     },
     "manifest": {
       "bytes": 2992219,
       "path": "exports/furnishings-walkthrough/manifest.json",
-      "sha256": "36c24f8d529f6e9406d7df26e2731e7879b25370815734dad3c387385271f0e3"
+      "sha256": "a28e0aca3a86f18e434c061534cf6a0d1d247a55db54265c6dc25071fd29915a"
     },
     "native_mesh": {
       "bytes": 51762604,
