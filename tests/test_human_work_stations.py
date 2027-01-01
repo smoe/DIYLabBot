@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from department_monitor_walls import compile_walls
 from department_order_browser import BrowserOrders
-from department_orders_view import owner
+from department_orders_view import owner, station_snapshot
 from manual_tasks import TaskError, digest
 from work_order_sources import HUMAN_STATION_SOURCE, load_definition
 
@@ -142,6 +142,48 @@ class HumanWorkStationTests(unittest.TestCase):
         self.assertEqual(after.read_station('TS01')['pickup_requests'], [])
         with self.assertRaisesRegex(TaskError, 'ready'):
             self.act('Restart', 'pickup', runner=after)
+
+    def reconcile_interrupted_delivery(self, outcome):
+        self.request('First', 'SYN.Async.Rack01')
+        self.act('First', 'release')
+        flow = self.runner.flow
+        flow.act('dispatch', owner(flow.state), 'Dispatch', order_id='First')
+        self.runner = self.open('interrupted', self.runner.database())
+        self.addCleanup(self.runner.close)
+        flow = self.runner.flow
+        envelope = flow.envelope('First')
+        self.assertEqual(envelope['target_endpoint'], 'TS01.S1')
+        self.assertFalse(flow.state['transport']['jobs'][envelope['job_id']]['receipts'])
+        endpoint = envelope['source_endpoint'] if outcome == 'not_performed' else envelope['target_endpoint']
+        flow.act('reconcile', owner(flow.state), 'Located', order_id='First', outcome=outcome,
+                 location={'kind': 'endpoint', 'endpoint_id': endpoint}, manifest=envelope['manifest'],
+                 reason='Synthetic operator confirmed the rack location')
+        self.assertEqual(flow.state['orders']['First']['status'], 'cancelled_reconciled')
+
+    def test_reused_station_slot_shows_only_the_latest_request_for_the_rack(self):
+        self.reconcile_interrupted_delivery('not_performed')
+        rack = 'SYN.Async.Rack01'
+        self.assertEqual(self.deliver('Second', rack)['status'], 'awaiting_station_receipt')
+        view = self.runner.read_station('TS01')
+        local, = view['inventory']
+        self.assertEqual([(r['id'], r['location'], r['order_id']) for r in local['items']],
+                         [(rack, 'TS01.S1', 'Second')])
+        self.assertEqual(view['queues']['cancelled_reconciled'], [])
+        self.assertEqual([r['order_id'] for r in view['queues']['awaiting_station_receipt']], ['Second'])
+        department = self.runner.read('IEGT')['inventory']
+        self.assertEqual(next(row for row in department if row['station_id'] == 'TS01'), local)
+        state = self.runner.flow.state
+        state['orders'] = {key: state['orders'][key] for key in ('Second', 'First')}
+        self.assertEqual(station_snapshot(state, 'TS01', True), view)
+
+    def test_performed_delivery_without_receipts_keeps_the_confirmed_rack_visible(self):
+        self.reconcile_interrupted_delivery('performed')
+        view = self.runner.read_station('TS01')
+        retained, = view['queues']['cancelled_reconciled']
+        self.assertEqual((retained['order_id'], retained['slot_id']), ('First', 'TS01.S1'))
+        item, = view['inventory'][0]['items']
+        self.assertEqual((item['id'], item['location'], item['order_id']), ('SYN.Async.Rack01', 'TS01.S1', 'First'))
+        self.assertEqual(view['pickup_requests'], [])
 
     def test_withdrawn_pickup_is_terminal_and_keeps_the_station_place(self):
         rack = 'SYN.Async.Rack01'

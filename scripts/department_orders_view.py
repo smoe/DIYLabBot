@@ -216,15 +216,11 @@ def station_snapshot(state, station_id, write_enabled):
     groups = {phase: [] for phase in phases}
     action_for = {phase: action for action, phase in STATION_ACTIONS.items()}
     pickup_requests = []
-    for order in state['orders'].values():
-        work = order.get('station')
-        if not work or work['id'] != station_id:
-            continue
+    for order, at_station in station_inventory.staffed_orders(state, station_id):
+        work = order['station']
         rack = order['parameters']['rack_id']
         status = order['status']
         job = queue['jobs'].get(work['pickup_job_id'])
-        place = queue['rack_placements'][rack]
-        at_station = place.get('endpoint_id') == work['endpoint_id'] and place['kind'] == 'endpoint'
         if status in {'requested', 'released'} or status == 'transporting' and job is None:
             phase = 'incoming'
         elif status == 'transporting' and at_station:

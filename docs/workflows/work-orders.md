@@ -375,6 +375,12 @@ Anzeige kennzeichnet diese Fälle als **nicht gesichert**. Unter
 bestätigten Orte. Das Fach, die Person, der Lagerausgang, der Transporter,
 der Stationseingang und das Deck sind getrennte Stationen einer Lieferung.
 
+**Widerspruch nach Abschluss · nicht gesichert · im Pilot nicht abgleichbar**
+erscheint, wenn ein späterer Widerspruch einen bereits abgeschlossenen
+Boxtransport sperrt. Die Box zählt weiterhin als nicht gesicherte Lieferung.
+PS01 oder das Lager kann im betroffenen Journal gesperrt bleiben.
+Der Pilot bietet für diesen Fall keine Freigabe.
+
 PS01 und der logische Empfänger PS02 teilen sich eine Lagerreserve.
 PS02 führt keinen Plattenbedarf. Im Basis- und Arbeitsplatzprofil gilt
 das auch für PS01. Dort erscheint bis zur ersten Boxanforderung

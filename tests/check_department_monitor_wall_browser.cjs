@@ -181,6 +181,35 @@ async function check(){
           else assert(Object.keys(result.results).length>0);
         }
       }
+      if(!publicMode){
+        // Hold the opening read so the pending state is observable even on loopback.
+        const path='**/__department_orders/IEGT';
+        const pending=panel.getByText('Stand wird aktualisiert …',{exact:true});
+        assert.equal(await metric('PS02','free'),'96');
+        await panel.getByRole('button',{name:'Schließen'}).click();
+        let resume,unavailable=false;
+        const gate=new Promise(resolve=>{resume=resolve;});
+        await page.route(path,async route=>{
+          if(unavailable)return route.fulfill({status:503,json:{error:'Unavailable'}});
+          await gate;
+          await route.continue();
+        });
+        try{
+          await clickMonitor('orders');
+          await pending.waitFor();
+          resume();
+          await pending.waitFor({state:'hidden'});
+          assert.equal(await metric('PS02','free'),'96','An unchanged snapshot must restore the inventory');
+
+          // Fail periodic reads with the inventory still open.
+          unavailable=true;
+          await panel.getByText('Das lokale Journal ist momentan nicht erreichbar.',{exact:true}).waitFor();
+          assert.equal(await panel.locator('[data-inventory-station]').count(),0,'Stale inventory must be removed');
+        }finally{
+          resume();
+          await page.unroute(path);
+        }
+      }
     }
 
     await navigate(url);

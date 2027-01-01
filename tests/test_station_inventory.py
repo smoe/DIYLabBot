@@ -165,7 +165,7 @@ class StationInventoryTests(unittest.TestCase):
         self.flow = WorkOrders.open(self.journal, self.flow.run_id, resume=True, principal=self.principal)
         held = self.read()['PS01']
         self.assert_counts(tips(held), free=48, incoming_boxes=1, held_boxes=1, pending_boxes=2, order_boxes=0)
-        self.assertIn('nicht gesichert', shipments(held)[key]['state'])
+        self.assertEqual(shipments(held)[key]['state'], 'Abgleich erforderlich · nicht gesichert')
         state = self.flow.state
         job = state['tips']['transport']['jobs'][state['orders'][key]['job_id']]
         self.flow.act('tip_reconcile', self.principal, 'Reconciled', order_id=key, job_id=job['job_id'],
@@ -245,5 +245,6 @@ class StationInventoryTests(unittest.TestCase):
         self.flow.act('tip_receipts', self.principal, 'Late', order_id=key, messages=[late])
         held = self.read()['PS01']
         self.assert_counts(tips(held), free=48, blocked_boxes=1, incoming_boxes=1, held_boxes=1, order_boxes=0)
-        self.assertIn('nicht gesichert', shipments(held)[key]['state'])
+        self.assertEqual(shipments(held)[key]['state'],
+                         'Widerspruch nach Abschluss · nicht gesichert · im Pilot nicht abgleichbar')
         self.assertEqual(self.flow.state['orders'][key]['steps']['seat']['output'], order['steps']['seat']['output'])

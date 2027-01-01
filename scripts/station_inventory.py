@@ -3,6 +3,7 @@ from collections import Counter
 from functools import lru_cache
 import json
 
+import async_transport_domain as transport
 import iegt_plate_demand as demand
 import iegt_tip_orders as tips
 import ps01_logistics as ps
@@ -23,6 +24,25 @@ def _station(key, label, kind):
     return {'station_id': key, 'label': label, 'kind': kind, 'items': [], 'orders': []}
 
 
+def staffed_orders(state, station_id):
+    """Attribute each occupied slot to the latest matching request, including reconciled placements."""
+    occupants = {}
+    for order in state['orders'].values():
+        work = order.get('station')
+        if not work or work['id'] != station_id:
+            continue
+        rack = order['parameters']['rack_id']
+        place = state['transport']['rack_placements'][rack]
+        if place['kind'] != 'endpoint' or place['endpoint_id'] != work['endpoint_id']:
+            yield order, False
+            continue
+        revision = state['requests'][order['request_id']]['committed_revision']
+        if rack not in occupants or revision > occupants[rack][0]:
+            occupants[rack] = revision, order
+    for _, order in occupants.values():
+        yield order, True
+
+
 def staffed(state, spec):
     """Keep announced handovers separate from racks actually occupying slots."""
     row = _station(spec['id'], spec['label'], 'staffed')
@@ -30,16 +50,13 @@ def staffed(state, spec):
     phases = {'awaiting_station_receipt': 'Annahme ausstehend', 'waiting_for_processing': 'Wartet auf Bearbeitung',
               'processing': 'In Bearbeitung', 'ready_for_pickup': 'Abholbereit',
               'reconciliation_required': 'Abgleich erforderlich', 'cancelled_reconciled': 'Verbleibt am Platz'}
-    for order in state['orders'].values():
-        work = order.get('station')
-        if not work or work['id'] != spec['id']:
-            continue
+    for order, at_station in staffed_orders(state, spec['id']):
+        work = order['station']
         rack = order['parameters']['rack_id']
-        place = queue['rack_placements'][rack]
         status = order['status']
-        if place['kind'] == 'endpoint' and place['endpoint_id'] == work['endpoint_id']:
+        if at_station:
             row['items'].append({'id': rack, 'label': 'Rack', 'order_id': order['order_id'],
-                                 'location': place['endpoint_id'], 'state': phases.get(status, 'Abholung läuft'),
+                                 'location': work['endpoint_id'], 'state': phases.get(status, 'Abholung läuft'),
                                  'materials': [m['id'] for m in station_materials(queue, rack)]})
         elif status not in FINISHED and not work['pickup_job_id']:
             row['orders'].append({'order_id': order['order_id'], 'label': rack,
@@ -51,9 +68,14 @@ def _shipment(stock, order):
     key, status = order['order_id'], order['status']
     place = order['location'] or {}
     location = place.get('endpoint_id') or place.get('agent_id')
-    if stock['demands'][key].get('clearance_jobs'):
+    shipment = stock['demands'][key]
+    if shipment.get('clearance_jobs'):
         return 'held_boxes', 'Räumung · nicht gesichert', location
     if status == 'reconciliation_required':
+        jobs = stock['transport']['jobs']
+        if any(jobs[j]['control'] == 'held' and jobs[j]['phase'] in transport.TERMINAL
+               for j in shipment['allocations'][order['carrier_id']]):
+            return 'held_boxes', 'Widerspruch nach Abschluss · nicht gesichert · im Pilot nicht abgleichbar', location
         return 'held_boxes', 'Abgleich erforderlich · nicht gesichert', location
     if status == 'waiting_for_stock':
         return 'waiting_boxes', 'Wartet auf Bestand', None

@@ -34,6 +34,7 @@ async function check() {
       const source = JSON.parse(document.getElementById('walkthrough-data').textContent);
       return {
         station: source.station_monitors.find(row => row.station_id === 'CF01'),
+        localJournal: !source.department_order_browser && location.hostname === '127.0.0.1',
         departmentWalls: (source.department_monitor_walls ?? []).filter(wall =>
           wall.monitors.some(monitor => monitor.role === 'orders')),
         cycleStop: source.lab3003_cf01_cycle?.stop_id ?? null,
@@ -113,6 +114,26 @@ async function check() {
         const installed = page.getByRole('dialog', {name: workplace.label+' · Belegung'});
         await installed.getByText('Übergabe · '+(workplace.dock.lane === 'left' ? 'linker Gang' : 'rechter Gang')).waitFor();
         await installed.getByRole('button', {name: 'Zur Übersicht'}).click({force: true});
+        const iegt = configs.departmentWalls.find(wall => wall.department_id === 'IEGT');
+        if (id === 'PS01' && iegt && configs.localJournal) {
+          await pipetting.getByRole('button', {name: 'Details zu PS01'}).click({force: true});
+          assert.equal(new URL(page.url()).hash, fragment);
+          const camera = () => page.evaluate(() => window.__buildingWalkthrough.camera);
+          const before = await camera();
+          const [read] = await Promise.all([
+            page.waitForResponse('**/__department_orders/IEGT'),
+            installed.getByRole('button', {name: 'Stationsinventar · IEGT', exact: true}).click({force: true}),
+          ]);
+          assert(read.ok());
+          assert.equal(read.request().method(), 'GET');
+          const orders = page.getByRole('dialog', {name: iegt.label + ' · Laufende Aufträge', exact: true});
+          await orders.locator('[data-inventory-station="PS01"]').waitFor();
+          assert.equal(await installed.isVisible(), false);
+          assert.equal(new URL(page.url()).hash, '');
+          assert.deepEqual(await camera(), before, 'The inventory shortcut leaves the camera in place');
+          await close(orders);
+          await openFromToolbar();
+        }
       } else {
         await pipetting.getByRole('rowheader', {name: label, exact: id === 'PS01'}).waitFor();
         assert.match(await pipetting.textContent(), /Noch kein Stationsmonitor/);
