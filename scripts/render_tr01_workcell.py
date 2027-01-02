@@ -110,6 +110,19 @@ def main():
         import l01_independent_fleet
         data['fleet']=l01_independent_fleet.validated()
         data['traffic']=data['fleet'].pop('traffic')
+        # Keep the single-vehicle and serial demonstrations on their own clocks.
+        path=ROOT/l01_independent_fleet.ARMS
+        if digest(path)!=data['fleet']['source_files_sha256'][l01_independent_fleet.ARMS]:
+            raise ValueError('Independent arm export changed')
+        stations=json.loads(path.read_text())['stations']
+        fields=('time_s', *l01_independent_fleet.F[:3])
+        data['fleet']['arm_curves']={
+            name:{direction:{part:{'duration':curve['duration_s'],
+                                   'points':[[point[k] for k in fields] for point in curve['points']]}
+                             for part,curve in phases.items()}
+                  for direction,phases in station['transfers'].items()}
+            for name,station in stations.items() if station['kind']=='robot'}
+
     else:
         import l01_fleet_handoffs
         data['fleet']=l01_fleet_handoffs.validated()
@@ -128,7 +141,7 @@ def main():
     receipt['local_traffic_native_pose_coverage']=data['traffic']['native_pose_coverage']
     receipt['presentation_only_revision']=False
     receipt['native_geometry_reused_without_changes']=True
-    receipt['original_handoff_motion_reused_without_changes']=True
+    receipt['original_handoff_motion_reused_without_changes']=args.fleet_mode!='independent'
     receipt['local_traffic_motion_has_new_native_proof']=True
     receipt['daylight_source_files_sha256']={**data['daylight']['source_files_sha256'],str(daylight_view.relative_to(ROOT)):digest(daylight_view)}
     receipt['daylight_source_files_sha256'].update({str(shell_path.relative_to(ROOT)):digest(shell_path),**shell['source_files_sha256']})

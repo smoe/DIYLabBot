@@ -2,6 +2,9 @@
 import bisect, copy, json, math
 from pathlib import Path
 import l01_fleet_handoffs as serial
+from l01_station_timing import timed_workcell, ARMS
+from l01_dock_timing import interval_dynamics
+import l01_route_timing as timing
 import check_tr01_floor_motion as geometry
 traffic=serial.traffic;local=traffic.local;floor=local.floor
 ROOT=serial.ROOT;SOURCE=ROOT/'model/l01-independent-fleet.demo.json';OUT=ROOT/'exports/tr01-workcell';F=serial.F
@@ -10,9 +13,9 @@ def validate_config(config):
     if config.get('format')!='solidcraftbot.independent-fleet-demo/1' or config.get('mode')!='synthetic_display_only':raise ValueError('Independent synthetic fleet source required')
     required={'exclusive_station_and_arm','anonymous_station_clearance_observation','local_range_scans_only_for_drivers','fresh_person_clear_before_docking','no_timeout_release'}
     if set(config.get('guards',{}))!=required or any(v is not True for v in config['guards'].values()):raise ValueError('Independent fleet guards required')
-    values=[config['workspace_interval_step_s'],config['minimum_added_clearance_mm'],*config['controller'].values()]
+    values=[config['workspace_interval_step_s'],config['minimum_added_clearance_mm'],*[v for k,v in config['controller'].items() if k!='person_epoch_s']]
     if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for v in values):raise ValueError('Finite positive scheduling parameters required')
-    if config['controller']['initial_vehicle_clock_scale']<1 or config['minimum_added_clearance_mm']<15:raise ValueError('Existing motion and clearance limits may not be weakened')
+    if config['controller']['person_epoch_s']!=0 or config['minimum_added_clearance_mm']<15:raise ValueError('Absolute observation clock and original minimum clearance required')
     concurrency=config.get('concurrency_contract',{})
     if concurrency.get('replaces_entry_condition')!='all_stationary_arms_parked' or concurrency.get('additional_entry_conditions')!=['exclusive_station_and_arm','disjoint_native_swept_workspaces','anonymous_stopping_envelopes_clear','current_coupled_interval_certificate']:raise ValueError('Explicit certified concurrency replacement required')
     seen=set()
@@ -30,11 +33,11 @@ def person_clear_observed(observations,station,now):
 def read_inputs():
     config=validate_config(json.loads(SOURCE.read_text()))
     floor.assembly.validate_reference(config['serial_source'])
-    base=serial.validated();report=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());program=json.loads((ROOT/report['files']['program']).read_text())
+    base=serial.validated();report=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());program,pins=timed_workcell(config,report)
     contract=config['concurrency_contract'];original=program['definition']['guards']['entry_requires']
     if contract['replaces_entry_condition'] not in original or contract['retained_entry_conditions']!=[v for v in original if v!=contract['replaces_entry_condition']]:raise ValueError('Upstream entry conditions changed; reconcile the concurrency contract')
     workspace=json.loads((OUT/'independent-workspaces.json').read_text());floor.verify(workspace['source_files_sha256'])
-    if not workspace['passed']:raise ValueError('Native workspace bounds required')
+    if not workspace['passed'] or not pins.items() <= workspace['source_files_sha256'].items():raise ValueError('Native workspace bounds required')
     return config,base,program,workspace
 
 def as_point(t,p,v=None,a=None):return {'time_s':t,F[0]:list(p),F[1]:list(v or [0,0,0]),F[2]:list(a or [0,0,0])}
@@ -61,14 +64,25 @@ def path_speed_gain(path):
     # Ring progress is not assumed to equal exact Cartesian arc length.
     return max(math.hypot(*p) for piece in path.pieces for p in piece['derivatives'][0])
 
-def compile_program(observations=None,progress=False,clock_scale=None):
-    config,base,program,workspace=read_inputs();settings,profile,motion=traffic.load();path=traffic.RingPath(motion,settings['path_projection_step_mm']);gain=path_speed_gain(path);missions=base['missions'];n=len(missions);radius=workspace['radius_mm'];margin=config['minimum_added_clearance_mm'];dt=config['controller']['integration_step_s'];factor=clock_scale or config['controller']['initial_vehicle_clock_scale']
+def occupied_observations(config):
+    observations=[e for e in config['workplace_observations'] if e['station']!='CF01']+config['occupied_cf01_test']
+    validate_config({**config,'workplace_observations':observations})
+    return observations
+
+def compile_program(observations=None,progress=False):
+    config,base,program,workspace=read_inputs()
+    if observations is not None:validate_config({**config,'workplace_observations':observations})
+    settings,profile,motion=traffic.load()
+    motion['curve']['corner_trim_mm']=config['controller']['corner_trim_mm']
+    path=traffic.RingPath(motion,settings['path_projection_step_mm'])
+    gain=path_speed_gain(path);missions=base['missions'];n=len(missions);radius=workspace['radius_mm']
+    margin=config['minimum_added_clearance_mm'];dt=config['controller']['integration_step_s']
+    epoch=config['controller']['person_epoch_s']
     if any(not math.isclose(period/dt,round(period/dt),abs_tol=1e-8) or period<dt for period in (profile['sensor']['period_s'],config['controller']['output_step_s'])):raise ValueError('Controller and output clocks must divide the source sensor period exactly')
-    cfg={**profile['sensor'],**profile['controller'],'desired_speed_mm_s':profile['desired_speed_mm_s']/factor}
-    # Avoid depending on JSON member order for dimensional time scaling.
-    limits={k:motion['limits']['linear'][k]*profile['controller']['motion_limit_utilization']/factor**order for order,k in enumerate(('velocity','acceleration','jerk'),1)}
-    controllers=[traffic.MissionController(m,path,motion,cfg,limits,radius,settings['encounter_rule']) for m in missions];pending=[[] for _ in missions]
+    controllers=[timing.controller(m,path,motion,program['definition']['stations'],profile,radius,settings['encounter_rule']) for m in missions]
+    pending=[[] for _ in missions]
     poses=[c.pose() for c in controllers];initial=copy.deepcopy(base['phases'][0]['state']);tracks=[{'id':m['id'],'phases':[],'points':[as_point(0,poses[i])],'mode':'waiting_load','job':None,'waiting_since':0.,'load_complete':None,'arrival_s':None} for i,m in enumerate(missions)]
+    initial['cars']=copy.deepcopy(poses)
     templates={(p['station'],p['stage']):[] for p in base['phases'] if p.get('stage') in ('load','unload')}
     for p in base['phases']:
         if p.get('stage') in ('load','unload'):templates[p['station'],p['stage']].append(p)
@@ -87,6 +101,7 @@ def compile_program(observations=None,progress=False,clock_scale=None):
     def stopping_observation(i):
         tr=tracks[i];c=controllers[i]
         if tr['mode']!='traffic':return car_box(workspace['car_bounds'],poses[i])
+        cfg=c.cfg;limits=c.limits
         reaction=cfg['period_s']+cfg['latency_s'];A=limits['acceleration'];J=limits['jerk'];v=c.driver.v+A*reaction;brake=local.braking(v,A,A,J);d=c.driver.v*reaction+.5*A*reaction**2+(brake.evaluate(brake.times[-1])[F[0]][0] if brake else 0)
         d*=gain
         return {'min':[poses[i][0]-radius-d,poses[i][1]-radius-d,workspace['car_bounds']['min'][2]],'max':[poses[i][0]+radius+d,poses[i][1]+radius+d,workspace['car_bounds']['max'][2]]}
@@ -98,14 +113,29 @@ def compile_program(observations=None,progress=False,clock_scale=None):
         if direction=='unload' and station not in vacated:return False
         if any(hull['area']==v['area'] or hull['actor']==v['actor'] or geometry.box_distance(hull['box'],v['box'])<margin for v in active.values()):return False
         if any(geometry.box_distance(hull['box'],ob)<margin for ob in observed):return False
-        job={'vehicle':missions[i]['id'],'station':station,'direction':direction,'start_s':t,'actor':hull['actor'],'area':hull['area'],'box':hull['box'],'first_phase':len(tracks[i]['phases'])};parts=templates[station,direction];origin=parts[0]['start_s'];current_yaw=poses[i][2];template_yaw=parts[0]['state']['cars'][i][2];yaw_delta=2*math.pi*round((current_yaw-template_yaw)/(2*math.pi))
+        job={'vehicle':missions[i]['id'],'station':station,'direction':direction,'start_s':t,'actor':hull['actor'],'area':hull['area'],'box':hull['box'],'first_phase':len(tracks[i]['phases'])};parts=templates[station,direction]
+        current_yaw=poses[i][2];dock_yaw=approaches[station].points[0][F[0]][2]
+        yaw_delta=2*math.pi*round((current_yaw-dock_yaw)/(2*math.pi))
+        if abs(current_yaw-dock_yaw-yaw_delta)>1e-8:raise ValueError('Station heading not reached on the aisle')
         if math.dist(poses[i][:2],parts[0]['state']['cars'][i][:2])>1e-5:raise ValueError('Station job requested away from its own waiting position')
         tr=tracks[i]
         if t>tr['waiting_since']+1e-8:
             tr['phases'].append({'kind':'resource_wait','start_s':tr['waiting_since'],'duration_s':t-tr['waiting_since'],'vehicle':tr['id'],'station':station,'stage':direction,'state':copy.deepcopy(parts[0]['state'])});job['first_phase']+=1
+            tr['phases'][-1]['state']['cars'][i]=list(poses[i])
+        clock=t
         for part in parts:
-            phase=copy.deepcopy(part);phase['start_s']=t+part['start_s']-origin;phase['state']['cars'][i][2]+=yaw_delta
-            if phase['kind']=='dock':phase['yaw_offset']+=yaw_delta
+            phase=copy.deepcopy(part);phase['start_s']=clock
+            phase['state']['cars'][i][2]=dock_yaw+yaw_delta
+            if phase['kind']=='dock':
+                phase['yaw_offset']=yaw_delta
+                phase['duration_s']=approaches[station].times[-1]
+            elif phase['kind']=='arm':
+                phase['duration_s']=program['stations'][station]['transfers'][direction][phase['part']]['duration_s']
+            elif phase['kind']=='event':
+                # One observation cycle per explicit synthetic acknowledgement.
+                phase['duration_s']=profile['sensor']['period_s']
+            else:raise ValueError('Unsupported independent phase')
+            clock+=phase['duration_s']
             tr['phases'].append(phase)
             append_point(tr['points'],as_point(phase['start_s'],phase['state']['cars'][i]))
             if phase['kind']=='dock':
@@ -133,7 +163,7 @@ def compile_program(observations=None,progress=False,clock_scale=None):
         for i,tr in enumerate(tracks):
             if tr['mode']=='waiting_load':admit(i,missions[i]['from'],'load',now)
             elif tr['mode']=='waiting_unload':admit(i,missions[i]['to'],'unload',now)
-        person=local.person_position(person_source,lane,max(0,now-first_departure) if first_departure is not None else 0)
+        person=local.person_position(person_source,lane,max(0,now-epoch))
         proxy=[*[j['box']['min'][:2]+j['box']['max'][:2] for j in active.values()]];world=traffic.RangeWorld(profile['sensor'],static+proxy)
         if tick%scan_steps==0:
             for i,tr in enumerate(tracks):
@@ -162,20 +192,29 @@ def compile_program(observations=None,progress=False,clock_scale=None):
         for i,tr in enumerate(tracks):
             if tr['mode']=='traffic':
                 c=controllers[i];previous=len(c.history);c.advance(now,now+dt)
+                # On a tick coincident with the end of a brake, evaluating the
+                # polynomial just short of its endpoint can leave a residual
+                # acceleration. Export the controller's actual settled state.
+                if c.driver.plan is None and c.driver.v==c.driver.a==0:
+                    last=c.history[-1]
+                    if max(abs(x) for k in F[1:3] for x in last[k])>1e-8:
+                        raise ValueError('Controller rest differs from exported motion')
+                    c.history[-1]=as_point(last['time_s'],c.pose())
                 for point in c.history[previous:]:append_point(tr['points'],point)
     if not finished:raise ValueError('Independent station/traffic scenario did not complete: '+str([(t['id'],t['mode']) for t in tracks]))
     trajectories=[];required_scale=1.
     for tr,c in zip(tracks,controllers):
-        append_point(tr['points'],as_point(now,tr['points'][-1][F[0]]));curve=floor.motion.Curve(tr['points']);dynamics=floor.dynamics(curve,radius)
+        append_point(tr['points'],as_point(now,tr['points'][-1][F[0]]));curve=floor.motion.Curve(tr['points']);dynamics=interval_dynamics(curve,radius)
         required_scale=max(required_scale,*[(dynamics[k][name]/motion['limits'][k][name])**(1/order) for k in ('linear','angular','carried_points') for order,name in enumerate(('velocity','acceleration','jerk'),1)])
         trajectories.append({'id':tr['id'],'points':[[p['time_s'],p[F[0]],p[F[1]],p[F[2]]] for p in tr['points']],'dynamics':dynamics,'events':c.events,'arrived':True})
         tr.pop('points');tr.pop('job');tr['complete_s']=max(p['start_s']+p['duration_s'] for p in tr['phases'])
-    if required_scale>1.00001:raise ValueError('Vehicle dynamics need a slower simulation clock: '+str(required_scale))
+    if required_scale>1.00001:raise ValueError('Exported vehicle dynamics exceed limits: '+str([v['dynamics'] for v in trajectories]))
+    profile['desired_speed_mm_s']=motion['limits']['linear']['velocity']
     allowance=dt*(2*profile['desired_speed_mm_s']+profile['person']['lateral_offset_mm']/profile['person']['arrives_at_lane_s']);clearance={'car_car_clearance_lower_mm':minimum['car_car']-allowance,'car_person_clearance_lower_mm':minimum['car_person']-allowance,'bench_clearance_lower_mm':minimum['bench']-dt*profile['desired_speed_mm_s']}
     if min(clearance[k] for k in ('car_car_clearance_lower_mm','car_person_clearance_lower_mm'))<profile['controller']['clearance_mm'] or clearance['bench_clearance_lower_mm']<=0:raise ValueError('Independent full-scene clearances failed: '+str(clearance))
-    source_pins={**base['source_files_sha256'],**workspace['source_files_sha256'],str(SOURCE.relative_to(ROOT)):local.digest(SOURCE),'scripts/l01_independent_fleet.py':local.digest(__file__),'exports/tr01-workcell/independent-workspaces.json':local.digest(OUT/'independent-workspaces.json')}
-    result={'format':'solidcraftbot.fleet-handoffs-program/2','source_files_sha256':source_pins,'missions':missions,'cargo_ids':base['cargo_ids'],'initial_state':initial,'tracks':tracks,'phases':sorted([p for t in tracks for p in t['phases']],key=lambda p:p['start_s']),'jobs':jobs,'events':sorted(events,key=lambda e:e['time_s']),'duration_s':now,'traffic_start_s':first_departure,'traffic_end_s':max(t['arrival_s'] for t in tracks),'station_admissions':admission,'workspace_jobs':workspace['jobs'],'statistics':{'maximum_parallel_arms':max_simultaneous_arms,'driving_during_arm_handoff':drive_with_arm,'serial_duration_s':base['duration_s']},'limitations':config['limitations'],'entry_contract':config['concurrency_contract'],'path_speed_gain_upper':gain,'vehicle_clock_scale':factor,'workplace_observations':observations if observations is not None else config['workplace_observations']}
-    result['traffic']={'format':'solidcraftbot.independent-traffic-result/1','duration_s':now,'frames':frames,'trajectories':trajectories,'radius_mm':radius,'clearance':clearance,'settings':{**profile,**settings,'person':{**profile['person'],**settings['person']},'limitations':config['limitations']},'all_arrived':True,'shared_positions':False,'native_pose_coverage':{'passed':False},'source_files_sha256':source_pins,'person_epoch_s':first_departure,'person_full_envelope':person_box}
+    source_pins={**base['source_files_sha256'],**workspace['source_files_sha256'],str(SOURCE.relative_to(ROOT)):local.digest(SOURCE),'scripts/l01_independent_fleet.py':local.digest(__file__),'scripts/l01_route_timing.py':local.digest(timing.__file__),'exports/tr01-workcell/independent-workspaces.json':local.digest(OUT/'independent-workspaces.json')}
+    result={'format':'solidcraftbot.fleet-handoffs-program/2','source_files_sha256':source_pins,'missions':missions,'cargo_ids':base['cargo_ids'],'initial_state':initial,'tracks':tracks,'phases':sorted([p for t in tracks for p in t['phases']],key=lambda p:p['start_s']),'jobs':jobs,'events':sorted(events,key=lambda e:e['time_s']),'duration_s':now,'traffic_start_s':first_departure,'traffic_end_s':max(t['arrival_s'] for t in tracks),'station_admissions':admission,'workspace_jobs':workspace['jobs'],'statistics':{'maximum_parallel_arms':max_simultaneous_arms,'driving_during_arm_handoff':drive_with_arm,'serial_duration_s':base['duration_s']},'limitations':config['limitations'],'entry_contract':config['concurrency_contract'],'path_speed_gain_upper':gain,'route_limits':{c.mission['id']:c.limits for c in controllers},'corner_trim_mm':motion['curve']['corner_trim_mm'],'workplace_observations':observations if observations is not None else config['workplace_observations']}
+    result['traffic']={'format':'solidcraftbot.independent-traffic-result/1','duration_s':now,'frames':frames,'trajectories':trajectories,'radius_mm':radius,'clearance':clearance,'settings':{**profile,**settings,'person':{**profile['person'],**settings['person']},'limitations':config['limitations']},'all_arrived':True,'shared_positions':False,'native_pose_coverage':{'passed':False},'source_files_sha256':source_pins,'person_epoch_s':epoch,'person_full_envelope':person_box}
     result['program_sha256']=serial.canonical_sha(result);return result
 
 def validated():
@@ -185,8 +224,18 @@ def validated():
     result['program_sha256']=checksum;proof_path=OUT/'independent-fleet-clearance.json';proof=json.loads(proof_path.read_text())
     if not proof['passed'] or proof['program_sha256']!=checksum or proof['checker_sha256']!=local.digest(ROOT/'scripts/check_l01_independent_fleet_freecad.py'):raise ValueError('Current complete independent-fleet proof required')
     floor.verify(proof['native_inputs_sha256']);result['source_files_sha256'].update({'exports/tr01-workcell/independent-fleet.json':local.digest(path),'exports/tr01-workcell/independent-fleet-clearance.json':local.digest(proof_path),'scripts/check_l01_independent_fleet_freecad.py':local.digest(ROOT/'scripts/check_l01_independent_fleet_freecad.py')})
-    result['clearance_summary']=proof['summary'];result['traffic']['native_pose_coverage']={'passed':True,'method':proof['method']};return result
+    arm_file='exports/tr01-workcell/independent-arm-clearance.json'
+    arm=json.loads((ROOT/arm_file).read_text());pins=arm['source_files_sha256']
+    floor.verify(pins)
+    if (not arm['passed'] or len(arm['checks'])!=18 or not all(c['passed'] for c in arm['checks'])
+            or pins.get(ARMS)!=result['source_files_sha256'][ARMS] or 'scripts/check_l01_arm_timing_freecad.py' not in pins):
+        raise ValueError('Current native checks for all arm phases required')
+    result['source_files_sha256'].update({**pins,arm_file:local.digest(ROOT/arm_file)})
+    result['clearance_summary']={**proof['summary'],'static_arm_proof':arm['scope']};result['traffic']['native_pose_coverage']={'passed':True,'method':proof['method']};return result
 
 def main():
-    result=compile_program(progress=True);(OUT/'independent-fleet.json').write_text(json.dumps(result,separators=(',',':'))+'\n');print(json.dumps({'duration_s':result['duration_s'],'statistics':result['statistics'],'program_sha256':result['program_sha256']}))
+    result=compile_program(progress=True)
+    floor.verify(result['source_files_sha256'])
+    (OUT/'independent-fleet.json').write_text(json.dumps(result,separators=(',',':'),allow_nan=False)+'\n')
+    print(json.dumps({'duration_s':result['duration_s'],'statistics':result['statistics'],'program_sha256':result['program_sha256']}))
 if __name__=='__main__':main()

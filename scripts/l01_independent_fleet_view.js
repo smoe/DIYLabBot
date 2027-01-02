@@ -1,4 +1,6 @@
 // Independent source tracks share only explicit station leases, never peer data.
+for(const transfers of Object.values(data.fleet?.arm_curves??{}))
+ for(const phases of Object.values(transfers))for(const curve of Object.values(phases))prepare(curve);
 function independentPhase(track,time){let lo=0,hi=track.phases.length-1;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(track.phases[m].start_s<=time)lo=m;else hi=m-1}return track.phases[lo]}
 function independentSnapshot(time){
  const raw=rawTrafficSnapshot(time),human=data.traffic.settings.person,pt=Math.max(0,time-data.traffic.person_epoch_s),lane=data.traffic.person_full_envelope.min[0]+human.radius_mm;raw.person=[lane+human.lateral_offset_mm*(pt<human.leaves_lane_s?1-Math.min(1,pt/human.arrives_at_lane_s):Math.min(1,(pt-human.leaves_lane_s)/(human.fully_clear_s-human.leaves_lane_s))),human.y_mm];
@@ -10,7 +12,7 @@ function independentSnapshot(time){
   const job=activeJobs.find(j=>j.vehicle===track.id);
   if(job){
    base.joints[job.actor]=clone(state.joints[job.actor]);benches[job.area]=clone(state.benches[job.area]);
-   if(phase.kind==='arm')base.joints[job.actor]=pose(data.handoffs[phase.station].transfers[phase.direction][phase.part],time-phase.start_s);
+   if(phase.kind==='arm')base.joints[job.actor]=pose(data.fleet.arm_curves[phase.station][phase.direction][phase.part],time-phase.start_s);
    if(['dock','arm','event'].includes(phase.kind))protectedPhases.push(phase);
   }
   return phase;

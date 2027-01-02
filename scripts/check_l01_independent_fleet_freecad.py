@@ -4,10 +4,43 @@ from pathlib import Path
 import FreeCAD as App
 import Part
 import l01_independent_fleet as fleet
+from l01_dock_timing import interval_dynamics
 import check_tr01_floor_motion as check
 ROOT=fleet.ROOT;OUT=fleet.OUT;F=fleet.F;floor=fleet.floor
 sys.path.insert(0,str(ROOT/'scripts/freecad'))
 import solidcraftbot_freecad as geo
+
+def dock_episode(curve, phase, approach):
+    """Verify every exported translation and yaw knot in either direction."""
+    start = phase['start_s']
+    duration = approach['duration_s']
+    reverse = phase['reverse']
+    offset = phase['yaw_offset']
+    if (phase['curve_ref'] != phase['station'] or abs(phase['duration_s'] - duration) > 1e-9
+            or abs(math.remainder(offset, 2 * math.pi)) > 1e-9):
+        raise ValueError('Dock reference, clock or heading changed')
+    first = bisect.bisect_left(curve.times, start - 1e-9)
+    last = bisect.bisect_right(curve.times, start + duration + 1e-9)
+    points = curve.points[first:last]
+    reference = floor.canonical(approach['points'])
+    if len(points) != len(reference):
+        raise ValueError('Incomplete or extra exported docking knots')
+    if reverse:
+        reference.reverse()
+    for actual, ref in zip(points, reference):
+        elapsed = duration - ref['time_s'] if reverse else ref['time_s']
+        expected = [*ref[F[0]][:2], ref[F[0]][2] + offset]
+        velocity = [-v for v in ref[F[1]]] if reverse else ref[F[1]]
+        if (abs(actual['time_s'] - start - elapsed) > 1e-9
+                or math.dist(actual[F[0]], expected) > 1e-8
+                or math.dist(actual[F[1]], velocity) > 1e-8
+                or math.dist(actual[F[2]], ref[F[2]]) > 1e-8):
+            raise ValueError('Post-export docking PVA differs from the direct approach')
+    proof = floor.no_stop(floor.motion.Curve(points))
+    if not proof['passed']:
+        raise ValueError('Post-export internal docking rest: ' + json.dumps(proof['failures'][:3]))
+    return {'station': phase['station'], 'reverse': reverse, 'start_s': start,
+            'end_s': start + duration, 'knots': len(points), 'passed': True}
 
 def main():
     path=OUT/'independent-fleet.json';program=json.loads(path.read_text());checksum=program.pop('program_sha256')
@@ -15,11 +48,20 @@ def main():
     program['program_sha256']=checksum;floor.verify(program['source_files_sha256'])
     config,base,workcell,workspace=fleet.read_inputs();report=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());curves=[floor.motion.Curve([fleet.as_point(*p) for p in v['points']]) for v in program['traffic']['trajectories']];duration=program['duration_s'];radius=workspace['radius_mm'];margin=config['minimum_added_clearance_mm'];source=program['traffic']['settings'];dynamic_margin=source['controller']['clearance_mm'];jobs=program['jobs'];failures=[];leaves=[]
     def fail(message):raise ValueError(message)
+    floor_source=floor.load()
+    if fleet.ARMS not in workspace['source_files_sha256'] or not workspace['source_files_sha256'].items() <= program['source_files_sha256'].items():
+        fail('Exported fleet must bind the current station timing and native workspace sources')
+    ids=[track['id'] for track in program['tracks']]
+    if ids != [v['id'] for v in program['traffic']['trajectories']] or ids != [m['id'] for m in program['missions']]:
+        fail('Exported vehicle identities differ from the mission order')
+    expected_jobs=[(m['id'],m[key],direction) for m in program['missions'] for key,direction in (('from','load'),('to','unload'))]
+    if sorted(expected_jobs)!=sorted((j['vehicle'],j['station'],j['direction']) for j in jobs):
+        fail('One load and unload required per mission')
     post_export={}
     for track,curve in zip(program['tracks'],curves):
-        actual=floor.dynamics(curve,radius)
+        actual=interval_dynamics(curve,radius)
         for kind in ('linear','angular','carried_points'):
-            for metric,limit in floor.load()['limits'][kind].items():
+            for metric,limit in floor_source['limits'][kind].items():
                 if actual[kind][metric]>limit:fail('Post-export vehicle motion limit exceeded: '+track['id']+' '+kind+' '+metric)
         run=[];episodes=[];holds=0
         traffic_phase=next(p for p in track['phases'] if p['kind']=='traffic');start=traffic_phase['start_s'];end=start+traffic_phase['duration_s']
@@ -35,8 +77,10 @@ def main():
                 if not run:run.append(a)
                 run.append(b)
             else:finish_episode();run=[];holds+=1
-        finish_episode();post_export[track['id']]={'dynamics':actual,'moving_episodes':episodes,'controller_observation_or_arrival_hold_intervals':holds,'passed':True}
-    print('Post-export PVA limits and no-stop moving episodes passed',flush=True)
+        finish_episode()
+        docks=[dock_episode(curve,p,workcell['approaches'][p['station']]) for p in track['phases'] if p['kind']=='dock']
+        post_export[track['id']]={'dynamics':actual,'moving_episodes':episodes,'dock_episodes':docks,'controller_observation_or_arrival_hold_intervals':holds,'passed':True}
+    print('Post-export PVA limits and no-stop traffic and docking episodes passed',flush=True)
     for job in jobs:
         key=job['station']+':'+job['direction'];bound=workspace['jobs'][key]
         if any(job[k]!=bound[k] for k in ('actor','area','box')):fail('Station reservation differs from native workspace')
@@ -44,13 +88,23 @@ def main():
         if not observation or max(observation,key=lambda e:e['time_s'])['status']!='person_clear':fail('Station admitted without named positive observation')
         if any(e['station']==job['station'] and job['start_s']<e['time_s']<job['end_s'] and e['status']!='person_clear' for e in program['workplace_observations']):fail('New occupation invalidated a running station lease')
         track=next(t for t in program['tracks'] if t['id']==job['vehicle']);parts=[p for p in track['phases'] if p.get('stage')==job['direction'] and p['kind'] not in ('resource_wait','traffic')]
+        if ([p['reverse'] for p in parts if p['kind']=='dock'] != [False, True]
+                or [p['part'] for p in parts if p['kind']=='arm'] != ['empty_in','loaded','empty_out']):
+            fail('Incomplete docking or arm sequence')
         for phase in parts:
             if phase['kind'] in ('arm','dock'):
+                if (phase['vehicle']!=job['vehicle'] or phase['station']!=job['station']
+                        or phase['start_s']<job['start_s']-1e-9 or phase['start_s']+phase['duration_s']>job['end_s']+1e-9):
+                    fail('Moving phase outside its station job')
                 lease=phase['state']['benches'][job['area']]
                 if not lease['person_clear'] or lease['vehicle']!=job['vehicle']:fail('Moving phase has no exclusive current work-area lease')
             if phase['kind']=='arm':
                 ref=workcell['stations'][job['station']]['transfers'][phase['direction']][phase['part']]
-                if phase['actor']!=job['actor'] or abs(ref['duration_s']-phase['duration_s'])>1e-9:fail('Arm reference or clock changed')
+                if (phase['actor']!=job['actor'] or phase['direction']!=job['direction']
+                        or ref['timing']['method']!=config['arm_timing']['method'] or not ref['no_stop']['passed']
+                        or abs(ref['duration_s']-phase['duration_s'])>1e-9
+                        or math.dist(phase['state']['joints'][job['actor']],ref['points'][0][F[0]])>1e-9):
+                    fail('Arm reference, start pose or clock changed')
         index=next(i for i,t in enumerate(program['tracks']) if t['id']==job['vehicle']);bounds=floor.extrema(curves[index],job['start_s'],job['end_s'])
         if any(bounds['min'][k]-radius<bound['vehicle']['min'][k]-1e-5 or bounds['max'][k]+radius>bound['vehicle']['max'][k]+1e-5 for k in range(2)):fail('Actual vehicle leaves its reserved native docking envelope')
     for i,a in enumerate(jobs):
@@ -104,9 +158,9 @@ def main():
     print('Coupled interval bounds passed',len(leaves),flush=True)
     car=App.openDocument(str(ROOT/report['files']['vehicle']));vehicle=Part.makeCompound([geo.world_shape(o) for o in geo.features(car)]);scene=App.openDocument(str(ROOT/report['files']['freecad']));obstacles=[(o.Label,geo.world_shape(o),check.box(geo.world_shape(o))) for o in scene.Objects if hasattr(o,'Shape') and not o.Shape.isNull() and '_view_CONE' not in o.Label]
     routes=[{'id':v['id'],'duration_s':duration,'points':floor.public(c.points)} for v,c in zip(program['traffic']['trajectories'],curves)]
-    native=check.validate({'definition':floor.load(),'routes':routes},vehicle,obstacles,radius,App)
-    summary={'added_obstacle_checks':len(leaves),'minimum_added_obstacle_clearance_mm':min(v['clearance_lower_mm'] for v in leaves),'required_mm':margin,'native_routes_passed':native['passed'],'maximum_parallel_arms':program['statistics']['maximum_parallel_arms'],'driving_during_arm_handoff':program['statistics']['driving_during_arm_handoff'],'original_static_arm_proof':'Original source-bound discrete native checks, unchanged; concurrent moving obstacles additionally enclosed continuously','added_obstacle_proof':'Full new native vehicle PVA routes plus analytic interval car/car, car/person, car/workspace, disjoint parallel native swept workspaces'}
-    result={'passed':native['passed'] and not failures,'program_sha256':checksum,'checker_sha256':fleet.local.digest(__file__),'native_inputs_sha256':{**{report['files'][k]:report['artifact_sha256'][k] for k in ('vehicle','freecad','program','arm_validation','floor_validation')},'exports/tr01-workcell/independent-workspaces.json':fleet.local.digest(OUT/'independent-workspaces.json')},'summary':summary,'method':summary['added_obstacle_proof'],'post_export_motion':post_export,'intervals':leaves,'native':native}
+    native=check.validate({'definition':floor_source,'routes':routes},vehicle,obstacles,radius,App)
+    summary={'added_obstacle_checks':len(leaves),'minimum_added_obstacle_clearance_mm':min(v['clearance_lower_mm'] for v in leaves),'required_mm':margin,'native_routes_passed':native['passed'],'maximum_parallel_arms':program['statistics']['maximum_parallel_arms'],'driving_during_arm_handoff':program['statistics']['driving_during_arm_handoff'],'static_arm_proof':'Retimed arm channels require separate discrete native clearance checks. This report covers their concurrent workspaces only.','added_obstacle_proof':'Full new native vehicle PVA routes plus analytic interval car/car, car/person, car/workspace, disjoint parallel native swept workspaces'}
+    result={'passed':native['passed'] and not failures,'program_sha256':checksum,'checker_sha256':fleet.local.digest(__file__),'native_inputs_sha256':{**{report['files'][k]:report['artifact_sha256'][k] for k in ('vehicle','freecad','program','arm_validation','floor_validation')},fleet.ARMS:program['source_files_sha256'][fleet.ARMS],'exports/tr01-workcell/independent-workspaces.json':fleet.local.digest(OUT/'independent-workspaces.json')},'summary':summary,'method':summary['added_obstacle_proof'],'post_export_motion':post_export,'intervals':leaves,'native':native}
     (OUT/'independent-fleet-clearance.json').write_text(json.dumps(result,separators=(',',':'))+'\n');print(json.dumps(summary),flush=True)
     if not result['passed']:fail('Fresh native independent-fleet route proof failed')
 if __name__=='__main__':

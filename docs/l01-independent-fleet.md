@@ -8,13 +8,42 @@ eine Zielstation beginnt ihre Übergabe ohne auf die beiden anderen Fahrten
 zu warten. Die [serielle Referenz](l01-independent-fleet.md#merged-l01-fleet-handoffs) bleibt mit
 `--fleet-mode serial` verfügbar.
 
-Die ursprünglichen Arm-, Andockkurven, Geometrien, Gelenk- und Gefäßgrenzen
-werden referenziert. Die neue Komposition ersetzt ausdrücklich die bisherige
-Einfahrtbedingung `all_stationary_arms_parked`: Stattdessen müssen exklusive
-Stations-/Armressourcen, getrennte geprüfte Bewegungshüllen, freie beobachtete
-Anhaltehüllen und ein aktueller gekoppelter Nachweis vorliegen. Die übrigen
-Einfahrtbedingungen bleiben bestehen. Es gibt keine neue Konstruktion und
-keine angehobenen Bewegungsgrenzen. Nicht beteiligte Arme bleiben geparkt.
+Im regulären Modelllauf dauern alle sechs Übergaben einschließlich der
+Gangfahrten **112,75 s**. Die parallele Vorschau startet bei **1×**. Der
+vorherige Lauf mit einer fünfminütigen Belegung an CF01 dauerte 1.742,3 s.
+Die Modellzeiten enthalten die jeweiligen Beobachtungs- und Wartebedingungen.
+Sie sind daher kein reiner Geschwindigkeitsvergleich.
+
+Die unabhängige Flotte übernimmt die Geometrie, die Gelenkstellungen an den
+Stützpunkten sowie die bisherigen Fahrzeug-, Gelenk- und Gefäßgrenzen. Für
+die Einfahrt ersetzt sie `all_stationary_arms_parked` durch exklusive
+Stations- und Armbelegung, getrennte geprüfte Bewegungshüllen, freie beobachtete
+Anhaltehüllen und einen aktuellen gekoppelten Nachweis. Die übrigen
+Einfahrtbedingungen bleiben bestehen. Unbeteiligte Arme bleiben geparkt.
+
+## Bewegungsplanung
+
+Die Transporter richten sich bereits auf der Gangfahrt auf den nächsten
+Andockwinkel aus. Das Modell setzt einen omnidirektionalen Antrieb voraus.
+Am Start steht jedes Fahrzeug in der Orientierung seines ersten Docks.
+Der Drehwinkel ändert sich stetig mit dem Wegfortschritt. Die Planung
+berücksichtigt den zusätzlichen Weg der äußeren Punkte am Fahrzeug und
+verrundet die Gangkurven mit 520 mm Beschnitt. Beim Richtungswechsel nach
+einem Schutzhalt prüft der Regler die Anfahrrampe auf der tatsächlichen
+Kurve und reserviert bei Bedarf einen Teil des Ruckbudgets für die Kurve.
+Ein neuer lokaler Scan bleibt vor dem Rückzug erforderlich.
+
+Die geradlinige Fahrt zwischen Warteplatz und Dock nutzt ein ruckbegrenztes
+S-Profil. Der Armplaner optimiert die Knotenzeiten der quintischen Splines
+getrennt für Leerfahrt und beladene Bewegung. Zwischen Griff und Ablage
+gibt es keinen planmäßigen Halt. Die folgenden Zeiten gelten jeweils
+für eine Richtung und enthalten keine Quittungen.
+
+| Station | Fahrt zwischen Warteplatz und Dock | Arm mit Anfahrt, Übergabe und Rückzug |
+| --- | ---: | ---: |
+| DNA | 5,980 s | 22,19 s |
+| CF01 | 6,117 s | 16,98 s |
+| QC | 6,302 s | 14,97 s |
 
 ## Stationen und lokale Fahrt
 
@@ -32,13 +61,18 @@ begrenzt seine Umrechnung in kartesischen Weg. Eine aktive Station erscheint
 im synthetischen Scan als konservativer undurchsichtiger Workspace-Proxy;
 das ist eine Modellannahme, kein qualifizierter realer Sensor.
 
-Arbeitsplätze mit Belegung oder unbekanntem Zustand bleiben gesperrt. Der
-Beispiellauf enthält eine anfängliche CF01-Belegung und eine ausdrücklich
-vorgegebene synthetische Person-frei-Beobachtung bei 300 s. Zeitablauf allein
-ist keine Freigabe; ohne positives Ereignis beginnt die Übergabe nicht.
-Eine neue negative Quellbeobachtung während eines laufenden Stationsauftrags
-bricht die Programmerzeugung ab. Eine neue Stopp-/Fortsetzungsbahn wird dadurch
-nicht behauptet.
+Für den regulären Lauf liegen zum Start drei explizite synthetische
+Freigaben vor. Die Person im rechten Gang bewegt sich ab Beginn der
+Modellzeit und verlässt den Gang bis Sekunde 34. Die 36 synthetischen
+Übergabebelege erhalten je einen Beobachtungszyklus von 0,1 s. Diese
+Annahme ist keine gemessene Greif-, Abdeckungs- oder Reaktionszeit.
+
+Im separaten Test `occupied_cf01_test` bleibt CF01 zunächst belegt.
+Erst die positive Beobachtung bei 300 s lässt die Station starten.
+Dieser Planungstest dauert 395,9 s Modellzeit und hat keinen eigenen
+nativen Flottennachweis. Ein unbekannter oder belegter Arbeitsplatz bleibt
+ohne Freigabe gesperrt. Eine neue negative Beobachtung während eines
+Stationsauftrags bricht die Programmerzeugung ab.
 
 Eine interaktiv markierte neue Belegung friert die gesamte **Vorschau** ein.
 Abspielen, Zeitachse, Neustart, Stationswechsel und eine ältere gespeicherte
@@ -49,6 +83,15 @@ würde die gemeinsam geprüften Begegnungen verändern und wird nicht als sicher
 ausgeführt. Der normale positive Autolauf benötigt keine Einzelbestätigungen.
 
 ## Nachweise
+
+`l01_arm_timing.py` prüft die exportierten Gelenkkurven einschließlich beider
+Ruckseiten. Die Vorwärtskinematik begrenzt die Ableitungen am Werkzeug und
+bei Last an acht Punkten der Gefäßhülle durch Interpolation mit analytischer
+Restschranke. Die numerische Prüfung umfasst die Drehbewegung.
+`check_l01_arm_timing_freecad.py` prüft alle 18 Armphasen an 5.490 diskreten
+Stellungen einschließlich der Kamerateile, Greifer und getragenen Gefäße.
+Die Prüfung gegen feste Umgebung und angedocktes Fahrzeug liefert keinen
+kontinuierlichen Armabstand und keinen Nachweis gegen Selbstkollision.
 
 `build_l01_independent_workspaces_freecad.py` leitet aus den nativen Glied-,
 Werkzeug-, Gefäß- und Fahrzeugkörpern sechs Stationshüllen ab. FK-Mittelpunkte
@@ -64,9 +107,7 @@ Intervallgrenzen nicht.
 Fahrzeugkurven gegen die 1.005 festen nativen Körper. Weitere Intervallprüfungen
 umfassen Fahrzeug/Fahrzeug, Fahrzeug/Person, Fahrzeug/aktive fremde Station,
 parallele Stationshüllen und die Bench-Zonen während der Gangfahrt. Eigene
-Andockfahrten benötigen die exklusive aktuelle Freigabe. Der ursprüngliche
-Armnachweis gegenüber festen Workcell-Körpern bleibt ausdrücklich **diskret**;
-er wird nicht in einen kontinuierlichen vollständigen Armnachweis umgedeutet.
+Andockfahrten benötigen die exklusive aktuelle Freigabe.
 
 Nach dem Export werden PVA-Grenzen und das Kein-Halt-Kriterium innerhalb jeder
 zusammenhängenden Fahrepisode erneut ausgewertet. Notwendige lokale Schutz-,
@@ -74,21 +115,27 @@ Beobachtungs- und Ankunftshalte werden getrennt geführt. Nur bei ruhenden
 Anschlussposen werden Unterschiede bis 64 Gleitkomma-ULP vereinheitlicht;
 bewegte Anschlüsse und reale Ortsänderungen bleiben unverändert.
 
-Die 4399 zusätzlichen Intervallprüfungen bestehen mit mindestens 16,11 mm
-Abstand; die drei vollständigen nativen Fahrzeugprüfungen halten die geforderten
-15 mm ein.
+Die Intervallprüfung kombiniert die Extremwerte von Translation und Drehung
+jeweils im selben Polynomabschnitt. Die 551 zusätzlichen Prüfintervalle
+decken auch die Begegnungen mit den anderen Transportern, der Person und
+den belegten Arbeitsräumen ab. Die angegebenen Werte sind konservative
+Untergrenzen im Modell, gerundet auf zwei Nachkommastellen.
 
-Der geprüfte Fall enthält alle sechs Übergaben, bis zu drei gleichzeitig
-bewegte Arme sowie Fahrten während anderer Arm-Übergaben. TR02 führt den lokalen
-Rückzug mit anschließender Umfahrung aus. Die Modellzeit beträgt rund 1742,3 s
-gegenüber 4015,2 s für die serielle Referenz. Die Wiedergabegeschwindigkeit
-verändert nur die Anzeige. Globale Zeitoptimalität oder allgemeine
-Deadlock-Freiheit sind nicht nachgewiesen. Ein gemessener menschlicher
-Vergleichswert fehlt; das Akzeptanzziel „schneller als manuell“ bleibt offen.
-Der Fahrzeug-Zeitfaktor 2,68 ergibt sich aus den unveränderten Grenzen der
-exportierten gekrümmten Fahrt einschließlich Drehung und getragenem Gefäß;
-er ist keine zusätzliche Vorführpause. Die referenzierten Armprofile werden
-in dieser Änderung nicht zeitlich umgeplant.
+| Abstand | Untergrenze | Gefordert |
+| --- | ---: | ---: |
+| Transporter zu den 1.005 festen Körpern | 18,08 mm | 15 mm |
+| Transporter zu Bench-Zonen bei Gangfahrt | 15,78 mm | 15 mm |
+| Transporter untereinander | 218,52 mm | 75 mm |
+| Transporter zur Person | 114,44 mm | 75 mm |
+| Transporter zu fremdem aktivem Arbeitsraum | 614,98 mm | 15 mm |
+| Gleichzeitige Arbeitsräume untereinander | 712,32 mm | 15 mm |
+| Arbeitsraum zur Personenhülle | 291,41 mm | 15 mm |
+
+Im regulären Lauf bewegen sich bis zu drei Arme gleichzeitig. TR02 weicht
+nach einem lokalen Halt aus, während TR03 zur DNA-Station fährt. Die erste
+Entladung beginnt, bevor die anderen Fahrzeuge ihr Ziel erreichen. Globale
+Zeitoptimalität und allgemeine Deadlock-Freiheit sind offen. Für den
+Vergleich mit manueller Arbeit fehlt ein gemessener Referenzwert.
 
 ## Aufbau und Wiedergabe
 
@@ -96,6 +143,8 @@ Voraussetzung sind die ursprünglichen bytegebundenen Workcell-, Arm- und
 Gegenverkehrsnachweise. In deren unverändertem, quellenäquivalentem Build-Kontext:
 
 ```sh
+python3 scripts/l01_arm_timing.py
+<FreeCAD-Python> scripts/check_l01_arm_timing_freecad.py
 <FreeCAD-Python> scripts/build_l01_independent_workspaces_freecad.py
 python3 scripts/l01_independent_fleet.py
 <FreeCAD-Python> scripts/check_l01_independent_fleet_freecad.py
@@ -123,10 +172,9 @@ Python-Tests prüfen unabhängige Starts, echte überlappende Arm-/Fahrintervall
 Beobachtung vor Freigabe, unveränderte PVA-Grenzen, exklusive Ressourcen,
 Gefäß-/Andockkontinuität, Gegenverkehr und den vollständigen nativen Nachweis.
 Der Offline-Player prüft Autolauf, Parallelzustände und Belegungs-Interlocks.
-Native Offscreen-GPU-Bilder zeigen alle sechs Übergaben, drei gleichzeitig
-bewegte Arme und die Überlagerung von Fahrt und Arm-Übergabe. Das ersetzt keinen
-Browser-Layouttest, keine biologische oder mechanische Qualifikation und
-keinen Hardware-/Netzwerk-/Mensch-Maschine-Sicherheitsnachweis.
+Historische Offscreen-Bilder zeigen frühere Bewegungen. Die aktuellen Prüfungen
+gelten für das synthetische Modell. Hardware, biologischer Einsatz und
+Personenschutz sind nicht qualifiziert.
 
 <a id="merged-l01-local-traffic"></a>
 

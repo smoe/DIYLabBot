@@ -9,6 +9,7 @@ import FreeCAD as App
 import Part
 import l01_fleet_handoffs as serial
 from l01_independent_fleet import validate_config
+from l01_station_timing import timed_workcell
 import check_l01_fleet_handoffs_freecad as shared
 import check_tr01_floor_motion as check
 import build_tr01_workcell_freecad as native
@@ -19,7 +20,7 @@ SOURCE=ROOT/'model/l01-independent-fleet.demo.json'
 
 def main():
     config=validate_config(json.loads(SOURCE.read_text()));m.floor.assembly.validate_reference(config['serial_source'])
-    compiled=serial.validated();report=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());program=json.loads((ROOT/report['files']['program']).read_text());s=program['definition']
+    compiled=serial.validated();report=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());program,station_pins=timed_workcell(config,report);s=program['definition']
     layout=json.loads((ROOT/'cad/lab-layout-l01/shared-build-report.json').read_text());arm_path=(ROOT/layout['files']['freecad']).parent/'assets/ArmA_source.FCStd'
     car=App.openDocument(str(ROOT/report['files']['vehicle']));shapes=[geo.world_shape(o) for o in geo.features(car)];car_bounds=check.box(Part.makeCompound(shapes));radius=max(math.hypot(p[0],p[1]) for p in shared.corners(car_bounds))
     cargo=next(geo.world_shape(o) for o in geo.features(car) if o.SourceBody==s['cargo_slot_body']);cargo.translate(App.Vector(*[-v for v in program['cargo_grip_local_mm']]));cargo_bounds=check.box(cargo)
@@ -57,7 +58,7 @@ def main():
             curve=m.floor.motion.Curve(m.floor.canonical(program['approaches'][station]['points']));bound=m.floor.extrema(curve)
             car_box={'min':[bound['min'][0]-radius,bound['min'][1]-radius,car_bounds['min'][2]],'max':[bound['max'][0]+radius,bound['max'][1]+radius,car_bounds['max'][2]]}
             jobs[station+':'+direction]={'arm':arm_box,'vehicle':car_box,'box':shared.bounding_union([arm_box,car_box]),'actor':actor,'area':s['stations'][station]['work_area'],'intervals':intervals}
-    pins={**compiled['source_files_sha256'],str(SOURCE.relative_to(ROOT)):serial.traffic.local.digest(SOURCE),'scripts/build_l01_independent_workspaces_freecad.py':serial.traffic.local.digest(__file__),'scripts/l01_independent_fleet.py':serial.traffic.local.digest(ROOT/'scripts/l01_independent_fleet.py'),str(arm_path.relative_to(ROOT)):serial.traffic.local.digest(arm_path)}
+    pins={**compiled['source_files_sha256'],str(SOURCE.relative_to(ROOT)):serial.traffic.local.digest(SOURCE),'scripts/build_l01_independent_workspaces_freecad.py':serial.traffic.local.digest(__file__),**station_pins,str(arm_path.relative_to(ROOT)):serial.traffic.local.digest(arm_path)}
     pins.update({report['files'][key]:report['artifact_sha256'][key] for key in ('program','vehicle','freecad','arm_validation','floor_validation')})
     result={'passed':True,'jobs':jobs,'details':details,'radius_mm':radius,'car_bounds':car_bounds,'cargo_bounds':cargo_bounds,'source_files_sha256':pins,'method':'Native link/tool/vessel boxes at FK interval midpoints inflated by 2R times analytic PVA joint-velocity bounds times half interval plus the entire half-opening jaw travel (all jaw positions from zero to open); full docking PVA extrema plus full-vehicle radius'}
     (ROOT/'exports/tr01-workcell/independent-workspaces.json').write_text(json.dumps(result,indent=2)+'\n')

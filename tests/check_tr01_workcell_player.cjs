@@ -32,11 +32,26 @@ const sandbox={document,window:{openai:{setWidgetState(){return Promise.resolve(
  fields['#tr01-demo'].events.click();callback(now+=1);callback(now+=2000);assert(api.playing);fields['#tr01-occupied'].checked=true;fields['#tr01-occupied'].events.change();assert(!api.automaticDemo);assert(!api.playing);
  fields['#tr01-traffic'].events.click();assert(api.trafficActive);assert.equal(api.trafficState.poses.length,3);callback(now+=1);callback(now+=1000);const trafficTime=api.trafficTime;fields['#tr01-time-of-day'].value='1200';fields['#tr01-time-of-day'].events.input();assert.equal(api.trafficTime,trafficTime);assert(fields['#tr01-benches'].textContent.includes('GESPERRT'));assert(!fields['#tr01-occupied'].disabled);for(let step=0;step<200&&!api.trafficState.vehicles.every(v=>v.mode==='arrived');step++)callback(now+=1000);assert(api.trafficState.vehicles.every(v=>v.mode==='arrived'));assert.deepEqual(Array.from(api.trafficState.vehicles,v=>v.station),['CF01','QC','DNA']);assert.equal(api.fleetEvents.filter(e=>e.evidence==='synthetic_demo_fixture').length,36);const fleetTransfers=api.fleetPhases.filter(p=>p.kind==='arm'&&p.part==='loaded');assert.equal(fleetTransfers.length,6);const owners=[];fields['#tr01-traffic'].events.click();for(const p of api.fleetPhases.slice(1)){fields['#tr01-seek'].value=String(Math.max(0,p.start_s-1e-7));fields['#tr01-seek'].events.input();const a=api.trafficState.cargoMatrices;fields['#tr01-seek'].value=String(p.start_s+1e-7);fields['#tr01-seek'].events.input();const b=api.trafficState.cargoMatrices;for(let i=0;i<3;i++)for(let r=0;r<4;r++)for(let c=0;c<4;c++)assert(Math.abs(a[i][r][c]-b[i][r][c])<.001,'Fleet cargo owner discontinuity')}
  if(api.fleetTracks){
+  // Check a non-endpoint PVA knot for every empty and loaded phase.
+  const source=JSON.parse(require('node:zlib').gunzipSync(Buffer.from(JSON.parse(encoded),'base64')));
+  for(const phase of api.fleetPhases.filter(p=>p.kind==='arm')){
+   const curve=source.fleet.arm_curves[phase.station][phase.direction][phase.part];
+   assert.equal(curve.duration,phase.duration_s);
+   const [time,joints]=curve.points[Math.floor(curve.points.length/2)];
+   fields['#tr01-seek'].value=String(phase.start_s+time);fields['#tr01-seek'].events.input();
+   const actual=api.trafficState.joints[phase.actor];
+   assert(joints.every((q,i)=>Math.abs(q-actual[i])<1e-8),'Independent arm must follow its own exported clock');
+  }
   const snapshots=[];for(const phase of api.fleetPhases.filter(p=>p.kind==='arm'&&p.part==='loaded'))for(const ratio of [.17,.63]){const time=phase.start_s+phase.duration_s*ratio;fields['#tr01-seek'].value=String(time);fields['#tr01-seek'].events.input();const s=api.trafficState;snapshots.push({time,poses:s.poses,joints:s.joints,cargoMatrices:s.cargoMatrices,owners:s.owners})}fs.writeFileSync('exports/tr01-workcell/independent-js-snapshots.json',JSON.stringify(snapshots));
  }
  if(api.fleetTracks){
   assert(api.fleetStatistics.maximum_parallel_arms>=2);assert(api.fleetStatistics.driving_during_arm_handoff);
-  fields['#tr01-seek'].value='640';fields['#tr01-seek'].events.input();const combined=api.trafficState;assert(combined.owners.some(o=>o.type==='arm'));assert(combined.vehicles.some(v=>v.velocity_mm_s>1));
+  assert.equal(fields['#tr01-speed'].value,'1');assert(Math.abs(trafficTime-1)<1e-8);
+  assert(fleetTransfers.some(phase=>[.15,.5,.85].some(fraction=>{
+   fields['#tr01-seek'].value=String(phase.start_s+phase.duration_s*fraction);fields['#tr01-seek'].events.input();
+   const combined=api.trafficState;
+   return combined.owners.some(o=>o.type==='arm')&&combined.vehicles.some(v=>v.velocity_mm_s>1);
+  })),'A real loaded handoff must overlap vehicle motion');
   const parallel=api.fleetPhases.filter(p=>p.kind==='arm').map(p=>p.start_s+.001).find(t=>api.fleetPhases.filter(p=>p.kind==='arm'&&p.start_s<=t&&t<p.start_s+p.duration_s).length===3);assert(Number.isFinite(parallel));fields['#tr01-seek'].value=String(parallel);fields['#tr01-seek'].events.input();assert.equal(api.trafficState.protectedPhases.filter(p=>p.kind==='arm').length,3);
  }
  const arm=fleetTransfers[1];fields['#tr01-seek'].value=String(arm.start_s+arm.duration_s*.4);fields['#tr01-seek'].events.input();const stoppedAt=api.trafficTime;fields['#tr01-occupied'].checked=true;fields['#tr01-occupied'].events.change();assert(api.fleetBlocked);fields['#tr01-play'].events.click();assert.equal(api.trafficTime,stoppedAt);fields['#tr01-seek'].value=String(stoppedAt+100);fields['#tr01-seek'].events.input();assert.equal(api.trafficTime,stoppedAt,'Occupancy must also lock seeking');fields['#tr01-traffic'].events.click();assert(api.fleetBlocked);assert.equal(api.trafficTime,stoppedAt);fields['#tr01-demo'].events.click();assert(api.fleetBlocked);assert(api.trafficActive);assert.equal(api.trafficTime,stoppedAt);api.jump(0);assert.equal(api.trafficTime,stoppedAt);globalsCallback({detail:{globals:{widgetState:{privateContent:{trafficActive:true,trafficFormat:'solidcraftbot.fleet-handoffs-program/2',trafficT:0,fleetBlocked:false,fleetManualOccupied:false}}}}});assert(api.fleetBlocked);assert.equal(api.trafficTime,stoppedAt,'Stale restored state cannot clear occupation');fields['#tr01-occupied'].checked=false;fields['#tr01-occupied'].events.change();assert(api.fleetBlocked);fields['#tr01-confirm'].events.click();assert(!api.fleetBlocked);callback(now+=1);callback(now+=1000);assert(api.trafficTime>stoppedAt);

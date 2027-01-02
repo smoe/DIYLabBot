@@ -7,11 +7,12 @@
   },
   "controller": {
     "integration_step_s": 0.05,
-    "output_step_s": 0.5,
-    "maximum_duration_s": 6000,
-    "initial_vehicle_clock_scale": 2.68
+    "output_step_s": 0.1,
+    "maximum_duration_s": 600,
+    "corner_trim_mm": 520,
+    "person_epoch_s": 0
   },
-  "workspace_interval_step_s": 0.1,
+  "workspace_interval_step_s": 0.01,
   "minimum_added_clearance_mm": 15,
   "guards": {
     "exclusive_station_and_arm": true,
@@ -37,18 +38,12 @@
     {
       "time_s": 0,
       "station": "CF01",
-      "status": "occupied",
+      "status": "person_clear",
       "evidence": "synthetic_demo_fixture"
     },
     {
       "time_s": 0,
       "station": "QC",
-      "status": "person_clear",
-      "evidence": "synthetic_demo_fixture"
-    },
-    {
-      "time_s": 300,
-      "station": "CF01",
       "status": "person_clear",
       "evidence": "synthetic_demo_fixture"
     }
@@ -66,5 +61,27 @@
       "anonymous_stopping_envelopes_clear",
       "current_coupled_interval_certificate"
     ]
-  }
+  },
+  "arm_timing": {
+    "method": "local_pva_v1",
+    "minimum_subdivisions": 4,
+    "maximum_subdivisions": 64
+  },
+  "dock_timing": {
+    "mode": "direct_dock_heading"
+  },
+  "occupied_cf01_test": [
+    {
+      "time_s": 0,
+      "station": "CF01",
+      "status": "occupied",
+      "evidence": "synthetic_demo_fixture"
+    },
+    {
+      "time_s": 300,
+      "station": "CF01",
+      "status": "person_clear",
+      "evidence": "synthetic_demo_fixture"
+    }
+  ]
 }

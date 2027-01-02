@@ -37,11 +37,35 @@ class IndependentProgramTests(unittest.TestCase):
     def setUpClass(cls):
         path=fleet.OUT/'independent-fleet.json'
         if not path.exists():raise unittest.SkipTest('Build the independent fleet and its native evidence locally')
-        cls.r=json.loads(path.read_text());fleet.floor.verify(cls.r['source_files_sha256']);cls.base=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());cls.program=json.loads((ROOT/cls.base['files']['program']).read_text());cls.curves=[fleet.floor.motion.Curve([fleet.as_point(*p) for p in v['points']]) for v in cls.r['traffic']['trajectories']]
+        cls.r=json.loads(path.read_text());fleet.floor.verify(cls.r['source_files_sha256']);cls.base=json.loads((ROOT/'cad/tr01-workcell/shared-build-report.json').read_text());cls.program,_=fleet.timed_workcell(json.loads(fleet.SOURCE.read_text()),cls.base);cls.curves=[fleet.floor.motion.Curve([fleet.as_point(*p) for p in v['points']]) for v in cls.r['traffic']['trajectories']]
         cls.kin={a:fleet.serial.workcell.actor_source(cls.program['definition'],a)[2] for a in cls.program['actors']}
     def test_new_occupation_during_an_active_job_aborts_generation(self):
         events=copy.deepcopy(self.r['workplace_observations']);events.append({'time_s':1,'station':'DNA','status':'occupied','evidence':'synthetic_demo_fixture'})
         with self.assertRaisesRegex(ValueError,'invalidates an active station job'):fleet.compile_program(observations=events)
+    def test_separate_occupied_station_waits_for_explicit_release(self):
+        events=fleet.occupied_observations(json.loads(fleet.SOURCE.read_text()))
+        self.assertFalse(fleet.person_clear_observed(events,'CF01',299.999))
+        delayed=fleet.compile_program(observations=events)
+        cf=next(j for j in delayed['jobs'] if j['station']=='CF01' and j['direction']=='load')
+        self.assertEqual(cf['start_s'],300)
+        self.assertEqual(len(delayed['events']),36)
+
+    def test_duration_is_model_time_including_all_handoffs(self):
+        self.assertLessEqual(self.r['duration_s'],120.)
+        self.assertEqual(len(self.r['events']),36)
+        self.assertEqual(len(self.r['jobs']),6)
+        for t,c in zip(self.r['tracks'],self.curves):
+            self.assertEqual(c.times[-1],self.r['duration_s'])
+            self.assertEqual(len([p for p in t['phases'] if p['kind']=='dock']),4)
+            self.assertEqual(len([p for p in t['phases'] if p['kind']=='arm']),6)
+            for phase in t['phases']:
+                if phase['kind']!='arm':continue
+                arm=self.program['stations'][phase['station']]['transfers'][phase['direction']][phase['part']]
+                self.assertEqual(phase['duration_s'],arm['duration_s'])
+                self.assertTrue(arm['no_stop']['passed'])
+                self.assertLessEqual(arm['timing']['final_limit_time_factor'],1)
+                self.assertEqual(arm['loaded'],phase['part']=='loaded')
+
     def test_departure_and_arrival_do_not_wait_for_the_other_two(self):
         r=self.r;departures=[t['load_complete'] for t in r['tracks']];self.assertEqual(len(set(departures)),3)
         first_unload=min(j['start_s'] for j in r['jobs'] if j['direction']=='unload');self.assertLess(first_unload,max(t['arrival_s'] for t in r['tracks']))
@@ -66,15 +90,16 @@ class IndependentProgramTests(unittest.TestCase):
             for other in self.r['jobs']:
                 if other is j or min(j['end_s'],other['end_s'])<=max(j['start_s'],other['start_s']):continue
                 self.assertNotEqual(j['actor'],other['actor']);self.assertNotEqual(j['area'],other['area'])
-        cf=next(j for j in self.r['jobs'] if j['station']=='CF01' and j['direction']=='load');self.assertEqual(cf['start_s'],300)
+        cf=next(j for j in self.r['jobs'] if j['station']=='CF01' and j['direction']=='load');self.assertEqual(cf['start_s'],0)
         for p in self.r['phases']:
             if p['kind'] not in ('dock','arm'):continue
             area=self.program['definition']['stations'][p['station']]['work_area'];lease=p['state']['benches'][area];self.assertEqual(lease['vehicle'],p['vehicle']);self.assertTrue(lease['person_clear'])
     def test_opposing_traffic_reuses_anonymous_scan_and_yield_rule(self):
         events=[e for t in self.r['traffic']['trajectories'] for e in t['events']];self.assertTrue(any(e['event']=='local_yield_and_reroute' for e in events));self.assertTrue(all(e['peer_data_used'] is False for e in events));self.assertFalse(self.r['traffic']['shared_positions'])
+        limits=fleet.floor.load()['limits']
         for tr in self.r['traffic']['trajectories']:
             for k in ('linear','angular','carried_points'):
-                for name,limit in fleet.floor.load()['limits'][k].items():self.assertLessEqual(tr['dynamics'][k][name],limit*(1+1e-8))
+                for name,limit in limits[k].items():self.assertLessEqual(tr['dynamics'][k][name],limit*(1+1e-8))
     def test_reference_docking_and_cargo_handoffs_preserve_world_poses(self):
         ids=[m['id'] for m in self.r['missions']];F=fleet.F
         def cargo(owner,q,car):
@@ -95,6 +120,8 @@ class IndependentProgramTests(unittest.TestCase):
                 for x,y in ((a,b),(c,d)):self.assertLess(max(abs(x[k][j]-y[k][j]) for k in range(4) for j in range(4)),.001)
     def test_complete_fresh_native_proof_covers_all_three_new_routes(self):
         result=fleet.validated();proof=json.loads((fleet.OUT/'independent-fleet-clearance.json').read_text());self.assertEqual(proof['program_sha256'],self.r['program_sha256']);self.assertTrue(proof['passed']);self.assertTrue(all(r['passed'] for r in proof['native']['routes']));self.assertEqual(len(proof['native']['routes']),3);self.assertTrue(all(v['passed'] and v['moving_episodes'] for v in proof['post_export_motion'].values()))
+        self.assertTrue(all(len(v['dock_episodes'])==4 for v in proof['post_export_motion'].values()))
+        self.assertIn('exports/tr01-workcell/independent-arm-clearance.json',result['source_files_sha256'])
         self.assertGreaterEqual(proof['summary']['minimum_added_obstacle_clearance_mm'],15)
         for i in range(3):
             leaves=sorted((p for p in proof['intervals'] if p['kind']=='car_person' and p['vehicles']==[i]),key=lambda p:p['start_s']);self.assertEqual(leaves[0]['start_s'],0);self.assertAlmostEqual(leaves[-1]['end_s'],result['duration_s']);self.assertTrue(all(abs(a['end_s']-b['start_s'])<1e-8 for a,b in zip(leaves,leaves[1:])))

@@ -98,7 +98,18 @@ class HandoffExportTests(unittest.TestCase):
 class FleetHandoffs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        fleet.workcell.floor.verify(json.loads(REPORT.read_text())['source_files_sha256'])
+        report=json.loads(REPORT.read_text())
+        pins=dict(report['source_files_sha256'])
+        # The independent player can be regenerated against a checked native
+        # revision. Bind its current renderer to that same revision's receipt.
+        renderer='scripts/render_tr01_workcell.py'
+        if fleet.traffic.local.digest(fleet.ROOT/renderer)!=pins[renderer]:
+            receipt=json.loads((fleet.ROOT/'exports/tr01-workcell/preview-receipt.json').read_text())
+            if (receipt['workcell_revision']!=report['revision']
+                    or receipt['source_sha256']!=report['source_sha256']):
+                raise ValueError('Stale workcell preview receipt')
+            pins[renderer]=receipt['renderer_sha256']
+        fleet.workcell.floor.verify(pins)
         cls.result=fleet.derive();cls.program=json.loads((fleet.ROOT/cls.result['workcell_report']['files']['program']).read_text());cls.kin={name:fleet.workcell.actor_source(cls.program['definition'],name)[2] for name in cls.program['actors']}
     def cargo_matrix(self,state,i):
         owner=state['owners'][i]
