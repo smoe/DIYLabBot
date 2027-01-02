@@ -1,0 +1,45 @@
+{
+  "existing_exact_commit_checks": {
+    "javascript_storage_checks": 11,
+    "python_total": 81,
+    "suites": {
+      "adapter-final": {
+        "seconds": 10.033,
+        "skipped": 0,
+        "tests": 12
+      },
+      "human": {
+        "seconds": 41.224,
+        "skipped": 0,
+        "tests": 11
+      },
+      "iegt": {
+        "seconds": 437.364,
+        "skipped": 0,
+        "tests": 40
+      },
+      "inventory": {
+        "seconds": 75.813,
+        "skipped": 0,
+        "tests": 8
+      },
+      "lab3003": {
+        "seconds": 17.274,
+        "skipped": 0,
+        "tests": 5
+      },
+      "monitor-service": {
+        "seconds": 7.874,
+        "skipped": 0,
+        "tests": 5
+      }
+    }
+  },
+  "passed": true,
+  "repeated_on_master": {
+    "passed": true,
+    "python_tests": 12,
+    "skipped": 0
+  },
+  "source_commit": "45bd095da5d5b832b1feb6c12adee334d0d22da9"
+}

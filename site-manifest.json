@@ -17,8 +17,10 @@
     "scripts/building_fleet_progressive_presentation.py": "8203946f00e3589859adcb930c7f7e4191d9ee8e8f3c09785b61baf1c9771d79",
     "scripts/building_walkthrough_viewer.html": "ced4f55c22b89292166aa4854b557636c9d4ca3c298409b48e7c532085d6c8ab",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
-    "scripts/department_monitor_wall.js": "22223e9f31a1d8899d5fee141a3cf3e448edfe3161e875ae914fcabb44816258",
+    "scripts/department_monitor_wall.js": "6c2a58892628abb2061b8f797693491481478bca6743cc478103b2f6e861b4e9",
     "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05",
+    "scripts/department_order_browser.py": "ff9e95605f4aa042188a0de3114ca01d692f7cfcd52479afd0ad5c8cb99060d0",
+    "scripts/department_order_browser_worker.mjs": "ee17d04c80996aa79990f5790510e841288368c8879994f9dd2811b0251d7fe3",
     "scripts/monitor_frustum.js": "b0291f4e32cc6792660cf321238d431601b4d9d5c3f3f816906c2810068aa1f1",
     "scripts/seminar_projection.js": "d949d7c3b053639f638959bf6326c533a627bb77efc8a4b6f970f1e6f87e559a",
     "scripts/station_monitor_geometry.py": "45f7424e8ebdfa223f3b6c2679d49666bcac6302cdc14c0a465d42b466e6b722",
@@ -46,13 +48,18 @@
       "sha256": "4466dfccca03245c24cb4283a147b7766d28d38ac3ff8e7bfd2f9bc09b8092b0"
     }
   },
-  "export_revision": "station-inventory-39ea46c9fa4f",
+  "export_revision": "journal-compatibility-45bd095da5d5",
   "format": "solidcraftbot.building-walkthrough-pages/1",
   "html": {
-    "bytes": 54497599,
-    "sha256": "2f89b40308331397e0d4b6da2d045f21084bfd2606b88bf96565cc17e0ba5c67"
+    "bytes": 54503260,
+    "sha256": "4788530e4206f305e574686675ae8af8f9fc9687c2733e5d145d743fd5a8b2db"
   },
-  "integrated_commit": "39ea46c9fa4f3b13fa4bda41aa8aa642e3f7d2ff",
+  "integrated_commit": "45bd095da5d5b832b1feb6c12adee334d0d22da9",
+  "journal_compatibility": {
+    "bytes": 41958,
+    "path": "evidence/journal-compatibility-45bd095da5d5/release.json",
+    "sha256": "c8692d39891b35380848164d524bab1473c45edc995b2c47e8f8fc7e5d3f7d23"
+  },
   "lab3015_publication": {
     "bytes": 14410,
     "path": "evidence/pcr-cyclers-3015-1b6d12a75b4d/release.json",
@@ -105,7 +112,7 @@
     "path": "evidence/atrium-delivery-41405e07a074/browser-local.json",
     "sha256": "3d8ba39b579f4126cccb7acd676cbf0088afb3352436957504220b1a03dacfe9"
   },
-  "previous_pages_commit": "3846b0c17856d40b1d63bd8bb89906fa04c926b1",
+  "previous_pages_commit": "7e61049a201aabdc911935ce78afd185dc2bce2e",
   "qualification": {
     "collision_checked": false,
     "lab_to_building_registered": false,
@@ -119,12 +126,12 @@
   "related_pages": {
     "bf01": {
       "html": {
-        "bytes": 10253590,
-        "sha256": "16a8a4c6181fd195348a150737c7045e286daebc66fea8c1ecd00c4eb78b95af"
+        "bytes": 10259251,
+        "sha256": "298813bff22fe7187af60a4946f08ba88c36442d2904105fea18e073f4460a86"
       },
-      "manifest_sha256": "c5ccc49f3b6b035d52c193ecda4b82b0b6a664a9e07a377e90e570d6bd748422",
-      "source_commit": "39ea46c9fa4f3b13fa4bda41aa8aa642e3f7d2ff",
-      "source_tree": "51f8e226659f2b987560884f8ec83ff1f7f8ed23",
+      "manifest_sha256": "15e592708410bc71dd218493304aa90236fa6a1743cdb2941d83a8ddc06da11a",
+      "source_commit": "45bd095da5d5b832b1feb6c12adee334d0d22da9",
+      "source_tree": "89646c7417a46a1f4ab36d2f3dba50a13edb6c96",
       "status": "experimental_live_browser_patrol",
       "url": "https://smoe.github.io/DIYLabBot/bf01/",
       "vehicle_count": 6
@@ -341,7 +348,7 @@
       "sha256": "b3f689d62a160cdd2a6ea6432c5cdba8c424036aee8e03c4acd1f6dd7eed8664"
     }
   },
-  "source_commit": "39ea46c9fa4f3b13fa4bda41aa8aa642e3f7d2ff",
+  "source_commit": "45bd095da5d5b832b1feb6c12adee334d0d22da9",
   "source_files_sha256": {
     "cad/generated/building-stack-7721d5d39fb8/overview.FCStd": "62d6c1ae2078e97099df0f78e01f16e63267226a78aa27cfa367930421400377",
     "cad/generated/lab-layout-l01-b59b4cca61a1/LabLayout_L01.FCStd": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
@@ -521,8 +528,10 @@
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
     "scripts/centrifuge_model.py": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e",
-    "scripts/department_monitor_wall.js": "22223e9f31a1d8899d5fee141a3cf3e448edfe3161e875ae914fcabb44816258",
+    "scripts/department_monitor_wall.js": "6c2a58892628abb2061b8f797693491481478bca6743cc478103b2f6e861b4e9",
     "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05",
+    "scripts/department_order_browser.py": "ff9e95605f4aa042188a0de3114ca01d692f7cfcd52479afd0ad5c8cb99060d0",
+    "scripts/department_order_browser_worker.mjs": "ee17d04c80996aa79990f5790510e841288368c8879994f9dd2811b0251d7fe3",
     "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
     "scripts/extraction_kit_station.py": "fe9f36de4792972e65679b9127c29f2c3b0961ea14d32c4807f985fa97d0e203",
     "scripts/foyer_monitor_wall.py": "ad6638d326eda0505f1296fcf67dbb5af3b7d9073d0549b7596acfdc791560c9",
@@ -597,7 +606,7 @@
     "tests/fixtures/qubit-4/synthetic-report.csv": "173fefa2e19217de1d2ed1262083ec677b1c2467aa50d22c5b0f8e00612bd687"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "51f8e226659f2b987560884f8ec83ff1f7f8ed23",
+  "source_tree": "89646c7417a46a1f4ab36d2f3dba50a13edb6c96",
   "station_inventory": {
     "bytes": 34673,
     "path": "evidence/station-inventory-39ea46c9fa4f/release.json",

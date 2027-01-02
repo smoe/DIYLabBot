@@ -356,8 +356,8 @@
       "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096"
     },
     "index.html": {
-      "bytes": 10253590,
-      "sha256": "16a8a4c6181fd195348a150737c7045e286daebc66fea8c1ecd00c4eb78b95af"
+      "bytes": 10259251,
+      "sha256": "298813bff22fe7187af60a4946f08ba88c36442d2904105fea18e073f4460a86"
     },
     "python/314.0.8-8669e653e69e0356/BZIP2-LICENSE": {
       "bytes": 1901,
@@ -451,8 +451,13 @@
   "format": "solidcraftbot.building-fleet-browser-pages/1",
   "geometry_source_commit": "6b5a85f9cb25a4f59f337493d4ac67a2affb6340",
   "html": {
-    "bytes": 10253590,
-    "sha256": "16a8a4c6181fd195348a150737c7045e286daebc66fea8c1ecd00c4eb78b95af"
+    "bytes": 10259251,
+    "sha256": "298813bff22fe7187af60a4946f08ba88c36442d2904105fea18e073f4460a86"
+  },
+  "journal_compatibility": {
+    "bytes": 41958,
+    "path": "../evidence/journal-compatibility-45bd095da5d5/release.json",
+    "sha256": "c8692d39891b35380848164d524bab1473c45edc995b2c47e8f8fc7e5d3f7d23"
   },
   "provenance": {
     "current_release": {
@@ -530,11 +535,11 @@
   "recording_fallback": false,
   "root_walkthrough": {
     "html": {
-      "bytes": 54497599,
-      "sha256": "2f89b40308331397e0d4b6da2d045f21084bfd2606b88bf96565cc17e0ba5c67"
+      "bytes": 54503260,
+      "sha256": "4788530e4206f305e574686675ae8af8f9fc9687c2733e5d145d743fd5a8b2db"
     },
-    "source_commit": "39ea46c9fa4f3b13fa4bda41aa8aa642e3f7d2ff",
-    "source_tree": "51f8e226659f2b987560884f8ec83ff1f7f8ed23",
+    "source_commit": "45bd095da5d5b832b1feb6c12adee334d0d22da9",
+    "source_tree": "89646c7417a46a1f4ab36d2f3dba50a13edb6c96",
     "url": "https://smoe.github.io/DIYLabBot/"
   },
   "runtime": {
@@ -559,7 +564,7 @@
     "scope": "independent_live_session_per_page",
     "start": "new_patrol_world"
   },
-  "source_commit": "39ea46c9fa4f3b13fa4bda41aa8aa642e3f7d2ff",
+  "source_commit": "45bd095da5d5b832b1feb6c12adee334d0d22da9",
   "source_files_sha256": {
     "cad/generated/building-stack-6284745de395-incremental/overview.FCStd": "2b232daef51458968de7cba44eb5c0edb366dd9be5bbf26967fe3089c0c9ef50",
     "cad/generated/lab-layout-l01-b59b4cca61a1/LabLayout_L01.FCStd": "9e0f2e0ffb437be0fa8badeb76eb992a58c7273b3458ed7e19cd1d773323d78b",
@@ -917,9 +922,10 @@
     "scripts/check_lab3003_tr01_return_lap_freecad.py": "97441ab7c8165343dbc13f88f52a0e164ac61633bbe3f77003933d8ad8d0ae4c",
     "scripts/check_tr01_floor_motion.py": "625e15d51659e0b7c923dcfc29fad5421750fae9e2ffff80093fd1a7abcbc3c5",
     "scripts/cutrun_recipe_bindings.py": "9a87e3c2542750d684587c477c9e43ef242956fa78b35877cd66b8817a243c50",
-    "scripts/department_monitor_wall.js": "22223e9f31a1d8899d5fee141a3cf3e448edfe3161e875ae914fcabb44816258",
+    "scripts/department_monitor_wall.js": "6c2a58892628abb2061b8f797693491481478bca6743cc478103b2f6e861b4e9",
     "scripts/department_monitor_walls.py": "97445951a0643b7143945fb30745bdfbaa8b9143efd6a83b560aecb2e7184f05",
-    "scripts/department_order_browser.py": "b3021da264c5faa18a1a0660d3a940ee5f6c6ec786a0a343b91834b592c109d8",
+    "scripts/department_order_browser.py": "ff9e95605f4aa042188a0de3114ca01d692f7cfcd52479afd0ad5c8cb99060d0",
+    "scripts/department_order_browser_worker.mjs": "ee17d04c80996aa79990f5790510e841288368c8879994f9dd2811b0251d7fe3",
     "scripts/department_orders_view.py": "6b5a4083dacbeb27bd4e609d0c85bc384ef720c1212bbf8e7c68f8a63c5ad88b",
     "scripts/export_building_fleet_vehicle_freecad.py": "add637a0f11016af9420d47bd488114a0c87020b5cdb2efee1e048ff9aa21436",
     "scripts/export_building_walkthrough_freecad.py": "945463a5d7b3c83cf2b16ddb2e3a099f72a14602157709ea00c80bfeb88667a1",
@@ -1013,7 +1019,7 @@
     "tests/fixtures/qubit-4/synthetic-report.csv": "173fefa2e19217de1d2ed1262083ec677b1c2467aa50d22c5b0f8e00612bd687"
   },
   "source_repository": "https://github.com/smoe/DIYLabBot",
-  "source_tree": "51f8e226659f2b987560884f8ec83ff1f7f8ed23",
+  "source_tree": "89646c7417a46a1f4ab36d2f3dba50a13edb6c96",
   "station_inventory": {
     "bytes": 34673,
     "path": "../evidence/station-inventory-39ea46c9fa4f/release.json",

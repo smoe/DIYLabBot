@@ -1,0 +1,14 @@
+{
+  "browser": "Installed Chromium / Pyodide, headless WebGL 2 with ANGLE Metal",
+  "clean_restore_keeps_exact_storage_bytes": true,
+  "corruption_blocks_without_replacement": true,
+  "explicit_selection": true,
+  "legacy_key_reused": true,
+  "new_archive": "1ed4a94f3ec9e77e3f578c9aef316ca3e140f9616956be4bfbd3920e5b1efcbb",
+  "old_archive": "0881e4456ec1efa822c1a8047812c52d9da4d66e6d944b0a335ccbf8589422c7",
+  "passed": true,
+  "root_fleet_continuation": true,
+  "scope": "Old published static snapshot and exact new release, sharing same-origin sessionStorage.",
+  "test_source": "tests/check_department_journal_update_browser.cjs",
+  "test_source_sha256": "1bfcb5a23285c948e3c62fa49e2632ef44edce03581e1dadf59589fb9cf97e00"
+}
