@@ -1,4 +1,141 @@
 /* Department displays in the local synthetic work-order walkthrough. */
+const DepartmentOrderSession = (() => {
+  const timeoutMs=35000,legacy=/^solidcraftbot\.order-demo\.[a-f0-9]{64}$/;
+  function create(config){
+    const calls=new Map(),absolute=path=>new URL(path,document.baseURI).href;
+    const workerConfig={...config,python_url:absolute(config.python_url),archive_url:absolute(config.archive_url)};
+    let worker=null,boot=null,serial=0,activeKey=null,expected=null,forced=null,blocked=null;
+    let choices=new Set();
+    function problem(message,journals){
+      const error=Error(message);error.journalProblem=true;
+      if(journals)error.journals=journals;
+      return error;
+    }
+    function reset(error){
+      worker?.terminate();worker=null;boot=null;activeKey=null;
+      for(const call of calls.values()){clearTimeout(call.timeout);call.reject(error);}
+      calls.clear();
+    }
+    function unchanged(){
+      if(sessionStorage.getItem(activeKey)!==expected)
+        throw problem('Der gespeicherte Journalstand wurde inzwischen verändert. Bitte neu laden.');
+    }
+    function invoke(message){
+      return new Promise((resolve,reject)=>{
+        const id=++serial;
+        const timeout=setTimeout(()=>reset(Error('Der Browser-Auftragsdienst antwortet nicht.')),timeoutMs);
+        calls.set(id,{resolve,reject,timeout});
+        worker.postMessage({id,...message});
+      });
+    }
+    async function inspect(key){
+      const database=sessionStorage.getItem(key);
+      if(database===null)throw problem('Das gemerkte Demo-Journal fehlt. Gespeicherte Stände werden nicht ersetzt.');
+      const check=await invoke({operation:'inspect',config:workerConfig,database});
+      return {key,database,...check};
+    }
+    async function checked(key){
+      const row=await inspect(key);
+      if(!row.compatible)throw problem('Das gespeicherte Demo-Journal kann mit diesen Quellen nicht geöffnet werden. '+
+        (row.message||'Die gespeicherten Daten bleiben unverändert.'));
+      return row;
+    }
+    async function open(){
+      const contract=await invoke({operation:'prepare',config:workerConfig});
+      if(!/^[a-f0-9]{64}$/.test(contract.identity))throw Error('Ungültige Journalbindung des Browserdienstes.');
+      const stableKey='solidcraftbot.order-demo.journal.v1.'+contract.identity;
+      const indexKey='solidcraftbot.order-demo.active.v1.'+contract.identity;
+      const previousIndex=sessionStorage.getItem(indexKey);
+      let selected=null,incompatible=0;
+      if(forced){
+        selected=await checked(forced);
+      }else if(previousIndex!==null){
+        if(previousIndex!==stableKey&&!legacy.test(previousIndex))
+          throw problem('Der gespeicherte Journalverweis ist ungültig. Es wird keine neue Sitzung darüber geschrieben.');
+        selected=await checked(previousIndex);
+      }else if(sessionStorage.getItem(stableKey)!==null){
+        selected=await checked(stableKey);
+      }else{
+        const keys=[];
+        for(let i=0;i<sessionStorage.length;i++){
+          const key=sessionStorage.key(i);
+          if(legacy.test(key))keys.push(key);
+        }
+        const candidates=new Map();let invalid=0;
+        for(const key of keys.sort()){
+          const row=await inspect(key);
+          if(row.compatible){
+            if(!/^[a-f0-9]{64}$/.test(row.database_sha256))throw Error('Ungültige Journalprüfung des Browserdienstes.');
+            if(!candidates.has(row.database_sha256))candidates.set(row.database_sha256,row);
+          }else if(row.kind==='incompatible')incompatible++;
+          else invalid++;
+        }
+        const available=[...candidates.values()];
+        if(available.length>1||available.length&&invalid){
+          choices=new Set(available.map(row=>row.key));
+          throw problem('Bitte einen geprüften Journalstand wählen. Die Stände werden nicht zusammengeführt.',
+            available.map(({key,order_ids,events})=>({key,order_ids,events})));
+        }
+        if(invalid)throw problem('Ein gespeichertes Demo-Journal ist nicht prüfbar. Die Daten bleiben unverändert; '+
+          'es wird keine neue Sitzung automatisch angelegt.');
+        selected=available[0]||null;
+      }
+      activeKey=selected?.key||stableKey;
+      expected=selected?.database??null;
+      unchanged();
+      const answer=await invoke({operation:'init',config:workerConfig,...(selected?{database:expected}:{})});
+      unchanged();
+      if(sessionStorage.getItem(indexKey)!==previousIndex)
+        throw problem('Die Journalauswahl wurde inzwischen verändert. Bitte neu laden.');
+      if(previousIndex!==activeKey)sessionStorage.setItem(indexKey,activeKey);
+      backend.sessionNotice=selected?'Kompatibles Demo-Journal weiterverwendet.':
+        incompatible?'Neue Demo-Sitzung mit aktuellen Quellen. Ältere Journale bleiben unverändert.':'';
+      forced=null;choices.clear();
+      return answer;
+    }
+    function start(){
+      if(blocked)return Promise.reject(blocked);
+      if(boot)return boot;
+      worker=new Worker(absolute(config.worker_url),{type:'module'});
+      worker.addEventListener('error',()=>reset(Error('Der Browser-Auftragsdienst konnte nicht geladen werden.')));
+      worker.addEventListener('message',({data:reply})=>{
+        const call=calls.get(reply.id);if(!call)return;
+        clearTimeout(call.timeout);calls.delete(reply.id);
+        try{
+          if(reply.database!==undefined){
+            if(!activeKey||typeof reply.database!=='string')throw Error('Unerwartete Journalantwort des Browserdienstes.');
+            unchanged();
+            sessionStorage.setItem(activeKey,reply.database);expected=reply.database;
+          }
+        }catch(error){call.reject(error);reset(error);return;}
+        if(reply.error)call.reject(Error(reply.error));else call.resolve(reply.result);
+      });
+      boot=open().catch(error=>{
+        if(error.journalProblem)blocked=error;
+        reset(error);throw error;
+      });
+      return boot;
+    }
+    const backend=async(operation,department_id,args)=>{
+      await start();
+      return invoke({operation,department_id,...(args?{arguments:args}:{})});
+    };
+    backend.selectJournal=async key=>{
+      if(!choices.has(key))throw problem('Dieser Journalstand wurde nicht zur Auswahl geprüft.');
+      forced=key;blocked=null;
+      await start();
+    };
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted){
+        blocked=null;forced=null;choices.clear();
+        reset(Error('Die Browser-Demo wird aus der Sitzung wiederhergestellt.'));
+      }
+    });
+    return backend;
+  }
+  return {create,timeoutMs};
+})();
+
 const DepartmentMonitorWall = (() => {
   const titles = {orders:'Laufende Aufträge',new_order:'Neuer Auftrag',routines:'Routinen',human_station:'Arbeitsstation'};
   const stationQueues = [
@@ -142,57 +279,8 @@ const DepartmentMonitorWall = (() => {
     return section;
   }
   // A single plate request may commit several box orders before it returns.
-  const journalTimeoutMs=35000;
-  function browserBackend(config){
-    const key='solidcraftbot.order-demo.'+config.archive_sha256;
-    const calls=new Map();
-    let worker=null,boot=null,serial=0;
-    const absolute=path=>new URL(path,document.baseURI).href;
-    function reset(error){
-      worker?.terminate();worker=null;boot=null;
-      for(const call of calls.values()){clearTimeout(call.timeout);call.reject(error);}
-      calls.clear();
-    }
-    function invoke(message){
-      return new Promise((resolve,reject)=>{
-        const id=++serial;
-        const timeout=setTimeout(()=>reset(Error('Der Browser-Auftragsdienst antwortet nicht.')),journalTimeoutMs);
-        calls.set(id,{resolve,reject,timeout});
-        worker.postMessage({id,...message});
-      });
-    }
-    function start(){
-      if(boot)return boot;
-      const database=sessionStorage.getItem(key);
-      worker=new Worker(absolute(config.worker_url),{type:'module'});
-      worker.addEventListener('error',()=>reset(Error('Der Browser-Auftragsdienst konnte nicht geladen werden.')));
-      worker.addEventListener('message',({data:reply})=>{
-        const call=calls.get(reply.id);
-        if(!call)return;
-        clearTimeout(call.timeout);calls.delete(reply.id);
-        try{
-          if(reply.database!==undefined)sessionStorage.setItem(key,reply.database);
-        }catch{
-          const error=Error('Der Browser konnte den Demo-Auftrag für diese Sitzung nicht speichern.');
-          call.reject(error);reset(error);
-          return;
-        }
-        if(reply.error)call.reject(Error(reply.error));
-        else call.resolve(reply.result);
-      });
-      boot=invoke({operation:'init',
-        config:{...config,python_url:absolute(config.python_url),archive_url:absolute(config.archive_url)},
-        ...(database?{database}:{})}).catch(error=>{reset(error);throw error;});
-      return boot;
-    }
-    window.addEventListener('pageshow',event=>{
-      if(event.persisted)reset(Error('Die Browser-Demo wird aus der Sitzung wiederhergestellt.'));
-    });
-    return async (operation,department_id,args)=>{
-      await start();
-      return invoke({operation,department_id,...(args?{arguments:args}:{})});
-    };
-  }
+  const journalTimeoutMs=DepartmentOrderSession.timeoutMs;
+  const browserBackend=DepartmentOrderSession.create;
   function localBackend(operation,scope,args){
     const station=operation.endsWith('_station');
     const url=(station?'/__human_stations/':'/__department_orders/')+encodeURIComponent(scope)+
@@ -553,10 +641,31 @@ const DepartmentMonitorWall = (() => {
       submit.disabled=!permitted||busy||!plan.options.length||(!managed&&!rack.options.length)||
         (human&&!station.options.length)||form.fields.some(field=>!field.options.length);
     }
+    function showJournalSelection(data,wall){
+      if(!demo||!data?.journals?.length)return;
+      const label=element('label','Gespeichertes Demo-Journal');
+      const select=element('select');
+      for(const [index,row] of data.journals.entries()){
+        const names=row.order_ids.length?row.order_ids.slice(0,4).join(', '):'Ohne Aufträge';
+        const option=element('option',(index+1)+' · '+names+' · '+row.events+' Ereignisse');
+        option.value=row.key;select.append(option);
+      }
+      label.append(select);
+      const choose=element('button','Journal weiterverwenden');choose.type='button';
+      choose.addEventListener('click',async()=>{
+        choose.disabled=true;
+        try{
+          await backend.selectJournal(select.value);
+          if(selected?.wall===wall){waitingForRead=true;updatePanel();}
+          await refresh(wall,true);
+        }catch(error){notice.textContent=error.message;choose.disabled=false;}
+      });
+      content.append(label,choose);
+    }
     function updatePanel(){
       if(!selected)return;
       const {monitor,wall}=selected,data=waitingForRead?undefined:snapshots.get(snapshotKey(wall));
-      if(monitor.role==='routines'){showRoutines(wall,data);return;}
+      if(monitor.role==='routines')showRoutines(wall,data);
       // Keep the order list in place when inventory details above the viewport change height.
       const offset=inventory?.isConnected?panel.scrollTop-inventory.offsetTop-inventory.offsetHeight:-1;
       if(monitor.role==='orders')showOrders(data,wall);
@@ -564,11 +673,12 @@ const DepartmentMonitorWall = (() => {
       if(monitor.role==='human_station')showStation(data,wall);
       if(offset>=0&&inventory?.isConnected)panel.scrollTop=inventory.offsetTop+inventory.offsetHeight+offset;
       connection.textContent=waitingForRead?'Stand wird aktualisiert …':
-        data?.error?(demo?'Das Browser-Journal ist momentan nicht erreichbar.':
+        data?.error?(demo?data.message||'Das Browser-Journal ist momentan nicht erreichbar.':
         'Das lokale Journal ist momentan nicht erreichbar.'):
-        demo?'Synthetischer Lauf in dieser Browser-Sitzung.':
+        demo?backend.sessionNotice||'Synthetischer Lauf in dieser Browser-Sitzung.':
         !backend?'Der Monitorserver stellt das lokale Journal bereit.':
         data&&!data.write_enabled&&monitor.role==='new_order'?'Diese Sitzung hat Lesezugriff.':'';
+      showJournalSelection(data,wall);
     }
     async function refresh(wall,fresh=false){
       const key=snapshotKey(wall);
@@ -579,8 +689,12 @@ const DepartmentMonitorWall = (() => {
       let snapshot;
       try{
         snapshot=await backend(wall.station_id?'read_station':'read',wall.station_id||wall.department_id);
-      }catch{
+      }catch(error){
         snapshot={error:true,write_enabled:false};
+        if(demo){
+          snapshot.message=error.message;
+          if(error.journals)snapshot.journals=error.journals;
+        }
       }
       if(updates.get(key)!==request)return;
       updates.delete(key);

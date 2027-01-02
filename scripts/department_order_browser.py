@@ -4,13 +4,14 @@ import binascii
 import json
 from pathlib import Path
 import sqlite3
+from tempfile import TemporaryDirectory
 
 import async_transport_domain as transport
 import iegt_plate_demand as demand
 from department_orders_view import (DepartmentView, NEXT_STEP, REQUEST_FIELDS, RequestError, actionable_summary, advance_order,
                                     advance_station, owner, request_key, station_snapshot)
-from lab3003_orders import LabOrders
-from manual_tasks import Journal, TaskError, encoded
+from lab3003_orders import LabOrders, RUN_ID as LAB_RUN_ID, load_protocol
+from manual_tasks import Journal, TaskError, digest, encoded
 from work_order_sources import ROOT, load_definition
 from work_orders import WorkOrders
 
@@ -18,31 +19,86 @@ from work_orders import WorkOrders
 RUN_ID = 'BrowserWorkOrders'
 
 
+class IncompatibleJournal(TaskError):
+    pass
+
+
+def _inputs(profile, profile_sha256):
+    definition = load_definition(ROOT / profile)
+    if definition['source_files_sha256'][definition['source']] != profile_sha256:
+        raise TaskError('Browser work-order profile differs from its manifest')
+    return definition, load_protocol()
+
+
+def _database_bytes(database):
+    try:
+        content = base64.b64decode(database, validate=True)
+    except (TypeError, ValueError, binascii.Error):
+        raise TaskError('Invalid browser work-order journal') from None
+    if not content.startswith(b'SQLite format 3\0'):
+        raise TaskError('Invalid browser work-order journal')
+    return content
+
+
+def _saved(journal, definition, protocol):
+    saved, _ = journal.get_current(RUN_ID, verify=True)
+    if saved.get('definition') != definition:
+        raise IncompatibleJournal('Browser work-order journal belongs to another profile revision')
+    laboratory, _ = journal.get_current(LAB_RUN_ID, verify=True)
+    if laboratory.get('definition') != protocol:
+        raise IncompatibleJournal('Laboratory protocol differs from the saved revision')
+    before = WorkOrders.open(journal, RUN_ID).state
+    lab = LabOrders(journal, create=False)
+    transport.require(lab.state['orders'].keys().isdisjoint(before['orders']),
+                      'Laboratory and transport orders share an identifier')
+    return before, lab
+
+
+def journal_contract(profile, profile_sha256):
+    """Derive storage identity from the two leading, source-checked definitions."""
+    definition, protocol = _inputs(profile, profile_sha256)
+    identity = digest(encoded({'orders': definition, 'laboratory': protocol}).encode())
+    return encoded({'identity': identity})
+
+
+def inspect_journal(profile, profile_sha256, database):
+    """Check a disposable copy without resume, admission, migration or effects."""
+    definition, protocol = _inputs(profile, profile_sha256)
+    try:
+        content = _database_bytes(database)
+        with TemporaryDirectory(prefix='order-journal-check-') as directory:
+            path = Path(directory) / 'candidate.sqlite3'
+            path.write_bytes(content)
+            with Journal(path) as journal:
+                state, lab = _saved(journal, definition, protocol)
+                orders = sorted([*state['orders'], *lab.state['orders']])
+                events = len(journal.history(RUN_ID)) + len(journal.history(LAB_RUN_ID))
+            if path.read_bytes() != content:
+                raise TaskError('Opening this journal would require changes; automatic migration is disabled')
+        return encoded({'compatible': True, 'database_sha256': digest(content),
+                        'order_ids': orders, 'events': events})
+    except IncompatibleJournal as error:
+        return encoded({'compatible': False, 'kind': 'incompatible', 'message': str(error)})
+    except (TaskError, sqlite3.Error) as error:
+        return encoded({'compatible': False, 'kind': 'invalid', 'message': str(error)})
+
+
 class BrowserOrders:
     def __init__(self, path, profile, profile_sha256, database=None):
         self.path = Path(path)
-        definition = load_definition(profile)
-        if definition['source_files_sha256'][definition['source']] != profile_sha256:
-            raise TaskError('Browser work-order profile differs from its manifest')
+        definition, protocol = _inputs(profile, profile_sha256)
         if self.path.exists():
             raise TaskError('Browser work-order journal already initialized')
         if database is not None:
-            try:
-                content = base64.b64decode(database, validate=True)
-            except (TypeError, ValueError, binascii.Error):
-                raise TaskError('Invalid browser work-order journal') from None
-            if not content.startswith(b'SQLite format 3\0'):
-                raise TaskError('Invalid browser work-order journal')
-            self.path.write_bytes(content)
+            self.path.write_bytes(_database_bytes(database))
         self.journal = Journal(self.path)
         try:
             if database is None:
                 self.flow = WorkOrders.create(self.journal, RUN_ID, definition)
                 self.flow.act('admit', owner(self.flow.state), 'Browser.Admit')
+                self.lab = LabOrders(self.journal, create=True)
             else:
-                before = WorkOrders.open(self.journal, RUN_ID).state
-                if definition != before['definition']:
-                    raise TaskError('Browser work-order journal belongs to another profile revision')
+                before, self.lab = _saved(self.journal, definition, protocol)
                 pending_use = demand.enabled(definition) and any(
                     use['status'] == 'intended' and use['session'] == before['transport']['session']
                     for use in before.get('tips', {}).get('tip_uses', {}).values())
@@ -53,7 +109,6 @@ class BrowserOrders:
                     # A clean saved tab is the same logical session. An undispatched job
                     # can still be dispatched explicitly after switching walkthroughs.
                     self.flow = WorkOrders(self.journal, RUN_ID, before['transport']['session'])
-            self.lab = LabOrders(self.journal, create=database is None)
             transport.require(self.lab.state['orders'].keys().isdisjoint(self.flow.state['orders']),
                               'Laboratory and transport orders share an identifier')
         except Exception:

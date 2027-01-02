@@ -1,9 +1,14 @@
 """Check the exact browser adapter's workflow state and SQLite handover."""
 import io
+import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+from copy import deepcopy
 from zipfile import ZipFile
 
 
@@ -11,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 from build_department_order_browser import _runtime_archive
+import department_order_browser as adapter
 from department_order_browser import BrowserOrders, RUN_ID
 from department_orders_view import RequestError, owner
 from manual_tasks import TaskError, digest
@@ -96,6 +102,113 @@ class DepartmentOrderBrowserTests(unittest.TestCase):
             self.assertEqual(set(sources), set(archive.namelist()))
             for name in ('scripts/department_order_browser.py', 'scripts/assembly_model.py', 'model/labware-logistics.transport.json'):
                 self.assertEqual(digest(archive.read(name)), sources[name])
+
+    def test_journal_identity_survives_an_unbound_display_update(self):
+        definition = load_definition()
+        target = ROOT / 'scripts/department_orders_view.py'
+        self.assertNotIn(target.relative_to(ROOT).as_posix(), definition['source_files_sha256'])
+        identity = json.loads(adapter.journal_contract(SOURCE, digest(SOURCE.read_bytes())))['identity']
+        original, _ = _runtime_archive(definition)
+        read = Path.read_bytes
+        def display_update(path):
+            data = read(path)
+            return data + b'\n' if path == target else data
+        with patch.object(Path, 'read_bytes', display_update):
+            changed, _ = _runtime_archive(definition)
+            self.assertNotEqual(digest(original), digest(changed))
+            self.assertEqual(json.loads(adapter.journal_contract(SOURCE, digest(SOURCE.read_bytes())))['identity'], identity)
+
+    def test_probe_preserves_clean_and_interrupted_journals_without_resuming(self):
+        session = self.run_session()
+        self.request(session)
+        self.advance(session, 'release')
+        for interrupted in (False, True):
+            with self.subTest(interrupted=interrupted):
+                if interrupted:
+                    session.flow.act('dispatch', owner(session.flow.state), 'Interrupted', order_id='OrderA')
+                before = session.database()
+                revision = len(session.journal.history(RUN_ID))
+                result = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), before))
+                self.assertTrue(result['compatible'], result)
+                self.assertEqual(result['order_ids'], ['OrderA'])
+                self.assertEqual(session.database(), before)
+                self.assertEqual(len(session.journal.history(RUN_ID)), revision)
+                if interrupted:
+                    self.assertEqual(session.flow.state['orders']['OrderA']['status'], 'transporting')
+
+    def test_browser_profile_paths_are_relative_to_the_runtime_root(self):
+        session = self.run_session()
+        profile = SOURCE.relative_to(ROOT).as_posix()
+        sha256 = digest(SOURCE.read_bytes())
+        expected = json.loads(adapter.journal_contract(SOURCE, sha256))
+        with patch('os.getcwd', return_value=str(self.directory)):
+            self.assertEqual(json.loads(adapter.journal_contract(profile, sha256)), expected)
+            self.assertTrue(json.loads(adapter.inspect_journal(profile, sha256, session.database()))['compatible'])
+
+    def test_bound_source_change_rejects_reuse_even_with_the_same_profile_file(self):
+        session = self.run_session()
+        before = session.database()
+        definition = load_definition()
+        identity = json.loads(adapter.journal_contract(SOURCE, digest(SOURCE.read_bytes())))['identity']
+        changed = deepcopy(definition)
+        changed['source_files_sha256']['scripts/work_orders.py'] = '0' * 64
+        with patch.object(adapter, 'load_definition', return_value=changed):
+            self.assertNotEqual(json.loads(adapter.journal_contract(SOURCE, digest(SOURCE.read_bytes())))['identity'], identity)
+            result = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), before))
+        self.assertFalse(result['compatible'])
+        self.assertEqual(result['kind'], 'incompatible')
+        self.assertEqual(session.database(), before)
+
+    def test_laboratory_protocol_is_part_of_journal_compatibility(self):
+        session = self.run_session()
+        before = session.database()
+        identity = json.loads(adapter.journal_contract(SOURCE, digest(SOURCE.read_bytes())))['identity']
+        changed = deepcopy(session.lab.protocol)
+        changed['source_files_sha256']['model/lab3003-cf01-cycle.shared.json'] = '0' * 64
+        with patch.object(adapter, 'load_protocol', return_value=changed):
+            self.assertNotEqual(json.loads(adapter.journal_contract(SOURCE, digest(SOURCE.read_bytes())))['identity'], identity)
+            result = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), before))
+        self.assertFalse(result['compatible'])
+        self.assertEqual(result['kind'], 'incompatible')
+        self.assertEqual(session.database(), before)
+
+    def test_cached_identity_cannot_bypass_actual_source_verification(self):
+        session = self.run_session()
+        before = session.database()
+        definition = load_definition()
+        target = ROOT / 'scripts/work_orders.py'
+        self.assertIn(target.relative_to(ROOT).as_posix(), definition['source_files_sha256'])
+        read = Path.read_bytes
+        def changed_source(path):
+            data = read(path)
+            return data + b'\n' if path == target else data
+        with patch.object(adapter, 'load_definition', return_value=definition), patch.object(Path, 'read_bytes', changed_source):
+            result = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), before))
+        self.assertFalse(result['compatible'], result)
+        self.assertEqual(session.database(), before)
+
+    def test_corrupt_database_and_implicit_sqlite_changes_are_rejected(self):
+        session = self.run_session()
+        before = session.database()
+        result = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), 'not base64'))
+        self.assertFalse(result['compatible'])
+        self.assertEqual(result['kind'], 'invalid')
+        initialize = adapter.Journal._initialize
+        def changed_schema(journal):
+            initialize(journal)
+            journal.connection.execute('PRAGMA user_version=1')
+        with patch.object(adapter.Journal, '_initialize', changed_schema):
+            result = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), before))
+        self.assertFalse(result['compatible'])
+        self.assertEqual(result['kind'], 'invalid')
+        self.assertEqual(session.database(), before)
+
+    def test_browser_storage_contract(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'Node is required for browser journal storage checks')
+        result = subprocess.run([node, str(ROOT / 'tests/check_department_order_sessions.cjs')],
+                                cwd=ROOT, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
 
 if __name__ == '__main__':

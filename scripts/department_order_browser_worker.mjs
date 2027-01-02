@@ -1,5 +1,7 @@
 /* Execute the exact synthetic WorkOrders runtime in this page's worker. */
 let runtime;
+let library;
+let libraryConfig;
 let queue = Promise.resolve();
 const JOURNAL_PREFIX = 'gzip:';
 
@@ -37,27 +39,54 @@ async function unpackJournal(database) {
   return new Response(restored).text();
 }
 
-async function initialize(config, database) {
-  if (runtime) throw new Error('Public order runtime already initialized');
+async function loadLibrary(config) {
   if (!config || typeof config.profile !== 'string' || typeof config.profile_sha256 !== 'string' ||
       !/^[a-f0-9]{64}$/.test(config.archive_sha256) ||
       config.sources?.[config.profile] !== config.profile_sha256) {
     throw new Error('Invalid public order runtime configuration');
   }
+  const fingerprint = JSON.stringify(config);
+  if (library) {
+    if (fingerprint !== libraryConfig) throw new Error('Public order configuration changed during initialization');
+    return library;
+  }
+  libraryConfig = fingerprint;
   const loader = localUrl(config.python_url);
   const [{loadPyodide}, archive] = await Promise.all([import(loader.href), loadArchive(config)]);
   const pyodide = await loadPyodide({indexURL: new URL('.', loader).href});
   pyodide.unpackArchive(archive, 'zip', {extractDir:'/department-orders'});
   await pyodide.runPythonAsync("import sys\nsys.path.insert(0, '/department-orders/scripts')");
-  const candidate = pyodide.pyimport('department_order_browser');
+  library = pyodide.pyimport('department_order_browser');
+  return library;
+}
+
+async function initialize(config, database) {
+  if (runtime) throw new Error('Public order runtime already initialized');
+  const candidate = await loadLibrary(config);
   const inputs = [config.profile, config.profile_sha256];
-  if (typeof database === 'string') inputs.push(await unpackJournal(database));
+  const restored = typeof database === 'string' ? await unpackJournal(database) : undefined;
+  if (restored !== undefined) inputs.push(restored);
   const answer = JSON.parse(candidate.initialize(...inputs));
+  // A clean restore must not rewrite even the stored compression representation.
+  if (restored !== undefined && answer.database === restored) delete answer.database;
   runtime = candidate;
   return answer;
 }
 
 async function handle(message) {
+  if (message.operation === 'prepare') {
+    const candidate = await loadLibrary(message.config);
+    return {result: JSON.parse(candidate.journal_contract(message.config.profile, message.config.profile_sha256))};
+  }
+  if (message.operation === 'inspect') {
+    if (runtime) throw new Error('Journal selection must finish before the runtime starts');
+    const candidate = await loadLibrary(message.config);
+    let restored;
+    try { restored = await unpackJournal(message.database); }
+    catch { return {result: {compatible: false, kind: 'invalid', message: 'Invalid saved journal encoding'}}; }
+    return {result: JSON.parse(candidate.inspect_journal(message.config.profile,
+      message.config.profile_sha256, restored))};
+  }
   if (message.operation === 'init') return initialize(message.config, message.database);
   if (!runtime) throw new Error('Public order runtime is starting');
   if (!['read', 'request', 'advance', 'read_station', 'advance_station'].includes(message.operation)) {

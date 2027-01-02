@@ -405,6 +405,31 @@ Der Transport des Testracks verwendet das Pilot-Mock. Die BF01-Fahrzeuge
 fahren ihre eigene Live-Simulation mit deren Fahr- und Kollisionsregeln.
 Die öffentliche Sitzung verwendet Testracks und schließt mit dem Browser-Tab.
 
+Im aktuellen Quellstand kann eine Demo-Sitzung auch nach einem Paketupdate
+weiterverwendet werden. Maßgeblich sind die vollständig gebundenen Definitionen
+des Auftragsjournals und des separaten Laborjournals, nicht der Hash des gesamten
+Browserarchivs. Reine Anzeigeänderungen erzeugen deshalb keinen neuen Bestand.
+Beide Journale und ihre Quellenbindungen werden beim Öffnen weiterhin geprüft.
+
+Ältere, unter einem Archivhash gespeicherte Stände werden zunächst auf einer
+temporären Kopie geprüft. Ein einzelner kompatibler Stand wird weiterverwendet;
+bei mehreren unterschiedlichen kompatiblen Ständen ist eine ausdrückliche Auswahl
+erforderlich. Die Stände werden weder zusammengeführt noch migriert. Der Browser
+merkt nur den Verweis auf den gewählten Speicherplatz. Eine saubere Wiederaufnahme
+schreibt auch dessen gespeicherte Bytes nicht neu.
+
+Abweichende Definitionen sind nicht kompatibel. Ein neuer Quellenstand kann eine
+eigene Demo-Sitzung erhalten; ältere Stände bleiben unverändert gespeichert.
+Ein beschädigtes Journal oder ein ungültiger bereits zugeordneter Stand wird
+nicht durch ein leeres Journal ersetzt. Die Vorprüfung führt weder Admission
+noch Resume aus. Bei der tatsächlichen Wiederaufnahme gelten die bestehenden
+Regeln für unterbrochene Transporte und ungeklärten Verbrauch weiter; eine
+fehlende Durchführung oder Quittung wird nicht angenommen.
+
+Diese Wiederverwendung ist eine Änderung am Quellstand. Eine bereits veröffentlichte
+Pages-Momentaufnahme erhält sie erst durch einen gesonderten neuen Export und eine
+ausdrücklich freigegebene Veröffentlichung.
+
 ## Stationsbelegung am Arbeitsplatz
 
 Der erste [Stationsbildschirm](../../model/station-monitors.json) hängt im
