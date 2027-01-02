@@ -1,0 +1,20 @@
+{
+  "format": "solidcraftbot.lab3003-fleet/1",
+  "id": "Lab3003.L01.Fleet",
+  "version": 1,
+  "mode": "synthetic_only",
+  "department_id": "IEGT",
+  "label": "Labor 3.003 · L01-Flotte",
+  "display_offset_mm": [0, -400, 0],
+  "sources": {
+    "fleet": {
+      "source": "model/l01-independent-fleet.demo.json",
+      "source_sha256": "2891e2a71d241d4e8d285a271df8a627455b72763d3127a71258e5869ba2065a"
+    }
+  },
+  "steps": [
+    {"id": "load", "label": "Drei Transporter parallel beladen"},
+    {"id": "arrive", "label": "Alle drei Zielstationen erreichen"},
+    {"id": "unload", "label": "Alle Gefäße übergeben und Arbeitsplätze freigeben"}
+  ]
+}

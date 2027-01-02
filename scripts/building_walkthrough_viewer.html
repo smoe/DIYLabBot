@@ -38,6 +38,23 @@
     .protocol-steps li[data-status=running],.protocol-steps li[data-status=running] span:last-child{color:#205544;font-weight:650}
     .department-wall-panel button.protocol-start{background:#2e5146;color:white}
     #walkthrough-order-progress,.department-order-list strong{overflow-wrap:anywhere}
+    .l01-controls{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);width:min(630px,calc(100% - 340px));padding:10px 12px;border:1px solid #d2d9d0;border-radius:12px;background:#fffef8f5;box-shadow:0 6px 24px #20333124;color:#29473f;font-size:12px}
+    .l01-controls header,.l01-views{display:flex;align-items:center;gap:6px}
+    .l01-controls header{justify-content:space-between;font-variant-numeric:tabular-nums}
+    .l01-controls progress{display:block;width:100%;margin:6px 0;height:6px;accent-color:#305548}
+    .l01-controls button,.l01-tag{padding:6px 10px;border:1px solid #cad6cc;border-radius:7px;background:#fffef9;color:inherit;font-weight:600}
+    .l01-controls button[aria-pressed=true],.l01-controls header button{background:#2e5146;color:white;border-color:#2e5146}
+    .l01-controls button:disabled{opacity:.65;cursor:default}
+    .l01-views button{flex:1;align-self:stretch}
+    .l01-views small{display:block;font-weight:400;margin-top:3px}
+    .l01-tag{position:absolute;transform:translate(-50%,-100%);font-size:11px;padding:3px 6px;box-shadow:0 2px 6px #20333125}
+    .l01-vehicle:before,.l01-tag:before{content:'';display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:var(--vehicle);box-shadow:0 0 0 1px #ffffff90}
+    .stage:has(.l01-controls:not([hidden])) .interaction-hint{bottom:144px}
+    @media(max-width:870px){
+      .l01-controls{width:calc(100% - 24px);bottom:9px;font-size:11px;padding:7px}
+      .l01-controls button{padding:5px 3px}.l01-views small{font-size:10px}
+      .stage:has(.l01-controls:not([hidden])) :is(.move-controls,.height-controls,.interaction-hint){bottom:130px}
+    }
   </style>
 </head>
 <body>
@@ -97,6 +114,11 @@
         <p class="notice" id="walkthrough-cf01-status"></p>
       </div>
     </section>
+    <section class="l01-controls" hidden aria-label="L01-Flottenfahrt">
+      <header><span role="status"></span><output aria-label="Modellzeit"></output><button type="button">Pause</button></header>
+      <progress aria-label="Fortschritt der Flottenfahrt"></progress>
+      <div class="l01-views"><button type="button">Übersicht</button></div>
+    </section>
     <p id="walkthrough-interaction-hint" class="interaction-hint" hidden aria-hidden="true"></p>
     <div class="move-controls" aria-label="Move camera">
       <button type="button" data-move="forward" aria-label="Move forward" title="Forward">↑</button>
@@ -137,6 +159,7 @@
 __WALKTHROUGH_ROBOTS__
 __WALKTHROUGH_TR01_LAP__
 __WALKTHROUGH_LAB3003_CF01__
+__WALKTHROUGH_L01_FLEET__
 __WALKTHROUGH_MONITORS__
 __WALKTHROUGH_DEPARTMENT_MONITORS__
 __WALKTHROUGH_STATION_MONITORS__
@@ -200,7 +223,7 @@ __WALKTHROUGH_SEMINAR__</script>
     const isolation=data.isolation||null,isolationIds=new Set(isolation?.body_ids||[]),isolationButton=document.getElementById('walkthrough-isolate');
     let isolated=false;
     isolationButton.hidden=!isolation;isolationButton.textContent=isolation?.label||'Isolate lab 3.003';
-    const sceneKey=id=>id+':'+(isolated?'isolated':'complete');
+    const sceneKey=(id,monitor=false)=>id+':'+(monitor?'monitor-complete':isolated?'isolated':'complete')+(l01?.active?':l01':'');
     const finite3=value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite);
     if(new Set(stops.map(s=>s.id)).size!==stops.length||stops.some(s=>!data.scenes[s.scene]||!finite3(s.eye_mm)||!finite3(s.target_mm)))throw Error('Every viewpoint needs a unique ID and a finite source-derived camera.');
     const walkSpeed=(settings.walk_speed_mm_s||1400)/1000,verticalSpeed=(settings.vertical_speed_mm_s||1000)/1000;
@@ -356,7 +379,7 @@ __WALKTHROUGH_SEMINAR__</script>
     }
     function robotCommand(id,name){
       const robot=robots.get(id);if(!robot)return {status:'unknown_target',id};
-      if((lap?.locked||cf01?.active)&&fixtureConfig.parked_robots.includes(id))return {status:'rejected_lap_active',id};
+      if((lap?.locked||cf01?.active||l01?.active)&&fixtureConfig.parked_robots.includes(id))return {status:'rejected_lap_active',id};
       const result=robot.command(name,performance.now());dirty=true;updateRobotUI();requestRender();return result;
     }
     const elevatorConfig=data.elevator||null,elevatorObject=elevatorConfig?objectStates.get(elevatorConfig.object_id):null;
@@ -375,7 +398,7 @@ __WALKTHROUGH_SEMINAR__</script>
     let liftUIKey=null,lastLiftCommand=null;
     function updateObjectUI(){dirty=true;}
     function objectMatrix(object,closed=false){
-      if(object.matrix)return object.matrix();
+      if(object.matrix)return object.matrix(closed);
       const value=closed&&Number.isFinite(object.config.states.closed)?object.config.states.closed:object.value;
       const local=WalkthroughInteraction.jointMatrix(object.config.joint,value,object.config.states[object.config.reference_state]);
       const parent=object.config.parent_object_id?objectStates.get(object.config.parent_object_id):null;
@@ -452,6 +475,10 @@ __WALKTHROUGH_SEMINAR__</script>
     function driveObject(id,name){
       advanceObjects(performance.now());const object=objectStates.get(id),target=object?.config.commands[name]?.target_state;
       if(!object||!target||!Number.isFinite(object.config.states[target]))return {status:'unknown_target',id};
+      if(l01?.active&&Object.hasOwn(fixtureConfig.fixture_states,id)&&!l01.allows(id,target)){
+        announcement.textContent=object.config.label+' · Schwenkbereich während der Flottenfahrt belegt.';
+        return {status:'rejected_lap_active',id};
+      }
       if((lap?.locked||cf01?.active)&&Object.hasOwn(fixtureConfig.fixture_states,id)&&
           !Object.hasOwn(data.interactive_lab_door_checks||{},id)&&
           !(lap?.locked&&!cf01?.active&&(!processThenLap||transportReady())&&lap.doorClear(id))){
@@ -477,6 +504,7 @@ __WALKTHROUGH_SEMINAR__</script>
     function viewObject(id){
       if(elevator?.boarded)return {status:'rejected_aboard',id};
       const object=objectStates.get(id);if(!object?.config.viewpoint)return {status:'unknown_target',id};
+      l01?.freeCamera();
       const config=object.config;clearInputKeys();sceneId=config.scene;selectedLevel=config.level_id;eye=config.viewpoint.eye_mm.map(v=>v/1000);
       const direction=normalize(config.viewpoint.target_mm.map((v,i)=>(v-config.viewpoint.eye_mm[i])/1000));yaw=Math.atan2(direction[1],direction[0]);pitch=Math.asin(direction[2]);
       for(const button of stopsNode.querySelectorAll('button'))button.setAttribute('aria-pressed','false');
@@ -566,12 +594,13 @@ __WALKTHROUGH_SEMINAR__</script>
       return mesh;
     }
     function prepareScene(id,complete=false){
-      const key=complete?id+':monitor-complete':sceneKey(id);if(sceneCache.has(key))return sceneCache.get(key);
+      const key=sceneKey(id,complete);if(sceneCache.has(key))return sceneCache.get(key);
       const started=complete?performance.now():null;
       const source=data.scenes[id],mesh=prepareMesh(id);
       const {positions,indices}=mesh;
       const pickGroups=[];
       const omitted=new Set(hiddenIds[id]||[]),opaque=new Map(),movingOpaque=[],transparent=[];let opacityOverrides=0;
+      if(l01&&id==='building')for(const body of l01.omitted)omitted.add(body);
       for(const group of source.groups){
         if(omitted.has(group.id)||(isolated&&!complete&&!isolationIds.has(group.id))||(complete&&group.role==='viewing_cone'))continue;
         if(!finite3(group.color)||group.color.some(v=>v<0||v>1)||!Number.isFinite(group.opacity)||group.opacity<0||group.opacity>1)throw Error('Native material metadata is invalid.');
@@ -614,6 +643,7 @@ __WALKTHROUGH_SEMINAR__</script>
     }
     function requestRender(){dirty=true;if(root.dataset.ready==='true'&&frameRequest===null)frameRequest=requestAnimationFrame(tick);}
     function hideCF01Body(id,feed){
+      if(l01?.active)return l01.hidden(id);
       return cf01&&(cf01.hidden(id)||(!feed&&stopId===cf01Config.stop_id&&cf01Cutaway.checked&&id===cf01Config.cutaway_body_id));
     }
     function drawScene(scene,viewProjection,viewEye,feed=false){
@@ -657,16 +687,43 @@ __WALKTHROUGH_SEMINAR__</script>
     const lapRoom=data.laboratories?.find(room=>room.id===lapConfig?.laboratory_id);
     let lapMessage='';
     const orderProgress=document.getElementById('walkthrough-order-progress');
-    const protocol=managed?{
-      definition:managed,
-      attached:id=>activeOrder?.orderId===id,
-      checkStart(){
-        if(activeOrder&&!activeOrder.complete)throw Error('Im Labor läuft bereits ein Auftrag.');
-        if(elevator?.boarded||liftDoors?.cameraLocked)throw Error('Bitte zuerst den Aufzug verlassen.');
-        if(!checkLapFixtures())throw Error(lapMessage);
+    function leaveFleet(){
+      l01.reset();
+      isolated=false;isolationButton.setAttribute('aria-pressed','false');
+      setStop('lab');
+    }
+    const l01=data.l01_fleet?WalkthroughL01Protocol.create(data.l01_fleet,{
+      sources:data.department_order_browser.sources,objectStates,bodyOwners,multiply,objectMatrix,
+      requestRender,stageNode,canvas,projectPoint,fov,leave:leaveFleet,
+      showLab:()=>{
+        if(elevator?.boarded||liftDoors?.cameraLocked)return false;
+        setStop('lab');
+        isolated=true;isolationButton.setAttribute('aria-pressed','true');
+        locationLabel.textContent=data.l01_fleet.protocol.label;
+        contextLabel.textContent='Simulation · 3. OG · Flottenaufstellung';
+        return true;
       },
-      start(id,save){
-        this.checkStart();
+      camera:(position,heading,tilt)=>{eye=position;yaw=heading;pitch=tilt;}
+    }):null;
+    const protocol=managed?{
+      definitions:[managed,...(l01?[data.l01_fleet.protocol]:[])],
+      attached:id=>activeOrder?.orderId===id||l01?.orderId===id,
+      checkStart(routine){
+        if(!this.definitions.some(row=>row.id===routine))throw Error('Unbekanntes Laborprotokoll.');
+        if(activeOrder&&!activeOrder.complete||l01?.active&&!l01.complete)throw Error('Im Labor läuft bereits ein Auftrag.');
+        if(elevator?.boarded||liftDoors?.cameraLocked)throw Error('Bitte zuerst den Aufzug verlassen.');
+        const blocker=blockedLapFixture(false,routine!==managed.id);
+        if(blocker)throw Error('Prüfstellung wiederherstellen · '+blocker);
+      },
+      start(routine,id,save){
+        this.checkStart(routine);
+        l01?.reset();
+        if(routine!==managed.id){
+          activeOrder=null;
+          cf01=createCF01();
+          l01.start(id,save);
+          return;
+        }
         if(lap.seek(0)===false)throw Error('Bitte die Schranktüren am Fahrweg schließen.');
         activeOrder=WalkthroughLab3003CF01.checkpoints(cf01Config,id,save,requestRender);
         cf01=createCF01();
@@ -675,6 +732,7 @@ __WALKTHROUGH_SEMINAR__</script>
         requestRender();
       },
       cancel(id){
+        if(l01?.orderId===id){leaveFleet();return;}
         if(activeOrder?.orderId!==id)return;
         lap.pause(performance.now());
         activeOrder=null;
@@ -691,9 +749,9 @@ __WALKTHROUGH_SEMINAR__</script>
       if(!lapRoom)return stopId===lapConfig.stop_id;
       return SeminarProjection.insidePolygon(lapRoom.interior_polygon_mm,eye.map(value=>value*1000));
     }
-    function blockedLapFixture(resume){
+    function blockedLapFixture(resume,forFleet=false){
       for(const [id,expected] of Object.entries(fixtureConfig.fixture_states)){
-        if(Object.hasOwn(data.interactive_lab_door_checks||{},id))continue;
+        if(forFleet?l01.freeAtStart(id):Object.hasOwn(data.interactive_lab_door_checks||{},id))continue;
         if(resume&&lap.doorClear(id)&&id!==lap.blockedBy)continue;
         const object=objectStates.get(id);
         if(object.transition||Math.abs(object.value-object.config.states[expected])>1e-7)return object.config.label;
@@ -940,6 +998,7 @@ __WALKTHROUGH_SEMINAR__</script>
       updateWindowControls();
       const ratio=Math.min(1.75,devicePixelRatio||1),width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+      l01?.render(sceneId==='building'&&!elevator?.boarded,selectedLevel===lapConfig?.level_id);
       gl.viewport(0,0,width,height);drawScene(prepareScene(sceneId),cameraMatrix(width/height),eye);
       updateInteractionHint();updateLiftUI();frames++;root.dataset.frames=String(frames);root.dataset.scene=sceneId;root.dataset.stop=stopId;
     }
@@ -1088,7 +1147,7 @@ __WALKTHROUGH_SEMINAR__</script>
         const barriers=sceneId==='building'&&elevator?elevator.walkingBarriers().map(b=>({id:b.id,min:b.min.map(v=>v/1000),max:b.max.map(v=>v/1000)})):[];
         const scene=prepareScene(sceneId);
         const options={barriers,transformsForBody:id=>{
-          if(cf01?.hidden(id))return [];
+          if(l01?.active?l01.hidden(id):cf01?.hidden(id))return [];
           const owner=bodyOwners.get(sceneId+':'+id);if(!owner)return [null];
           const transforms=[objectMatrix(owner)];
           // During a door transition keep the doorway guarded until fully open.
@@ -1120,21 +1179,24 @@ __WALKTHROUGH_SEMINAR__</script>
       try{
         const dt=lastTime===null?0:Math.min(.06,(now-lastTime)/1000);lastTime=now;
         if(lapFollow.checked&&navigationHeld())lapFollow.checked=false;
+        if(navigationHeld())l01?.freeCamera();
         move(dt);
         const animating=advanceObjects(now),liftActive=liftDoors?.advance();
         const lapChanged=advanceLap(now);
         const cf01Changed=advanceCF01(now);
+        if(l01?.advance(now))dirty=true;
         activeOrder?.observe(cf01.snapshot,lap.arrived);
         if(lapChanged||cf01Changed)dirty=true;
         if(dirty){render();dirty=false;}
         const lapState=lap?.snapshot.state;
         const lapStarting=cf01Changed&&transportReady()&&lapState==='ready'&&lapPlaybackVisible();
-        if(navigationHeld()||animating||liftActive||lapState==='playing'||lapStarting||cf01?.snapshot.state==='playing'&&!activeOrder?.error)frameRequest=requestAnimationFrame(tick);
+        if(navigationHeld()||animating||liftActive||l01?.playing||lapState==='playing'||lapStarting||cf01?.snapshot.state==='playing'&&!activeOrder?.error)frameRequest=requestAnimationFrame(tick);
         else lastTime=null;
       }
       catch(error){clearInputKeys();fail(error);}
     }
     function setStop(id){
+      l01?.freeCamera();
       selectedRobot=null;updateRobotUI();
       if(elevator?.boarded||liftDoors?.cameraLocked)return {status:'rejected_aboard'};
       departmentWall?.close();
@@ -1166,6 +1228,7 @@ __WALKTHROUGH_SEMINAR__</script>
     for(const level of levels){const option=document.createElement('option');option.value=level.id;option.textContent=level.label||level.id;levelSelect.append(option);}
     levelSelect.hidden=!levels.length;
     levelSelect.addEventListener('change',()=>{if(elevator?.boarded||liftDoors?.cameraLocked){levelSelect.value=selectedLevel;recordLift({status:'rejected_aboard'});return;}const level=levels.find(l=>l.id===levelSelect.value);if(sceneId!=='building'||!level||!Number.isFinite(level.z_mm))return;selectedLevel=level.id;eye[2]=level.z_mm/1000+eyeHeight;locationLabel.textContent='Free camera · '+(level.label||level.id);contextLabel.textContent='Building · concept geometry';announcement.textContent=locationLabel.textContent;root.dataset.freeCamera='true';requestRender();});
+    levelSelect.addEventListener('change',()=>l01?.freeCamera());
     function advanceEntryStop(direction){
       const current=entryStops.findIndex(stop=>stop.id===stopId),count=entryStops.length;
       const next=current<0?(direction>0?0:count-1):(current+direction+count)%count;
@@ -1193,6 +1256,7 @@ __WALKTHROUGH_SEMINAR__</script>
     window.addEventListener('blur',clearMovement);
     document.addEventListener('visibilitychange',()=>{
       const now=performance.now();
+      l01?.visibilityChanged(now);
       if(document.hidden){
         lap?.pause(now);
         resumeCF01OnVisibility=cf01?.snapshot.state==='playing';
@@ -1217,6 +1281,7 @@ __WALKTHROUGH_SEMINAR__</script>
         if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>6)drag.moved=true;
         if(drag.moved){
           const dragSensitivity=sensitivity*(event.shiftKey?fastCameraFactor:1);
+          l01?.freeCamera();
           lapFollow.checked=false;
           yaw-=(event.clientX-drag.x)*dragSensitivity;
           pitch=Math.max(-1.50,Math.min(1.50,pitch-(event.clientY-drag.y)*dragSensitivity));
@@ -1251,6 +1316,7 @@ __WALKTHROUGH_SEMINAR__</script>
         return owner?Array.from(objectMatrix(owner)):null;
       },
       get lab3003CF01(){return cf01?.snapshot||null;},
+      get l01Fleet(){return l01?.snapshot||null;},
       get isolated(){return isolated;},
       get ready(){return root.dataset.ready==='true';},get sceneId(){return sceneId;},get stopId(){return stopId;},
       get camera(){return {eye_mm:eye.map(v=>v*1000),yaw_rad:yaw,pitch_rad:pitch,level_id:selectedLevel};},

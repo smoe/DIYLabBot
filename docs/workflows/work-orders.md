@@ -290,12 +290,21 @@ an der Wand und bei geöffnetem Monitor. Der Erfassungsmonitor bietet die
 [IEGT-Aufträge](#iegt-aufträge) mit den jeweils passenden Eingabefeldern an.
 
 Im [lokalen Rundgang mit Labor 3.003](../building-walkthrough.md#transportauftrag-in-labor-3003)
-ist zusätzlich **Labor 3.003 · TR01 und CF01** wählbar. Der Auftrag verwendet
-die beiden Gefäße der simulierten TR01-Kassette und benötigt kein Testrack.
+verwendet **Labor 3.003 · TR01 und CF01** die beiden Gefäße der simulierten
+TR01-Kassette. **[Labor 3.003 · L01-Flotte](../building-walkthrough.md#l01-flottenfahrt-in-labor-3003)**
+startet drei unabhängige Transporte mit sechs Übergaben. Das
+[Flottenprotokoll](../../model/lab3003-fleet.protocol.json) fasst die
+synthetischen Belege für Beladung, Zielankunft und Entladung zusammen.
+Die Zeitmarken ergeben sich jeweils aus dem letzten beteiligten Fahrzeug.
+Sobald ein Transporter sein Ziel erreicht, kann seine Entladung bereits
+vor der letzten Ankunft beginnen. Beide Aufträge kommen ohne Testrack aus.
 Anlegen, Start, bestätigte Schritte und Abbruch erhalten im selben
 SQLite-Journal eine eigene Ereignisfolge. Jeweils ein Laborauftrag kann
 offen sein. Die Testrack-Bilanz und die Vollbeladungsregel der allgemeinen
-CF01-Planung bleiben unverändert.
+CF01-Planung bleiben unverändert. Ein Neuladen bewahrt den Auftragsstand.
+Einen unterbrochenen Lauf abbrechen und mit neuer Kennung anlegen.
+Ältere Sitzungen mit der ursprünglichen Protokolldefinition behalten
+ihren bisherigen Umfang. Für die Flotte eine neue Sitzung öffnen.
 
 Die [Wandzuordnung](../../model/department-monitor-walls.json) bindet
 jede teilnehmende Abteilung an eine Wandfläche im Gebäudemodell. Eine

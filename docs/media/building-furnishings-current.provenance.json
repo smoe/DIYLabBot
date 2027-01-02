@@ -24,7 +24,7 @@
       ],
       "interaction": {
         "distance_mm": 2363.053685282767,
-        "frame": 6,
+        "frame": 8,
         "id": "Kitchen1008.Fridge.Door",
         "input": "click",
         "state": "open",
@@ -46,7 +46,7 @@
     "report": {
       "bytes": 22607,
       "path": "exports/furnishings-gallery-capture/browser-gallery-report.json",
-      "sha256": "3b3293fb32c6a5b240b8759717db3a866059edfccdcdbafbb5dca4a0e6bd43db"
+      "sha256": "fb1e4d4e57132150bf93a37b889b337435482e9e2e4856d59ced68af4547b51e"
     }
   },
   "cross_cad_checked": false,
@@ -826,7 +826,7 @@
     "scripts/basic_laboratories.py": "edf3f025d81210a34cd7a316e0e23d1c6449db3e1fb4d83a50f23bb8725474e0",
     "scripts/build_building_stack.py": "9870de9cea8812e262766ec95e1cb48e6f43b5112973118f4827af0e13d7a3a6",
     "scripts/build_building_stack_freecad.py": "892d4a0552b48eb41b6b058d7d47a7cc73525a9a185070cabb3b9ec2b7aa339e",
-    "scripts/build_building_walkthrough.py": "897f97c97d1bb7661fcf58ed6944330889f8915cf2eff00ad1693b12edda2118",
+    "scripts/build_building_walkthrough.py": "067dfc1768cd03d5290c2005050f6eb99aff52f58a8457509bb791300c035276",
     "scripts/build_centrifuge_freecad.py": "edc82feb1c97512dfa1d9e86f377e94c2e2d4528ce7d3696810279e395a8881e",
     "scripts/build_extraction_kit_station.py": "9f47b1d904189b0dd83b4d3f20799b408cec449fb632a7318d18ba81cb004c88",
     "scripts/build_furnishings_gallery.py": "648c24fee42fe8dcf1a7331e5df3aba2a769b4cc466ed31c120b31ae8be80d36",
@@ -860,7 +860,7 @@
     "scripts/building_seminar_windows.py": "b967068bfdaab6a20be5649dfb474e8ef8d7fac3b00510c9b0dbc6372b74d9e3",
     "scripts/building_stack.py": "a24dfb4f0649d822e9fd09e582346be92ffccd945738ccaa1db5d04e4f957151",
     "scripts/building_walkthrough.py": "0c276ab02b0a294d9230d3a003e280aed61d66723ef521d2bd1fecd9c465da41",
-    "scripts/building_walkthrough_viewer.html": "c4bbf79e069b1a977be410491046d1dcf471005c9005a3be659dc0e9efdb897d",
+    "scripts/building_walkthrough_viewer.html": "078f9f89a9a48b161bedaa48bc37754b399f6339ae7928e2f2ea1aab59aed088",
     "scripts/camera_monitor_wall.js": "e39fbd765b536be7da1cb664242adeebd58dda2c359536e6c530345e221fa32f",
     "scripts/capture_building_furnishings_gallery.cjs": "e81a7c9af69e04d5fb943fbe3cd4f992c822ccfe9de239f0474b691141c9b84b",
     "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
@@ -916,19 +916,19 @@
   },
   "walkthrough": {
     "build_report": {
-      "bytes": 25758,
+      "bytes": 25757,
       "path": "exports/furnishings-walkthrough/build-report.json",
-      "sha256": "1a343251f7c212afc2c93adaa720fe034aadbb748faa4002de1bf3c64dd32db0"
+      "sha256": "e31e90fd38279ebb5d9dd3792c9018c9f5aa36348cd280c0b88be49616490ad5"
     },
     "html": {
-      "bytes": 53649555,
+      "bytes": 53653922,
       "path": "exports/furnishings-walkthrough/index.html",
-      "sha256": "20b27d49e3602f7e98b0b2d1320580c12f4ccdfa248b01797b6dcf03bd82ea47"
+      "sha256": "e91f759f31035f4c9d71790ea6de7f312bc03ca73f5e331f624dfb3daa3bd375"
     },
     "manifest": {
       "bytes": 2992219,
       "path": "exports/furnishings-walkthrough/manifest.json",
-      "sha256": "a28e0aca3a86f18e434c061534cf6a0d1d247a55db54265c6dc25071fd29915a"
+      "sha256": "9d6f78b244f7452263d36bd750abd13d1f7e86693c2b3697d71e8422bab14b96"
     },
     "native_mesh": {
       "bytes": 51762604,

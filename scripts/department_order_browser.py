@@ -10,7 +10,7 @@ import async_transport_domain as transport
 import iegt_plate_demand as demand
 from department_orders_view import (DepartmentView, NEXT_STEP, REQUEST_FIELDS, RequestError, actionable_summary, advance_order,
                                     advance_station, owner, request_key, station_snapshot)
-from lab3003_orders import LabOrders, RUN_ID as LAB_RUN_ID, load_protocol
+from lab3003_orders import LabOrders, RUN_ID as LAB_RUN_ID, load_protocol, protocol_catalog
 from manual_tasks import Journal, TaskError, digest, encoded
 from work_order_sources import ROOT, load_definition
 from work_orders import WorkOrders
@@ -45,7 +45,7 @@ def _saved(journal, definition, protocol):
     if saved.get('definition') != definition:
         raise IncompatibleJournal('Browser work-order journal belongs to another profile revision')
     laboratory, _ = journal.get_current(LAB_RUN_ID, verify=True)
-    if laboratory.get('definition') != protocol:
+    if laboratory.get('definition') not in (protocol, protocol_catalog(protocol)):
         raise IncompatibleJournal('Laboratory protocol differs from the saved revision')
     before = WorkOrders.open(journal, RUN_ID).state
     lab = LabOrders(journal, create=False)
@@ -57,8 +57,11 @@ def _saved(journal, definition, protocol):
 def journal_contract(profile, profile_sha256):
     """Derive storage identity from the two leading, source-checked definitions."""
     definition, protocol = _inputs(profile, profile_sha256)
-    identity = digest(encoded({'orders': definition, 'laboratory': protocol}).encode())
-    return encoded({'identity': identity})
+
+    def identity(laboratory):
+        return digest(encoded({'orders': definition, 'laboratory': laboratory}).encode())
+
+    return encoded({'identity': identity(protocol_catalog(protocol)), 'previous_identity': identity(protocol)})
 
 
 def inspect_journal(profile, profile_sha256, database):
@@ -140,7 +143,7 @@ class BrowserOrders:
         key = request_key(department_id, args['request_id'])
         if demand.enabled(state['definition']):
             transport.require(not args['order_id'].startswith(demand.PREFIX), 'Reserved tip supply order identifier')
-        if args.get('routine_id') == self.lab.protocol['id']:
+        if args.get('routine_id') in self.lab.protocols:
             transport.require(args['order_id'] not in state['orders'] and key not in state['requests'],
                               'Transport order or request identity already exists')
             return self.lab.act(department_id, args, request=True)

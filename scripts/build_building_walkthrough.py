@@ -44,6 +44,11 @@ def embed_html(template, payload):
     template = template.replace('__WALKTHROUGH_TR01_LAP__', (ROOT/'scripts/walkthrough_tr01_lap.js').read_text())
     cycle_script = (ROOT/'scripts/walkthrough_lab3003_cf01.js').read_text() if payload.get('lab3003_cf01_cycle') else ''
     template = template.replace('__WALKTHROUGH_LAB3003_CF01__', cycle_script)
+    fleet_script = ''
+    if payload.get('l01_fleet'):
+        import walkthrough_l01_fleet
+        fleet_script = walkthrough_l01_fleet.javascript() + '\n' + (ROOT / 'scripts/walkthrough_l01_protocol.js').read_text()
+    template = template.replace('__WALKTHROUGH_L01_FLEET__', fleet_script)
     template = template.replace('__WALKTHROUGH_MONITORS__', (ROOT/'scripts/monitor_frustum.js').read_text()+'\n'+(ROOT/'scripts/camera_monitor_wall.js').read_text())
     department_script = (ROOT/'scripts/department_monitor_wall.js').read_text() if payload.get('department_monitor_walls') else ''
     template = template.replace('__WALKTHROUGH_DEPARTMENT_MONITORS__', department_script)

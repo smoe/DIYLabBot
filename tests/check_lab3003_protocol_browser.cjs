@@ -282,6 +282,135 @@ async function check() {
     const cancelledStatus = second.getByText(data.lab_protocol.label + ' · Abgebrochen', {exact:true});
     await cancelledStatus.waitFor();
     await idle();
+    await panel.getByRole('button', {name:'Schließen'}).click();
+    // Exercise both protocols in one real tab journal. The paused fleet must
+    // neither restart the old dock cycle nor lose its independent track timing.
+    let fleetResult=null;
+    if(data.l01_fleet){
+      const config=data.l01_fleet, fleet=config.fleet;
+      const controls=page.getByRole('region',{name:'L01-Flottenfahrt'});
+      const state=()=>page.evaluate(()=>window.__buildingWalkthrough.l01Fleet);
+      const button=name=>controls.getByRole('button',{name});
+      async function launch(id){
+        await orders.click();
+        await panel.getByRole('button',{name:'Neuer Auftrag'}).click();
+        await panel.getByLabel('Routine oder Workflow').selectOption({value:config.protocol.id});
+        assert(await panel.getByLabel('Testrack').isDisabled());
+        await panel.getByLabel('Auftragskennung').fill(id);
+        await panel.getByRole('button',{name:'Auftrag anlegen'}).click();
+        await panel.getByText('Auftrag '+id+' wurde angelegt.',{exact:true}).waitFor();
+        await panel.getByRole('button',{name:'Aufträge anzeigen'}).click();
+        const row=panel.locator('.department-order-list > li').filter({has:page.getByText(id,{exact:true})});
+        await row.getByRole('button',{name:'Protokoll starten'}).click();
+        await controls.waitFor();
+        await advance(0);
+        const first=await state();
+        assert.equal(first.order_id,id);
+        assert.equal(first.time_s,0);
+        assert.equal(first.playback_rate,1);
+        assert.equal(await page.evaluate(()=>window.__buildingWalkthrough.isolated),true);
+        return row;
+      }
+      async function moveTo(seconds){
+        await advance(0);
+        const before=await state();
+        assert(before.playing && before.time_s<seconds, JSON.stringify(before));
+        // Cross a receipt boundary by a fraction of a millisecond to avoid
+        // rounding below it after the preceding long CF01 test.
+        const receiptBoundary=Object.values(config.protocol.checkpoints_s).includes(seconds);
+        await advance((seconds-before.time_s)*1000+(receiptBoundary ? .01 :0));
+        const current=await state();
+        assert(Math.abs(current.time_s-seconds)<1e-6,'Unexpected fleet time '+current.time_s+' at '+seconds);
+        return current;
+      }
+      async function receipt(){
+        await page.waitForFunction(()=>!window.__buildingWalkthrough.l01Fleet.pending);
+        const current=await state();
+        assert.equal(current.error,'');
+        return current;
+      }
+      async function capture(name){
+        if(process.env.LAB3003_SCREENSHOTS)
+          await page.locator('#walkthrough-stage').screenshot({path:path.join(path.dirname(index),name+'.png')});
+      }
+      const fleetOrder=await launch(order+'.Fleet');
+      const parallel=await moveTo(12);
+      assert.deepEqual(parallel.vehicles.map(row=>row.mode),['loading','loading','loading']);
+      assert.deepEqual(parallel.owners.map(row=>row.type),['arm','arm','arm']);
+      assert.deepEqual(parallel.covers,[false,false,false]);
+      assert.equal(await page.locator('.l01-tag:visible').count(),3);
+      await capture('loading');
+      const overviewImage=await imageHash();
+      await button('Pause').click();
+      await advance(2000);
+      assert.equal((await state()).time_s,12);
+      for(const [i,mission] of fleet.missions.entries()){
+        await button(new RegExp(mission.id)).click();
+        await advance(0);
+        assert.equal((await state()).focus,i);
+        assert.notEqual(await imageHash(),overviewImage);
+        await capture(mission.id);
+      }
+      await button('Übersicht').click();
+      await button('Fortsetzen').click();
+      await moveTo(config.protocol.checkpoints_s.load);
+      assert.equal((await receipt()).step,'arrive');
+      const encounter=await moveTo(46);
+      assert.deepEqual(encounter.vehicles.map(v=>v.mode),['driving','retreating','driving']);
+      const {room_to_world:frame}=config.binding;
+      for(const [index,mission] of fleet.missions.entries()){
+        const id='Lab3003_L01_'+mission.id+'_Chassis';
+        const matrix=await page.evaluate(id=>window.__buildingWalkthrough.bodyMatrix(id),id);
+        const [x,y]=encounter.poses[index];
+        for(let i=0;i<3;i++)assert(Math.abs(1000*matrix[12+i]-(frame[i][0]*x+frame[i][1]*y+frame[i][3]))<.01);
+      }
+      await capture('encounter');
+      const command=(id,name)=>page.evaluate(([id,name])=>window.__buildingWalkthrough.command(id,name).status,[id,name]);
+      const leaf='Lab3003.RightBench.Door8';
+      const [a,b]=config.door_intervals_s[leaf][0];
+      assert.equal(await command(leaf,'open'),'accepted');
+      await advance(1500);
+      await advance((b-46)*1000);
+      const blocked=await state();
+      assert.equal(blocked.blocked_by,leaf);
+      assert(!blocked.playing&&blocked.time_s<a&&blocked.time_s>a-.001);
+      assert.equal(await command(leaf,'close'),'accepted');
+      await advance(1500);
+      await button('Fortsetzen').click();
+      await moveTo((a+b)/2);
+      assert.equal(await command(leaf,'open'),'rejected_lap_active');
+      const mixed=await moveTo(74);
+      assert.deepEqual(mixed.vehicles.map(row=>row.mode),['unloading','rerouted','driving']);
+      await moveTo(config.protocol.checkpoints_s.arrive);
+      assert.equal((await receipt()).step,'unload');
+      const last=await moveTo(92);
+      assert.equal(last.vehicles.filter(row=>row.mode==='unloading').length,2);
+      await capture('unloading');
+      await moveTo(fleet.duration_s);
+      const done=await receipt();
+      assert(done.complete&&!done.playing);
+      assert.deepEqual(done.owners.map(row=>row.station),fleet.missions.map(m=>m.to));
+      await orders.click();
+      await fleetOrder.getByText(config.protocol.label+' · Abgeschlossen',{exact:true}).waitFor();
+      assert.deepEqual(await fleetOrder.locator('.protocol-steps > li[data-status="completed"]').allTextContents(),
+        config.protocol.steps.map(step=>step.label+'Abgeschlossen'));
+      await panel.getByRole('button',{name:'Schließen'}).click();
+      await button('Zum Labor').click();
+      assert.equal(await state(),null);
+      const interrupted=await launch(order+'.Interrupted');
+      await moveTo(12);
+      await page.reload({timeout:120000});
+      await page.waitForFunction(()=>window.__buildingWalkthrough?.ready);
+      await orders.click();
+      await interrupted.getByText(/Wiedergabe unterbrochen/).waitFor();
+      assert.equal(await state(),null);
+      await interrupted.getByRole('button',{name:'Protokoll abbrechen'}).click();
+      await interrupted.getByText(config.protocol.label+' · Abgebrochen',{exact:true}).waitFor();
+      await fleetOrder.getByText(config.protocol.label+' · Abgeschlossen',{exact:true}).waitFor();
+      await idle();
+      fleetResult={duration_s:done.time_s,parallel_arms:parallel.active_jobs.length,door_pause_s:blocked.time_s,
+        program_sha256:fleet.program_sha256};
+    }
     await page.reload({timeout:120000});
     await page.waitForFunction(() => window.__buildingWalkthrough?.ready);
     await orders.click();
@@ -289,7 +418,7 @@ async function check() {
     assert.deepEqual(await completed.allTextContents(), steps);
     await idle();
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({passed:true, html_sha256:digest(bytes), order, routine,
+    console.log(JSON.stringify({passed:true, html_sha256:digest(bytes), order, routine, fleetResult,
       renderer:'webgl2', controlled_viewer_clock:true, returned:station.returned, cancelled, reloaded:true,
       cabinet_count:cabinets.length, cabinet, paused_s:paused.truck.time_s, blocked_s:[begin,end], docked_s:final.truck.time_s}));
   } catch (error) {

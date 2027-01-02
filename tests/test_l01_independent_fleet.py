@@ -1,10 +1,22 @@
 """Independent clocks, explicit observations, parallel leases and native evidence."""
 import copy,json,math,sys,unittest
 from pathlib import Path
+import subprocess
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
 import l01_independent_fleet as fleet
+import walkthrough_l01_fleet as walkthrough
 
 class IndependentSourceTests(unittest.TestCase):
+    def test_walkthrough_reuses_player_kernels_and_rejects_mismatched_clocks(self):
+        js = walkthrough.javascript()
+        for name in ('pose', 'fk', 'rawTrafficSnapshot', 'independentSnapshot', 'transforms'):
+            self.assertEqual(js.count('function ' + name + '('), 1)
+        subprocess.run(['node', '-e', js + """
+            require('node:assert/strict').throws(() => WalkthroughL01Fleet.create({
+                fleet:{duration_s:1}, traffic:{duration_s:2}
+            }), /Inconsistent L01/);
+        """], check=True)
+
     def test_guards_and_existing_limits_cannot_be_relaxed(self):
         source=json.loads(fleet.SOURCE.read_text());fleet.validate_config(source)
         for key in source['guards']:
@@ -42,6 +54,84 @@ class IndependentProgramTests(unittest.TestCase):
     def test_new_occupation_during_an_active_job_aborts_generation(self):
         events=copy.deepcopy(self.r['workplace_observations']);events.append({'time_s':1,'station':'DNA','status':'occupied','evidence':'synthetic_demo_fixture'})
         with self.assertRaisesRegex(ValueError,'invalidates an active station job'):fleet.compile_program(observations=events)
+
+    def test_checkpoints_follow_independent_completion_and_reject_missing_evidence(self):
+        import lab3003_orders as lab
+        from manual_tasks import TaskError
+
+        protocol = lab.load_fleet_protocol()
+        program = fleet.validated()
+        times = lab.fleet_checkpoints(protocol, program)
+        self.assertLess(min(t['load_complete'] for t in program['tracks']), times['load'])
+        self.assertLess(min(j['start_s'] for j in program['jobs'] if j['direction'] == 'unload'), times['arrive'])
+        self.assertEqual(times['unload'], program['duration_s'])
+        for field, update in (
+                ('cargo_ids', {**program['cargo_ids'], 'TR01': 'Other'}),
+                ('traffic_end_s', times['load']), ('events', program['events'][:-1])):
+            with self.subTest(field=field), self.assertRaises(TaskError):
+                lab.fleet_checkpoints(protocol, {**program, field: update})
+        program['tracks'][0]['phases'][-1]['state']['owners'][0]['station'] = 'DNA'
+        with self.assertRaisesRegex(TaskError, 'cargo owner'):
+            lab.fleet_checkpoints(protocol, program)
+
+    def test_walkthrough_matrices_match_independent_pva_fk_and_ownership(self):
+        preview = walkthrough.checked_preview()
+        program = fleet.validated()
+        data = walkthrough.playback(preview, program)
+        times = {0, 12, 35, 46, 74, 92, program['duration_s']}
+        for phase in program['phases']:
+            times.update((phase['start_s'], phase['start_s'] + 0.41 * phase['duration_s']))
+        # Reverse time deliberately: sampling must not advance any hidden player clock.
+        js = walkthrough.javascript() + """
+            const {data, times} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+            const player = WalkthroughL01Fleet.create(data);
+            require('node:assert/strict').throws(() => player.sample(NaN), /finite/);
+            console.log(JSON.stringify(times.map(t => {
+                const {time_s, matrices, covers, owners, joints} = player.sample(t);
+                return {time_s, matrices, covers, owners, joints};
+            })));
+        """
+        ordered = sorted(times, reverse=True)
+        frames = json.loads(subprocess.check_output(
+            ['node', '-e', js], text=True, input=json.dumps({'data': data, 'times': ordered})))
+        traffic = program['traffic']
+        lane = traffic['person_full_envelope']['min'][0] + traffic['settings']['person']['radius_mm']
+        for t, frame in zip(ordered, frames, strict=True):
+            self.assertEqual(frame['time_s'], t)
+
+            def check(kind, expected):
+                actual = frame['matrices'][str(kind)]
+                self.assertLess(max(math.dist(a, b) for a, b in zip(actual, expected, strict=True)), 1e-6,
+                                (t, kind))
+
+            person = fleet.local.person_position(traffic['settings'], lane, max(0, t-traffic['person_epoch_s']))
+            check(300, fleet.serial.placement([*person[:2], 0]))
+            for i, track in enumerate(program['tracks']):
+                phase = next(p for p in reversed(track['phases']) if 'state' in p and p['start_s'] <= t)
+                state = phase['state']
+                owner = state['owners'][i]
+                self.assertEqual(owner, frame['owners'][i])
+                self.assertEqual(state['covers'][i], frame['covers'][i])
+                vehicle = self.curves[i].evaluate(t)[fleet.F[0]]
+                base = fleet.serial.placement([*vehicle[:2], 0], vehicle[2])
+                kind = (7, 227, 247)[i]
+                check(kind, base)
+                check(kind+1, base)
+                if phase['kind'] == 'arm':
+                    actor = phase['actor']
+                    transfer = self.program['stations'][phase['station']]['transfers'][phase['direction']]
+                    curve = fleet.floor.motion.Curve(transfer[phase['part']]['points'])
+                    joints = curve.evaluate(t-phase['start_s'])[fleet.F[0]]
+                    self.assertLess(math.dist(joints, frame['joints'][actor]), 1e-8)
+                    check(data['actors'][actor]['kind']+7, self.kin[actor].tool(list(map(math.degrees, joints))))
+                if owner['type'] == 'arm':
+                    actor = owner['actor']
+                    base = self.kin[actor].tool(list(map(math.degrees, frame['joints'][actor])))
+                check(kind+2, owner['matrix'] if owner['type'] == 'bench'
+                      else fleet.serial.mm(base, owner['attachment']))
+
+        with self.assertRaisesRegex(ValueError, 'actor frames'):
+            walkthrough.playback({**preview, 'actors': {}}, program)
     def test_separate_occupied_station_waits_for_explicit_release(self):
         events=fleet.occupied_observations(json.loads(fleet.SOURCE.read_text()))
         self.assertFalse(fleet.person_clear_observed(events,'CF01',299.999))

@@ -33,7 +33,7 @@ function environment(initial={},checks={},options={}){
       queueMicrotask(()=>{
         if(this.terminated)return;
         const reply={id:message.id};
-        if(message.operation==='prepare')reply.result={identity};
+        if(message.operation==='prepare')reply.result={identity,previous_identity:options.previous};
         else if(message.operation==='inspect'){
           options.onInspect?.(message,storage);
           const known=checks[message.database];
@@ -63,6 +63,24 @@ function environment(initial={},checks={},options={}){
 
 async function check(){
   const names=[];
+  {
+    const previous='e'.repeat(64),oldIndex=index.replace(identity,previous),oldStable=stable.replace(identity,previous);
+    for(const key of [oldStable,legacyA]){
+      const env=environment({[oldIndex]:key,[key]:'cf01'},{cf01:'Single'},{previous});
+      await env.create(config('b'))('read','IEGT');
+      assert.deepEqual(env.writes,[]);
+      assert.equal(env.messages.find(row=>row.operation==='init').database,'cf01');
+    }
+    const both=environment({[oldIndex]:oldStable,[oldStable]:'cf01',[index]:stable,[stable]:'fleet'},
+      {cf01:'Single',fleet:'Fleet'},{previous});
+    await both.create(config('b'))('read','IEGT');
+    assert.equal(both.messages.find(row=>row.operation==='init').database,'fleet');
+    assert.deepEqual(both.writes,[]);
+    const missing=environment({[oldIndex]:oldStable},{},{previous});
+    await assert.rejects(missing.create(config('b'))('read','IEGT'),/fehlt/);
+    assert.deepEqual(missing.writes,[]);
+    names.push('preserve verified CF01-only sessions and prefer an existing fleet session');
+  }
   {
     const env=environment({}, {'new journal':'Order.New'});
     const first=env.create(config('a'));

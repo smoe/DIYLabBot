@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 from build_department_order_browser import _runtime_archive
 import department_order_browser as adapter
+import lab3003_orders as lab
 from department_order_browser import BrowserOrders, RUN_ID
 from department_orders_view import RequestError, owner
 from manual_tasks import TaskError, digest
@@ -171,6 +172,38 @@ class DepartmentOrderBrowserTests(unittest.TestCase):
         self.assertFalse(result['compatible'])
         self.assertEqual(result['kind'], 'incompatible')
         self.assertEqual(session.database(), before)
+
+    def test_fleet_contract_binds_both_protocols_and_preserves_the_single_protocol_key(self):
+        session = self.run_session()
+        before = session.database()
+        inputs = SOURCE, digest(SOURCE.read_bytes())
+        contract = json.loads(adapter.journal_contract(*inputs))
+        old = adapter.encoded({'orders': load_definition(), 'laboratory': lab.load_protocol()})
+        self.assertEqual(contract['previous_identity'], digest(old.encode()))
+        changed = lab.load_fleet_protocol()
+        changed['source_files_sha256']['model/lab3003-fleet.protocol.json'] = '0' * 64
+        with patch.object(lab, 'load_fleet_protocol', return_value=changed):
+            other = json.loads(adapter.journal_contract(*inputs))
+            self.assertNotEqual(other['identity'], contract['identity'])
+            self.assertEqual(other['previous_identity'], contract['previous_identity'])
+            result = json.loads(adapter.inspect_journal(*inputs, before))
+        self.assertEqual(result['kind'], 'incompatible')
+        self.assertEqual(session.database(), before)
+
+    def test_single_protocol_session_is_checked_and_reopened_without_migration(self):
+        path = self.directory / 'legacy.sqlite'
+        with adapter.Journal(path) as journal:
+            flow = adapter.WorkOrders.create(journal, RUN_ID, load_definition())
+            flow.act('admit', owner(flow.state), 'Browser.Admit')
+            journal.create(lab.RUN_ID, {'definition': lab.load_protocol(), 'orders': {}, 'requests': {},
+                                        'resources': []}, immutable_definition=True)
+        before = adapter.base64.b64encode(path.read_bytes()).decode('ascii')
+        checked = json.loads(adapter.inspect_journal(SOURCE, digest(SOURCE.read_bytes()), before))
+        self.assertTrue(checked['compatible'], checked)
+        restored = self.run_session('legacy-restored', before)
+        plans = restored.read('IEGT')['create_options']['plans']
+        self.assertEqual([row['routine_id'] for row in plans if row.get('protocol')], [lab.load_protocol()['id']])
+        self.assertEqual(restored.database(), before)
 
     def test_cached_identity_cannot_bypass_actual_source_verification(self):
         session = self.run_session()

@@ -226,6 +226,43 @@ erfasst beide Endstellungen des damaligen CF01-Deckels.
 Studienkörper `People_*` und Fahrzeugrouten entfallen.
 Native Geräte im Gebäude-CAD sind weiterhin fehlende Zielunterstützung.
 
+### L01-Flottenfahrt in Labor 3.003
+
+Im [lokalen Rundgang](#transportauftrag-in-labor-3003) unter **Aufträge → Neuer Auftrag**
+eine freie Kennung wie `IEGT.Flotte.01` eingeben und **Labor 3.003 · L01-Flotte**
+auswählen. **Auftrag anlegen → Aufträge anzeigen → Protokoll starten** öffnet
+die Übersicht in 3.003. Der Lauf beginnt erst mit dem Start des Auftrags.
+
+| Transporter | Beladung | Entladung |
+|---|---|---|
+| TR01 · Türkis | DNA | CF01 |
+| TR02 · Orange | CF01 | QC |
+| TR03 · Violett | QC | DNA |
+
+Die drei farbigen Schaltflächen folgen jeweils einem Fahrzeug. Beim Andocken
+schwenkt die Kamera zur Übergabe zwischen Rack und Transporter. **Übersicht**
+zeigt wieder alle drei Fahrten. Ziehen oder Gehen löst die Kamera. **Pause**
+hält alle Beteiligten gemeinsam an. Die Modellzeit läuft mit **1×**. Bei
+12 s tragen alle drei Arme ein Gefäß, bei 46 s weicht TR02 aus und bei
+74 s wird TR01 bereits entladen. Nach 112,75 s sind alle sechs Übergaben
+beendet. **Zum Labor** stellt die übliche Aufstellung wieder her.
+
+Die [Flottenquelle](l01-independent-fleet.md) liefert Fahrzeugbahnen,
+Armbewegungen und Gefäßwechsel. Die Übersicht filtert dieselbe Gebäudeszene.
+Wegen der kleineren Raumabmessungen gilt während dieses Protokolls eine
+eigene Aufstellung im Maßstab 1. Die Arbeitszelle ist um 400 mm zum Eingang
+versetzt. Die Mittelinsel folgt ihr auch seitlich um 90 mm. Die Markierung
+der Person erscheint innerhalb des Gangs. Für den Aufbau prüft der Export
+die vorhandenen L01-Nachweise und an 2.450 Fahrzeugknoten ausgewählte
+Abstände zu Möbeln und Raumgrenzen. Ein durchgehender nativer
+Kollisionsnachweis für das Gebäude steht aus.
+
+Die Schwenkbereiche von 38 Türen werden für diesen Lauf separat gegen
+Bewegungshüllen geprüft. 21 Türen bleiben frei, sieben sind zeitweise
+und zehn durchgehend gesperrt. Vor einer belegten Durchfahrt pausiert
+die Flotte gemeinsam. Die angezeigte Tür schließen und **Fortsetzen** wählen.
+Diese konservative Anzeigeregel ist keine Bremsprüfung.
+
 ### Transportauftrag in Labor 3.003
 
 Im lokalen Rundgang wartet TR01 am Dock. Den [Ablauf](../model/lab3003-transport.protocol.json)
@@ -251,9 +288,12 @@ Wiedergabe. Die Tür schließen und **Fahrt fortsetzen** wählen. Die Sperre gil
 auch für eine Tür, die sich gerade bewegt. Sie ist eine Regel der Wiedergabe
 und kein Bremsnachweis für ein Fahrzeug.
 
-Für den lokalen Aufbau im Projektverzeichnis werden der bestehende
-Rundgang und die darin referenzierte BF01-Ansicht aus dem Pages-Stand
-benötigt. Das Ausgabeverzeichnis `site` muss neu sein.
+Für den lokalen Aufbau beider Protokolle werden der bestehende Rundgang,
+die darin referenzierte BF01-Ansicht aus dem Pages-Stand und die
+[lokalen Bewegungsnachweise](l01-independent-fleet.md#aufbau-und-wiedergabe)
+benötigt. Mit `--cf01-only` lässt sich gezielt nur der bisherige
+Transportauftrag ohne Flottennachweise einbinden. Das Ausgabeverzeichnis
+`site` muss neu sein.
 
 ```bash
 mkdir -p exports/lab3003-protocol/base

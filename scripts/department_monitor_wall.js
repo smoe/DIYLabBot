@@ -43,8 +43,14 @@ const DepartmentOrderSession = (() => {
     async function open(){
       const contract=await invoke({operation:'prepare',config:workerConfig});
       if(!/^[a-f0-9]{64}$/.test(contract.identity))throw Error('Ungültige Journalbindung des Browserdienstes.');
-      const stableKey='solidcraftbot.order-demo.journal.v1.'+contract.identity;
-      const indexKey='solidcraftbot.order-demo.active.v1.'+contract.identity;
+      const journalKey=id=>'solidcraftbot.order-demo.journal.v1.'+id;
+      const activeIndex=id=>'solidcraftbot.order-demo.active.v1.'+id;
+      // Reopen the original CF01-only session in place when no current session exists.
+      const exists=id=>sessionStorage.getItem(activeIndex(id))!==null||sessionStorage.getItem(journalKey(id))!==null;
+      const prior=contract.previous_identity;
+      const identity=!exists(contract.identity)&&/^[a-f0-9]{64}$/.test(prior)&&exists(prior)?prior:contract.identity;
+      const stableKey=journalKey(identity);
+      const indexKey=activeIndex(identity);
       const previousIndex=sessionStorage.getItem(indexKey);
       let selected=null,incompatible=0;
       if(forced){
@@ -295,6 +301,8 @@ const DepartmentMonitorWall = (() => {
     });
   }
   function create({walls,host,gl,visible,requestRender,focusCanvas,browserConfig,openStationOverview,protocol}){
+    const definitions=protocol?.definitions||[];
+    const available=id=>definitions.some(definition=>definition.id===id);
     const textures=new Map(),monitors=new Map(),snapshots=new Map(),updates=new Map();
     const width=512,height=288,aspect=width/height;
     const demo=Boolean(browserConfig);
@@ -448,7 +456,7 @@ const DepartmentMonitorWall = (() => {
     }
     function showOrders(data,wall){
       content.replaceChildren();
-      if((protocol&&protocol.definition.department_id===wall.department_id)||
+      if(definitions.some(definition=>definition.department_id===wall.department_id)||
          (data?.write_enabled&&data.create_options.plans.some(plan=>plan.fields))){
         const create=element('button','Neuer Auftrag');
         create.type='button';create.className='quiet-button';
@@ -481,7 +489,7 @@ const DepartmentMonitorWall = (() => {
               steps.append(entry);
             }
             item.append(steps);
-            if(row.protocol&&!protocol)item.append(element('span','Bedienung im Gebäuderundgang unter Aufträge.'));
+            if(row.protocol&&!available(row.routine_id))item.append(element('span','Bedienung im Gebäuderundgang mit diesem Protokoll unter Aufträge.'));
             else if(row.protocol&&row.status==='running'&&!protocol.attached(row.order_id))
               item.append(element('span','Wiedergabe unterbrochen. Zum Neustart abbrechen und einen neuen Auftrag anlegen.'));
           }else{
@@ -497,7 +505,7 @@ const DepartmentMonitorWall = (() => {
           const actions=row.actions??(row.next_step?[{id:row.next_step}]:[]);
           if(!row.actions&&row.protocol&&['requested','running'].includes(row.status))actions.push({id:'cancel'});
           for(const {id:step,label=advanceLabels[step]} of actions){
-            if(!data.write_enabled||!label||(row.protocol&&!protocol))continue;
+            if(!data.write_enabled||!label||(row.protocol&&!available(row.routine_id)))continue;
             const action=element('button',label);
             action.type='button';action.className='quiet-button';
             action.dataset.step=step;
@@ -551,8 +559,9 @@ const DepartmentMonitorWall = (() => {
     }
     function showRoutines(wall,data){
       content.replaceChildren();
-      if(protocol&&protocol.definition.department_id===wall.department_id){
-        const {label,version,steps}=protocol.definition;
+      for(const {id,department_id,label,version,steps} of definitions){
+        if(department_id!==wall.department_id)continue;
+        if(data&&!data.create_options?.plans?.some(row=>row.routine_id===id))continue;
         const section=element('section');
         section.append(element('h3',label+' · Version '+version),element('p',steps.map(row=>row.label).join(' → ')));
         content.append(section);
@@ -619,10 +628,10 @@ const DepartmentMonitorWall = (() => {
         form={name,plan,rack,station,stationLabel,submit,fields:[]};
       }
       const {name,plan,rack,station,stationLabel,submit}=form;
-      const plans=(data?.create_options?.plans||[]).filter(row=>!row.protocol||row.routine_id===protocol?.definition.id);
+      const plans=(data?.create_options?.plans||[]).filter(row=>!row.protocol||available(row.routine_id));
       addOptions(plan,plans.map(row=>[row.routine_id||'',row.label]),plan.value);
       const fields=plans.find(row=>row.routine_id===plan.value)?.fields;
-      const managed=plan.value===protocol?.definition.id||Boolean(fields);
+      const managed=available(plan.value)||Boolean(fields);
       addOptions(rack,(data?.create_options?.racks||[]).map(row=>[row.rack_id,row.label]),rack.value);
       const stations=data?.create_options?.stations||[];
       const allowed=data?.create_options?.racks.find(row=>row.rack_id===rack.value)?.station_ids||[];
@@ -747,19 +756,21 @@ const DepartmentMonitorWall = (() => {
       request.sending=true;
       updatePanel();notice.textContent='Routineschritt wird ausgeführt …';
       try{
-        if(row.protocol&&row.next_step==='start')protocol.checkStart();
+        if(row.protocol&&row.next_step==='start')protocol.checkStart(row.routine_id);
         const reply=await backend(wall.station_id?'advance_station':'advance',wall.station_id||wall.department_id,
           {order_id:row.order_id,step:row.next_step,
           request_id:request.request_id});
         advancing=null;
         if(row.protocol){
-          if(reply.request_id!==request.request_id||reply.order.order_id!==row.order_id||!reply.order.protocol)
+          if(reply.request_id!==request.request_id||reply.order.order_id!==row.order_id||!reply.order.protocol||
+             reply.order.routine_id!==row.routine_id)
             throw Error('Auftragskennung stimmt nicht überein.');
           if(row.next_step==='start'&&reply.order.status==='running'){
-            protocol.start(row.order_id,async args=>{
+            protocol.start(row.routine_id,row.order_id,async args=>{
               const result=await backend('advance',wall.department_id,args);
               if(result.request_id!==args.request_id||result.order.order_id!==row.order_id||!result.order.protocol||
-                 result.order.status!==(args.step==='drive'?'completed':'running')||
+                 result.order.routine_id!==row.routine_id||
+                 result.order.status!==(args.step===row.steps.at(-1).id?'completed':'running')||
                  !result.order.steps.some(s=>s.id===args.step&&s.status==='completed'))
                 throw Error('Bestätigung für '+args.step+' fehlt.');
               await refresh(wall);
