@@ -1,0 +1,26 @@
+{
+  "browser": "Installed Chromium, headless WebGL 2 / ANGLE Metal",
+  "extra_public_inventory_checks": [
+    "PS02 free=96",
+    "PS02 pending_boxes=0",
+    "PS02 demand unknown"
+  ],
+  "passed": true,
+  "result": {
+    "created": "IEGT.Browser.Public",
+    "local_journal_requests": 0,
+    "passed": true,
+    "persisted_between_root_and_bf01": true,
+    "routines": true,
+    "steps": [
+      "release",
+      "transport",
+      "accept"
+    ],
+    "wall": "W057"
+  },
+  "scope": "Local static copy of the exact Pages files with the actual browser Python worker.",
+  "test_copy_change": "Enable the existing PS02 inventory assertions also in public mode; all original assertions retained.",
+  "test_source": "tests/check_department_monitor_wall_browser.cjs",
+  "test_source_sha256": "775323922444cc34a430c981775ed9b835cd11a185f579eb5443e467c11c36ba"
+}

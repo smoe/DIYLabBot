@@ -1,0 +1,24 @@
+{
+  "archive_sha256": "0881e4456ec1efa822c1a8047812c52d9da4d66e6d944b0a335ccbf8589422c7",
+  "cases": [
+    {
+      "case": "not_performed",
+      "inventory_items": 1,
+      "order_id": "Second",
+      "queue_consistent": true
+    },
+    {
+      "case": "performed",
+      "inventory_items": 1,
+      "order_id": "First",
+      "queue_consistent": true
+    },
+    {
+      "case": "late_conflict",
+      "counts_unchanged": true,
+      "status": "Widerspruch nach Abschluss · nicht gesichert · im Pilot nicht abgleichbar"
+    }
+  ],
+  "exact_published_archive": true,
+  "passed": true
+}

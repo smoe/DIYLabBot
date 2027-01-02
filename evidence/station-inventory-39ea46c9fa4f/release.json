@@ -1,0 +1,650 @@
+{
+  "browser_session_key": "solidcraftbot.order-demo.0881e4456ec1efa822c1a8047812c52d9da4d66e6d944b0a335ccbf8589422c7",
+  "builder_recipe": {
+    "bytes": 9464,
+    "path": "build-inventory-release.py",
+    "run_from": "exports/iegt-inventar-publication/stage_inventory.py in the source checkout",
+    "sha256": "f0d0c3a3b0548b33d54c5e0d059dba6363eeff50705081fd9e72204b591360b9"
+  },
+  "format": "solidcraftbot.station-inventory-pages/1",
+  "module": {
+    "path": "scripts/department_monitor_wall.js",
+    "sha256": "22223e9f31a1d8899d5fee141a3cf3e448edfe3161e875ae914fcabb44816258"
+  },
+  "old_runtime_assets_retained": true,
+  "pages": {
+    "bf01/index.html": {
+      "after": {
+        "bytes": 10253590,
+        "sha256": "16a8a4c6181fd195348a150737c7045e286daebc66fea8c1ecd00c4eb78b95af"
+      },
+      "all_other_html_code_unchanged": true,
+      "before": {
+        "bytes": 10220021,
+        "sha256": "a913f082d9a6b6bcbcc92bc72d81daad8b704bd2616b721564528e5ea3f127eb"
+      },
+      "geometry_and_motion_payload_unchanged": true,
+      "previous_module_sha256": "2c9e15ae7418d6ae425a7149c2d842a59193c06aa08b9f65885996bf8faf0944",
+      "previous_source_commit": "22e11b716c98cf753056b282812acab5cbb3d41e"
+    },
+    "index.html": {
+      "after": {
+        "bytes": 54497599,
+        "sha256": "2f89b40308331397e0d4b6da2d045f21084bfd2606b88bf96565cc17e0ba5c67"
+      },
+      "all_other_html_code_unchanged": true,
+      "before": {
+        "bytes": 54463924,
+        "sha256": "8348a1afde238cd77e05d3e757f91bf566fdf7994559fe8c90f0d6ca90d46434"
+      },
+      "geometry_and_motion_payload_unchanged": true,
+      "previous_module_sha256": "2c9e15ae7418d6ae425a7149c2d842a59193c06aa08b9f65885996bf8faf0944",
+      "previous_source_commit": "1b6d12a75b4d75138dd6c43813367573d9458644"
+    }
+  },
+  "previous_bf01_root_reference_matched": false,
+  "previous_pages_commit": "3846b0c17856d40b1d63bd8bb89906fa04c926b1",
+  "profile_id_unchanged": true,
+  "qualification": {
+    "hardware_or_biological_qualification": false,
+    "new_motion_or_fleet_runtime": false,
+    "new_native_build": false
+  },
+  "retained_files": {
+    ".nojekyll": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bf01/browser-build-report.json": {
+      "bytes": 55775,
+      "sha256": "ae5e1b5e9b40e71dfffdcacf43b44d40bdb68b1244ef9f00b49006de10ffb897"
+    },
+    "bf01/building_fleet_browser_transport.js": {
+      "bytes": 12867,
+      "sha256": "7e5bccc85e41a896a3c11f27f5eabf7267383205b044d691ab22acf5dddd65f9"
+    },
+    "bf01/building_fleet_browser_worker.mjs": {
+      "bytes": 32669,
+      "sha256": "4968db4d143b407492ca1ce257f57b97187b28046afa5a9627cc8788fe33b9bd"
+    },
+    "bf01/geometry/386db7e74fa90fa3-753df713bfa1/KG.json.gz": {
+      "bytes": 586995,
+      "sha256": "50cc6272eb0aa08ceb095cee26c5180e75344e07b4658517561fd232728878bd"
+    },
+    "bf01/geometry/386db7e74fa90fa3-753df713bfa1/OG1.json.gz": {
+      "bytes": 842569,
+      "sha256": "e793e33a8b925d046e8ebdf80167a8780535d8a3f39654d4889417a68fe2378b"
+    },
+    "bf01/geometry/386db7e74fa90fa3-753df713bfa1/OG2.json.gz": {
+      "bytes": 756593,
+      "sha256": "cf96017df3fcd28a15acfe957607b7c3c9419ebebd5b993f4a5a1d47bb7b320e"
+    },
+    "bf01/geometry/386db7e74fa90fa3-753df713bfa1/OG3.json.gz": {
+      "bytes": 9531159,
+      "sha256": "126a869fa5fcb8b8c3be6c4fc3f538c68482fa1353f7e3f54c9ff4a495bea9c6"
+    },
+    "bf01/geometry/386db7e74fa90fa3-753df713bfa1/geometry.js": {
+      "bytes": 10820,
+      "sha256": "753df713bfa1c7f0bbf3c74084270cac34b15be2ea98eab249f785116d48f226"
+    },
+    "bf01/geometry/386db7e74fa90fa3-753df713bfa1/worker.mjs": {
+      "bytes": 2376,
+      "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096"
+    },
+    "bf01/geometry/4050167dc574c621-753df713bfa1/KG.json.gz": {
+      "bytes": 586996,
+      "sha256": "5dde91bea8f57b5e893e94a73f20a0626d7bed199ee4fcb889f542184bfec7fd"
+    },
+    "bf01/geometry/4050167dc574c621-753df713bfa1/OG1.json.gz": {
+      "bytes": 842570,
+      "sha256": "76685f3bd061b7ac9aa77af9e8de78a62a0dd7edb882732018050c3bac795218"
+    },
+    "bf01/geometry/4050167dc574c621-753df713bfa1/OG2.json.gz": {
+      "bytes": 756593,
+      "sha256": "e9e49240a1929000bd36b8eddc443c3f28bd628519d4767269b33197834a781a"
+    },
+    "bf01/geometry/4050167dc574c621-753df713bfa1/OG3.json.gz": {
+      "bytes": 9531447,
+      "sha256": "47476400d5d0750e3f5817faf9ecf76ed37537745097530e70a0fc79309e3b5a"
+    },
+    "bf01/geometry/4050167dc574c621-753df713bfa1/geometry.js": {
+      "bytes": 10820,
+      "sha256": "753df713bfa1c7f0bbf3c74084270cac34b15be2ea98eab249f785116d48f226"
+    },
+    "bf01/geometry/4050167dc574c621-753df713bfa1/worker.mjs": {
+      "bytes": 2376,
+      "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096"
+    },
+    "bf01/geometry/69a15ea7a1ae9815-753df713bfa1/KG.json.gz": {
+      "bytes": 586997,
+      "sha256": "b585a4c873e09b56b5abac91d055fdefba09ebfae67048320785144ff6d77a28"
+    },
+    "bf01/geometry/69a15ea7a1ae9815-753df713bfa1/OG1.json.gz": {
+      "bytes": 842570,
+      "sha256": "6b383f17e7f433cbf31482a4aa14c9c2dcde47bb7c784b3fadfce84cb43c8e57"
+    },
+    "bf01/geometry/69a15ea7a1ae9815-753df713bfa1/OG2.json.gz": {
+      "bytes": 756592,
+      "sha256": "e2c1280d320e6c0da85bb2d7c4ec25a902b553e1798e5947de045c7d6470755f"
+    },
+    "bf01/geometry/69a15ea7a1ae9815-753df713bfa1/OG3.json.gz": {
+      "bytes": 9530554,
+      "sha256": "5e36eda24d3e166db6b32208fd8394347de93761c1737103183f972be14fe27c"
+    },
+    "bf01/geometry/69a15ea7a1ae9815-753df713bfa1/geometry.js": {
+      "bytes": 10820,
+      "sha256": "753df713bfa1c7f0bbf3c74084270cac34b15be2ea98eab249f785116d48f226"
+    },
+    "bf01/geometry/69a15ea7a1ae9815-753df713bfa1/worker.mjs": {
+      "bytes": 2376,
+      "sha256": "9f1d88ca24cc5653112afd0348d011f2d5bb3d1bfca246cfae50cca45151e096"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/BZIP2-LICENSE": {
+      "bytes": 1901,
+      "sha256": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/COMPILER-RT-LICENSE": {
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/CPYTHON-LICENSE": {
+      "bytes": 13804,
+      "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/EMSCRIPTEN-LICENSE": {
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/HIWIRE-LICENSE": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/LIBCXX-LICENSE": {
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/LIBCXXABI-LICENSE": {
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/LIBFFI-LICENSE": {
+      "bytes": 1132,
+      "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/LIBLZMA-NOTICE": {
+      "bytes": 2774,
+      "sha256": "c4f8e14fafe458d84808a4cd8b69f94673ebe2bf8fc992291629a69ac12218f8"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/LZ4-NOTICE": {
+      "bytes": 10269,
+      "sha256": "ac1eaa04b68d792d962d5946504ee5141ef58a9df86a0dfcf0ffa63d08634e46"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/MUSL-COPYRIGHT": {
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/NOTICE": {
+      "bytes": 2081,
+      "sha256": "0aa9e602a8ebde7d3f032accf2e7c308cde2972058d753c70561b2b16a53de8b"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/PYODIDE-LICENSE": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/ZLIB-LICENSE": {
+      "bytes": 1002,
+      "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/ZSTD-LICENSE": {
+      "bytes": 1549,
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/pyodide-lock.json": {
+      "bytes": 119077,
+      "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/pyodide.asm.mjs": {
+      "bytes": 1250259,
+      "sha256": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/pyodide.asm.wasm": {
+      "bytes": 9597892,
+      "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/pyodide.mjs": {
+      "bytes": 17758,
+      "sha256": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70"
+    },
+    "bf01/python/314.0.8-8669e653e69e0356/python_stdlib.zip": {
+      "bytes": 2545550,
+      "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+    },
+    "bf01/runtime-manifest.json": {
+      "bytes": 71902,
+      "sha256": "9471917736247b0b5e2ef2becc077a4d2ccf5fca25e92b407392a2d499c31af1"
+    },
+    "bf01/runtime.zip": {
+      "bytes": 9212015,
+      "sha256": "20ad9d7a38da9a75d1a528b629cacf03c1413aeec472f6ab36a4f795607f577c"
+    },
+    "department-orders/assets-2bb521e79ae82742-d1141dc2c2ef972d/department_order_browser_worker.mjs": {
+      "bytes": 2657,
+      "sha256": "d1141dc2c2ef972d4c305b294323795dc27fd096a958aecc9d07d4e8c8937af3"
+    },
+    "department-orders/assets-2bb521e79ae82742-d1141dc2c2ef972d/runtime.zip": {
+      "bytes": 99356,
+      "sha256": "2bb521e79ae82742c794cc156af5c299b510c9e9618f007f6b0712c5506bac48"
+    },
+    "evidence/atrium-delivery-41405e07a074/browser-local.json": {
+      "bytes": 845,
+      "sha256": "3d8ba39b579f4126cccb7acd676cbf0088afb3352436957504220b1a03dacfe9"
+    },
+    "evidence/atrium-delivery-41405e07a074/release.json": {
+      "bytes": 6946,
+      "sha256": "48325a6372218f6b24232e2b24437046979ee5ae0fdd95b6e1f75ff1019eba1e"
+    },
+    "evidence/cf01-racks-tr01-1b6d12a75b4d/browser-check.json": {
+      "bytes": 50328,
+      "sha256": "f4d223bcd8a20e2e35843d4962afb80a2aaab5c0036ba3ad9e4daa929952b05c"
+    },
+    "evidence/cf01-racks-tr01-1b6d12a75b4d/browser-test.patch": {
+      "bytes": 1308,
+      "sha256": "9ddc49713754636aa16be1afb36c09c904239cced49422516984029fb9ebb68c"
+    },
+    "evidence/cf01-racks-tr01-1b6d12a75b4d/release.json": {
+      "bytes": 2710,
+      "sha256": "2191b0168b48c1bdc9307956ee43f1d84f064bb764f08e3dfefa6becd76d83b1"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/build.json": {
+      "bytes": 55775,
+      "sha256": "ae5e1b5e9b40e71dfffdcacf43b44d40bdb68b1244ef9f00b49006de10ffb897"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/co_playback.json": {
+      "bytes": 28416,
+      "sha256": "b5263e3f1fc95f6f159cbf31cbc19c336bc5561285371376fe436c78572d881c"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/dynamic_clearance.json": {
+      "bytes": 4292,
+      "sha256": "425d8617dc7734ac652615f32897efe0d60b55dc6d578da2329f0100bed14d6e"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/lab_browser.json": {
+      "bytes": 1792,
+      "sha256": "8f23e416871d3b2113f3052bcddc49b1d518a7bbdd3f2bf1f8e6075aef4d9684"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/lab_composition.json": {
+      "bytes": 3041,
+      "sha256": "2421db093640fe3d238139b3844d096d901c65ec619161c83874b2400835b28e"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/motion.jsonl.gz": {
+      "bytes": 285073,
+      "sha256": "e7ab32787000e57864c4c45465320f7ce21bfd4696700035c62ee1e1d499e23b"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/native_build.json": {
+      "bytes": 13655,
+      "sha256": "daa2e41778a975dccf6cd8b771e53fca612c49492fe4dc99fc6f9c050c2c64ff"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/native_derivation.json": {
+      "bytes": 13558,
+      "sha256": "6960cf6a12e29f4613071fa6ffe5bee0acad32cb64984f0b6d350ffd4f5d7fbf"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/native_export.json": {
+      "bytes": 25738,
+      "sha256": "ed131474563f057148cfe7bc60cd1b5be1bb2ec62c422a764847684adfe06267"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/native_validation.json": {
+      "bytes": 5767821,
+      "sha256": "5f4f99979f49a3538727c88b3fad8aa5b98e5a2c990bd436500547c95d6c15a8"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/previous-bf01-manifest.json": {
+      "bytes": 75053,
+      "sha256": "7a0dec6a4a40e52c98d9b5606a8903b4e7bd0b55cc1c6becb91500c1d86a23b5"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/previous-root-manifest.json": {
+      "bytes": 63884,
+      "sha256": "8f52525ef249969338d0b87dec67f23dd8112942fe98070198935abbb15b0502"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/release.json": {
+      "bytes": 12113,
+      "sha256": "fa20a5338967a2547b3c3218010652def330aff16cf76cd022191c55a2e54b6d"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/source_delta.json": {
+      "bytes": 13452,
+      "sha256": "9dcb687dcdf20477a1aedd7a041304afddaefb0268cf13ee903902df47364a81"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/stairs.json": {
+      "bytes": 1199,
+      "sha256": "7fea1245864d31078d0d7dd6b215a0f0146ac15d26e02de9494a778333825260"
+    },
+    "evidence/combined-stair-enclosure-6b5a85f9cb25/world.json": {
+      "bytes": 20728,
+      "sha256": "e129e38aa3e45d77094c5c7e986cabdf0cb983295d94f3ad67b150ac4d978f1f"
+    },
+    "evidence/department-work-orders-facc1eaf3038/live-fleet-browser.json": {
+      "bytes": 655,
+      "sha256": "0346e11285f9407a1126d17b41fe32e5a73b21ebb31fe87afe0dbae0ade9f4b2"
+    },
+    "evidence/department-work-orders-facc1eaf3038/previous-bf01-manifest.json": {
+      "bytes": 67338,
+      "sha256": "ce11a0474e14f16a5596952b4db59740c26a88d7ef1627637ab612f7317dc7ea"
+    },
+    "evidence/department-work-orders-facc1eaf3038/previous-root-manifest.json": {
+      "bytes": 63884,
+      "sha256": "8edbd6b744ca23ee516e02abc484e3c4d6f3110264d84f7777fe8c02ce34d2bf"
+    },
+    "evidence/department-work-orders-facc1eaf3038/release.json": {
+      "bytes": 17832,
+      "sha256": "df69e052261681e06e8427260afcf0d38b96c9bc83214965ad2f76dd6ff6720c"
+    },
+    "evidence/department-work-orders-facc1eaf3038/work-order-browser.json": {
+      "bytes": 611,
+      "sha256": "4466dfccca03245c24cb4283a147b7766d28d38ac3ff8e7bfd2f9bc09b8092b0"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/build.json": {
+      "bytes": 56900,
+      "sha256": "20dfe315a553e373e0abfc02851227cd8976acbfad71e87bded0fcb72f40164a"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/doors.json": {
+      "bytes": 36322,
+      "sha256": "e07b3ff92a86f38d11b37469256ea6faee1b49e5109fadf551539a769fc61b10"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/dynamic-clearance.json": {
+      "bytes": 4285,
+      "sha256": "06f571b14e0db270a5f6309f6ad33e493e6a466cf61090bc99737d4904a83b63"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/first-destinations.json": {
+      "bytes": 15117,
+      "sha256": "cdee4127eb44ac1c49a71b961ec57a2e527ec2200c309086f2ded21703708f10"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/motion-trace.jsonl.gz": {
+      "bytes": 265432,
+      "sha256": "81b33c887d0bd385f8b02eb9eaf92191ba36f7ca98f2e125c6009b2b36263957"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/native-exit.json": {
+      "bytes": 552,
+      "sha256": "1ffed34dc53afef37dcdadfae430719001f1fafd7373c8d0c33d9b2be17d2bf5"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/native-first-destinations.json": {
+      "bytes": 7714,
+      "sha256": "74432cf772adafa44cb492d0fcd7d7251a5a521ce479ccae41effd48e2d045f0"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/native-six.py": {
+      "bytes": 7405,
+      "sha256": "bcd40c7641074224771528aa9e233466b2c2ca9e38601d79bfbcd8ca96ac5602"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/previous-bf01-manifest.json": {
+      "bytes": 77831,
+      "sha256": "89f8002a0c350fa52418f8fa6672e17d586bc9fede878d18a48e231919209309"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/previous-root-manifest.json": {
+      "bytes": 68909,
+      "sha256": "ea8b4f99a03c99cb796b1ae41856a79aca930127e2b89ea02dc9b78b076eba22"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/release.json": {
+      "bytes": 16342,
+      "sha256": "6707273ee47d27d7394bd4e9b66a38fbccd1761aa0a232037a90aedbea0e7840"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/webgl.json": {
+      "bytes": 31175,
+      "sha256": "0a640e426443b503b35fd706b3ec4ff6a64a922fe9ae2c9c38e165a9f3d83fdb"
+    },
+    "evidence/fleet-destinations-acb88dd81ec2/world-build.json": {
+      "bytes": 20560,
+      "sha256": "f0ffab61a7c6202433a6bafd4b56bdb564f85a61c5ee342972d2b8b9fd2b30a3"
+    },
+    "evidence/operable-doors/bf01/build.json": {
+      "bytes": 55163,
+      "sha256": "13f65185779cd523c1426e14f415d2eb35ef23ba1d576ac6b699013ba09373bb"
+    },
+    "evidence/operable-doors/bf01/doors.json": {
+      "bytes": 38530,
+      "sha256": "911b2db068762ff87d4a0707bcda90f7cd173b56f885cda6fc6fcb0b24fb29e1"
+    },
+    "evidence/operable-doors/bf01/dynamic-clearance.json": {
+      "bytes": 4282,
+      "sha256": "09c70d7f2af5243dfb4d98bf4bd48b9b6b3238d00fd32570b180b253d99ea0c2"
+    },
+    "evidence/operable-doors/bf01/motion-trace.jsonl.gz": {
+      "bytes": 242803,
+      "sha256": "80a166b04d5edfd2f05caa5b6f46a5bccf5fc757670a91b7d9b20f36d85d8b96"
+    },
+    "evidence/operable-doors/bf01/webgl.json": {
+      "bytes": 30916,
+      "sha256": "5ff017742dc8919cf9b6eb5b9f636988413da921b8663370e2deaf4f53c9f596"
+    },
+    "evidence/operable-doors/root/build.json": {
+      "bytes": 4009,
+      "sha256": "08bd5de5e9c8a58ac67e5f0caef507fcdbbd89b1b50af022eee5b149ccb90964"
+    },
+    "evidence/operable-doors/root/doors.json": {
+      "bytes": 43021,
+      "sha256": "c837207e76ff1de56c3208769fddf0a7d8acfc3ec2a0356bc0aacc1c02cef0b3"
+    },
+    "evidence/pcr-cyclers-3015-1b6d12a75b4d/release.json": {
+      "bytes": 14410,
+      "sha256": "63f97f7c1979f3aa02f6d0a59664ff30226b7dc4f463fc8c3d1e4e1fb77d2aba"
+    },
+    "evidence/pcr-cyclers-3015-1b6d12a75b4d/room-browser-check.json": {
+      "bytes": 2342,
+      "sha256": "3c5138d195f500d33538b09fbd50055e5106697dcad622c44f04027fe25e8cfb"
+    },
+    "evidence/stair-entry-enclosure/browser.json": {
+      "bytes": 1122,
+      "sha256": "5346b57216ebb4dbaca243ca192bfac76f26349e5ad0c6094821ec276a21641e"
+    },
+    "evidence/stair-entry-enclosure/native_enclosure.json": {
+      "bytes": 18857,
+      "sha256": "d099ad53c6d9fb8a0bd2917d87200e4bbc4fd7fb379a713ec0dc4bac47e93a88"
+    },
+    "evidence/stair-entry-enclosure/native_source.json": {
+      "bytes": 7611,
+      "sha256": "1d13ad094f2cb0fe360c62b3fefee3e21bc6bc6e9ef37fd43af000a516c3a4a2"
+    },
+    "evidence/stair-entry-enclosure/preview.json": {
+      "bytes": 1129,
+      "sha256": "ed5d96c328e63558845e1c056121484f3d8aa220ef6888ab91ebfd3d209eb791"
+    },
+    "evidence/stair-entry-enclosure/previous-root-manifest.json": {
+      "bytes": 68909,
+      "sha256": "6f80c37ace3650ead9596d11d65b7619c03374de62ab4299ecc06da4e651c0a7"
+    },
+    "evidence/stair-entry-enclosure/source_delta.json": {
+      "bytes": 13452,
+      "sha256": "9dcb687dcdf20477a1aedd7a041304afddaefb0268cf13ee903902df47364a81"
+    },
+    "evidence/stair-entry-enclosure/test_summary.json": {
+      "bytes": 1767,
+      "sha256": "6a07700c3fc16f639b22d35fe352333c58c6780fab7c2903e517125210bd5b8f"
+    },
+    "evidence/stair-wall-glass-doors/browser.json": {
+      "bytes": 400,
+      "sha256": "35048f92026dcc0a9908b948c65d132ef50a6e25332141f05d560f1c805cc6bd"
+    },
+    "evidence/stair-wall-glass-doors/cold-storage-browser.json": {
+      "bytes": 37112,
+      "sha256": "016b715d236f422cc2b78fcb3b03d224cccd6cbe14cd1bd3fdedb807edb018b9"
+    },
+    "evidence/stair-wall-glass-doors/composition.json": {
+      "bytes": 33604,
+      "sha256": "6eae0f44d06173bf5f876e3cf4be8a87b99ad2025dc6aeff3424a53cfe6f06b1"
+    },
+    "evidence/stair-wall-glass-doors/freecad.json": {
+      "bytes": 565048,
+      "sha256": "59a387ce0a5ea8a2ae99c141bdcd53faa9e52bf06303620c6d5e2d998e88bc5a"
+    },
+    "evidence/stair-wall-glass-doors/native-world.json": {
+      "bytes": 20490,
+      "sha256": "7a3e317d87b164637b088d7449257d5c487ebfecd8e16e2180bcc9588fd86f46"
+    },
+    "evidence/stair-wall-glass-doors/standalone-correction.json": {
+      "bytes": 25545,
+      "sha256": "b44a0b8bd7533133557fe649b21065425ace8c435b570d30b5405788a60f0715"
+    },
+    "evidence/station-occupancy-22e11b716c98/department-cross-page-check.json": {
+      "bytes": 185,
+      "sha256": "861d0bd5d14fc0e87c002a29e8d2dc20f250eeead503425915e45cd4c593ccff"
+    },
+    "evidence/station-occupancy-22e11b716c98/previous-bf01-manifest.json": {
+      "bytes": 71357,
+      "sha256": "428436e8922cb8921619dd458f68a7dcb5a1ab8721a0dbcf00bf5aef28ffcfa4"
+    },
+    "evidence/station-occupancy-22e11b716c98/previous-root-manifest.json": {
+      "bytes": 47063,
+      "sha256": "6e5d9f5fcf30efdddbddc72705f0bcc3252b24241c9cec9a5494b0ff0e41cfa3"
+    },
+    "evidence/station-occupancy-22e11b716c98/release.json": {
+      "bytes": 36121,
+      "sha256": "71a30ec1379247ad36d4cfbcfad0774fbb191e89df30bbd4f08594f48c6b0148"
+    },
+    "evidence/station-occupancy-22e11b716c98/walkthrough-browser-check.json": {
+      "bytes": 190,
+      "sha256": "bea0c4a273ea6b324d00a05ab3962cd99c737faa668964ceb129f96c457cb209"
+    }
+  },
+  "runtime_assets": {
+    "archive_sha256": "0881e4456ec1efa822c1a8047812c52d9da4d66e6d944b0a335ccbf8589422c7",
+    "archive_url": "department-orders/assets-0881e4456ec1efa8-2c40cda79362da58/runtime.zip",
+    "profile": "model/work-order-pilot.json",
+    "profile_sha256": "56046c7144581b594f12f4c22f2fb0b4bb96d301abd4dcaf6bc159361b72fea2",
+    "python_url": "bf01/python/314.0.8-8669e653e69e0356/pyodide.mjs",
+    "sources": {
+      "cad/vendor/myactuator/component-library.json": "d5768ba366a09d8aaa2ca487a069eb4206cba13492bd3787867cfcc50bb82efa",
+      "cad/vendor/opentrons/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "cad/vendor/opentrons/NOTICE": "845baeed221d0f9af8c269cbe1a5b1dba32142336a25f82d89963e7884c5a315",
+      "cad/vendor/opentrons/corning_96_wellplate_360ul_flat-v1.json": "c13f112e52893e781c59ced9e6418ff10a5e2cc4b4877fd9559045f2f475558d",
+      "model/analytics-tools.shared.json": "738f725034630a6e44a41ac59ab06a8fd266da2b0875318ea3a36500544d873b",
+      "model/async-lab-transport.protocol.json": "6186308b38f02af2ffabc16e64cb9361aa1adade8aa8213ba46e5f17ac54e7af",
+      "model/async-lab-transport.schema.json": "383abf46dbd8e234ba62e0ba82866e5a41e2747cce7d15aa1a70ddd4da1eece4",
+      "model/async-lab-transport.synthetic.json": "a8f68949db5014503d47a262a298124e0c754845a6bdeb46c4c5c6b88ee80ed4",
+      "model/environments/synthetic-unbounded.json": "d490eb52e978d6153daf3f5e3286781485967ed71f12323f69a05e595cc6e604",
+      "model/equipment/pipetting-workspace.json": "6512b89f9df53d360e2450093b84ba168e832a5d5294ca57610085ec9185b86f",
+      "model/furnishings/pipetting-reference-bench.json": "67382c424828433affdedddfcd80e5d51cc7deb8eba2fab52cb70b771794cdb6",
+      "model/furniture/reference-bench.catalog.json": "5d2a2fa24921e47f1a314aa728481e24e3b3a9086a432fa76331046544a445e7",
+      "model/guided-tube-rack.shared.json": "46506f9fc20c070a223297d6a80ad08de39bba47f278b62ddc4d77bff009857e",
+      "model/iegt-report-fixtures.json": "a5a7d523feda2958f7a064e915198c6348138e15ec794a57a3dbe1f15a901bff",
+      "model/lab3003-cf01-cycle.shared.json": "44418a3a47957f681310ed0e95c50e2b55f7431d40fb114d47c04d8d6e9e124d",
+      "model/lab3003-tr01-return-lap.motion.json": "cab10d4c32b0d7088821f2183a8b8245a087ff87438b2c4d190ff2ff83b30cb5",
+      "model/lab3003-transport.protocol.json": "4c7c560b70e1726ca4863e3064ea325719a05a53a986774e60ecfdee03c0cb4d",
+      "model/labware-logistics.transport.json": "c1a2a0df9fa5bfd9ad3f85e26acfee9f33cb79b318268557472dd48c46c8a843",
+      "model/labware-transfer.shared.json": "c0e42864123cfec64db210d3cbf4725cdf960bf38014c583a4a8c99dbcb18cbc",
+      "model/mobile-base-mb01.shared.json": "6933fa268668aa0f6ff959eaca0ac77381bb1a55e609b51c18c48ce3b401e573",
+      "model/nanodrop-manual.protocol.json": "52a334c3648bd935d063989c597812cb593156ab16f880b283a0b2345b4e1b3b",
+      "model/nanodrop-manual.synthetic.json": "e98579a7c04096b072284fe3a3fb8b5774f196ac56acc27abd54878381fa64ad",
+      "model/pipetting-labware.shared.json": "cd73c612e7e6f93c378dafff043699afcb78f57c6c4abeb16553c4253501c7b1",
+      "model/pipetting-matrix-96.protocol.json": "3ba8936ab26ba636c3e320539421d151e97f1a8602fdc2fad8f60ec2de4538de",
+      "model/pipetting-station-ps01.setup.json": "f1b44b1147eec0ee48411fc8f637e9aa32cb1d6e91b0ee073129a80366db11c0",
+      "model/pipetting-station-ps01.shared.json": "d1178e356f7503da567c86eb3082132307223af16c93c296bfedd2e444d78c01",
+      "model/pipetting-transfer-ps01.setup.json": "1b1d7fd99a44440bfa9d3550587f6cf582b06794b23e1bbb8c79de443f73cdc2",
+      "model/ps01-logistics.schema.json": "8e493f4f906ed215793c1064f26de2b56e9e6204d4aee46d00de910cdbe410ab",
+      "model/ps01-logistics.shared.json": "de99a934f8113ce0f445e2cc73dd92984725e15a67eda21373f4deb7608740a5",
+      "model/qubit-4-manual.protocol.json": "816e96c75bbe0dc398de3152446820e3278123dbe20d8ebe43712e222d1e67ca",
+      "model/qubit-4-manual.synthetic.json": "2ed5735251c032631247db698f3f377b416526182ffe103f49be5cb05ed7c795",
+      "model/robot.json": "978fa3557abcfe549f5c2bd572c761d387310c2983f1d4e60cfd903df621bfdd",
+      "model/sample-transport-tr01.shared.json": "4785a40b8bad5aece8ea7c9e99042e3f6d0e5403cc42facad95aa8665a0ecb5a",
+      "model/station-monitors.json": "05e127f60c055896319ec2a0f207e434a870369887460b3d99b7861bd200b122",
+      "model/synthetic-pipetting-workspace.shared.json": "577907dc0e4152460ce1a94da42cd393f396fd1c9cd8730be957dd8c735602a8",
+      "model/tip-collector-t01-markings.json": "e2d32f9704e2547e648d0aad4e2407a6183b7e005ac14a42a541715bf3e99bb9",
+      "model/tip-collector-t01.shared.json": "feb168b81fd8da2c5b593db081047534a56ecacdc55f432372453eca703e373a",
+      "model/tip-supply.shared.json": "2729acb38f7d3dd06753e6c5ef083ae9f516daecf02543dcb6fdd8ab8f01d0f4",
+      "model/work-order-pilot.json": "56046c7144581b594f12f4c22f2fb0b4bb96d301abd4dcaf6bc159361b72fea2",
+      "model/work-order-pilot.schema.json": "6e9f08c67b21c07b70fc69267220054748c5ce2e469542e3ede36ff1c60b37b9",
+      "scripts/analytics_concept.py": "2c522e16efe1de5d75c9df3b003e731f8c43791f379fb22e90e8e67fec579a6f",
+      "scripts/assembly_model.py": "feddc36cb9469e391bf76bcf2edd707c7d345001ecce2fe95cf81c39f41e5930",
+      "scripts/async_transport.py": "a5bfa7995f1c74fcfe83f03c7ecef359d286453d2cf9c546fc040c72fca5f2e4",
+      "scripts/async_transport_adapters.py": "5371fd82fa12daea31b3b4ee7e9a6958e3fbaf8749b86b2071e47bfe89a58807",
+      "scripts/async_transport_domain.py": "a5a6bf964a3c5c92fec3e4efc2d91121435b07c17c6d0ec7043f6bf3e5973dd8",
+      "scripts/centrifuge_control.py": "61bf739416f92f991318f371de8b557deacfe2e0d5c00f74afb15d07e8c5bb18",
+      "scripts/centrifuge_mechanisms.py": "bdd93bb406cc21af6e300d5fae52a458ab7ed512a07e471e7cb2c34334f7b34b",
+      "scripts/centrifuge_model.py": "86161052a97b9228c4940d396ef75da41f8fb812e3b162aac0b18d203813a47e",
+      "scripts/centrifuge_pickup_solidcraft.py": "aa3e177dc6bdf570877eeb6433a7214497e339f7ae14ee72ef67929a97205715",
+      "scripts/centrifuge_protocol.py": "62932cb5deeb03a8409084c47513c9c5210eb2676c18f6bc23549ed54c70ac6c",
+      "scripts/centrifuge_robot_pickup.py": "8e4f01910e9e6ecbd828486f60ab5cdf783dfecbefc3a3ae97edfcfee5da477a",
+      "scripts/cutrun_recipe_bindings.py": "9a87e3c2542750d684587c477c9e43ef242956fa78b35877cd66b8817a243c50",
+      "scripts/department_order_browser.py": "f8d37780fcfd9a2b76af3d370588477ba67e1fe08de79e5b4e12fd1ec588c739",
+      "scripts/department_orders_view.py": "06fe1d5245578043a493104d69d03de58d0e7f15e33166080488492cb1e9edfb",
+      "scripts/furniture_model.py": "ba37509ed2030c4c3c479eba85fe019230d269b2978a8fee45a86c880fb6b76a",
+      "scripts/iegt_plate_demand.py": "7ae9d5b66ef215df493115929919aa9d67b888be12a655e90fc664ba2021b834",
+      "scripts/iegt_rack_orders.py": "279de2332ad22fb93e1eb781ab4b635deeca0e6baeae7372ddd2259aed895906",
+      "scripts/iegt_results.py": "3a83d09c24dc61a8ce1835a9bd38cb59f647eb3bf9051d08e5c89ba0417fd7ef",
+      "scripts/iegt_tip_orders.py": "3d1655d771fab95471c028b187199d2dfe7830c16f6f20a26eb3c46c41e2fd1e",
+      "scripts/iegt_tip_store.py": "fb237230fb3fc86d49e366eca2fac82867d45b2e13e3003d3b6ccf3250f7359e",
+      "scripts/instrument_concept.py": "8c8f0f30a164473334f7dd1e13bb1d164d9d31da26931b1b60a14bc1d5d91143",
+      "scripts/lab3003_orders.py": "91d6cb2708cb8fd8d9a9d898663e2dd66e7a7490080f788ae83df84682a8d2e0",
+      "scripts/lab_layout_model.py": "2a7260ef4884955e6c2a7451a5655d36ad1d32d43f6ea48c9362be6b6e8aae75",
+      "scripts/lab_room_model.py": "a8aa368a14ed149caf91256564087cf2487a32496419d76684e9b08fa05cac1e",
+      "scripts/labware_transfer.py": "e9ce611a8023feff37fdedca089143c0da350254a8bc40182b73c0fbafd81429",
+      "scripts/manual_results.py": "548f485a829fc30ded27d93473f1d1b0b31367610ea592b1d0c78bbc0398f3f2",
+      "scripts/manual_tasks.py": "f649a3c70a5cf3a539eac6ada82fb2a9f4cccd859461479720366fe3f62de83c",
+      "scripts/manual_workflow.py": "29e12a350133ed7d66abbdcc915b3cf99172fb5f0f0104823f53979f1a41b192",
+      "scripts/material_evidence.py": "d48cea9d1036fc760cc4d82197c9bb2beb069248617dbd04cd1c29d8acb83292",
+      "scripts/material_ledger.py": "1ed84a40254e36424673c9c2e35ded6be3c7826b294e7949f2275fc27fc89e2a",
+      "scripts/nanodrop_csv.py": "2cf6471ab870dea991a2a068626f5b2b14564f51217b92aa760dd25a148a6352",
+      "scripts/pipetting_protocol.py": "99c8ae2b0507b1b9510435915977042568520fea85f4b0791b8b0109ad1d2c86",
+      "scripts/pipetting_station.py": "0e08c4b7278e45fcb0169b1271772b9e3b09d11cf9409cd458876d1f0dda5930",
+      "scripts/ps01_logistics.py": "c17e7e1ec76f4b592f78139c9153b4b17c6d21bb43982c48be52d5c07383fafd",
+      "scripts/qubit_csv.py": "e104254c8b0c96f6345df7aa5d20db28c63c527d3fc436f846ccd4103204812a",
+      "scripts/rack_slots.py": "2b48e8e2926ddbb6b42993cc7ddfa465bef97b050621e838383b71ac8982c89c",
+      "scripts/robot_cameras.py": "803236969593a6b59f56cd5dfb5e8ec535715f71f843feaa1ef454a469f846bd",
+      "scripts/robot_components.py": "f6bebcb97b3246ebc15658f9aa6b4dbab074de5f84e4b6f13c75b125611b1afe",
+      "scripts/robot_services.py": "62efbf2f4c59676167968fc5efc9ad4b065a85debcbf943f714d38f9f72117e8",
+      "scripts/robot_spec.py": "e5cf4bbb44a3739c07280d4658ab8234edc0753ca6d41b2db4a580ca45f9b9b0",
+      "scripts/room_geometry_model.py": "e15bd341defd60198e9a3fa55ea74f0f0a995ca47e9e7bd37fc988c32b9ce711",
+      "scripts/run_ps01_logistics.py": "2110abca0f85f532246c1c8b1b801dc09f2c8de6216672bdfde6703a4efdc87c",
+      "scripts/run_work_orders.py": "2f65197f2c7ba60e3849adf47be8d41ae73e37fd19eb6d9171f6d7cb27c82737",
+      "scripts/servo_mounting_design.py": "73f8079989cadd02aad98b9f94553cabab073575a00ff3914e94dbb1205bef2d",
+      "scripts/solidcraft_vendor.py": "8126506c70eecca56f222f8a158b9de23557b9abb5dfb6bc7938e4153ec8f27e",
+      "scripts/station_inventory.py": "0835e05656a6844ac8c7adb370c4598728a8839320bc559ae41eea460577cb63",
+      "scripts/synthetic_lab_scene.py": "c945ace92c40e013e9d4624ff9c20419cc4459699ec108748c9b934a34f715d1",
+      "scripts/synthetic_workspace.py": "35f7a05fda6313d9d4957cde58270c3a8cfcd4a6744e29ccc9871ed5991a9fe6",
+      "scripts/tip_collector_model.py": "ad71d7eef5f437d4c7c3b2146529e3f7e035a4b18509e32776e3397e2fc09cca",
+      "scripts/tip_supply_model.py": "da2a45fe0556c8a6abe8aacf7e2ccc54cb7007e28df468a896b7455174988c08",
+      "scripts/transport_cargo.py": "3083138d244d1a8d72b2fe376655446590411af48c51a3bb10b9a42261e1ee0c",
+      "scripts/tube_carrier_model.py": "9c4ba07cc57238aa5cdc01d9a7ea5f32b6d75ac3d17d6e1427c53c3aeb1d3b69",
+      "scripts/work_order_sources.py": "5af2556242da072df409ba3e3315f39f40c41c97e1d46c62929ec7e899ebddce",
+      "scripts/work_orders.py": "dc158b9813b2971b2c074b25be60addaa9d9bcb81c46ecef65ae03a034086a28",
+      "scripts/x6_mounting_design.py": "79c62c0a7ac4ba743512ba431a52c92e1ae31c2a88d24a369eb62228faa80927",
+      "tests/fixtures/nanodrop/one-synthetic.csv": "873e9f5d96b3e2bd74a4af93a16710e44d38ab3fd1740355c983eb88dd5d583c",
+      "tests/fixtures/qubit-4/synthetic-report.csv": "173fefa2e19217de1d2ed1262083ec677b1c2467aa50d22c5b0f8e00612bd687"
+    },
+    "worker_url": "department-orders/assets-0881e4456ec1efa8-2c40cda79362da58/department_order_browser_worker.mjs"
+  },
+  "scope": "Only the inventory UI module, work-order runtime bundle, and current publication references are refreshed.",
+  "session_migration": false,
+  "source_commit": "39ea46c9fa4f3b13fa4bda41aa8aa642e3f7d2ff",
+  "source_tree": "51f8e226659f2b987560884f8ec83ff1f7f8ed23",
+  "style": {
+    "bytes": 51,
+    "css": ".department-wall-panel label[hidden]{display:none}\n",
+    "scope": "Retain the hidden-field behavior required by the updated inventory dialog.",
+    "sha256": "609ece990b607efd941a4c1b79f247f26bb060bcef2dc986f3816e86ffc9bad0",
+    "source": "scripts/building_walkthrough_viewer.html",
+    "source_sha256": "c4bbf79e069b1a977be410491046d1dcf471005c9005a3be659dc0e9efdb897d"
+  },
+  "validation": {
+    "browser": {
+      "bytes": 855,
+      "path": "browser.json",
+      "sha256": "5c1e8dd78284a3ad28d01ee267d301a79d5063b9dd397e7ef50395039c72276a"
+    },
+    "prior_source_suite": {
+      "files": 365,
+      "passed": true,
+      "skipped": 64,
+      "tests_run": 3996
+    },
+    "runtime_regressions": {
+      "bytes": 588,
+      "path": "runtime-regressions.json",
+      "sha256": "ac58ae576952e5b5738708ac918b052df9637c6afabde208facd2aace2d6d4d8"
+    },
+    "scope_preservation": {
+      "all_byte_identical": true,
+      "geometry_and_motion_payloads_identical": true,
+      "retained_files": 112
+    },
+    "whole_building_source_current_check": {
+      "message": "Stale published walkthrough: objects",
+      "scope": "No new native geometry is produced or qualified by this inventory-only release.",
+      "status": "preexisting_failure_on_previous_snapshot"
+    }
+  }
+}
