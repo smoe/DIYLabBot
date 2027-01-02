@@ -473,9 +473,29 @@ vor der gemeinsamen Fahrt alle Arme wieder dieselben Parkstellungen und alle
 Fahrzeuge dieselben Startposen, Abdeckungen und Lastgeometrien besitzen.
 Die ursprüngliche Verkehrsroute und deren lokale Regel werden nicht verändert.
 
-`python3 scripts/l01_fleet_handoffs.py` erzeugt den abgeleiteten Zeitplan unter
-`exports/tr01-workcell/`. Der FreeCAD-Prüfer bindet seinen Nachweis an dessen
-kanonische Prüfsumme. `render_tr01_workcell.py` verlangt den passenden bestandenen
+`python3 scripts/l01_fleet_handoffs.py` erzeugt den seriellen Zeitplan
+`exports/tr01-workcell/fleet-handoffs.json`. Python-Versionen summieren
+Gleitkommazahlen bei Matrixprodukten teils unterschiedlich. Erst nach der
+letzten Übergabe rundet der Export deshalb in allen Phasen einschließlich der
+Ereignisse die Gefäßtransformationen `matrix` und `attachment` auf neun
+Nachkommastellen und schreibt jede Null als `0.0`. Die Kinematik rechnet bis
+dahin mit voller Genauigkeit. Zeiten, Gelenkwinkel und Fahrzeugposen bleiben
+unverändert.
+
+Der FreeCAD-Prüfer leitet denselben Zeitplan erneut ab und prüft die
+ausgegebenen Matrizen. Die kanonische Prüfsumme des Programms muss exakt
+dem Wert von `program_sha256` in `fleet-handoffs-clearance.json` entsprechen.
+Auch bei einer künftigen Abweichung an einer Rundungsgrenze wird der
+Nachweis abgelehnt. Der lokale Test vergleicht zusätzlich die gespeicherte
+Programmdatei mit der Neuableitung.
+
+Die unabhängige Flotte bindet den seriellen Generator und seinen Nachweis.
+Ändert sich einer von beiden, müssen vor erneuter Verwendung der unabhängigen
+Flotte nacheinander `independent-workspaces.json`, `independent-fleet.json`
+und `independent-fleet-clearance.json` neu erzeugt werden. Ein älterer
+`--native-context` mit abweichenden Quellen wird abgelehnt.
+
+`render_tr01_workcell.py` verlangt den passenden bestandenen
 Nachweis und bindet Quelle, Adapter und Vorschau in der Vorschaubescheinigung.
 Es gibt keine neue native Konstruktion; SolidCraft-, ROS-, Netzwerk- und
 Hardwareausführung werden hier nicht ergänzt.

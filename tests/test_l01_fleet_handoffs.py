@@ -1,9 +1,97 @@
 import copy,json,math,sys,unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import l01_fleet_handoffs as fleet
 
 REPORT = fleet.ROOT/'cad/tr01-workcell/shared-build-report.json'
+
+def sequential_sum(values, start=0):
+    """Reproduce the accumulation order of Python 3.11 for the matrix tests."""
+    for value in values:
+        start += value
+    return start
+
+
+class HandoffExportTests(unittest.TestCase):
+    def test_owner_matrices_include_event_snapshots_and_normalize_signed_zero(self):
+        # Translation entries observed under FreeCAD Python 3.11 and host Python 3.13.
+        def snapshots(x, y):
+            attachment = fleet.placement([x, y, -0.0])
+            bench = fleet.placement([2805.0 + x, y, 934.0])
+            return [
+                {'kind': 'arm', 'state': {'owners': [{'type': 'arm', 'attachment': attachment}]}},
+                {'kind': 'event', 'state': {'owners': [{'type': 'bench', 'matrix': bench}]}},
+            ]
+
+        cad = snapshots(0.0, 2.2737367544323206e-13)
+        host = snapshots(3.024259008606632e-13, 2.2873230502317765e-13)
+        raw = fleet.canonical_sha(host)
+        self.assertNotEqual(raw, fleet.canonical_sha(cad))
+        exported = fleet._export_phases(host)
+        self.assertEqual(fleet.canonical_sha(exported), fleet.canonical_sha(fleet._export_phases(cad)))
+        self.assertEqual(exported[1]['state']['owners'][0]['matrix'][1][3], 0.0)
+        self.assertNotIn('-0.0', json.dumps(exported))
+        self.assertEqual(raw, fleet.canonical_sha(host))
+
+    def test_real_arm_attachment_is_stable_across_summation_orders(self):
+        definition = fleet.workcell.load()
+        _, _, kin = fleet.workcell.actor_source(definition, 'ArmDNA')
+        bench = fleet.placement(fleet.workcell.grip(definition, 'DNA')[0])
+        # Joint pose at the first synthetic handoff, in radians.
+        q = [0.13157728917632033, 0.6380425267343609, 2.280186827005281,
+             0.0, 0.22336329985015077, -0.21748856122254562]
+
+        def exported_checksum(accumulate):
+            with patch.object(fleet.workcell.floor.robot, 'sum', accumulate, create=True):
+                tool = kin.tool([math.degrees(v) for v in q])
+                attachment = fleet.mm(fleet.inverse(tool), bench)
+            owner = {'type': 'arm', 'actor': 'ArmDNA', 'attachment': attachment}
+            phases = [{'kind': 'event', 'state': {'owners': [owner]}}]
+            return fleet.canonical_sha(fleet._export_phases(phases))
+
+        self.assertEqual(exported_checksum(sequential_sum), exported_checksum(math.fsum))
+
+    def test_only_owner_transform_noise_is_removed(self):
+        owner = {'type': 'car', 'attachment': fleet.placement([1., 2., 3.])}
+        state = {'owners': [owner], 'cars': [[1., 2., 3.]], 'joints': {'ArmDNA': [1.]}}
+        phase = {'kind': 'dock', 'start_s': 1., 'station': 'DNA', 'state': state}
+
+        def checksum():
+            return fleet.canonical_sha(fleet._export_phases([phase]))
+
+        original = checksum()
+        adjacent = math.nextafter(1., math.inf)
+        for field, container, key, value in (
+            ('translation', owner['attachment'][0], 3, 1. + 1e-6),
+            ('joint', state['joints']['ArmDNA'], 0, adjacent),
+            ('car', state['cars'][0], 0, adjacent),
+            ('time', phase, 'start_s', adjacent),
+            ('owner', owner, 'type', 'arm'),
+            ('station', phase, 'station', 'CF01'),
+        ):
+            with self.subTest(field=field):
+                previous = container[key]
+                container[key] = value
+                self.assertNotEqual(original, checksum())
+                container[key] = previous
+
+    def test_invalid_certificates_are_rejected_without_cad(self):
+        with TemporaryDirectory() as tmp, patch.object(fleet, 'ROOT', Path(tmp)):
+            checker = fleet.ROOT / 'scripts/check_l01_fleet_handoffs_freecad.py'
+            checker.parent.mkdir()
+            checker.write_text('fixture')
+            path = fleet.ROOT / 'exports/tr01-workcell/fleet-handoffs-clearance.json'
+            path.parent.mkdir(parents=True)
+            proof = {'passed': True, 'program_sha256': 'current',
+                     'checker_sha256': fleet.traffic.local.digest(checker)}
+            for change in ({'program_sha256': 'old'}, {'checker_sha256': 'old'}, {'passed': False}):
+                with self.subTest(change=change), patch.object(fleet, 'derive', return_value={'program_sha256': 'current'}):
+                    path.write_text(json.dumps({**proof, **change}))
+                    with self.assertRaisesRegex(ValueError, 'Current fleet handoff proof required'):
+                        fleet.validated()
+
 
 @unittest.skipUnless(REPORT.exists(),
                      'Missing cad/tr01-workcell/shared-build-report.json; build the native TR01 workcell first')
@@ -56,6 +144,20 @@ class FleetHandoffs(unittest.TestCase):
             elif phase['event']=='placement_and_cargo_identity_confirmed':self.assertEqual(before['owners'][i]['type'],'arm');self.assertNotEqual(after['owners'][i]['type'],'arm')
             elif phase['event']=='cover_removed_and_person_outside_arm_envelope':self.assertTrue(before['covers'][i]);self.assertFalse(after['covers'][i])
     def test_reused_motion_and_additional_obstacle_proof_are_pinned(self):
+        saved = json.loads((fleet.ROOT / 'exports/tr01-workcell/fleet-handoffs.json').read_text())
+        digest = saved.pop('program_sha256')
+        self.assertEqual(digest, fleet.canonical_sha(saved))
+        self.assertEqual(digest, self.result['program_sha256'])
+        for phase in self.result['phases']:
+            for owner in phase['state']['owners']:
+                matrix = owner['matrix' if owner['type'] == 'bench' else 'attachment']
+                for row in matrix:
+                    for value in row:
+                        self.assertEqual(value, round(value, 9))
+                        if value == 0:
+                            self.assertEqual(math.copysign(1, value), 1)
+        with patch.object(fleet.workcell.floor.robot, 'sum', sequential_sum, create=True):
+            self.assertEqual(fleet.derive()['program_sha256'], digest)
         r=fleet.validated();self.assertGreaterEqual(r['clearance_summary']['minimum_added_obstacle_clearance_mm'],15);self.assertEqual(r['clearance_summary']['added_obstacle_checks'],30)
         self.assertIn('discrete',r['clearance_summary']['original_static_arm_proof'])
         self.assertAlmostEqual(sum(p['duration_s'] for p in r['phases']),r['duration_s'],places=9)

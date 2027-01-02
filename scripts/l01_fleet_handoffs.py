@@ -9,6 +9,16 @@ mm=workcell.floor.robot.multiply;inverse=workcell.floor.robot.inverse
 def placement(p,yaw=0):return workcell.pickup.placement(p,math.degrees(yaw))
 def canonical_sha(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+def _export_phases(phases):
+    """Stabilize derived cargo transforms across Python summation orders."""
+    snapshots = copy.deepcopy(phases)
+    for phase in snapshots:
+        for owner in phase['state']['owners']:
+            key = 'matrix' if owner['type'] == 'bench' else 'attachment'
+            # Adding positive zero removes the sign of a rounded negative zero.
+            owner[key] = [[round(value, 9) + 0.0 for value in row] for row in owner[key]]
+    return snapshots
+
 def derive():
     source=json.loads(SOURCE.read_text())
     if source['format']!='solidcraftbot.fleet-handoffs-demo/1' or source['mode']!='synthetic_display_only':raise ValueError('Synthetic fleet handoff contract required')
@@ -68,6 +78,8 @@ def derive():
     state['cars']=[v['pose_mm_rad'] for v in opposing['frames'][-1]['vehicles']]
     for vehicle in source['unloading_order']:transfer(vehicle,missions[ids.index(vehicle)]['to'],'unload')
     add('complete',0,stage='complete')
+    # Event snapshots are replaced after add(). Keep full precision until all transfers finish.
+    phases = _export_phases(phases)
     source_pins={str(SOURCE.relative_to(ROOT)):traffic.local.digest(SOURCE),str(Path(__file__).relative_to(ROOT)):traffic.local.digest(__file__),**{r['source']:r['source_sha256'] for r in source['sources'].values()},report['files']['program']:report['artifact_sha256']['program'],report['files']['arm_validation']:report['artifact_sha256']['arm_validation'],report['files']['floor_validation']:report['artifact_sha256']['floor_validation'],**opposing['source_files_sha256']}
     result={'format':'solidcraftbot.fleet-handoffs-program/1','source_files_sha256':source_pins,'missions':missions,'cargo_ids':source['cargo_ids'],'phases':phases,'events':events,'duration_s':clock,'traffic_start_s':traffic_start,'traffic_end_s':traffic_end,'workcell_report':report,'original_arm_proof_scope':'discrete original workcell BRep checks and common PVA/FK dynamics; new additional vehicle/cargo obstacles need an independent certificate','limitations':source['limitations']}
     result['program_sha256']=canonical_sha(result)
