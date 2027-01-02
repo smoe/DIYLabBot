@@ -61,7 +61,7 @@ orientierungsunabhängigen Fahrzeugradius. Positive Stichproben ersetzen diese
 Intervallgrenzen nicht.
 
 `check_l01_independent_fleet_freecad.py` prüft die drei neuen vollständigen
-Fahrzeugkurven gegen die 974 festen nativen Körper. Weitere Intervallprüfungen
+Fahrzeugkurven gegen die 1.005 festen nativen Körper. Weitere Intervallprüfungen
 umfassen Fahrzeug/Fahrzeug, Fahrzeug/Person, Fahrzeug/aktive fremde Station,
 parallele Stationshüllen und die Bench-Zonen während der Gangfahrt. Eigene
 Andockfahrten benötigen die exklusive aktuelle Freigabe. Der ursprüngliche
@@ -333,7 +333,7 @@ Ansichtsstand eines anderen Verkehrsformats wird nicht übernommen.
    bestandenen nativen Prüfbericht, bevor die Vorschau erzeugt wird.
 
 Die native Prüfung berücksichtigt das vollständige Fahrzeug einschließlich
-Ladung und Abdeckung sowie 974 feste Workcell-Körper bei geparkten Armen.
+Ladung und Abdeckung sowie 1.005 feste Workcell-Körper bei geparkten Armen.
 Der frühere Geradennachweis wird nicht auf die neuen Kurven übertragen.
 Für effiziente native Abfragen wird eine gröbere PVA-Referenz ausschließlich
 im Prüfer verwendet. Die maximale starre Abweichung zu **jedem** ursprünglichen
